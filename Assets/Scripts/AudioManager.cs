@@ -17,6 +17,8 @@ public class AudioManager : MonoBehaviour
     public AudioClip levelWin;
     public AudioClip errorBuzzer;
     public AudioClip celestialCleanup;
+    public AudioClip uiClick;
+    public AudioClip uiConfirm;
 
     private AudioSource audioSource;
     private AudioSource musicSource;
@@ -185,6 +187,18 @@ public class AudioManager : MonoBehaviour
     public void PlayLevelWin() => PlayOneShot(levelWin);
     public void PlayError() => PlaySound(errorBuzzer, 1.0f, 1.0f, 0.2f);
     public void PlayCelestialCleanup() => PlayOneShot(celestialCleanup);
+
+    public void PlayUIClick()
+    {
+        AudioClip clip = uiClick != null ? uiClick : cardFlick;
+        PlaySound(clip, 1.05f, 1.2f, 0.04f);
+    }
+
+    public void PlayUIConfirm()
+    {
+        AudioClip clip = uiConfirm != null ? uiConfirm : cardSnap;
+        PlaySound(clip, 0.95f, 1.05f, 0.08f);
+    }
 
     private void PlaySound(AudioClip clip, float minPitch, float maxPitch, float cooldown = 0.05f)
     {

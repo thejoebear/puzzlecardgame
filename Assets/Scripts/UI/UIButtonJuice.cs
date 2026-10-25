@@ -119,7 +119,7 @@ public class UIButtonJuice : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
             float x = Random.Range(-1f, 1f) * magnitude;
             float y = Random.Range(-1f, 1f) * magnitude;
             transform.localPosition = new Vector3(pos.x + x, pos.y + y, pos.z);
-            elapsed += Time.deltaTime;
+            elapsed += Time.unscaledDeltaTime;
             yield return null;
         }
         transform.localPosition = pos;
@@ -131,7 +131,7 @@ public class UIButtonJuice : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
         float elapsed = 0;
         while (elapsed < transitionDuration)
         {
-            elapsed += Time.deltaTime;
+            elapsed += Time.unscaledDeltaTime;
             transform.localScale = Vector3.Lerp(startScale, targetScale, elapsed / transitionDuration);
             yield return null;
         }
@@ -144,7 +144,7 @@ public class UIButtonJuice : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
         {
             if (!isHovered)
             {
-                float wave = Mathf.Sin(Time.time * pulseSpeed) * 0.5f + 0.5f;
+                float wave = Mathf.Sin(Time.unscaledTime * pulseSpeed) * 0.5f + 0.5f;
                 transform.localScale = originalScale * (1.0f + wave * pulseScaleAmount);
             }
             yield return null;

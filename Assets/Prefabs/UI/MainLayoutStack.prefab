@@ -2187,6 +2187,10 @@ MonoBehaviour:
   useDynamicSpacing: 1
   maxScale: 1
   minScale: 0.4
+  targetCardHeight: 280
+  estimatedMaxStackCards: 8
+  verticalCardOverlap: 0.28
+  verticalPadding: 96
   topPilesContainer: {fileID: 8772504446766450329}
 --- !u!222 &6026988026191692863
 CanvasRenderer:
@@ -4662,7 +4666,7 @@ PrefabInstance:
     - target: {fileID: 6519830120024018047, guid: 36b5eae94ecc1be42ad8c25341bc66eb, type: 3}
       propertyPath: m_sharedMaterial
       value: 
-      objectReference: {fileID: 2140032, guid: dc36b3fdc14f47ebb36fd484a67e268a, type: 2}
+      objectReference: {fileID: 2140474, guid: 8a89fa14b10d46a99122fd4f73fca9a2, type: 2}
     - target: {fileID: 6519830120024018047, guid: 36b5eae94ecc1be42ad8c25341bc66eb, type: 3}
       propertyPath: m_fontColor32.rgba
       value: 4294967295

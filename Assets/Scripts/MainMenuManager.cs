@@ -11,7 +11,6 @@ public class MainMenuManager : MonoBehaviour
     public GameObject menuPanel;
     public GameObject creditsPanel;
     public GameObject shopPanel;
-  //  public GameObject MenuPanel;
 
     public SolitaireManager solitaireManager;
 
@@ -19,48 +18,71 @@ public class MainMenuManager : MonoBehaviour
 
     void Start()
     {
-        ApplyBatterySaver(PlayerPrefs.GetInt(BATTERY_SAVER_KEY, 0) == 1);
+        bool saver = ProgressionManager.Instance != null
+            ? ProgressionManager.Instance.GetBatterySaver()
+            : PlayerPrefs.GetInt(BATTERY_SAVER_KEY, 0) == 1;
+        ApplyBatterySaver(saver);
         BackToMainMenu();
     }
 
     public void OpenSettings()
     {
-        if (settingsPanel != null) settingsPanel.SetActive(true);
+        if (settingsPanel == null) return;
+        if (settingsPanel.GetComponent<SettingsPanelBinder>() == null)
+            settingsPanel.AddComponent<SettingsPanelBinder>();
+        AudioManager.Instance?.PlayUIClick();
+        UIPanelTransition.Show(settingsPanel);
     }
 
     public void OpenShop()
     {
-        if (shopPanel != null) shopPanel.SetActive(true);
+        if (shopPanel == null) return;
+        AudioManager.Instance?.PlayUIClick();
+        UIPanelTransition.Show(shopPanel);
     }
 
     public void CloseShop()
     {
-        if (shopPanel != null) shopPanel.SetActive(false);
+        if (shopPanel == null) return;
+        AudioManager.Instance?.PlayUIClick();
+        UIPanelTransition.Hide(shopPanel);
     }
 
     public void CloseSettings()
     {
-        if (settingsPanel != null) settingsPanel.SetActive(false);
+        if (settingsPanel == null) return;
+        AudioManager.Instance?.PlayUIClick();
+        UIPanelTransition.Hide(settingsPanel);
     }
 
     public void OpenMenu()
     {
-        if (menuPanel != null) menuPanel.SetActive(true);
+        if (menuPanel == null) return;
+        AudioManager.Instance?.PlayUIClick();
+        UIPanelTransition.Show(menuPanel);
+        Time.timeScale = 0f;
     }
 
     public void CloseMenu()
     {
-        if (menuPanel != null) menuPanel.SetActive(false);
+        if (menuPanel == null) return;
+        AudioManager.Instance?.PlayUIClick();
+        UIPanelTransition.Hide(menuPanel);
+        Time.timeScale = 1f;
     }
 
     public void OpenCredits()
     {
-        if (creditsPanel != null) creditsPanel.SetActive(true);
+        if (creditsPanel == null) return;
+        AudioManager.Instance?.PlayUIClick();
+        UIPanelTransition.Show(creditsPanel);
     }
 
     public void CloseCredits()
     {
-        if (creditsPanel != null) creditsPanel.SetActive(false);
+        if (creditsPanel == null) return;
+        AudioManager.Instance?.PlayUIClick();
+        UIPanelTransition.Hide(creditsPanel);
     }
 
     public void ToggleBatterySaver(bool isOn)
@@ -68,6 +90,8 @@ public class MainMenuManager : MonoBehaviour
         ApplyBatterySaver(isOn);
         PlayerPrefs.SetInt(BATTERY_SAVER_KEY, isOn ? 1 : 0);
         PlayerPrefs.Save();
+        if (ProgressionManager.Instance != null)
+            ProgressionManager.Instance.SetBatterySaver(isOn);
     }
 
     private void ApplyBatterySaver(bool isOn)
@@ -77,14 +101,15 @@ public class MainMenuManager : MonoBehaviour
 
     public void OpenLevelSelect()
     {
-        if (mainMenuPanel != null) mainMenuPanel.SetActive(false);
-        if (boardPanel != null) boardPanel.SetActive(false);
+        AudioManager.Instance?.PlayUIClick();
+        if (mainMenuPanel != null) UIPanelTransition.Hide(mainMenuPanel);
+        if (boardPanel != null) UIPanelTransition.HideImmediate(boardPanel);
         if (abilityBar != null) abilityBar.SetActive(false);
-        
+
         if (levelSelectPanel != null)
         {
-            levelSelectPanel.SetActive(true);
-            
+            UIPanelTransition.Show(levelSelectPanel);
+
             CelestialSagaMap saga = levelSelectPanel.GetComponentInChildren<CelestialSagaMap>(true);
             if (saga != null)
             {
@@ -100,27 +125,37 @@ public class MainMenuManager : MonoBehaviour
 
     public void BackToMainMenu()
     {
-        if (mainMenuPanel != null) mainMenuPanel.SetActive(true);
-        if (menuPanel != null) menuPanel.SetActive(false);
-        if (levelSelectPanel != null) levelSelectPanel.SetActive(false);
-        if (boardPanel != null) boardPanel.SetActive(false);
+        Time.timeScale = 1f;
+        if (mainMenuPanel != null) UIPanelTransition.Show(mainMenuPanel);
+        if (menuPanel != null) UIPanelTransition.HideImmediate(menuPanel);
+        if (levelSelectPanel != null) UIPanelTransition.HideImmediate(levelSelectPanel);
+        if (boardPanel != null) UIPanelTransition.HideImmediate(boardPanel);
         if (abilityBar != null) abilityBar.SetActive(false);
-        
+        if (settingsPanel != null) UIPanelTransition.HideImmediate(settingsPanel);
+        if (shopPanel != null) UIPanelTransition.HideImmediate(shopPanel);
+        if (creditsPanel != null) UIPanelTransition.HideImmediate(creditsPanel);
     }
 
     public void BacktoMainmenu2()
     {
-        if (menuPanel != null) menuPanel.SetActive(false);
-        if (mainMenuPanel != null) mainMenuPanel.SetActive(true);
-             
+        AudioManager.Instance?.PlayUIClick();
+        if (menuPanel != null) UIPanelTransition.Hide(menuPanel);
+        if (mainMenuPanel != null) UIPanelTransition.Show(mainMenuPanel);
+        Time.timeScale = 1f;
     }
 
     public void StartLevel(int index)
     {
-        if (levelSelectPanel != null) levelSelectPanel.SetActive(false);
-        //if (mainMenuPanel != null) mainMenuPanel.SetActive(false);
-        
-        if (boardPanel != null) boardPanel.SetActive(true);
+        AudioManager.Instance?.PlayUIConfirm();
+        if (levelSelectPanel != null) UIPanelTransition.HideImmediate(levelSelectPanel);
+        if (mainMenuPanel != null) UIPanelTransition.HideImmediate(mainMenuPanel);
+
+        if (boardPanel != null)
+        {
+            boardPanel.SetActive(true);
+            var cg = boardPanel.GetComponent<CanvasGroup>();
+            if (cg != null) { cg.alpha = 1f; cg.interactable = true; cg.blocksRaycasts = true; }
+        }
         if (abilityBar != null) abilityBar.SetActive(true);
 
         if (solitaireManager != null)
@@ -132,10 +167,16 @@ public class MainMenuManager : MonoBehaviour
 
     public void StartDailyChallenge()
     {
-        if (mainMenuPanel != null) mainMenuPanel.SetActive(false);
-        if (levelSelectPanel != null) levelSelectPanel.SetActive(false);
+        AudioManager.Instance?.PlayUIConfirm();
+        if (mainMenuPanel != null) UIPanelTransition.HideImmediate(mainMenuPanel);
+        if (levelSelectPanel != null) UIPanelTransition.HideImmediate(levelSelectPanel);
 
-        if (boardPanel != null) boardPanel.SetActive(true);
+        if (boardPanel != null)
+        {
+            boardPanel.SetActive(true);
+            var cg = boardPanel.GetComponent<CanvasGroup>();
+            if (cg != null) { cg.alpha = 1f; cg.interactable = true; cg.blocksRaycasts = true; }
+        }
         if (abilityBar != null) abilityBar.SetActive(true);
 
         if (DailyChallengeManager.Instance != null && solitaireManager != null)
@@ -144,8 +185,9 @@ public class MainMenuManager : MonoBehaviour
             solitaireManager.InitializeGame(dailyLevel);
         }
     }
-        public void CloseSettingsPanel()
+
+    public void CloseSettingsPanel()
     {
-        if (settingsPanel != null) settingsPanel.SetActive(false);
+        CloseSettings();
     }
 }
