@@ -1,5 +1,4 @@
 using UnityEngine;
-using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 
@@ -27,6 +26,8 @@ public class AbilitySystem : MonoBehaviour
     public int nebulaMovesRemaining = 0;
 
     private AbilitySlot lastUsedSlot;
+    private bool lastSpendWasFree;
+    private int[] freeChargesRemaining = new int[3];
 
     void Awake()
     {
@@ -42,15 +43,32 @@ public class AbilitySystem : MonoBehaviour
     public void UpdateHUDCoins()
     {
         if (hudCoinText != null && ProgressionManager.Instance != null)
-        {
             hudCoinText.text = ProgressionManager.Instance.GetCoins().ToString();
-        }
     }
 
     public void Initialize(LevelData level)
     {
+        Initialize(level, null, null, null);
+    }
+
+    public void Initialize(LevelData level, int? astralSightOverride, int? gravitationalPullOverride, int? nebulaOverride)
+    {
         isNebulaActive = false;
         nebulaMovesRemaining = 0;
+        lastSpendWasFree = false;
+
+        int asCharges = astralSightOverride ?? (level != null ? level.astralSightCharges : 2);
+        int gpCharges = gravitationalPullOverride ?? (level != null ? level.gravitationalPullCharges : 1);
+        int nebCharges = nebulaOverride ?? (level != null ? level.nebulaCharges : 1);
+
+        if (ProgressionManager.Instance != null)
+        {
+            asCharges += ProgressionManager.Instance.GetShopBonusCharges(0);
+            gpCharges += ProgressionManager.Instance.GetShopBonusCharges(1);
+            nebCharges += ProgressionManager.Instance.GetShopBonusCharges(2);
+        }
+
+        freeChargesRemaining = new[] { asCharges, gpCharges, nebCharges };
         UpdateUI();
         UpdateHUDCoins();
     }
@@ -58,64 +76,70 @@ public class AbilitySystem : MonoBehaviour
     public void UseAbility(int index)
     {
         if (index < 0 || index >= abilities.Count) return;
-        
+
         AbilitySlot slot = abilities[index];
         if (slot.effect == null) return;
-
-        // If nebula is active, we don't want to spend more coins to "use" it again if it's already running
-        // Or if the user wants to overlap? Usually abilities are one-off or toggle.
-        // Nebula is a state.
         if (slot.effect is NebulaAbility && isNebulaActive) return;
 
-        if (ProgressionManager.Instance != null && ProgressionManager.Instance.SpendCoins(chargeCost))
+        bool usedFree = false;
+        if (index < freeChargesRemaining.Length && freeChargesRemaining[index] > 0)
         {
-            lastUsedSlot = slot;
-            slot.effect.Execute(manager, this);
-            
-            if (slot.effect is NebulaAbility)
-            {
-                if (AudioManager.Instance != null) AudioManager.Instance.TransitionToCosmic(true, 1.5f);
-            }
-
-            UpdateUI();
-            UpdateHUDCoins();
+            freeChargesRemaining[index]--;
+            usedFree = true;
         }
-        else
+        else if (ProgressionManager.Instance == null || !ProgressionManager.Instance.SpendCoins(chargeCost))
         {
-            // Not enough coins feedback
             if (slot.buttonJuice != null) slot.buttonJuice.Shake();
             if (AudioManager.Instance != null) AudioManager.Instance.PlayError();
+            return;
         }
+
+        lastUsedSlot = slot;
+        lastSpendWasFree = usedFree;
+        slot.effect.Execute(manager, this);
+
+        if (slot.effect is NebulaAbility)
+        {
+            if (AudioManager.Instance != null) AudioManager.Instance.TransitionToCosmic(true, 1.5f);
+        }
+
+        UpdateUI();
+        UpdateHUDCoins();
     }
 
     public void RefundLastAbility()
     {
-        if (lastUsedSlot != null)
+        if (lastUsedSlot == null) return;
+
+        int index = abilities.IndexOf(lastUsedSlot);
+        if (lastSpendWasFree)
         {
-            if (ProgressionManager.Instance != null)
-            {
-                ProgressionManager.Instance.AddCoins(chargeCost);
-                UpdateHUDCoins();
-            }
-            UpdateUI();
-            lastUsedSlot = null;
+            if (index >= 0 && index < freeChargesRemaining.Length)
+                freeChargesRemaining[index]++;
         }
+        else if (ProgressionManager.Instance != null)
+        {
+            ProgressionManager.Instance.AddCoins(chargeCost);
+            UpdateHUDCoins();
+        }
+
+        UpdateUI();
+        lastUsedSlot = null;
     }
 
     public void OnMoveMade()
     {
-        if (isNebulaActive)
+        if (!isNebulaActive) return;
+
+        nebulaMovesRemaining--;
+        if (nebulaMovesRemaining <= 0)
         {
-            nebulaMovesRemaining--;
-            if (nebulaMovesRemaining <= 0)
-            {
-                isNebulaActive = false;
-                if (CelestialVFXManager.Instance != null) CelestialVFXManager.Instance.PlayNebulaEffect(false);
-                if (AudioManager.Instance != null) AudioManager.Instance.TransitionToCosmic(false, 2.0f);
-                if (CelestialJuiceManager.Instance != null) CelestialJuiceManager.Instance.SetNebulaJuice(false, 2.0f);
-            }
-            UpdateUI();
+            isNebulaActive = false;
+            if (CelestialVFXManager.Instance != null) CelestialVFXManager.Instance.PlayNebulaEffect(false);
+            if (AudioManager.Instance != null) AudioManager.Instance.TransitionToCosmic(false, 2.0f);
+            if (CelestialJuiceManager.Instance != null) CelestialJuiceManager.Instance.SetNebulaJuice(false, 2.0f);
         }
+        UpdateUI();
     }
 
     public void OnMoveUndone(bool wasNebulaActive, int nebulaMovesBeforeMove)
@@ -138,14 +162,18 @@ public class AbilitySystem : MonoBehaviour
 
     private void UpdateUI()
     {
-        foreach (var slot in abilities)
+        for (int i = 0; i < abilities.Count; i++)
         {
+            var slot = abilities[i];
             if (slot.chargeText != null)
             {
-                // Special case for nebula move counter display
                 if (slot.effect is NebulaAbility && isNebulaActive)
                 {
                     slot.chargeText.text = $"({nebulaMovesRemaining})";
+                }
+                else if (i < freeChargesRemaining.Length && freeChargesRemaining[i] > 0)
+                {
+                    slot.chargeText.text = $"Free {freeChargesRemaining[i]}";
                 }
                 else
                 {
@@ -155,13 +183,14 @@ public class AbilitySystem : MonoBehaviour
 
             if (slot.buttonJuice != null)
             {
-                bool canAfford = ProgressionManager.Instance != null && ProgressionManager.Instance.GetCoins() >= chargeCost;
+                bool hasFree = i < freeChargesRemaining.Length && freeChargesRemaining[i] > 0;
+                bool canAfford = hasFree ||
+                    (ProgressionManager.Instance != null && ProgressionManager.Instance.GetCoins() >= chargeCost);
                 slot.buttonJuice.SetPulse(canAfford && !isNebulaActive);
             }
         }
     }
 
-    // Legacy methods for UI button compatibility if needed, but better to call UseAbility(index)
     [System.Obsolete("Use UseAstralSight instead")]
     public void UseFocus() => UseAstralSight();
     public void UseAstralSight() => UseAbility(0);

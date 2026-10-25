@@ -13,17 +13,31 @@ MonoBehaviour:
   m_Name: MusicFacts
   m_EditorClassIdentifier: Assembly-CSharp::FactPack
   category: 8
-  facts:
-  - Beethoven was deaf when he composed the Ninth Symphony.
-  - Mozart composed his first music at age five.
-  - The Beatles are the best-selling band of all time.
-  - A piano has 88 keys.
-  - The most expensive instrument ever sold is a Stradivarius violin.
-  - Queen's 'Bohemian Rhapsody' has no chorus.
-  - ABBA's members are from Sweden.
-  - Bob Dylan won the Nobel Prize in Literature.
-  - Elvis Presley never wrote any of his own songs.
-  - Jimi Hendrix couldn't read music.
-  - The harmonica is the world's best-selling instrument.
-  - Michael Jackson's 'Thriller' is the best-selling album.
-  - The first song ever played in space was 'Jingle Bells'.
+  entries:
+  - cardText: Beethoven wrote deaf for years.
+    atlasText: Beethoven composed late masterpieces, including the Ninth, while nearly deaf.
+  - cardText: Mozart wrote music as a child.
+    atlasText: Mozart began composing polished pieces around age five.
+  - cardText: The Beatles top sales charts.
+    atlasText: The Beatles remain among the best-selling music acts of all time.
+  - cardText: A piano has 88 keys.
+    atlasText: A standard modern piano has 88 keys spanning over seven octaves.
+  - cardText: Strads sell for fortunes.
+    atlasText: Stradivarius violins are among the most expensive instruments ever sold.
+  - cardText: Bohemian Rhapsody skips chorus.
+    atlasText: Queen's Bohemian Rhapsody famously has no traditional chorus.
+  - cardText: ABBA hails from Sweden.
+    atlasText: ABBA's four members are Swedish pop legends of the 1970s.
+  - cardText: Dylan won a Nobel Prize.
+    atlasText: Bob Dylan won the Nobel Prize in Literature for his songwriting.
+  - cardText: Elvis rarely wrote his hits.
+    atlasText: Elvis Presley recorded classics mostly written by other songwriters.
+  - cardText: Hendrix played by ear.
+    atlasText: Jimi Hendrix did not read standard notation; he played by ear.
+  - cardText: Harmonicas sell by the millions.
+    atlasText: The harmonica is one of the world's best-selling instruments.
+  - cardText: Thriller set album records.
+    atlasText: Michael Jackson's Thriller is among the best-selling albums ever.
+  - cardText: Jingle Bells flew in space.
+    atlasText: Astronauts played Jingle Bells on a harmonica during Gemini 6.
+  facts: []

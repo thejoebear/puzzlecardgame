@@ -17,10 +17,47 @@ MonoBehaviour:
   foundationSilhouette: {fileID: 21300000, guid: 6acb7ce3fecdb304cb2c69bc414df964, type: 3}
   tableauSilhouette: {fileID: 21300000, guid: ffdba5271dd032f449ec1e7548df8fef, type: 3}
   cardBackSprite: {fileID: 21300000, guid: 671dadc8d6f577643895ff3c505a4da4, type: 3}
-  cardFrontColor: {r: 0.95, g: 1, b: 0.95, a: 1}
-  headerColor: {r: 0.7, g: 0.9, b: 0.7, a: 1}
-  categoryVisuals: []
-  primaryUIColor: {r: 0.2, g: 0.5, b: 0.2, a: 1}
+  cardFrontSprite: {fileID: 21300000, guid: 7143dc2a6588e0142ba56a89db47fac5, type: 3}
+  cardFrontColor: {r: 0.95, g: 0.99, b: 0.95, a: 1}
+  headerColor: {r: 0.65, g: 0.88, b: 0.7, a: 1}
+  categoryVisuals:
+  - category: 0
+    categoryColor: {r: 0.4, g: 0.95, b: 0.55, a: 1}
+    categoryIcon: {fileID: 21300000, guid: 2fbc0f5f4d9aec24f8141e7e7a0cdb14, type: 3}
+    cardFrontSprite: {fileID: 21300000, guid: a285b7f77453476787f28b7bc89ed660, type: 3}
+  - category: 1
+    categoryColor: {r: 1, g: 0.82, b: 0.35, a: 1}
+    categoryIcon: {fileID: 21300000, guid: 4117f7db505fbd2459c462da577cd6d4, type: 3}
+    cardFrontSprite: {fileID: 21300000, guid: 31fc0e68452b457e97e3268f92cd7b31, type: 3}
+  - category: 2
+    categoryColor: {r: 0.3, g: 0.7, b: 0.95, a: 1}
+    categoryIcon: {fileID: 21300000, guid: 9d3b16863f23b5f43996fbfe86b331df, type: 3}
+    cardFrontSprite: {fileID: 21300000, guid: c2d61aa31d8d4666badcb55a812fca5a, type: 3}
+  - category: 3
+    categoryColor: {r: 1, g: 0.55, b: 0.8, a: 1}
+    categoryIcon: {fileID: 21300000, guid: e43b7a1ebcb8981408c67bb46dc9b93c, type: 3}
+    cardFrontSprite: {fileID: 21300000, guid: 1cf1b14cfa5b4ed8aa1ab39dee78a321, type: 3}
+  - category: 4
+    categoryColor: {r: 0.2, g: 0.75, b: 0.4, a: 1}
+    categoryIcon: {fileID: 21300000, guid: 7084668fc90a3484687de3a1dd29fc58, type: 3}
+    cardFrontSprite: {fileID: 21300000, guid: 76f2d6da36ce45b3a6a8fb6b16e47b59, type: 3}
+  - category: 5
+    categoryColor: {r: 0.55, g: 0.7, b: 0.95, a: 1}
+    categoryIcon: {fileID: 21300000, guid: 53369408981332141b485a7f9a01f181, type: 3}
+    cardFrontSprite: {fileID: 21300000, guid: 2cf24765745a4b5c982b680e377ca155, type: 3}
+  - category: 6
+    categoryColor: {r: 0.95, g: 0.5, b: 0.2, a: 1}
+    categoryIcon: {fileID: 21300000, guid: c67f5e4cf51b73b4ab324975a816fced, type: 3}
+    cardFrontSprite: {fileID: 21300000, guid: b7896263162445c0a65ce044af44c73e, type: 3}
+  - category: 7
+    categoryColor: {r: 0.8, g: 0.7, b: 0.5, a: 1}
+    categoryIcon: {fileID: 21300000, guid: ec24a28e28399794a9e791a23295d526, type: 3}
+    cardFrontSprite: {fileID: 21300000, guid: 1af63c207b6f41899bae8094f9777ce6, type: 3}
+  - category: 8
+    categoryColor: {r: 0.7, g: 0.4, b: 0.95, a: 1}
+    categoryIcon: {fileID: 21300000, guid: 1a90182beae699a48bdd7c8c9f45abb2, type: 3}
+    cardFrontSprite: {fileID: 21300000, guid: c9b68566c68249d299b472c7d4f4122b, type: 3}
+  primaryUIColor: {r: 0.15, g: 0.45, b: 0.25, a: 1}
   textOnPrimaryColor: {r: 1, g: 1, b: 1, a: 1}
-  panelSprite: {fileID: 0}
-  buttonSprite: {fileID: 0}
+  panelSprite: {fileID: 21300000, guid: 66ec66c3c653f3e4c9cc08b9da66d256, type: 3}
+  buttonSprite: {fileID: 21300000, guid: 19f2770f5546fa24fa0c05852ef6fbe8, type: 3}

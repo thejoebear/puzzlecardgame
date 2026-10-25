@@ -13,17 +13,31 @@ MonoBehaviour:
   m_Name: ScienceFacts
   m_EditorClassIdentifier: Assembly-CSharp::FactPack
   category: 0
-  facts:
-  - "Water boils at 100\xB0C."
-  - The Earth is the 3rd planet.
-  - Photosynthesis uses sunlight.
-  - Diamonds are made of carbon.
-  - Sound travels slower than light.
-  - Gravity keeps us on Earth.
-  - Humans have 206 bones.
-  - The Sun is a medium star.
-  - Oxygen is 21% of atmosphere.
-  - Mars is the Red Planet.
-  - Venus is the hottest planet.
-  - Jupiter is the largest planet.
-  - Saturn has visible rings.
+  entries:
+  - cardText: "Water boils at 100\xB0C."
+    atlasText: "Pure water boils at 100\xB0C at sea-level pressure."
+  - cardText: Earth is the 3rd planet from the Sun.
+    atlasText: Earth is the third planet from the Sun, in the habitable zone.
+  - cardText: Plants turn sunlight into sugar.
+    atlasText: Photosynthesis converts sunlight, water, and CO2 into chemical energy.
+  - cardText: Diamonds are pure carbon.
+    atlasText: Diamonds are a crystalline form of pure carbon forged under extreme pressure.
+  - cardText: Light outruns sound.
+    atlasText: Light travels about a million times faster than sound in air.
+  - cardText: Gravity holds us to Earth.
+    atlasText: "Earth's gravity accelerates objects at roughly 9.8 m/s\xB2 near the surface."
+  - cardText: Adults have 206 bones.
+    atlasText: A typical adult human skeleton has 206 bones.
+  - cardText: The Sun is a medium star.
+    atlasText: The Sun is a G-type main-sequence star of average mass and brightness.
+  - cardText: Air is ~21% oxygen.
+    atlasText: Earth's atmosphere is about 21% oxygen and 78% nitrogen.
+  - cardText: Mars is the Red Planet.
+    atlasText: Mars looks red because iron oxide dust coats much of its surface.
+  - cardText: Venus is the hottest planet.
+    atlasText: Venus is hotter than Mercury thanks to a runaway greenhouse atmosphere.
+  - cardText: Jupiter is the largest planet.
+    atlasText: Jupiter is the largest planet in the Solar System — a gas giant.
+  - cardText: Saturn's rings are icy.
+    atlasText: Saturn's bright rings are mostly ice particles with rock and dust.
+  facts: []

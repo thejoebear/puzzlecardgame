@@ -13,17 +13,31 @@ MonoBehaviour:
   m_Name: ArtsFacts
   m_EditorClassIdentifier: Assembly-CSharp::FactPack
   category: 3
-  facts:
-  - Da Vinci painted Mona Lisa.
-  - Picasso co-founded Cubism.
-  - Beethoven was a composer.
-  - Shakespeare wrote Hamlet.
-  - The Louvre is in Paris.
-  - Michelangelo sculpted David.
-  - Van Gogh painted Starry Night.
-  - Mozart was a child prodigy.
-  - The Oscars are film awards.
-  - Jazz originated in New Orleans.
-  - Frida Kahlo was Mexican.
-  - Homer wrote the Odyssey.
-  - Opera started in Italy.
+  entries:
+  - cardText: Da Vinci painted the Mona Lisa.
+    atlasText: Leonardo da Vinci painted the Mona Lisa in early 16th-century Florence.
+  - cardText: Picasso helped invent Cubism.
+    atlasText: Pablo Picasso co-founded Cubism, fracturing forms into geometric planes.
+  - cardText: Michelangelo carved David.
+    atlasText: Michelangelo's David is a Renaissance marble masterpiece in Florence.
+  - cardText: Van Gogh painted Starry Night.
+    atlasText: Vincent van Gogh painted The Starry Night while in an asylum in 1889.
+  - cardText: The Louvre is in Paris.
+    atlasText: The Louvre in Paris is among the world's most visited art museums.
+  - cardText: Frida Kahlo painted her life.
+    atlasText: Frida Kahlo's self-portraits blend Mexican folk art and surreal imagery.
+  - cardText: The Oscars honor film.
+    atlasText: The Academy Awards (Oscars) are Hollywood's top film honors.
+  - cardText: Jazz began in New Orleans.
+    atlasText: Jazz grew out of African American communities in New Orleans.
+  - cardText: Ballet flowered in France & Russia.
+    atlasText: Classical ballet flourished in the French and Russian courts.
+  - cardText: Impressionists chased light.
+    atlasText: Impressionists painted fleeting light outdoors, not studio perfection.
+  - cardText: The Sistine Chapel ceiling awes.
+    atlasText: Michelangelo painted the Sistine Chapel ceiling for the Vatican.
+  - cardText: Kabuki is Japanese theater.
+    atlasText: Kabuki is a stylized classical Japanese dance-drama tradition.
+  - cardText: Street art reshaped cities.
+    atlasText: Modern street art turned public walls into contested galleries.
+  facts: []

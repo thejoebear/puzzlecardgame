@@ -8,7 +8,15 @@ public class LineView : MonoBehaviour
 
     private void Awake()
     {
-        if (rectTransform == null) rectTransform = GetComponent<RectTransform>();
-        if (image == null) image = GetComponent<Image>();
+        EnsureRefs();
+    }
+
+    public void EnsureRefs()
+    {
+        rectTransform = transform as RectTransform;
+        if (rectTransform == null)
+            rectTransform = GetComponent<RectTransform>();
+        if (image == null)
+            image = GetComponent<Image>();
     }
 }

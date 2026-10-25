@@ -33,6 +33,7 @@ public class Pile : MonoBehaviour
     public bool isLocked = false;
     private GameObject lockOverlay;
     private Sprite originalSilhouette;
+    private TMPro.TextMeshProUGUI ruleHintText;
 
     private void Start()
     {
@@ -268,5 +269,65 @@ public class Pile : MonoBehaviour
             highlightImage.gameObject.SetActive(active);
             if (active && color.HasValue) highlightImage.color = color.Value;
         }
+    }
+
+    /// <summary>Short plain-English cue under/over the pile (next rank, empty rules, locked).</summary>
+    public void SetRuleHint(string text, Color? color = null)
+    {
+        EnsureRuleHint();
+        if (ruleHintText == null) return;
+
+        bool show = !string.IsNullOrEmpty(text);
+        ruleHintText.gameObject.SetActive(show);
+        if (!show) return;
+
+        ruleHintText.text = text;
+        ruleHintText.color = color ?? new Color(0.95f, 0.9f, 0.65f, 0.95f);
+    }
+
+    private void EnsureRuleHint()
+    {
+        if (ruleHintText != null) return;
+
+        Transform existing = transform.Find("RuleHint");
+        if (existing != null)
+        {
+            ruleHintText = existing.GetComponent<TMPro.TextMeshProUGUI>();
+            if (ruleHintText != null) return;
+        }
+
+        GameObject go = new GameObject("RuleHint", typeof(RectTransform));
+        go.transform.SetParent(transform, false);
+        go.transform.SetAsLastSibling();
+        var rt = go.GetComponent<RectTransform>();
+        if (type == PileType.Foundation)
+        {
+            rt.anchorMin = new Vector2(0f, 1f);
+            rt.anchorMax = new Vector2(1f, 1f);
+            rt.pivot = new Vector2(0.5f, 0f);
+            rt.anchoredPosition = new Vector2(0f, 6f);
+            rt.sizeDelta = new Vector2(0f, 36f);
+        }
+        else
+        {
+            rt.anchorMin = new Vector2(0f, 0f);
+            rt.anchorMax = new Vector2(1f, 0f);
+            rt.pivot = new Vector2(0.5f, 1f);
+            rt.anchoredPosition = new Vector2(0f, -4f);
+            rt.sizeDelta = new Vector2(0f, 32f);
+        }
+
+        ruleHintText = go.AddComponent<TMPro.TextMeshProUGUI>();
+        ruleHintText.alignment = TMPro.TextAlignmentOptions.Center;
+        ruleHintText.fontSize = 14f;
+        ruleHintText.fontStyle = TMPro.FontStyles.Bold;
+        ruleHintText.enableAutoSizing = true;
+        ruleHintText.fontSizeMin = 10f;
+        ruleHintText.fontSizeMax = 15f;
+        ruleHintText.textWrappingMode = TMPro.TextWrappingModes.Normal;
+        ruleHintText.overflowMode = TMPro.TextOverflowModes.Ellipsis;
+        ruleHintText.raycastTarget = false;
+        ruleHintText.text = "";
+        ruleHintText.gameObject.SetActive(false);
     }
 }

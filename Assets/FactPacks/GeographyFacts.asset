@@ -13,17 +13,31 @@ MonoBehaviour:
   m_Name: GeographyFacts
   m_EditorClassIdentifier: Assembly-CSharp::FactPack
   category: 2
-  facts:
-  - Mount Everest is the highest.
-  - The Nile is the longest river.
-  - Pacific is the largest ocean.
-  - Sahara is the largest hot desert.
-  - Amazon produces 20% oxygen.
-  - Australia is a continent.
-  - Greenland is the largest island.
-  - Vatican is the smallest country.
-  - Antarctica is the coldest.
-  - Tokyo is the most populous city.
-  - Russia has 11 time zones.
-  - Canada has the longest coast.
-  - The Dead Sea is the lowest point.
+  entries:
+  - cardText: Everest is Earth's highest peak.
+    atlasText: Mount Everest is the highest mountain above sea level on Earth.
+  - cardText: The Nile is Africa's longest river.
+    atlasText: The Nile is widely ranked as the world's longest river.
+  - cardText: The Pacific is the largest ocean.
+    atlasText: The Pacific Ocean covers more area than all land combined.
+  - cardText: The Sahara is a vast hot desert.
+    atlasText: The Sahara is the largest hot desert on Earth.
+  - cardText: The Amazon fuels much oxygen.
+    atlasText: The Amazon rainforest produces a large share of Earth's land-based oxygen.
+  - cardText: Australia is a continent-nation.
+    atlasText: Australia is both a country and a continent.
+  - cardText: Greenland is the largest island.
+    atlasText: Greenland is the world's largest island that is not a continent.
+  - cardText: Vatican City is tiny.
+    atlasText: Vatican City is the world's smallest sovereign state by area.
+  - cardText: Antarctica is the coldest place.
+    atlasText: Antarctica holds the record for the coldest temperatures on Earth.
+  - cardText: Tokyo is a mega-city.
+    atlasText: Greater Tokyo is among the most populous metropolitan areas on Earth.
+  - cardText: Russia spans 11 time zones.
+    atlasText: Russia stretches across eleven time zones from Europe to the Pacific.
+  - cardText: Canada has a vast coastline.
+    atlasText: Canada has the longest coastline of any country.
+  - cardText: The Dead Sea sits below sea level.
+    atlasText: The Dead Sea shore is the lowest land elevation on Earth.
+  facts: []

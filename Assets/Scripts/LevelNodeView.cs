@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
 using TMPro;
+using System;
 
 public class LevelNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler, IPointerUpHandler
 {
@@ -13,89 +14,104 @@ public class LevelNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     public GameObject[] starIndicators;
 
     [Header("Interaction Settings")]
-    public float hoverScale = 1.1f;
-    public float pressScale = 0.9f;
-    public float transitionSpeed = 10f;
+    public float hoverScale = 1.12f;
+    public float pressScale = 0.92f;
+    public float transitionSpeed = 12f;
 
+    private Vector3 baseScale = Vector3.one;
     private Vector3 targetScale = Vector3.one;
 
     [Header("State Colors")]
     public float glowIntensity = 1.5f;
-    public Color lockedColor = new Color(0.3f, 0.3f, 0.3f, 0.5f);
-    public Color lockedGlow = new Color(0.0f, 1.0f, 1.0f, 0.15f);
-    
-    public Color currentGlow = new Color(0.8f, 1.0f, 1.0f, 1.0f);
+    public Color lockedColor = new Color(0.22f, 0.22f, 0.26f, 0.75f);
+    public Color lockedGlow = new Color(0.0f, 0.55f, 0.65f, 0.12f);
+    public Color playableColor = new Color(0.92f, 0.95f, 1f, 1f);
+
+    public Color currentGlow = new Color(0.75f, 0.95f, 1.0f, 1.0f);
     public Color nebulaGlow = new Color(1.0f, 0.5f, 1.0f, 1.0f);
     public Color currentLabel = Color.white;
 
-    public Color completedGlow1Star = new Color(0.8f, 0.5f, 0.2f, 0.8f); // Bronze
-    public Color completedGlow2Star = new Color(0.7f, 0.7f, 0.8f, 0.8f); // Silver
-    public Color completedGlow3Star = new Color(1.0f, 0.9f, 0.4f, 1.0f); // Gold
+    public Color completedGlow1Star = new Color(0.8f, 0.5f, 0.2f, 0.8f);
+    public Color completedGlow2Star = new Color(0.7f, 0.7f, 0.8f, 0.8f);
+    public Color completedGlow3Star = new Color(1.0f, 0.9f, 0.4f, 1.0f);
+    public Color bossGlow = new Color(1.0f, 0.35f, 0.2f, 1.0f);
 
-    private bool isPulsing = false;
-    private float pulseTime = 0;
+    private bool isPulsing;
+    private bool isBossNode;
+    private float pulseTime;
+    private string fullName = "";
+    private Action<string> focusCallback;
 
-    public void SetState(bool isUnlocked, bool isCurrent, int stars, string levelName, bool isNebula, bool isBoss = false)
+    public void SetFullName(string name) => fullName = name ?? "";
+
+    public void SetFocusCallback(Action<string> callback) => focusCallback = callback;
+
+    public void SetState(bool isUnlocked, bool isCurrent, int stars, string shortLabel, bool isNebula, bool isBoss = false)
     {
         if (button != null) button.interactable = isUnlocked;
 
-        isPulsing = isCurrent;
-        
-        // Scale boss nodes slightly larger
-        targetScale = isBoss ? Vector3.one * 1.5f : Vector3.one;
-        float currentHoverScale = isBoss ? hoverScale * 1.3f : hoverScale;
+        isBossNode = isBoss;
+        isPulsing = isCurrent || (isBoss && isUnlocked);
+
+        baseScale = isBoss ? Vector3.one * 1.35f : Vector3.one;
+        targetScale = baseScale;
+
+        string display = string.IsNullOrEmpty(shortLabel) ? (isBoss ? "Boss" : "?") : shortLabel;
 
         if (!isUnlocked)
         {
             if (image != null) image.color = lockedColor;
             if (glowImage != null)
             {
-                Color c = isNebula ? new Color(0.5f, 0.0f, 0.5f, 0.2f) : lockedGlow;
+                Color c = isNebula ? new Color(0.45f, 0.05f, 0.5f, 0.18f) : lockedGlow;
                 glowImage.color = new Color(c.r * glowIntensity, c.g * glowIntensity, c.b * glowIntensity, c.a);
             }
             if (label != null)
             {
                 label.gameObject.SetActive(true);
-                label.text = "???";
-                label.color = new Color(1, 1, 1, 0.5f); // Dimmed but visible
+                label.text = display;
+                label.color = new Color(1f, 1f, 1f, 0.4f);
+                label.fontSize = isBoss ? 22f : 28f;
             }
         }
         else if (isCurrent)
         {
-            if (image != null) image.color = Color.white;
+            if (image != null) image.color = playableColor;
             if (glowImage != null)
             {
-                Color c = isNebula ? nebulaGlow : currentGlow;
+                Color c = isBoss ? bossGlow : (isNebula ? nebulaGlow : currentGlow);
                 glowImage.color = new Color(c.r * glowIntensity, c.g * glowIntensity, c.b * glowIntensity, c.a);
             }
             if (label != null)
             {
                 label.gameObject.SetActive(true);
-                label.text = levelName;
+                label.text = display;
                 label.color = currentLabel;
+                label.fontSize = isBoss ? 24f : 30f;
             }
         }
-        else // Completed (Unlocked but not current)
+        else
         {
-            if (image != null) image.color = Color.white;
+            if (image != null)
+                image.color = isBoss ? new Color(1f, 0.85f, 0.75f, 1f) : playableColor;
             if (label != null)
             {
                 label.gameObject.SetActive(true);
-                label.text = levelName;
+                label.text = display;
                 label.color = Color.white;
+                label.fontSize = isBoss ? 24f : 28f;
             }
 
             if (glowImage != null)
             {
-                if (stars > 0)
+                if (isBoss)
                 {
-                    Color c = Color.white;
-                    switch (stars)
-                    {
-                        case 3: c = completedGlow3Star; break;
-                        case 2: c = completedGlow2Star; break;
-                        case 1: c = completedGlow1Star; break;
-                    }
+                    Color c = bossGlow;
+                    glowImage.color = new Color(c.r * glowIntensity, c.g * glowIntensity, c.b * glowIntensity, 0.85f);
+                }
+                else if (stars > 0)
+                {
+                    Color c = stars >= 3 ? completedGlow3Star : (stars == 2 ? completedGlow2Star : completedGlow1Star);
                     glowImage.color = new Color(c.r * glowIntensity, c.g * glowIntensity, c.b * glowIntensity, c.a);
                 }
                 else
@@ -110,12 +126,12 @@ public class LevelNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
         {
             for (int i = 0; i < starIndicators.Length; i++)
             {
-                bool active = i < stars;
+                bool active = isUnlocked && i < stars;
+                if (starIndicators[i] == null) continue;
                 if (active && !starIndicators[i].activeSelf)
                 {
-                    // If turning on, trigger pop
                     starIndicators[i].SetActive(true);
-                    StartCoroutine(PopStar(starIndicators[i].transform, i * 0.1f));
+                    StartCoroutine(PopStar(starIndicators[i].transform, i * 0.08f));
                 }
                 else
                 {
@@ -129,18 +145,14 @@ public class LevelNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     {
         star.localScale = Vector3.zero;
         yield return new WaitForSeconds(delay);
-        
+
         float elapsed = 0;
-        float duration = 0.3f;
+        float duration = 0.28f;
         while (elapsed < duration)
         {
             elapsed += Time.deltaTime;
             float t = elapsed / duration;
-            // Overshoot curve: 0 -> 1.2 -> 1.0
-            float s = 0;
-            if (t < 0.7f) s = Mathf.Lerp(0, 1.2f, t / 0.7f);
-            else s = Mathf.Lerp(1.2f, 1.0f, (t - 0.7f) / 0.3f);
-            
+            float s = t < 0.7f ? Mathf.Lerp(0, 1.2f, t / 0.7f) : Mathf.Lerp(1.2f, 1.0f, (t - 0.7f) / 0.3f);
             star.localScale = Vector3.one * s;
             yield return null;
         }
@@ -148,14 +160,15 @@ public class LevelNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     }
 
     private void Update()
-{
-        // Smooth scaling
+    {
         transform.localScale = Vector3.Lerp(transform.localScale, targetScale, Time.deltaTime * transitionSpeed);
 
         if (isPulsing && glowImage != null)
         {
-            pulseTime += Time.deltaTime * 3f;
-            float alpha = 0.5f + Mathf.PingPong(pulseTime, 0.5f);
+            pulseTime += Time.deltaTime * (isBossNode ? 4f : 3f);
+            float alpha = isBossNode
+                ? 0.55f + Mathf.PingPong(pulseTime, 0.45f)
+                : 0.5f + Mathf.PingPong(pulseTime, 0.5f);
             Color c = glowImage.color;
             c.a = alpha;
             glowImage.color = c;
@@ -165,41 +178,43 @@ public class LevelNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     public void OnPointerEnter(PointerEventData eventData)
     {
         if (button != null && button.interactable)
-            targetScale = Vector3.one * hoverScale;
+            targetScale = baseScale * hoverScale;
+        focusCallback?.Invoke(fullName);
     }
 
     public void OnPointerExit(PointerEventData eventData)
     {
-        targetScale = Vector3.one;
+        targetScale = baseScale;
+        focusCallback?.Invoke("");
     }
 
     public void OnPointerDown(PointerEventData eventData)
     {
         if (button != null && button.interactable)
-            targetScale = Vector3.one * pressScale;
+            targetScale = baseScale * pressScale;
     }
 
     public void OnPointerUp(PointerEventData eventData)
     {
         if (button != null && button.interactable)
-            targetScale = eventData.hovered.Contains(gameObject) ? Vector3.one * hoverScale : Vector3.one;
+            targetScale = eventData.hovered.Contains(gameObject) ? baseScale * hoverScale : baseScale;
     }
 
     private void Awake()
-{
+    {
         if (rectTransform == null) rectTransform = GetComponent<RectTransform>();
         if (button == null) button = GetComponent<Button>();
         if (image == null) image = GetComponent<Image>();
         if (image != null) image.alphaHitTestMinimumThreshold = 0.5f;
-        
+
         if (glowImage == null)
         {
             Transform glow = transform.Find("Glow");
             if (glow != null) glowImage = glow.GetComponent<Image>();
         }
-        
+
         if (label == null) label = GetComponentInChildren<TextMeshProUGUI>();
-        
+
         if (starIndicators == null || starIndicators.Length == 0)
         {
             Transform stars = transform.Find("Stars");
@@ -207,9 +222,7 @@ public class LevelNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
             {
                 starIndicators = new GameObject[stars.childCount];
                 for (int i = 0; i < stars.childCount; i++)
-                {
                     starIndicators[i] = stars.GetChild(i).gameObject;
-                }
             }
         }
     }

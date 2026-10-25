@@ -1,12 +1,12 @@
 fileFormatVersion: 2
-guid: b4ff109f51f335f41aa1f522c5cfd412
+guid: 31fc0e68452b457e97e3268f92cd7b31
 labels:
 - UnityAI
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 8324820778174367551
-    second: Icon_Science_0
+      213: -476555924461858042
+    second: Card_Front_History_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -115,7 +115,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Icon_Science_0
+      name: Card_Front_History_0
       rect:
         serializedVersion: 2
         x: 0
@@ -130,8 +130,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: f37cfd51464b78370800000000000000
-      internalID: 8324820778174367551
+      spriteID: 603d7de59eee269f0800000000000000
+      internalID: -476555924461858042
       vertices: []
       indices: 
       edges: []
@@ -150,7 +150,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Icon_Science_0: 8324820778174367551
+      Card_Front_History_0: -476555924461858042
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

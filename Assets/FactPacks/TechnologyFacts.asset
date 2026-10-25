@@ -13,18 +13,31 @@ MonoBehaviour:
   m_Name: TechnologyFacts
   m_EditorClassIdentifier: Assembly-CSharp::FactPack
   category: 5
-  facts:
-  - The first computer bug was an actual moth.
-  - More people have mobile phones than toilets.
-  - The first electronic computer ENIAC weighed 27 tons.
-  - Google was originally called Backrub.
-  - Domain names were free until 1995.
-  - Russia has more surface area than Pluto.
-  - Over 3.5 billion people use the internet.
-  - NASA's internet speed is 91 GB per second.
-  - The first hard drive could only hold 5 MB of data.
-  - CAPTCHA stands for 'Completely Automated Public Turing test to tell Computers
-    and Humans Apart'.
-  - Every minute, 500 hours of video are uploaded to YouTube.
-  - The QWERTY keyboard was designed to slow down typing speed.
-  - There are more than 1.5 billion active websites.
+  entries:
+  - cardText: The first 'bug' was a moth.
+    atlasText: The first computer 'bug' was a real moth found in a 1947 relay.
+  - cardText: Phones outnumber toilets.
+    atlasText: More people worldwide have mobile phones than flush toilets.
+  - cardText: ENIAC weighed ~27 tons.
+    atlasText: ENIAC, an early electronic computer, weighed about 27 tons.
+  - cardText: Google began as 'Backrub'.
+    atlasText: Google's early search project was nicknamed Backrub.
+  - cardText: Domains were free until 1995.
+    atlasText: Domain names were free to register until fees began in 1995.
+  - cardText: The web has billions of users.
+    atlasText: Billions of people use the internet every day across the globe.
+  - cardText: Early hard drives held 5 MB.
+    atlasText: The first commercial hard drive stored only about 5 megabytes.
+  - cardText: CAPTCHA tests humans vs bots.
+    atlasText: CAPTCHA challenges help sites tell humans from automated bots.
+  - cardText: YouTube gets hours of video/min.
+    atlasText: Hundreds of hours of video are uploaded to YouTube every minute.
+  - cardText: QWERTY slowed early typists.
+    atlasText: QWERTY layouts helped keep early typewriters from jamming.
+  - cardText: Billions of sites exist online.
+    atlasText: There are well over a billion websites on the public internet.
+  - cardText: GPS needs atomic clocks.
+    atlasText: GPS satellites carry atomic clocks precise to billionths of a second.
+  - cardText: Wi-Fi grew from radio research.
+    atlasText: Modern Wi-Fi grew out of radio and networking research in the 1990s.
+  facts: []

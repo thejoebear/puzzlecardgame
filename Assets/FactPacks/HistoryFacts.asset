@@ -13,17 +13,31 @@ MonoBehaviour:
   m_Name: HistoryFacts
   m_EditorClassIdentifier: Assembly-CSharp::FactPack
   category: 1
-  facts:
-  - Rome was founded in 753 BC.
-  - The Great Wall was built over centuries.
-  - Egyptians built pyramids.
-  - Renaissance started in Italy.
-  - WW2 ended in 1945.
-  - Magna Carta signed in 1215.
-  - Vikings reached America early.
-  - Industrial revolution in UK.
-  - French Revolution in 1789.
-  - Tutankhamun ruled Egypt.
-  - Alexander was 'Great'.
-  - Napoleon was exiled to Elba.
-  - Stonehenge is in England.
+  entries:
+  - cardText: Rome's founding legend is 753 BC.
+    atlasText: Tradition dates Rome's founding to 753 BC by Romulus.
+  - cardText: The Great Wall spans centuries.
+    atlasText: China's Great Wall was built and rebuilt across many dynasties.
+  - cardText: Egypt's pyramids were tombs.
+    atlasText: The Egyptian pyramids were monumental tombs for pharaohs.
+  - cardText: The Renaissance began in Italy.
+    atlasText: The Renaissance cultural rebirth began in the city-states of Italy.
+  - cardText: WWII ended in 1945.
+    atlasText: World War II ended in 1945 after Germany and Japan surrendered.
+  - cardText: Magna Carta was signed in 1215.
+    atlasText: England's Magna Carta (1215) limited the king's absolute power.
+  - cardText: Vikings reached North America.
+    atlasText: Norse explorers reached North America centuries before Columbus.
+  - cardText: Industry rose first in Britain.
+    atlasText: The Industrial Revolution began in Britain in the late 1700s.
+  - cardText: French Revolution began in 1789.
+    atlasText: The French Revolution erupted in 1789, ending absolute monarchy.
+  - cardText: Tutankhamun ruled young.
+    atlasText: Tutankhamun became pharaoh as a boy; his tomb shocked the world in 1922.
+  - cardText: Alexander conquered a vast empire.
+    atlasText: Alexander the Great forged one of history's largest ancient empires.
+  - cardText: Napoleon was exiled to Elba.
+    atlasText: After defeat in 1814, Napoleon was exiled to the island of Elba.
+  - cardText: Stonehenge stands in England.
+    atlasText: Stonehenge is a prehistoric stone circle on England's Salisbury Plain.
+  facts: []

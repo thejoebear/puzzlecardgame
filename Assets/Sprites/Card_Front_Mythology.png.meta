@@ -1,12 +1,12 @@
 fileFormatVersion: 2
-guid: cf7b0c38ff9339b459b2e2b7f3886871
+guid: b7896263162445c0a65ce044af44c73e
 labels:
 - UnityAI
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -8622259438476403829
-    second: CardBack_0
+      213: -476555924461858042
+    second: Card_Front_Mythology_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -115,7 +115,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: CardBack_0
+      name: Card_Front_Mythology_0
       rect:
         serializedVersion: 2
         x: 0
@@ -130,8 +130,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: b8bda5039b4975880800000000000000
-      internalID: -8622259438476403829
+      spriteID: 603d7de59eee269f0800000000000000
+      internalID: -476555924461858042
       vertices: []
       indices: 
       edges: []
@@ -150,7 +150,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      CardBack_0: -8622259438476403829
+      Card_Front_Mythology_0: -476555924461858042
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

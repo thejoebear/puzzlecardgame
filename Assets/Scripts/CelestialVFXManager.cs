@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 using System.Collections;
 using System.Collections.Generic;
 
@@ -30,10 +31,7 @@ public class CelestialVFXManager : MonoBehaviour
     {
         Instance = this;
         // Generate some random points in background space if not assigned
-        for (int i = 0; i < 50; i++)
-        {
-            constellationPoints.Add(new Vector3(Random.Range(-800f, 800f), Random.Range(-500f, 500f), 0f));
-        }
+        EnsureConstellationPointCapacity(50);
 
         if (hintPathRenderer != null)
         {
@@ -45,6 +43,14 @@ public class CelestialVFXManager : MonoBehaviour
         if (nebulaOverlay != null) nebulaOverlay.SetActive(false);
 
         InitializePools();
+    }
+
+    private void EnsureConstellationPointCapacity(int count)
+    {
+        while (constellationPoints.Count < count)
+        {
+            constellationPoints.Add(new Vector3(Random.Range(-800f, 800f), Random.Range(-500f, 500f), 0f));
+        }
     }
 
     private void InitializePools()
@@ -100,23 +106,17 @@ public class CelestialVFXManager : MonoBehaviour
         if (backgroundStarSystem == null) return;
         backgroundStarSystem.Clear();
 
-        // Calculate total stars earned
-        int totalStars = 0;
-        for (int i = 0; i < 100; i++)
-        {
-            totalStars += ProgressionManager.Instance.GetStars(i);
-        }
+        if (ProgressionManager.Instance == null) return;
+        int totalStars = ProgressionManager.Instance.GetTotalStars();
+        EnsureConstellationPointCapacity(totalStars);
 
         ParticleSystem.EmitParams emitParams = new ParticleSystem.EmitParams();
         for (int i = 0; i < totalStars; i++)
         {
-            if (i < constellationPoints.Count)
-            {
-                emitParams.position = constellationPoints[i];
-                emitParams.startColor = new Color(1, 0.9f, 0.5f, 0.8f);
-                emitParams.startSize = Random.Range(3f, 6f);
-                backgroundStarSystem.Emit(emitParams, 1);
-            }
+            emitParams.position = constellationPoints[i];
+            emitParams.startColor = new Color(1, 0.9f, 0.5f, 0.8f);
+            emitParams.startSize = Random.Range(3f, 6f);
+            backgroundStarSystem.Emit(emitParams, 1);
         }
     }
 
@@ -191,10 +191,127 @@ public class CelestialVFXManager : MonoBehaviour
     public CanvasGroup hudCanvasGroup;
     public GameObject constellationLinePrefab;
     public float winSequenceDelay = 0.5f;
+    public float bossWinSequenceDelay = 3.2f;
+
+    [Header("Boss Presentation")]
+    public Image bossVignette;
+    public Color bossVignetteColor = new Color(0.55f, 0.12f, 0.18f, 0.35f);
+    private float cachedWinSequenceDelay = -1f;
+    private Coroutine bossVignetteRoutine;
 
     public void FadeHUD(float targetAlpha, float duration)
     {
         if (hudCanvasGroup != null) StartCoroutine(FadeHUDRoutine(targetAlpha, duration));
+    }
+
+    public void PlayBossEntrance()
+    {
+        FadeHUD(1f, 0.2f);
+        EnsureBossVignette();
+        if (bossVignetteRoutine != null) StopCoroutine(bossVignetteRoutine);
+        bossVignetteRoutine = StartCoroutine(BossVignettePulse(true));
+        if (CelestialJuiceManager.Instance != null)
+            CelestialJuiceManager.Instance.PulseBloom(2.4f, 0.55f);
+    }
+
+    public void ClearBossPresentation()
+    {
+        if (bossVignetteRoutine != null) StopCoroutine(bossVignetteRoutine);
+        if (bossVignette != null)
+        {
+            var c = bossVignette.color;
+            c.a = 0f;
+            bossVignette.color = c;
+            bossVignette.gameObject.SetActive(false);
+        }
+        if (cachedWinSequenceDelay >= 0f)
+        {
+            winSequenceDelay = cachedWinSequenceDelay;
+            cachedWinSequenceDelay = -1f;
+        }
+    }
+
+    public void PrepareBossWinSequence()
+    {
+        if (cachedWinSequenceDelay < 0f) cachedWinSequenceDelay = winSequenceDelay;
+        winSequenceDelay = Mathf.Max(winSequenceDelay, bossWinSequenceDelay);
+    }
+
+    public void PlayBossWinBurst()
+    {
+        if (starDustPrefab != null && backgroundContainer != null)
+        {
+            for (int i = 0; i < 12; i++)
+            {
+                Vector3 pos = new Vector3(Random.Range(-4f, 4f), Random.Range(-2.5f, 2.5f), 0f);
+                ParticleSystem ps = GetFromPool(starDustPrefab, backgroundContainer.TransformPoint(pos));
+                if (ps != null)
+                {
+                    var main = ps.main;
+                    main.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 0.55f, 0.25f, 1f));
+                    ps.Play();
+                    StartCoroutine(ReturnToPoolAfter(ps, 2.5f));
+                }
+            }
+        }
+        if (CelestialJuiceManager.Instance != null)
+            CelestialJuiceManager.Instance.PulseBloom(3f, 0.7f);
+
+        // Fade vignette only; keep extended winSequenceDelay until ClearBossPresentation (next init).
+        if (bossVignetteRoutine != null) StopCoroutine(bossVignetteRoutine);
+        if (bossVignette != null)
+            StartCoroutine(FadeBossVignetteOut());
+    }
+
+    private IEnumerator FadeBossVignetteOut()
+    {
+        if (bossVignette == null) yield break;
+        Color start = bossVignette.color;
+        float t = 0f;
+        while (t < 0.6f)
+        {
+            t += Time.deltaTime;
+            float a = Mathf.Lerp(start.a, 0f, t / 0.6f);
+            bossVignette.color = new Color(start.r, start.g, start.b, a);
+            yield return null;
+        }
+        bossVignette.gameObject.SetActive(false);
+    }
+
+    private void EnsureBossVignette()
+    {
+        if (bossVignette != null) return;
+        Canvas canvas = Object.FindAnyObjectByType<Canvas>();
+        if (canvas == null) return;
+
+        GameObject go = new GameObject("BossVignette", typeof(RectTransform), typeof(Image));
+        go.transform.SetParent(canvas.transform, false);
+        go.transform.SetAsFirstSibling();
+        var rt = go.GetComponent<RectTransform>();
+        rt.anchorMin = Vector2.zero;
+        rt.anchorMax = Vector2.one;
+        rt.offsetMin = Vector2.zero;
+        rt.offsetMax = Vector2.zero;
+        bossVignette = go.GetComponent<Image>();
+        bossVignette.raycastTarget = false;
+        bossVignette.color = new Color(bossVignetteColor.r, bossVignetteColor.g, bossVignetteColor.b, 0f);
+        go.SetActive(false);
+    }
+
+    private IEnumerator BossVignettePulse(bool active)
+    {
+        EnsureBossVignette();
+        if (bossVignette == null) yield break;
+        bossVignette.gameObject.SetActive(true);
+        Color baseColor = bossVignetteColor;
+        float elapsed = 0f;
+        while (active)
+        {
+            elapsed += Time.deltaTime;
+            float a = baseColor.a * (0.65f + 0.35f * Mathf.Sin(elapsed * 2.2f));
+            bossVignette.color = new Color(baseColor.r, baseColor.g, baseColor.b, a);
+            yield return null;
+        }
     }
 
     private IEnumerator FadeHUDRoutine(float target, float duration)
@@ -362,24 +479,32 @@ lr.SetPosition(0, worldPoints[i]);
             Transform card = cards[i];
             if (card == null) continue;
 
-            ParticleSystem ps = GetFromPool(starDustPrefab, card.position);
-            if (ps != null)
+            // Keep the card active in hierarchy so CardMotion can coroutine.
+            // Parent under this VFX host briefly if the pile/parent was deactivated.
+            if (!card.gameObject.activeInHierarchy)
             {
-                StartCoroutine(MoveParticleSystem(ps, backgroundTarget));
+                card.SetParent(transform, true);
+                card.gameObject.SetActive(true);
+            }
+            else if (!card.gameObject.activeSelf)
+            {
+                card.gameObject.SetActive(true);
             }
 
+            ParticleSystem ps = GetFromPool(starDustPrefab, card.position);
+            if (ps != null)
+                StartCoroutine(MoveParticleSystem(ps, backgroundTarget));
+
             CardMotion motion = card.GetComponent<CardMotion>();
-            if (motion != null)
+            if (motion == null) motion = card.gameObject.AddComponent<CardMotion>();
+
+            Transform captured = card;
+            motion.MoveToWorld(backgroundTarget, 0.6f, () =>
             {
-                motion.MoveToWorld(backgroundTarget, 0.6f, () => {
-                    card.gameObject.SetActive(false);
-                    EmitSingleBackgroundStar(backgroundTarget);
-                }, null, Vector3.zero);
-            }
-            else
-            {
-                card.gameObject.SetActive(false);
-            }
+                if (captured != null)
+                    captured.gameObject.SetActive(false);
+                EmitSingleBackgroundStar(backgroundTarget);
+            }, null, Vector3.zero);
 
             yield return new WaitForSeconds(0.05f);
         }

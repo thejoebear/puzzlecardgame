@@ -57,7 +57,7 @@ public class EternalAtlasUI : MonoBehaviour
 
             // Show mini completion count
             int count = GetCollectedCount(pack);
-            // We could add a small star icon if count == pack.facts.Count
+            // Could add a completion star when GetCollectedCount(pack) == pack.Count
         }
     }
 
@@ -77,12 +77,22 @@ public class EternalAtlasUI : MonoBehaviour
         foreach (Transform child in factsContent) Destroy(child.gameObject);
 
         int collected = 0;
-        foreach (string fact in selectedPack.facts)
+        int total = 0;
+        foreach (string fact in selectedPack.EnumerateAtlasFacts())
         {
+            total++;
             bool discovered = CollectionManager.Instance.IsFactDiscovered(fact);
-            
+
             GameObject entry = Instantiate(factEntryPrefab, factsContent);
             TextMeshProUGUI txt = entry.GetComponentInChildren<TextMeshProUGUI>();
+            if (txt != null)
+            {
+                txt.textWrappingMode = TextWrappingModes.Normal;
+                txt.overflowMode = TextOverflowModes.Ellipsis;
+                txt.enableAutoSizing = true;
+                txt.fontSizeMin = 10f;
+                txt.fontSizeMax = 14f;
+            }
 
             if (discovered)
             {
@@ -97,25 +107,23 @@ public class EternalAtlasUI : MonoBehaviour
             }
         }
 
-        float percent = (float)collected / selectedPack.facts.Count;
-        progressText.text = $"Restoration: {collected}/{selectedPack.facts.Count} ({Mathf.RoundToInt(percent * 100)}%)";
+        if (total <= 0) total = 1;
+        float percent = (float)collected / total;
+        progressText.text = $"Restoration: {collected}/{total} ({Mathf.RoundToInt(percent * 100)}%)";
         if (progressFill != null) progressFill.fillAmount = percent;
-        
-        // Golden illumination effect if 100%
-        if (collected == selectedPack.facts.Count)
-        {
-            categoryTitleText.color = new Color(1f, 0.84f, 0f); // Gold
-        }
-        else
-        {
-            categoryTitleText.color = Color.white;
-        }
+
+        categoryTitleText.color = collected == total
+            ? new Color(1f, 0.84f, 0f)
+            : Color.white;
     }
 
     private int GetCollectedCount(FactPack pack)
     {
         int count = 0;
-        foreach (var f in pack.facts) if (CollectionManager.Instance.IsFactDiscovered(f)) count++;
+        foreach (var f in pack.EnumerateAtlasFacts())
+        {
+            if (CollectionManager.Instance.IsFactDiscovered(f)) count++;
+        }
         return count;
     }
 }

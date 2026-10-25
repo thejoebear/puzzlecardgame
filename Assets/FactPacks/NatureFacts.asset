@@ -13,17 +13,31 @@ MonoBehaviour:
   m_Name: NatureFacts
   m_EditorClassIdentifier: Assembly-CSharp::FactPack
   category: 4
-  facts:
-  - Trees can communicate through underground fungal networks.
-  - Some jellyfish are biologically immortal.
-  - Ants never sleep.
-  - A group of owls is called a parliament.
-  - Otters hold hands when they sleep.
-  - Cows have best friends.
-  - Bamboo is the fastest growing plant.
-  - Sharks have been around longer than trees.
-  - Seahorses are monogamous and mate for life.
-  - Hummingbirds are the only birds that can fly backwards.
-  - A snail can sleep for three years.
-  - Koalas have unique fingerprints like humans.
-  - Tigers have striped skin, not just striped fur.
+  entries:
+  - cardText: Trees talk via fungi.
+    atlasText: Trees share nutrients and signals through underground fungal networks.
+  - cardText: Some jellyfish can reset age.
+    atlasText: Turritopsis jellyfish can revert to a younger stage — nearly 'immortal'.
+  - cardText: Ants take micro-naps.
+    atlasText: Ants don't sleep like we do; they take many tiny rest periods.
+  - cardText: Owls gather in a 'parliament'.
+    atlasText: A group of owls is playfully called a parliament.
+  - cardText: Otters hold paws to sleep.
+    atlasText: Sea otters often hold paws while sleeping so they don't drift apart.
+  - cardText: Cows form friendships.
+    atlasText: Cows form preferred pairs and show stress when separated from friends.
+  - cardText: Bamboo grows incredibly fast.
+    atlasText: Some bamboo species can grow nearly a meter in a single day.
+  - cardText: Sharks predate trees.
+    atlasText: Sharks appear in the fossil record hundreds of millions of years before trees.
+  - cardText: Many seahorses pair for life.
+    atlasText: Several seahorse species form lasting pair bonds and greet daily.
+  - cardText: Hummingbirds fly backward.
+    atlasText: Hummingbirds are the only birds that can hover and fly backward.
+  - cardText: Some snails sleep for years.
+    atlasText: Certain snails can enter multi-year dormancy in harsh conditions.
+  - cardText: Koalas have fingerprints.
+    atlasText: Koalas have fingerprints remarkably similar to humans'.
+  - cardText: Tiger skin is striped too.
+    atlasText: A tiger's skin is striped beneath the fur, not just the coat.
+  facts: []

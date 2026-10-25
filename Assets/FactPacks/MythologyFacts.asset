@@ -13,17 +13,31 @@ MonoBehaviour:
   m_Name: MythologyFacts
   m_EditorClassIdentifier: Assembly-CSharp::FactPack
   category: 6
-  facts:
-  - Zeus is the king of the gods in Greek mythology.
-  - Thor is the god of thunder in Norse mythology.
-  - The Phoenix is a bird that rises from its ashes.
-  - Anubis is the god of death in Egyptian mythology.
-  - Medusa had snakes for hair.
-  - Icarus flew too close to the sun.
-  - The Kraken is a legendary sea monster.
-  - Minotaur had the head of a bull and the body of a man.
-  - Sphinx has the head of a human and the body of a lion.
-  - Cerberus is a three-headed dog.
-  - Pegasus is a winged horse.
-  - "Ragnar\xF6k is the end of the world in Norse mythology."
-  - Hercules completed 12 labors.
+  entries:
+  - cardText: Zeus rules the Greek gods.
+    atlasText: Zeus is king of the Olympian gods in Greek mythology.
+  - cardText: Thor wields thunder in Norse lore.
+    atlasText: Thor is the Norse god of thunder, storms, and protection.
+  - cardText: The Phoenix rises from ash.
+    atlasText: The phoenix is a mythical bird that dies in fire and is reborn.
+  - cardText: Anubis guides the dead.
+    atlasText: Anubis is the jackal-headed Egyptian god of mummification and the dead.
+  - cardText: Medusa's hair was snakes.
+    atlasText: Medusa's gaze turned victims to stone; her hair was living snakes.
+  - cardText: Icarus flew too near the sun.
+    atlasText: Icarus ignored warning, flew too close to the sun, and fell.
+  - cardText: The Kraken is a sea terror.
+    atlasText: The Kraken is a legendary Scandinavian sea monster of huge size.
+  - cardText: The Minotaur was half bull.
+    atlasText: The Minotaur — bull's head, man's body — lived in the Labyrinth.
+  - cardText: The Sphinx poses riddles.
+    atlasText: The Sphinx has a human head and lion's body in Greek myth.
+  - cardText: Cerberus has three heads.
+    atlasText: Cerberus is the three-headed hound that guards the underworld.
+  - cardText: Pegasus is a winged horse.
+    atlasText: Pegasus is the immortal winged horse of Greek mythology.
+  - cardText: "Ragnar\xF6k ends the Norse world."
+    atlasText: "Ragnar\xF6k is the prophesied twilight and rebirth of the Norse cosmos."
+  - cardText: Hercules finished 12 labours.
+    atlasText: Heracles (Hercules) completed twelve legendary labours as penance.
+  facts: []

@@ -11,9 +11,21 @@ public class AnomalySystem : MonoBehaviour
     void Awake()
     {
         Instance = this;
-        foreach (var def in anomalyDefinitions)
+        RegisterDefinitions(anomalyDefinitions);
+
+        // Scene list may omit newer anomalies; load baked Resources assets as fallback.
+        AnomalyEffect[] fromResources = Resources.LoadAll<AnomalyEffect>("Anomalies");
+        if (fromResources != null && fromResources.Length > 0)
+            RegisterDefinitions(fromResources);
+    }
+
+    private void RegisterDefinitions(IEnumerable<AnomalyEffect> defs)
+    {
+        if (defs == null) return;
+        foreach (var def in defs)
         {
-            if (def != null && !anomalyMap.ContainsKey(def.anomalyType))
+            if (def == null) continue;
+            if (!anomalyMap.ContainsKey(def.anomalyType))
                 anomalyMap.Add(def.anomalyType, def);
         }
     }

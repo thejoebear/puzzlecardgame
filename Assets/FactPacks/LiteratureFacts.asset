@@ -13,17 +13,31 @@ MonoBehaviour:
   m_Name: LiteratureFacts
   m_EditorClassIdentifier: Assembly-CSharp::FactPack
   category: 7
-  facts:
-  - Sherlock Holmes never said 'Elementary, my dear Watson'.
-  - Mary Shelley was 18 when she wrote Frankenstein.
-  - J.R.R. Tolkien invented new languages for his books.
-  - The Great Gatsby sold poorly during F. Scott Fitzgerald's lifetime.
-  - Alice's Adventures in Wonderland was banned in China.
-  - Leo Tolstoy's War and Peace has over 500 characters.
-  - Moby-Dick was based on a real white whale.
-  - Charles Dickens always slept facing north.
-  - "Victor Hugo's Les Mis\xE9rables has one of the longest sentences in literature."
-  - Dr. Seuss invented the word 'nerd'.
-  - Agatha Christie is the best-selling novelist of all time.
-  - The first novel ever written is considered to be 'The Tale of Genji'.
-  - George Orwell's '1984' was published in 1949.
+  entries:
+  - cardText: Holmes rarely said that line.
+    atlasText: Sherlock Holmes almost never says 'Elementary, my dear Watson' in the books.
+  - cardText: Shelley wrote Frankenstein at 18.
+    atlasText: Mary Shelley began Frankenstein as a teenager during a stormy contest.
+  - cardText: Tolkien invented full languages.
+    atlasText: J.R.R. Tolkien built complete languages for Middle-earth's peoples.
+  - cardText: Gatsby sold poorly at first.
+    atlasText: The Great Gatsby sold poorly in Fitzgerald's lifetime, then became a classic.
+  - cardText: Alice was once banned in China.
+    atlasText: Alice's Adventures in Wonderland was banned in China for talking animals.
+  - cardText: War and Peace is huge.
+    atlasText: Tolstoy's War and Peace features hundreds of named characters.
+  - cardText: Moby-Dick had a real muse.
+    atlasText: Moby-Dick was inspired in part by tales of a real white whale.
+  - cardText: Dickens liked facing north.
+    atlasText: Charles Dickens reportedly preferred to sleep facing north.
+  - cardText: Hugo wrote epic sentences.
+    atlasText: "Victor Hugo's Les Mis\xE9rables includes some of literature's longest sentences."
+  - cardText: Dr. Seuss coined 'nerd'.
+    atlasText: Dr. Seuss is often credited with popularizing the word 'nerd'.
+  - cardText: Christie tops novel sales.
+    atlasText: Agatha Christie is among the best-selling novelists of all time.
+  - cardText: Genji may be the first novel.
+    atlasText: The Tale of Genji (11th c. Japan) is often called the first novel.
+  - cardText: Orwell's 1984 came out in 1949.
+    atlasText: George Orwell's Nineteen Eighty-Four was published in 1949.
+  facts: []

@@ -7,6 +7,8 @@ public class CategoryVisuals
     public CardCategory category;
     public Color categoryColor = Color.white;
     public Sprite categoryIcon;
+    [Tooltip("Optional per-category card face art (the card itself, no scene background).")]
+    public Sprite cardFrontSprite;
 }
 
 [CreateAssetMenu(fileName = "NewTheme", menuName = "Solitaire/VisualTheme")]
@@ -22,9 +24,10 @@ public class VisualTheme : ScriptableObject
 
     [Header("Cards")]
     public Sprite cardBackSprite;
+    public Sprite cardFrontSprite;
     public Color cardFrontColor = Color.white;
     public Color headerColor = new Color(0.9f, 0.9f, 0.6f);
-    
+
     [Header("Categories")]
     public List<CategoryVisuals> categoryVisuals = new List<CategoryVisuals>();
 
@@ -36,6 +39,12 @@ public class VisualTheme : ScriptableObject
 
     public CategoryVisuals GetVisuals(CardCategory category)
     {
-        return categoryVisuals.Find(v => v.category == category);
+        if (categoryVisuals == null) return null;
+        for (int i = 0; i < categoryVisuals.Count; i++)
+        {
+            if (categoryVisuals[i] != null && categoryVisuals[i].category == category)
+                return categoryVisuals[i];
+        }
+        return null;
     }
 }
