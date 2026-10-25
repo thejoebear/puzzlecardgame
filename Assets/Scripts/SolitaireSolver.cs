@@ -3,15 +3,53 @@ using System.Collections.Generic;
 
 public static class SolitaireSolver
 {
+    public static void ShuffleWithSeed<T>(IList<T> list, int seed)
+    {
+        var rng = new System.Random(seed);
+        for (int i = 0; i < list.Count; i++)
+        {
+            int j = rng.Next(i, list.Count);
+            (list[i], list[j]) = (list[j], list[i]);
+        }
+    }
+
+    /// <summary>
+    /// Bake-time: try seeds until FastSimulation clears. Returns 0 if none found.
+    /// </summary>
+    public static int TryFindDealSeed(
+        List<CardData> baseDeck,
+        int slotLimit,
+        int foundationCount,
+        Dictionary<CardCategory, int> categorySizes,
+        int tableauCapacity,
+        int lockedSlots,
+        bool foundationOnlyClear,
+        int startSeed,
+        int maxTries = 400)
+    {
+        if (baseDeck == null || baseDeck.Count == 0) return 0;
+        for (int t = 0; t < maxTries; t++)
+        {
+            int seed = startSeed + t * 17;
+            var deck = new List<CardData>(baseDeck);
+            ShuffleWithSeed(deck, seed);
+            if (FastSimulation(deck, slotLimit, foundationCount, deck.Count, categorySizes, baseDeck,
+                    tableauCapacity, lockedSlots, foundationOnlyClear))
+                return seed;
+        }
+        return 0;
+    }
+
     public static bool FastSimulation(
-        List<CardData> deckRef, 
-        int slotLimit, 
-        int foundationCount, 
-        int totalCards, 
+        List<CardData> deckRef,
+        int slotLimit,
+        int foundationCount,
+        int totalCards,
         Dictionary<CardCategory, int> categorySizes,
         List<CardData> deckPool,
         int tableauCapacity = 0,
-        int initialLockedSlots = 0)
+        int initialLockedSlots = 0,
+        bool foundationOnlyClear = false)
     {
         List<CardData> simStock = new List<CardData>(deckRef);
         List<CardData> simWaste = new List<CardData>();
@@ -34,7 +72,7 @@ public static class SolitaireSolver
         for (int i = 0; i < simFoundations.Length; i++) simFoundations[i] = new List<CardData>();
         CardCategory?[] simSlots = new CardCategory?[foundationCount];
 
-        int currentSlotLimit = slotLimit - initialLockedSlots;
+        int currentSlotLimit = Mathf.Max(1, slotLimit - initialLockedSlots);
         int finishedCards = 0;
         int moves = 0;
         bool changed;
@@ -53,29 +91,31 @@ public static class SolitaireSolver
                     {
                         simTableaus[i].RemoveAt(simTableaus[i].Count - 1);
                         changed = true;
-                        if (SimCheckComplete(slot, simFoundations, simSlots, categorySizes, ref finishedCards)) 
+                        if (SimCheckComplete(slot, simFoundations, simSlots, categorySizes, ref finishedCards))
                         {
                             changed = true;
-                            if (currentSlotLimit < slotLimit) currentSlotLimit++; // Unlock one
+                            if (currentSlotLimit < slotLimit) currentSlotLimit++;
                         }
                     }
                 }
                 if (changed) break;
 
-                // Tableau Completion Check
-                if (simTableaus[i].Count > 0)
+                if (!foundationOnlyClear && simTableaus[i].Count > 0)
                 {
                     CardCategory cat = simTableaus[i][0].category;
-                    if (simTableaus[i].Count == categorySizes[cat])
+                    if (categorySizes.TryGetValue(cat, out int need) && simTableaus[i].Count == need)
                     {
                         bool pure = true;
-                        foreach(var card in simTableaus[i]) if(card.category != cat) { pure = false; break; }
+                        foreach (var card in simTableaus[i])
+                        {
+                            if (card.category != cat) { pure = false; break; }
+                        }
                         if (pure)
                         {
                             finishedCards += simTableaus[i].Count;
                             simTableaus[i].Clear();
                             changed = true;
-                            if (currentSlotLimit < slotLimit) currentSlotLimit++; // Unlock one
+                            if (currentSlotLimit < slotLimit) currentSlotLimit++;
                         }
                     }
                 }
@@ -89,10 +129,10 @@ public static class SolitaireSolver
                 {
                     simWaste.RemoveAt(simWaste.Count - 1);
                     changed = true;
-                    if (SimCheckComplete(slot, simFoundations, simSlots, categorySizes, ref finishedCards)) 
+                    if (SimCheckComplete(slot, simFoundations, simSlots, categorySizes, ref finishedCards))
                     {
                         changed = true;
-                        if (currentSlotLimit < slotLimit) currentSlotLimit++; // Unlock
+                        if (currentSlotLimit < slotLimit) currentSlotLimit++;
                     }
                 }
             }
@@ -127,7 +167,7 @@ public static class SolitaireSolver
                                 for (int k = 0; k < 7; k++)
                                 {
                                     if (i == k) continue;
-                                    if (SolitaireRules.CanMoveToTableau(bottomCard, simTableaus[k], deckPool, tableauCapacity))
+                                    if (SolitaireRules.CanMoveToTableau(bottomCard, simTableaus[k], deckPool, tableauCapacity, subStack.Count))
                                     {
                                         simTableaus[k].AddRange(subStack);
                                         simTableaus[i].RemoveRange(startIdx, subStack.Count);
@@ -164,30 +204,15 @@ public static class SolitaireSolver
     public static bool TrySimPush(CardData c, List<CardData>[] foundations, CardCategory?[] slots, int limit, out int slot)
     {
         slot = -1;
-        for (int i = 0; i < limit; i++)
+        for (int i = 0; i < limit && i < foundations.Length; i++)
         {
-            // RELAXED: If slot already has this category, any rank is fine
-            if (slots[i] == c.category)
-            {
-                foundations[i].Add(c);
-                slot = i;
-                return true;
-            }
-        }
-        
-        // If slot is empty, card must be Rank 1 (topic card)
-        if (c.rank == 1)
-        {
-            for (int i = 0; i < limit; i++)
-            {
-                if (slots[i] == null)
-                {
-                    slots[i] = c.category;
-                    foundations[i].Add(c);
-                    slot = i;
-                    return true;
-                }
-            }
+            if (!SolitaireRules.CanMoveToFoundation(c, foundations[i], slots[i]))
+                continue;
+
+            foundations[i].Add(c);
+            if (slots[i] == null) slots[i] = c.category;
+            slot = i;
+            return true;
         }
         return false;
     }
@@ -196,7 +221,9 @@ public static class SolitaireSolver
     {
         if (slot == -1) return false;
         CardCategory? cat = slots[slot];
-        if (cat.HasValue && foundations[slot].Count == activeCategorySizes[cat.Value])
+        if (cat.HasValue
+            && activeCategorySizes.TryGetValue(cat.Value, out int need)
+            && foundations[slot].Count == need)
         {
             count += foundations[slot].Count;
             foundations[slot].Clear();

@@ -35,8 +35,10 @@ public class SolitaireInitState : SolitaireStateBase
         }
 
         manager.StopAllCoroutines();
-manager.ClearBoard();
-manager.solitaireHistory.Clear();
+        manager.ClearBoard();
+        manager.solitaireHistory.Clear();
+        if (CelestialVFXManager.Instance != null)
+            CelestialVFXManager.Instance.ClearBossPresentation();
         if (manager.victoryPanel != null) manager.victoryPanel.SetActive(false);
         if (manager.gameOverPanel != null) manager.gameOverPanel.SetActive(false);
 
@@ -63,6 +65,11 @@ manager.solitaireHistory.Clear();
         manager.activeMysteryChance = manager.activeLevel != null ? manager.activeLevel.mysteryChance : 0f;
         manager.activeLockedSlots = manager.activeLevel != null ? manager.activeLevel.lockedFoundationSlots : 0;
 
+        int difficultyIndex = manager.levelManager != null ? manager.levelManager.currentLevelIndex : 0;
+        if (manager.activeLevel != null)
+            difficultyIndex = manager.activeLevel.ResolveDifficultyIndex(difficultyIndex);
+        CampaignDifficulty.Apply(manager, difficultyIndex, manager.activeLevel);
+
         manager.ApplyGlobalTheme(manager.currentLevelTheme);
 
         if (manager.moveCountText != null) manager.moveCountText.text = "Moves: 0";
@@ -72,14 +79,61 @@ manager.solitaireHistory.Clear();
         bool solvable = false;
         System.Diagnostics.Stopwatch sw = System.Diagnostics.Stopwatch.StartNew();
 
-        while (!solvable && attempts < 5000)
+        int dealSeed = manager.activeLevel != null ? manager.activeLevel.dealSeed : 0;
+        if (dealSeed != 0)
         {
-            attempts++;
-            manager.ShuffleList(solveDeck);
-            solvable = SolitaireSolver.FastSimulation(solveDeck, activeSlotLimit, manager.foundationPiles.Length, manager.currentDeckPool.Count, manager.activeCategorySizes, manager.currentDeckPool, manager.activeTableauCapacity, manager.activeLockedSlots);
+            attempts = 1;
+            SolitaireSolver.ShuffleWithSeed(solveDeck, dealSeed);
+            solvable = SolitaireSolver.FastSimulation(
+                solveDeck,
+                activeSlotLimit,
+                manager.foundationPiles.Length,
+                manager.currentDeckPool.Count,
+                manager.activeCategorySizes,
+                manager.currentDeckPool,
+                manager.activeTableauCapacity,
+                manager.activeLockedSlots,
+                manager.activeFoundationOnlyClear);
+            if (!solvable)
+            {
+                Debug.LogWarning($"[DealSeed] Seed {dealSeed} failed validation; falling back to search.");
+                while (!solvable && attempts < 2500)
+                {
+                    attempts++;
+                    manager.ShuffleList(solveDeck);
+                    solvable = SolitaireSolver.FastSimulation(
+                        solveDeck,
+                        activeSlotLimit,
+                        manager.foundationPiles.Length,
+                        manager.currentDeckPool.Count,
+                        manager.activeCategorySizes,
+                        manager.currentDeckPool,
+                        manager.activeTableauCapacity,
+                        manager.activeLockedSlots,
+                        manager.activeFoundationOnlyClear);
+                }
+            }
+        }
+        else
+        {
+            while (!solvable && attempts < 2500)
+            {
+                attempts++;
+                manager.ShuffleList(solveDeck);
+                solvable = SolitaireSolver.FastSimulation(
+                    solveDeck,
+                    activeSlotLimit,
+                    manager.foundationPiles.Length,
+                    manager.currentDeckPool.Count,
+                    manager.activeCategorySizes,
+                    manager.currentDeckPool,
+                    manager.activeTableauCapacity,
+                    manager.activeLockedSlots,
+                    manager.activeFoundationOnlyClear);
+            }
         }
         sw.Stop();
-        Debug.Log($"Level initialization: Solvable={solvable} in {attempts} attempts ({sw.ElapsedMilliseconds}ms).");
+        Debug.Log($"Level initialization: Solvable={solvable} seed={dealSeed} in {attempts} attempts ({sw.ElapsedMilliseconds}ms).");
 
         manager.completedCardsCount = 0;
         manager.moveCount = 0;
@@ -108,9 +162,15 @@ manager.solitaireHistory.Clear();
         manager.stock = tempStock;
 
         manager.SetupPileComponents(activeSlotLimit);
-        if (manager.GetComponent<AbilitySystem>() != null) manager.GetComponent<AbilitySystem>().Initialize(manager.activeLevel);
+        var abilities = manager.GetComponent<AbilitySystem>();
+        if (abilities != null)
+        {
+            var diff = CampaignDifficulty.Evaluate(difficultyIndex, manager.activeLevel);
+            abilities.Initialize(manager.activeLevel, diff.astralSightCharges, diff.gravitationalPullCharges, diff.nebulaCharges);
+        }
         manager.UpdateMoveCountText();
-        
+        manager.RefreshRuleHints();
+
         manager.ChangeState(new SolitaireDealingState(manager));
     }
 }
@@ -129,11 +189,21 @@ public class SolitairePlayState : SolitaireStateBase
 {
     public SolitairePlayState(SolitaireManager manager) : base(manager) { }
 
+    public override void Enter()
+    {
+        manager.ResetHintUndoBudgets();
+        if (OnboardingTipSystem.Instance != null)
+            OnboardingTipSystem.Instance.NotifyLevelStarted(manager.activeLevel);
+        var hud = global::UnityEngine.Object.FindAnyObjectByType<ModifierHud>(FindObjectsInactive.Include);
+        if (hud != null) hud.ShowForLevel(manager.activeLevel, manager);
+
+        if (manager.activeLevel != null && manager.activeLevel.isBossLevel && CelestialVFXManager.Instance != null)
+            CelestialVFXManager.Instance.PlayBossEntrance();
+    }
+
     public override void Update()
     {
         manager.CheckWinCondition();
-        // CheckGameOver is called inside UpdateMoveCountText in manager, 
-        // which is fine as long as manager knows it's in PlayState.
     }
 }
 
@@ -150,8 +220,11 @@ public class SolitaireWinState : SolitaireStateBase
         // Gather all cards and play the celestial sequence
         if (CelestialVFXManager.Instance != null && manager.activeLevel != null)
         {
+            bool isBoss = manager.activeLevel.isBossLevel;
+            if (isBoss) CelestialVFXManager.Instance.PrepareBossWinSequence();
             List<Transform> cards = manager.GetAllCardTransforms();
             CelestialVFXManager.Instance.PlayWinConstellation(cards, manager.activeLevel.constellationShape);
+            if (isBoss) CelestialVFXManager.Instance.PlayBossWinBurst();
         }
 
         if (manager.victoryPanel != null && !manager.victoryPanel.activeSelf)
@@ -173,12 +246,21 @@ public class SolitaireWinState : SolitaireStateBase
         int stars = 0;
         if (manager.activeLevel != null)
         {
-            if (manager.moveCount <= manager.activeLevel.threeStarMoves) stars = 3;
-            else if (manager.moveCount <= manager.activeLevel.twoStarMoves) stars = 2;
+            int threeStar = manager.activeThreeStarMoves > 0 ? manager.activeThreeStarMoves : manager.activeLevel.threeStarMoves;
+            int twoStar = manager.activeTwoStarMoves > 0 ? manager.activeTwoStarMoves : manager.activeLevel.twoStarMoves;
+            if (manager.moveCount <= threeStar) stars = 3;
+            else if (manager.moveCount <= twoStar) stars = 2;
             else stars = 1;
         }
 
         int coinsEarned = stars * 5;
+        bool isBoss = manager.activeLevel != null && manager.activeLevel.isBossLevel;
+        if (isBoss) coinsEarned += 25;
+        bool isBranch = manager.activeLevel != null && manager.activeLevel.branchFromIndex >= 0;
+        if (isBranch) coinsEarned += 15;
+
+        bool isDaily = manager.levelManager.currentLevelIndex == -1;
+        if (isDaily) coinsEarned += 10;
 
         if (!rewardsGranted && ProgressionManager.Instance != null)
         {
@@ -186,19 +268,29 @@ public class SolitaireWinState : SolitaireStateBase
 
             if (manager.levelManager.currentLevelIndex >= 0)
             {
-                ProgressionManager.Instance.UnlockNextLevel(manager.levelManager.currentLevelIndex);
-                ProgressionManager.Instance.SaveStars(manager.levelManager.currentLevelIndex, stars);
+                int idx = manager.levelManager.currentLevelIndex;
+                ProgressionManager.Instance.UnlockNextLevel(idx);
+                ProgressionManager.Instance.SaveStars(idx, stars);
+
+                if (isBoss)
+                {
+                    int week = CampaignLevelGenerator.GetWeeklyNumber();
+                    int featured = CampaignLevelGenerator.GetWeeklyFeaturedPage();
+                    if (idx / 10 == featured)
+                        ProgressionManager.Instance.TryClaimWeeklyBossReward(week);
+                }
             }
 
-            // Grant coins for campaign and daily wins (daily previously showed coins without awarding them)
             ProgressionManager.Instance.AddCoins(coinsEarned);
         }
 
-        if (manager.levelManager.currentLevelIndex == -1)
+        if (isDaily)
         {
             PlayerPrefs.SetInt("DailyArchive_" + DateTime.Today.ToString("yyyyMMdd"), 1);
             PlayerPrefs.Save();
         }
+
+        ShowNextLevelPacingToast();
 
         if (CelestialVFXManager.Instance != null)
         {
@@ -206,6 +298,28 @@ public class SolitaireWinState : SolitaireStateBase
         }
 
         manager.ShowVictoryUI(stars, coinsEarned);
+    }
+
+    private void ShowNextLevelPacingToast()
+    {
+        if (manager.levelManager == null || manager.levelManager.currentLevelIndex < 0) return;
+        int next = manager.levelManager.currentLevelIndex + 1;
+        // After local 6, main path skips optional branch 7.
+        if ((manager.levelManager.currentLevelIndex % 10) == 6) next = manager.levelManager.currentLevelIndex + 2;
+        if (manager.levelManager.levels == null || next >= manager.levelManager.levels.Count) return;
+        LevelData nextLevel = manager.levelManager.levels[next];
+        if (nextLevel == null) return;
+
+        LevelPacingRole role = nextLevel.pacingRole;
+        if (nextLevel.recipeId == LevelRecipeId.None)
+            role = LevelRecipeCatalog.GetPacingRole(next % 10);
+
+        if (role == LevelPacingRole.Relief || role == LevelPacingRole.Teach)
+            RewardToast.Show("Easy clear ahead");
+        else if (role == LevelPacingRole.Spike)
+            RewardToast.Show("Challenge ahead");
+        else if (role == LevelPacingRole.Boss)
+            RewardToast.Show("Boss ahead — challenge awaits");
     }
 }
 
@@ -215,9 +329,11 @@ public class SolitaireGameOverState : SolitaireStateBase
 
     public override void Enter()
     {
-        if (manager.gameOverPanel != null && !manager.gameOverPanel.activeSelf)
-        {
-            manager.gameOverPanel.SetActive(true);
-        }
+        if (manager.gameOverPanel == null) return;
+
+        var controller = manager.gameOverPanel.GetComponent<GameOverPanelController>();
+        if (controller == null)
+            controller = manager.gameOverPanel.AddComponent<GameOverPanelController>();
+        controller.Prepare(manager);
     }
 }

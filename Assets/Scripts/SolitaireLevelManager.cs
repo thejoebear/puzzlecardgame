@@ -23,6 +23,56 @@ public class SolitaireLevelManager : MonoBehaviour
 
     private Dictionary<CardCategory, int> categoryColorGroups = new Dictionary<CardCategory, int>();
 
+    void Awake()
+    {
+        EnsureCampaignLevelsLoaded();
+    }
+
+    /// <summary>
+    /// Loads Level_XXX assets from Resources/Levels or Assets via Resources if count is short.
+    /// At runtime, prefer a pre-baked Resources folder; Awake also accepts an already-wired list of 500.
+    /// </summary>
+    public void EnsureCampaignLevelsLoaded()
+    {
+        if (levels != null && levels.Count >= CampaignLevelGenerator.TotalLevels) return;
+
+        // Prefer Resources/Levels (create via baker copy or move) then fall back to keeping inspector list
+        LevelData[] fromResources = Resources.LoadAll<LevelData>("Levels");
+        if (fromResources != null && fromResources.Length > 0)
+        {
+            var filtered = new List<LevelData>();
+            foreach (var lvl in fromResources)
+            {
+                if (lvl != null && lvl.name.StartsWith("Level_"))
+                    filtered.Add(lvl);
+            }
+            filtered.Sort((a, b) => string.CompareOrdinal(a.name, b.name));
+            if (filtered.Count > 0)
+            {
+                levels = filtered;
+                StampRecipesOnLoadedLevels();
+                Debug.Log($"[LevelManager] Loaded {levels.Count} levels from Resources/Levels");
+                return;
+            }
+        }
+
+        // Keep whatever is assigned; baker should be run in Editor for full 500
+        if (levels == null) levels = new List<LevelData>();
+        StampRecipesOnLoadedLevels();
+        Debug.LogWarning($"[LevelManager] Only {levels.Count} levels assigned. Run Celestial → Bake Campaign Levels (500) in the Editor.");
+    }
+
+    private void StampRecipesOnLoadedLevels()
+    {
+        if (levels == null) return;
+        for (int i = 0; i < levels.Count; i++)
+        {
+            if (levels[i] == null) continue;
+            // In-memory recipe/seed fill for pre-rebake assets; Evaluate uses these at runtime.
+            LevelRecipeCatalog.EnsureStamped(levels[i], i);
+        }
+    }
+
     public void LoadLevel(int index, out LevelData level, out List<CardData> deckPool, out Dictionary<CardCategory, int> categorySizes, out int slotLimit, LevelData customLevel = null)
     {
         currentLevelIndex = index;
@@ -85,26 +135,26 @@ public class SolitaireLevelManager : MonoBehaviour
 
                 Debug.Log($"[PrepareCardPool] Category {cat}: Expecting {size} cards (Ranks 1 to {size}).");
 
+                // Seeded anomalies so the same dealSeed yields the same modifiers.
+                int anomSeed = level.dealSeed != 0 ? level.dealSeed : (10007 + currentLevelIndex * 97);
+                var anomRng = new System.Random(anomSeed ^ (cat.GetHashCode() * 397));
+
                 HashSet<int> ranksCreated = new HashSet<int>();
                 for (int r = 1; r <= size; r++)
                 {
                     CardData card = ScriptableObject.CreateInstance<CardData>();
                     card.category = cat;
                     card.rank = r;
-                    
-                    if (level != null && level.useAnomalies && Random.value < level.anomalyChance)
+
+                    if (level.useAnomalies && anomRng.NextDouble() < level.anomalyChance)
                     {
-                        card.anomaly = (AnomalyType)Random.Range(1, 4); // Supernova, Binary, or Nebula
+                        double roll = anomRng.NextDouble();
+                        if (roll < 0.62) card.anomaly = AnomalyType.Nebula;
+                        else if (roll < 0.82) card.anomaly = AnomalyType.Binary;
+                        else card.anomaly = AnomalyType.Supernova;
                     }
-                    
-                    if (mapping.factPack != null && mapping.factPack.facts.Count >= r)
-{
-                        card.fact = mapping.factPack.facts[r - 1];
-                    }
-                    else
-                    {
-                        card.fact = $"{cat} Fact #{r}";
-                    }
+
+                    ApplyFact(card, mapping.factPack, r);
                     currentDeckPool.Add(card);
                     ranksCreated.Add(r);
                 }
@@ -163,10 +213,32 @@ Debug.Log($"[PrepareCardPool] Total cards successfully created: {currentDeckPool
                 CardData card = ScriptableObject.CreateInstance<CardData>();
                 card.category = cat; 
                 card.rank = r; 
-                card.fact = $"Random {cat} Fact #{r}";
+                ApplyFact(card, FactPack.FindForCategory(cat), r);
                 currentDeckPool.Add(card);
             }
         }
+    }
+
+    private static void ApplyFact(CardData card, FactPack pack, int rank)
+    {
+        if (pack == null || pack.Count == 0)
+            pack = FactPack.FindForCategory(card.category);
+
+        if (pack != null && pack.Count > 0)
+        {
+            var entry = pack.GetEntry(rank - 1);
+            if (entry != null)
+            {
+                card.fact = entry.AtlasText;
+                card.cardFact = entry.CardText;
+                return;
+            }
+        }
+
+        // Last resort — still readable, never "Category Fact #N".
+        string fallback = $"{card.category}: archive entry {rank}";
+        card.fact = fallback;
+        card.cardFact = FactPack.MakeCardText(fallback);
     }
 
     public void ApplyTheme(VisualTheme theme)
