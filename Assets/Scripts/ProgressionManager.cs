@@ -15,6 +15,10 @@ public class ProgressionManager : MonoBehaviour
         {
             Instance = this;
             DontDestroyOnLoad(gameObject);
+#if !UNITY_EDITOR && !DEVELOPMENT_BUILD
+            // Never ship with all levels unlocked — scene may still serialize the cheat flag.
+            unlockAllLevels = false;
+#endif
             LoadProgress();
         }
         else
@@ -34,7 +38,7 @@ public class ProgressionManager : MonoBehaviour
             level.isUnlocked = true;
 
             SaveProgress();
-            Debug.Log($"<color=cyan>New Level Unlocked:</color> Level {currentSave.lastUnlockedLevelIndex + 1}");
+            ShipLog.Info($"<color=cyan>New Level Unlocked:</color> Level {currentSave.lastUnlockedLevelIndex + 1}");
         }
     }
 
@@ -60,7 +64,7 @@ public class ProgressionManager : MonoBehaviour
     {
         currentSave.astralCoins += amount;
         SaveProgress();
-        Debug.Log($"<color=yellow>Astral Coins Added:</color> {amount}. Total: {currentSave.astralCoins}");
+        ShipLog.Info($"<color=yellow>Astral Coins Added:</color> {amount}. Total: {currentSave.astralCoins}");
     }
 
     public bool SpendCoins(int amount)
@@ -69,7 +73,7 @@ public class ProgressionManager : MonoBehaviour
         {
             currentSave.astralCoins -= amount;
             SaveProgress();
-            Debug.Log($"<color=orange>Astral Coins Spent:</color> {amount}. Remaining: {currentSave.astralCoins}");
+            ShipLog.Info($"<color=orange>Astral Coins Spent:</color> {amount}. Remaining: {currentSave.astralCoins}");
             return true;
         }
         return false;
@@ -156,6 +160,6 @@ public class ProgressionManager : MonoBehaviour
         currentSave.astralCoins = 5;
         currentSave.seenTipIds = new System.Collections.Generic.List<string>();
         SaveProgress();
-        Debug.Log("<color=orange>Progress reset.</color>");
+        ShipLog.Info("<color=orange>Progress reset.</color>");
     }
 }

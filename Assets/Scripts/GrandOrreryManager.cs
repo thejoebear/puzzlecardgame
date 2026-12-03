@@ -96,11 +96,11 @@ public class GrandOrreryManager : MonoBehaviour, IDragHandler, IScrollHandler
                 bool isRevealed = (prog.unlockAllLevels || prog.IsLevelUnlocked(i)) && (prog.unlockAllLevels || prog.IsLevelUnlocked(i + 1));
                 CreateLine(nodePositions[i], nodePositions[i+1], isRevealed);
             }
-            Debug.Log($"[GrandOrreryManager] Initialized {levelManager.levels.Count} levels.");
+            ShipLog.Info($"[GrandOrreryManager] Initialized {levelManager.levels.Count} levels.");
         }
         else
         {
-            Debug.LogError($"[GrandOrreryManager] Critical Error: Managers not found! levelManager: {levelManager}, prog: {prog}");
+            ShipLog.Error($"[GrandOrreryManager] Critical Error: Managers not found! levelManager: {levelManager}, prog: {prog}");
         }
     }
 

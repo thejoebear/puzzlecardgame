@@ -80,7 +80,7 @@ public float nodeSpacing = 150f;
             else
             {
                 PlayFeedbackToast.Ensure()?.Show("Beat this constellation's centre boss to open the next map page.");
-                Debug.Log("Complete the Boss level to unlock the next constellation!");
+                ShipLog.Info("Complete the Boss level to unlock the next constellation!");
             }
         }
     }

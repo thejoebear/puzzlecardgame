@@ -11,20 +11,27 @@ public class CardDebugger : MonoBehaviour
 
     void Awake()
     {
+#if !UNITY_EDITOR && !DEVELOPMENT_BUILD
+        if (debugPanel != null) debugPanel.SetActive(false);
+        enabled = false;
+        return;
+#else
         manager = Object.FindAnyObjectByType<SolitaireManager>();
         if (debugPanel != null) debugPanel.SetActive(false);
+#endif
     }
 
     public void ToggleDebug()
     {
 #if !UNITY_EDITOR && !DEVELOPMENT_BUILD
         return;
-#endif
+#else
         if (debugPanel != null)
         {
             debugPanel.SetActive(!debugPanel.activeSelf);
             if (debugPanel.activeSelf) RefreshReport();
         }
+#endif
     }
 
     public void RefreshReport()

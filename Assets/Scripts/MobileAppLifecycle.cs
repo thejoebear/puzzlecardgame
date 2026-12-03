@@ -33,6 +33,7 @@ public class MobileAppLifecycle : MonoBehaviour
             Application.targetFrameRate = 60;
 
         Screen.sleepTimeout = SleepTimeout.SystemSetting;
+        Application.runInBackground = false;
     }
 
     void OnApplicationPause(bool pauseStatus)

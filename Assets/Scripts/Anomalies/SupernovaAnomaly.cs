@@ -7,7 +7,7 @@ public class SupernovaAnomaly : AnomalyEffect
     {
         if (targetPile.type != PileType.Foundation) return;
 
-        Debug.Log("<color=orange>[Anomaly]</color> Supernova triggered!");
+        ShipLog.Info("<color=orange>[Anomaly]</color> Supernova triggered!");
         
         if (CelestialJuiceManager.Instance != null)
         {

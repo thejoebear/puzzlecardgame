@@ -33,7 +33,7 @@ public class OnboardingTipSystem : MonoBehaviour
         if (toast != null)
             toast.Show(message, 3.6f);
         else
-            Debug.Log($"<color=cyan>[Tip]</color> {message}");
+            ShipLog.Info($"<color=cyan>[Tip]</color> {message}");
     }
 
     public void NotifyLevelStarted(LevelData level)

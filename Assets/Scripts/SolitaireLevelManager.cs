@@ -65,7 +65,7 @@ public class SolitaireLevelManager : MonoBehaviour
             List<CardCategory> activeCategories = level.GetCategories();
             if (activeCategories.Count == 0)
             {
-                Debug.LogError($"Level {level.levelName} has no categories assigned! Falling back to dynamic deck.");
+                ShipLog.Error($"Level {level.levelName} has no categories assigned! Falling back to dynamic deck.");
                 GenerateDynamicDeck(currentDeckPool, activeCategorySizes);
                 return;
             }
@@ -78,12 +78,12 @@ public class SolitaireLevelManager : MonoBehaviour
                 CardCategory cat = mapping.category;
                 if (activeCategorySizes.ContainsKey(cat))
                 {
-                    Debug.LogError($"[LevelManager] Level {level.levelName} has duplicate mapping for category {cat}! This will break completion logic.");
+                    ShipLog.Error($"[LevelManager] Level {level.levelName} has duplicate mapping for category {cat}! This will break completion logic.");
                 }
                 int size = mapping.cardCount;
                 activeCategorySizes[cat] = size;
 
-                Debug.Log($"[PrepareCardPool] Category {cat}: Expecting {size} cards (Ranks 1 to {size}).");
+                ShipLog.Info($"[PrepareCardPool] Category {cat}: Expecting {size} cards (Ranks 1 to {size}).");
 
                 HashSet<int> ranksCreated = new HashSet<int>();
                 for (int r = 1; r <= size; r++)
@@ -113,10 +113,10 @@ public class SolitaireLevelManager : MonoBehaviour
                 for (int i = 1; i <= size; i++)
                 {
                     if (!ranksCreated.Contains(i))
-                        Debug.LogError($"[PrepareCardPool] ERROR: Rank {i} was NOT created for category {cat}!");
+                        ShipLog.Error($"[PrepareCardPool] ERROR: Rank {i} was NOT created for category {cat}!");
                 }
             }
-Debug.Log($"[PrepareCardPool] Total cards successfully created: {currentDeckPool.Count}");
+ShipLog.Info($"[PrepareCardPool] Total cards successfully created: {currentDeckPool.Count}");
 }
         else
         {

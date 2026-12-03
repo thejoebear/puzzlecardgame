@@ -115,7 +115,7 @@ public class SettingsPanelBinder : MonoBehaviour
             tmp.color = new Color(0.8f, 0.85f, 0.95f, 0.7f);
             tmp.enableWordWrapping = true;
             tmp.raycastTarget = false;
-            tmp.text = "Privacy: no ads, no tracking, no account. Progress stays on this device.";
+            tmp.text = "Privacy: no ads, no tracking, no account. Progress stays on this device.\nSupport: " + CreditsPanelBinder.SupportHandle;
         }
     }
 

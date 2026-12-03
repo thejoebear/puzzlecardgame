@@ -712,7 +712,7 @@ UnityEngine.UI.Button btn = stockPile.GetComponent<UnityEngine.UI.Button>();
         {
             if (foundation.Count >= targetSizeFinal)
             {
-Debug.Log($"[Completion] Foundation {index} completed category {cat.Value} ({foundation.Count}/{targetSizeFinal})!");
+ShipLog.Info($"[Completion] Foundation {index} completed category {cat.Value} ({foundation.Count}/{targetSizeFinal})!");
 
                 if (CollectionManager.Instance != null)
                 {
@@ -772,7 +772,7 @@ foundationCategories[index] = null; // Release the slot
                     if (lockedPile != null && lockedPile.isLocked)
                     {
                         lockedPile.SetLocked(false);
-                        Debug.Log($"[Unlocking] Foundation Slot {i} has been unlocked by celestial progress!");
+                        ShipLog.Info($"[Unlocking] Foundation Slot {i} has been unlocked by celestial progress!");
                         break;
                     }
                 }
@@ -798,7 +798,7 @@ foundationCategories[index] = null; // Release the slot
                     return;
             }
 
-            Debug.Log($"[Completion] Tableau {index} completed category {cat}!");
+            ShipLog.Info($"[Completion] Tableau {index} completed category {cat}!");
 
             if (CollectionManager.Instance != null)
             {
@@ -1409,7 +1409,7 @@ public void AuditCards()
     
     if (totalFound != totalCardsInCurrentGame)
     {
-        Debug.LogError($"[Card Audit] MISMATCH! Expected {totalCardsInCurrentGame}, Found {totalFound}. " +
+        ShipLog.Error($"[Card Audit] MISMATCH! Expected {totalCardsInCurrentGame}, Found {totalFound}. " +
                       $"S:{stockCount}, W:{wasteCount}, T:{tableauCount}, F:{foundationCount}, C:{completed}");
         
         // Detailed category breakdown
@@ -1430,8 +1430,8 @@ public void AuditCards()
             List<int> foundRanks = ranksFound.ContainsKey(kvp.Key) ? ranksFound[kvp.Key] : new List<int>();
             foundRanks.Sort();
             
-            Debug.Log($"[Card Audit] Category {kvp.Key}: {foundRanks.Count} cards in play. Target: {kvp.Value}.");
-            Debug.Log($"[Card Audit]   Ranks in play: {string.Join(", ", foundRanks)}");
+            ShipLog.Info($"[Card Audit] Category {kvp.Key}: {foundRanks.Count} cards in play. Target: {kvp.Value}.");
+            ShipLog.Info($"[Card Audit]   Ranks in play: {string.Join(", ", foundRanks)}");
             
             // Identify specific missing ranks
             for (int r = 1; r <= kvp.Value; r++)
@@ -1441,7 +1441,7 @@ public void AuditCards()
                     // Note: If completedCardsCount is > 0, we don't know which ranks were completed, 
                     // so we only log if it's suspicious.
                     if (completedCardsCount == 0)
-                        Debug.LogError($"[Card Audit] MISSING: {kvp.Key} Rank {r} is completely missing from all piles!");
+                        ShipLog.Error($"[Card Audit] MISSING: {kvp.Key} Rank {r} is completely missing from all piles!");
                 }
             }
         }
@@ -1458,7 +1458,7 @@ public void AuditCards()
             {
                 if (foundations[i].Count == required)
                 {
-                    Debug.LogWarning($"[Card Audit] Foundation {i} ({cat.Value}) is FULL ({required}/{required}) but not completed. Forcing completion check.");
+                    ShipLog.Warn($"[Card Audit] Foundation {i} ({cat.Value}) is FULL ({required}/{required}) but not completed. Forcing completion check.");
                     InternalCheckCategoryCompletion(i);
                 }
             }

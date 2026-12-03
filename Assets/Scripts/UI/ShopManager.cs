@@ -13,8 +13,23 @@ public class ShopManager : MonoBehaviour
     public int[] costs = { 50, 100, 200 };
     public bool purchasesEnabled = false; // flip when real unlocks ship
 
+    void Awake()
+    {
+        // v1 ships with shop UI hidden; keep this component inert if somehow enabled.
+        if (!MainMenuManager.ShopEnabled)
+        {
+            purchasesEnabled = false;
+            gameObject.SetActive(false);
+        }
+    }
+
     void OnEnable()
     {
+        if (!MainMenuManager.ShopEnabled)
+        {
+            gameObject.SetActive(false);
+            return;
+        }
         RefreshUI();
         SetButtonsInteractable(purchasesEnabled);
     }
