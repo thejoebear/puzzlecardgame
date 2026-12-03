@@ -31,7 +31,7 @@ public class CollectionManager : MonoBehaviour
         {
             discoveredFacts.Add(fact);
             SaveCollection();
-            Debug.Log($"<color=green>New Fact Collected:</color> {fact}");
+            ShipLog.Info($"<color=green>New Fact Collected:</color> {fact}");
         }
     }
 

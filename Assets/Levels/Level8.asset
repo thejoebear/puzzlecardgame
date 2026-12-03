@@ -12,38 +12,40 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 41d2a1daff1f55c4393b8ae8404ef970, type: 3}
   m_Name: Level8
   m_EditorClassIdentifier: Assembly-CSharp::LevelData
-  levelName: Level 8
+  levelName: 'Level 8: Nebula Fog'
   categoryMappings:
-  - category: 3
-    factPack: {fileID: 11400000, guid: 443ee3dd10144df4fa9acbc24d17806a, type: 2}
-    cardCount: 12
+  - category: 7
+    factPack: {fileID: 11400000, guid: 89e1ce8ac62f84b4db5729437f99fe44, type: 2}
+    cardCount: 10
+  - category: 8
+    factPack: {fileID: 11400000, guid: 41f5893542b8c2a4a9ae4e39b6ba234c, type: 2}
+    cardCount: 8
+  - category: 4
+    factPack: {fileID: 11400000, guid: 4ce21ae2847e804459d074c76dfd97a7, type: 2}
+    cardCount: 8
   - category: 2
     factPack: {fileID: 11400000, guid: 4cb784f1e5d3d5046aba3c08fddbc10b, type: 2}
-    cardCount: 10
-  - category: 0
-    factPack: {fileID: 11400000, guid: 3c678b20ac02b5d4c9e1e519d0c7ea40, type: 2}
-    cardCount: 8
-  - category: 1
-    factPack: {fileID: 11400000, guid: 64bcca170b64e7443a02d14745cfb912, type: 2}
     cardCount: 6
   foundationSlots: 4
   theme: {fileID: 11400000, guid: c8530f22aa1fd25498983e811cea3237, type: 2}
-  threeStarMoves: 185
-  twoStarMoves: 290
-  useMysteryCards: 0
-  mysteryChance: 0.2
+  threeStarMoves: 175
+  twoStarMoves: 270
+  useMysteryCards: 1
+  mysteryChance: 0.45
   useAnomalies: 0
   anomalyChance: 0.1
   tableauCapacity: 0
   lockedFoundationSlots: 0
-  focusCharges: 2
-  gravityCharges: 1
+  astralSightCharges: 3
+  gravitationalPullCharges: 1
   nebulaCharges: 2
-  isNebulaNode: 0
+  isNebulaNode: 1
   branchFromIndex: -1
   branchOffset: {x: 200, y: 0}
   constellationShape:
-  - {x: 0, y: 3}
-  - {x: 3, y: -2}
-  - {x: -3, y: -2}
-  - {x: 0, y: 3}
+  - {x: 0, y: 4}
+  - {x: 2, y: 1}
+  - {x: 3.5, y: -2}
+  - {x: -3.5, y: -2}
+  - {x: -2, y: 1}
+  - {x: 0, y: 4}

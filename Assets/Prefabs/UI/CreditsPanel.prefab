@@ -508,7 +508,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 800, y: 100}
+  m_SizeDelta: {x: 860, y: 340}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &6677738520904891879
 CanvasRenderer:
@@ -541,12 +541,15 @@ MonoBehaviour:
   m_text: 'Celestial Solitaire
 
 
-    Developed by the Solitaire Team
+    Designed & built by Joseph Abraham
 
-    Art by
-    Starlight Studios
+    Solo systems, content, Unity & UI
 
-    Music by Cosmic Harmony'
+    No ads · No tracking · No IAP
+
+    Support: github.com/thejoebear/puzzlecardgame/issues
+
+    YouTube: youtube.com/@thebearjoe5304'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}

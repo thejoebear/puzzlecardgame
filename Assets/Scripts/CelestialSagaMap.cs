@@ -79,7 +79,8 @@ public float nodeSpacing = 150f;
             }
             else
             {
-                Debug.Log("Complete the Boss level to unlock the next constellation!");
+                PlayFeedbackToast.Ensure()?.Show("Beat this constellation's centre boss to open the next map page.");
+                ShipLog.Info("Complete the Boss level to unlock the next constellation!");
             }
         }
     }
@@ -157,8 +158,17 @@ public float nodeSpacing = 150f;
         LevelData data = levelManager.levels[index];
 
         bool isCurrent = isUnlocked && stars == 0;
+        bool isNebula = data != null && data.isNebulaNode;
 
-        view.SetState(isUnlocked, isCurrent, stars, data.levelName, false, isBoss);
+        string nodeLabel = data != null ? data.levelName : $"Level {index + 1}";
+        if (isUnlocked && data != null)
+        {
+            string mods = BuildModifierSuffix(data);
+            if (!string.IsNullOrEmpty(mods))
+                nodeLabel = $"{ShortLevelName(data.levelName)}\n{mods}";
+        }
+
+        view.SetState(isUnlocked, isCurrent, stars, nodeLabel, isNebula, isBoss);
 
         if (view.button != null)
         {
@@ -207,5 +217,26 @@ public float nodeSpacing = 150f;
         }
         activeNodes.Clear();
         activeLines.Clear();
+    }
+
+    private static string ShortLevelName(string name)
+    {
+        if (string.IsNullOrEmpty(name)) return "Level";
+        int colon = name.IndexOf(':');
+        if (colon > 0 && colon < name.Length - 1)
+            return name.Substring(colon + 1).Trim();
+        return name;
+    }
+
+    private static string BuildModifierSuffix(LevelData data)
+    {
+        if (data == null) return "";
+        var bits = new List<string>();
+        if (data.lockedFoundationSlots > 0) bits.Add($"lock{data.lockedFoundationSlots}");
+        if (data.tableauCapacity > 0) bits.Add($"cap{data.tableauCapacity}");
+        if (data.useMysteryCards) bits.Add("mystery");
+        if (data.useAnomalies) bits.Add("anomaly");
+        if (data.foundationSlots == 0) bits.Add("void");
+        return bits.Count == 0 ? "" : string.Join(" · ", bits);
     }
 }

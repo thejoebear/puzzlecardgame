@@ -104,7 +104,7 @@ public class MoveCardCommand : ISolitaireCommand
             }
             else
             {
-                Debug.LogWarning($"[MoveCardCommand] Card visual for {card.category} {card.rank} not found. List updated, but card is visually missing.");
+                ShipLog.Warn($"[MoveCardCommand] Card visual for {card.category} {card.rank} not found. List updated, but card is visually missing.");
             }
         }
 

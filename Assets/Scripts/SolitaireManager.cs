@@ -345,7 +345,7 @@ UnityEngine.UI.Button btn = stockPile.GetComponent<UnityEngine.UI.Button>();
         }
     }
 
-    public void HighlightValidMoves(CardData cardData)
+    public void HighlightValidMoves(CardData cardData, int cardsToPlace = 1)
     {
         if (cardData == null) return;
 
@@ -353,19 +353,22 @@ UnityEngine.UI.Button btn = stockPile.GetComponent<UnityEngine.UI.Button>();
         if (currentLevelTheme != null) highlightColor = currentLevelTheme.primaryUIColor;
         highlightColor.a = 0.5f;
 
-        // Check Foundations
-        for (int i = 0; i < foundationPiles.Length; i++)
+        // Check Foundations (single cards only)
+        if (cardsToPlace <= 1)
         {
-            if (foundationPiles[i].gameObject.activeSelf && CanMoveToFoundation(cardData, i))
+            for (int i = 0; i < foundationPiles.Length; i++)
             {
-                foundationPiles[i].GetComponent<Pile>()?.SetHighlight(true, highlightColor);
+                if (foundationPiles[i].gameObject.activeSelf && CanMoveToFoundation(cardData, i))
+                {
+                    foundationPiles[i].GetComponent<Pile>()?.SetHighlight(true, highlightColor);
+                }
             }
         }
 
         // Check Tableaus
         for (int i = 0; i < tableauPiles.Length; i++)
         {
-            if (MoveToTableauCheck(cardData, i))
+            if (MoveToTableauCheck(cardData, i, cardsToPlace))
             {
                 tableauPiles[i].GetComponent<Pile>()?.SetHighlight(true, highlightColor);
             }
@@ -430,7 +433,7 @@ UnityEngine.UI.Button btn = stockPile.GetComponent<UnityEngine.UI.Button>();
         // 2. Try Tableau slots
         for (int i = 0; i < tableauPiles.Length; i++)
         {
-            if (MoveToTableauCheck(cardData, i))
+            if (MoveToTableauCheck(cardData, i, stackData.Count))
             {
                 // Prevent moving to itself
                 if (sourcePile.type == PileType.Tableau && sourcePile.index == i) continue;
@@ -602,7 +605,7 @@ UnityEngine.UI.Button btn = stockPile.GetComponent<UnityEngine.UI.Button>();
                 if (stackData.Count == 1) success = CanMoveToFoundation(cardData, targetPile.index);
                 break;
             case PileType.Tableau:
-                success = MoveToTableauCheck(cardData, targetPile.index);
+                success = MoveToTableauCheck(cardData, targetPile.index, stackData.Count);
                 break;
         }
 
@@ -709,7 +712,7 @@ UnityEngine.UI.Button btn = stockPile.GetComponent<UnityEngine.UI.Button>();
         {
             if (foundation.Count >= targetSizeFinal)
             {
-Debug.Log($"[Completion] Foundation {index} completed category {cat.Value} ({foundation.Count}/{targetSizeFinal})!");
+ShipLog.Info($"[Completion] Foundation {index} completed category {cat.Value} ({foundation.Count}/{targetSizeFinal})!");
 
                 if (CollectionManager.Instance != null)
                 {
@@ -769,7 +772,7 @@ foundationCategories[index] = null; // Release the slot
                     if (lockedPile != null && lockedPile.isLocked)
                     {
                         lockedPile.SetLocked(false);
-                        Debug.Log($"[Unlocking] Foundation Slot {i} has been unlocked by celestial progress!");
+                        ShipLog.Info($"[Unlocking] Foundation Slot {i} has been unlocked by celestial progress!");
                         break;
                     }
                 }
@@ -795,7 +798,7 @@ foundationCategories[index] = null; // Release the slot
                     return;
             }
 
-            Debug.Log($"[Completion] Tableau {index} completed category {cat}!");
+            ShipLog.Info($"[Completion] Tableau {index} completed category {cat}!");
 
             if (CollectionManager.Instance != null)
             {
@@ -934,72 +937,112 @@ foundationCategories[index] = null; // Release the slot
 
     public void ShowHint()
     {
-        // 1. Prioritize Foundation moves
-        // From Tableaus
+        // 1. Foundation: waste first (recent draw), then tableau tops
+        if (TryHintFoundation(GetTopCard(wastePile))) return;
+
         for (int i = 0; i < tableauPiles.Length; i++)
         {
-            CardDisplay display = GetTopCard(tableauPiles[i]);
-            if (display != null)
-            {
-                GameObject cardObj = display.gameObject;
-                CardData data = display.cardData;
-                for (int f = 0; f < foundationPiles.Length; f++)
-                {
-                    if (foundationPiles[f].gameObject.activeSelf && CanMoveToFoundation(data, f))
-                    {
-                        cardObj.GetComponent<CardMotion>()?.Shake(); 
-                        if (CelestialVFXManager.Instance != null) CelestialVFXManager.Instance.ShowStarlightPath(cardObj.transform.position, foundationPiles[f].position);
-                        return;
-                    }
-                }
-            }
+            if (TryHintFoundation(GetTopCard(tableauPiles[i]))) return;
         }
 
-        // From Waste
+        // 2. Prefer tableau moves that reveal a face-down card
+        if (TryHintTableau(preferReveal: true)) return;
+
+        // 3. Waste → tableau
         CardDisplay wasteDisplay = GetTopCard(wastePile);
         if (wasteDisplay != null)
         {
-            GameObject cardObj = wasteDisplay.gameObject;
-            CardData data = wasteDisplay.cardData;
-            for (int f = 0; f < foundationPiles.Length; f++)
+            for (int k = 0; k < tableauPiles.Length; k++)
             {
-                if (foundationPiles[f].gameObject.activeSelf && CanMoveToFoundation(data, f))
+                if (MoveToTableauCheck(wasteDisplay.cardData, k, 1))
                 {
-                    cardObj.GetComponent<CardMotion>()?.Shake(); 
-                    if (CelestialVFXManager.Instance != null) CelestialVFXManager.Instance.ShowStarlightPath(cardObj.transform.position, foundationPiles[f].position);
+                    FlashHint(wasteDisplay.gameObject, tableauPiles[k]);
                     return;
                 }
             }
         }
 
-        // 2. Tableau moves
-        for (int i = 0; i < tableauPiles.Length; i++)
-        {
-            CardDisplay display = GetTopCard(tableauPiles[i]);
-            if (display != null)
-            {
-                GameObject cardObj = display.gameObject;
-                CardData data = display.cardData;
-                for (int k = 0; k < tableauPiles.Length; k++)
-                {
-                    if (i == k) continue;
-                    if (MoveToTableauCheck(data, k)) 
-                    { 
-                        cardObj.GetComponent<CardMotion>()?.Shake(); 
-                        if (CelestialVFXManager.Instance != null) CelestialVFXManager.Instance.ShowStarlightPath(cardObj.transform.position, tableauPiles[k].position);
-                        return; 
-                    }
-                }
-            }
-        }
+        // 4. Any other consolidating tableau move
+        if (TryHintTableau(preferReveal: false)) return;
 
-        // 3. Highlight Stock if nothing else
-        stockPile.GetComponent<CardMotion>()?.Shake();
+        // 5. Draw / recycle stock
+        if (stockPile != null)
+        {
+            stockPile.GetComponent<Pile>()?.SetHighlight(true, new Color(1f, 0.9f, 0.4f, 0.55f));
+            stockPile.GetComponent<CardMotion>()?.Shake();
+            PlayFeedbackToast.Ensure()?.Show(
+                stock != null && stock.Count > 0 ? "Draw from the stock." : "Recycle the waste into the stock.",
+                2.2f);
+        }
     }
 
-    private bool MoveToTableauCheck(CardData cardData, int index)
+    private bool TryHintFoundation(CardDisplay display)
     {
-        return SolitaireRules.CanMoveToTableau(cardData, tableaus[index], currentDeckPool, activeTableauCapacity);
+        if (display == null) return false;
+        for (int f = 0; f < foundationPiles.Length; f++)
+        {
+            if (foundationPiles[f].gameObject.activeSelf && CanMoveToFoundation(display.cardData, f))
+            {
+                FlashHint(display.gameObject, foundationPiles[f]);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private bool TryHintTableau(bool preferReveal)
+    {
+        for (int i = 0; i < tableauPiles.Length; i++)
+        {
+            CardDisplay bottomFaceUp = null;
+            int faceUpCount = 0;
+            for (int j = 0; j < tableauPiles[i].childCount; j++)
+            {
+                CardDisplay d = tableauPiles[i].GetChild(j).GetComponent<CardDisplay>();
+                if (d != null && d.IsFaceUp)
+                {
+                    if (bottomFaceUp == null) bottomFaceUp = d;
+                    faceUpCount++;
+                }
+            }
+            if (bottomFaceUp == null) continue;
+
+            bool reveals = bottomFaceUp.transform.GetSiblingIndex() > 0;
+            if (preferReveal && !reveals) continue;
+
+            List<CardData> stack = new List<CardData>();
+            for (int j = bottomFaceUp.transform.GetSiblingIndex(); j < tableauPiles[i].childCount; j++)
+            {
+                CardDisplay d = tableauPiles[i].GetChild(j).GetComponent<CardDisplay>();
+                if (d != null) stack.Add(d.cardData);
+            }
+            if (!SolitaireRules.IsValidSequence(stack)) continue;
+
+            for (int k = 0; k < tableauPiles.Length; k++)
+            {
+                if (i == k) continue;
+                if (!MoveToTableauCheck(bottomFaceUp.cardData, k, stack.Count)) continue;
+                if (tableaus[k].Count == 0 && !reveals) continue; // empty parking without reveal is weak
+
+                FlashHint(bottomFaceUp.gameObject, tableauPiles[k]);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void FlashHint(GameObject cardObj, Transform target)
+    {
+        if (cardObj == null || target == null) return;
+        cardObj.GetComponent<CardMotion>()?.Shake();
+        target.GetComponent<Pile>()?.SetHighlight(true, new Color(1f, 0.9f, 0.4f, 0.55f));
+        if (CelestialVFXManager.Instance != null)
+            CelestialVFXManager.Instance.ShowStarlightPath(cardObj.transform.position, target.position);
+    }
+
+    private bool MoveToTableauCheck(CardData cardData, int index, int cardsToPlace = 1)
+    {
+        return SolitaireRules.CanMoveToTableau(cardData, tableaus[index], currentDeckPool, activeTableauCapacity, cardsToPlace);
     }
 
     public void NextLevel()
@@ -1139,7 +1182,7 @@ public void UpdateMoveCountText()
     {
         if (activeLevel != null)
         {
-            moveCountText.text = $"Moves: {moveCount} / {activeLevel.threeStarMoves} (3*)";
+            moveCountText.text = $"Moves: {moveCount}  ·  3★≤{activeLevel.threeStarMoves}  2★≤{activeLevel.twoStarMoves}";
         }
         else
         {
@@ -1184,7 +1227,7 @@ public bool CheckForPossibleMoves()
         }
         for (int t = 0; t < tableauPiles.Length; t++)
         {
-            if (MoveToTableauCheck(wasteTop.cardData, t))
+            if (MoveToTableauCheck(wasteTop.cardData, t, 1))
                 return true;
         }
     }
@@ -1203,7 +1246,7 @@ public bool CheckForPossibleMoves()
         }
     }
 
-    // 4. Tableau to Tableau
+    // 4. Tableau to Tableau (stack-aware capacity)
     for (int i = 0; i < tableauPiles.Length; i++)
     {
         // Find the bottom-most face-up card in this tableau
@@ -1220,10 +1263,11 @@ public bool CheckForPossibleMoves()
 
         if (bottomFaceUp == null) continue;
 
+        int stackSize = tableauPiles[i].childCount - bottomFaceUp.transform.GetSiblingIndex();
         for (int k = 0; k < tableauPiles.Length; k++)
         {
             if (i == k) continue;
-            if (MoveToTableauCheck(bottomFaceUp.cardData, k))
+            if (MoveToTableauCheck(bottomFaceUp.cardData, k, stackSize))
             {
                 // Meaningful if it reveals a face-down card or consolidates categories
                 int firstFaceUpIndex = bottomFaceUp.transform.GetSiblingIndex();
@@ -1365,7 +1409,7 @@ public void AuditCards()
     
     if (totalFound != totalCardsInCurrentGame)
     {
-        Debug.LogError($"[Card Audit] MISMATCH! Expected {totalCardsInCurrentGame}, Found {totalFound}. " +
+        ShipLog.Error($"[Card Audit] MISMATCH! Expected {totalCardsInCurrentGame}, Found {totalFound}. " +
                       $"S:{stockCount}, W:{wasteCount}, T:{tableauCount}, F:{foundationCount}, C:{completed}");
         
         // Detailed category breakdown
@@ -1386,8 +1430,8 @@ public void AuditCards()
             List<int> foundRanks = ranksFound.ContainsKey(kvp.Key) ? ranksFound[kvp.Key] : new List<int>();
             foundRanks.Sort();
             
-            Debug.Log($"[Card Audit] Category {kvp.Key}: {foundRanks.Count} cards in play. Target: {kvp.Value}.");
-            Debug.Log($"[Card Audit]   Ranks in play: {string.Join(", ", foundRanks)}");
+            ShipLog.Info($"[Card Audit] Category {kvp.Key}: {foundRanks.Count} cards in play. Target: {kvp.Value}.");
+            ShipLog.Info($"[Card Audit]   Ranks in play: {string.Join(", ", foundRanks)}");
             
             // Identify specific missing ranks
             for (int r = 1; r <= kvp.Value; r++)
@@ -1397,7 +1441,7 @@ public void AuditCards()
                     // Note: If completedCardsCount is > 0, we don't know which ranks were completed, 
                     // so we only log if it's suspicious.
                     if (completedCardsCount == 0)
-                        Debug.LogError($"[Card Audit] MISSING: {kvp.Key} Rank {r} is completely missing from all piles!");
+                        ShipLog.Error($"[Card Audit] MISSING: {kvp.Key} Rank {r} is completely missing from all piles!");
                 }
             }
         }
@@ -1414,7 +1458,7 @@ public void AuditCards()
             {
                 if (foundations[i].Count == required)
                 {
-                    Debug.LogWarning($"[Card Audit] Foundation {i} ({cat.Value}) is FULL ({required}/{required}) but not completed. Forcing completion check.");
+                    ShipLog.Warn($"[Card Audit] Foundation {i} ({cat.Value}) is FULL ({required}/{required}) but not completed. Forcing completion check.");
                     InternalCheckCategoryCompletion(i);
                 }
             }

@@ -5,19 +5,30 @@ public static class SolitaireRules
 {
     public static bool CanMoveToFoundation(CardData card, List<CardData> foundation, CardCategory? foundationCategory)
     {
-        if (foundation.Count == 0) return card.rank == 1;
-        
+        if (card == null) return false;
+        if (foundation == null || foundation.Count == 0) return card.rank == 1;
+
         // No longer sequential: just must match the category assigned to this slot
         return card.category == foundationCategory;
     }
 
-    public static bool CanMoveToTableau(CardData card, List<CardData> targetTableau, List<CardData> deckPool, int capacity = 0)
+    /// <param name="cardsToPlace">Number of cards being dropped (stack size). Used for column capacity.</param>
+    public static bool CanMoveToTableau(
+        CardData card,
+        List<CardData> targetTableau,
+        List<CardData> deckPool,
+        int capacity = 0,
+        int cardsToPlace = 1)
     {
-        // Tableau capacity checks bypassed to allow infinite stacking as requested
-        // bool nebulaActive = AbilitySystem.Instance != null && AbilitySystem.Instance.isNebulaActive;
-        // if (!nebulaActive && capacity > 0 && targetTableau.Count >= capacity) return false;
+        if (card == null || targetTableau == null) return false;
 
-        if (AbilitySystem.Instance != null && AbilitySystem.Instance.isNebulaActive)
+        bool nebulaActive = AbilitySystem.Instance != null && AbilitySystem.Instance.isNebulaActive;
+
+        // Column caps are a real puzzle modifier (levels + daily). Nebula still bypasses capacity.
+        if (!nebulaActive && capacity > 0 && targetTableau.Count + Mathf.Max(1, cardsToPlace) > capacity)
+            return false;
+
+        if (nebulaActive)
         {
             // Bending the Rules: stack any card regardless of category
             return true;
@@ -28,15 +39,13 @@ public static class SolitaireRules
             // Allow any card to start an empty tableau pile
             return true;
         }
-        else
-        {
-            CardData top = targetTableau[targetTableau.Count - 1];
-            
-            // RELAXED RULES: 
-            // 1. No rank check (stackable in any order)
-            // 2. Must be the same category to keep topics grouped
-            return card.category == top.category;
-        }
+
+        CardData top = targetTableau[targetTableau.Count - 1];
+
+        // RELAXED RULES:
+        // 1. No rank check (stackable in any order)
+        // 2. Must be the same category to keep topics grouped
+        return card.category == top.category;
     }
 
     public static bool IsDifferentColorGroup(CardCategory cat1, CardCategory cat2, Dictionary<CardCategory, int> colorGroups)

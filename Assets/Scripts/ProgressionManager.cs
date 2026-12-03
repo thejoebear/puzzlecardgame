@@ -15,6 +15,10 @@ public class ProgressionManager : MonoBehaviour
         {
             Instance = this;
             DontDestroyOnLoad(gameObject);
+#if !UNITY_EDITOR && !DEVELOPMENT_BUILD
+            // Never ship with all levels unlocked — scene may still serialize the cheat flag.
+            unlockAllLevels = false;
+#endif
             LoadProgress();
         }
         else
@@ -34,7 +38,7 @@ public class ProgressionManager : MonoBehaviour
             level.isUnlocked = true;
 
             SaveProgress();
-            Debug.Log($"<color=cyan>New Level Unlocked:</color> Level {currentSave.lastUnlockedLevelIndex + 1}");
+            ShipLog.Info($"<color=cyan>New Level Unlocked:</color> Level {currentSave.lastUnlockedLevelIndex + 1}");
         }
     }
 
@@ -60,7 +64,7 @@ public class ProgressionManager : MonoBehaviour
     {
         currentSave.astralCoins += amount;
         SaveProgress();
-        Debug.Log($"<color=yellow>Astral Coins Added:</color> {amount}. Total: {currentSave.astralCoins}");
+        ShipLog.Info($"<color=yellow>Astral Coins Added:</color> {amount}. Total: {currentSave.astralCoins}");
     }
 
     public bool SpendCoins(int amount)
@@ -69,7 +73,7 @@ public class ProgressionManager : MonoBehaviour
         {
             currentSave.astralCoins -= amount;
             SaveProgress();
-            Debug.Log($"<color=orange>Astral Coins Spent:</color> {amount}. Remaining: {currentSave.astralCoins}");
+            ShipLog.Info($"<color=orange>Astral Coins Spent:</color> {amount}. Remaining: {currentSave.astralCoins}");
             return true;
         }
         return false;
@@ -80,6 +84,22 @@ public class ProgressionManager : MonoBehaviour
         if (unlockAllLevels || index == 0) return true;
         var level = currentSave.levelProgressList.FirstOrDefault(l => l.levelIndex == index);
         return level != null ? level.isUnlocked : (index <= currentSave.lastUnlockedLevelIndex);
+    }
+
+    public bool HasSeenTip(string tipId)
+    {
+        if (string.IsNullOrEmpty(tipId) || currentSave == null) return false;
+        if (currentSave.seenTipIds == null) currentSave.seenTipIds = new System.Collections.Generic.List<string>();
+        return currentSave.seenTipIds.Contains(tipId);
+    }
+
+    public void MarkTipSeen(string tipId)
+    {
+        if (string.IsNullOrEmpty(tipId) || currentSave == null) return;
+        if (currentSave.seenTipIds == null) currentSave.seenTipIds = new System.Collections.Generic.List<string>();
+        if (currentSave.seenTipIds.Contains(tipId)) return;
+        currentSave.seenTipIds.Add(tipId);
+        SaveProgress();
     }
 
     private LevelProgress GetOrCreateLevelProgress(int index)
@@ -101,14 +121,45 @@ public class ProgressionManager : MonoBehaviour
     private void LoadProgress()
     {
         currentSave = SaveSystem.Load();
-        
+
+        if (currentSave.seenTipIds == null)
+            currentSave.seenTipIds = new System.Collections.Generic.List<string>();
+
         // Initial setup for level 0 if list is empty
         if (currentSave.levelProgressList.Count == 0)
         {
             currentSave.levelProgressList.Add(new LevelProgress { levelIndex = 0, isUnlocked = true });
+            // Brand-new save: ensure starter ability budget even if older defaults loaded as 0
+            if (currentSave.astralCoins < 5)
+                currentSave.astralCoins = 5;
         }
     }
 
     // Helper for potential future features
     public SaveData GetSaveData() => currentSave;
+
+    /// <summary>Highest unlocked campaign index (for Continue).</summary>
+    public int GetContinueLevelIndex()
+    {
+        int best = 0;
+        if (currentSave == null) return 0;
+        best = Mathf.Max(0, currentSave.lastUnlockedLevelIndex);
+        foreach (var level in currentSave.levelProgressList)
+        {
+            if (level != null && level.isUnlocked)
+                best = Mathf.Max(best, level.levelIndex);
+        }
+        return best;
+    }
+
+    public void ResetAllProgress()
+    {
+        SaveSystem.ClearSave();
+        currentSave = new SaveData();
+        currentSave.levelProgressList.Add(new LevelProgress { levelIndex = 0, isUnlocked = true });
+        currentSave.astralCoins = 5;
+        currentSave.seenTipIds = new System.Collections.Generic.List<string>();
+        SaveProgress();
+        ShipLog.Info("<color=orange>Progress reset.</color>");
+    }
 }

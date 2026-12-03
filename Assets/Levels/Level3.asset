@@ -33,8 +33,8 @@ MonoBehaviour:
   anomalyChance: 0.1
   tableauCapacity: 10
   lockedFoundationSlots: 0
-  focusCharges: 2
-  gravityCharges: 1
+  astralSightCharges: 2
+  gravitationalPullCharges: 1
   nebulaCharges: 1
   isNebulaNode: 0
   branchFromIndex: -1
