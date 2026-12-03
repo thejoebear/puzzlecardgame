@@ -1,0 +1,59 @@
+using UnityEngine;
+
+/// <summary>
+/// One-shot tips for puzzle modifiers. Persisted via ProgressionManager tip ids.
+/// </summary>
+public class OnboardingTipSystem : MonoBehaviour
+{
+    public static OnboardingTipSystem Instance { get; private set; }
+
+    void Awake()
+    {
+        Instance = this;
+    }
+
+    public static OnboardingTipSystem Ensure()
+    {
+        if (Instance != null) return Instance;
+        GameObject go = new GameObject("OnboardingTipSystem");
+        Instance = go.AddComponent<OnboardingTipSystem>();
+        DontDestroyOnLoad(go);
+        return Instance;
+    }
+
+    public void TryShow(string tipId, string message)
+    {
+        if (string.IsNullOrEmpty(tipId) || string.IsNullOrEmpty(message)) return;
+        if (ProgressionManager.Instance != null && ProgressionManager.Instance.HasSeenTip(tipId)) return;
+
+        if (ProgressionManager.Instance != null)
+            ProgressionManager.Instance.MarkTipSeen(tipId);
+
+        PlayFeedbackToast toast = PlayFeedbackToast.Ensure();
+        if (toast != null)
+            toast.Show(message, 3.6f);
+        else
+            Debug.Log($"<color=cyan>[Tip]</color> {message}");
+    }
+
+    public void NotifyLevelStarted(LevelData level)
+    {
+        if (level == null) return;
+
+        if (level.useMysteryCards)
+            TryShow("tip_mystery", "Mystery cards hide their topic until revealed — try Astral Sight if you get stuck.");
+        if (level.lockedFoundationSlots > 0)
+            TryShow("tip_locks", "Some foundations are locked. Clear a full category to unlock the next slot.");
+        if (level.tableauCapacity > 0)
+            TryShow("tip_capacity", $"Columns cap at {level.tableauCapacity} cards this level — plan your stacks.");
+        if (level.useAnomalies)
+            TryShow("tip_anomaly", "Anomaly cards trigger special effects when sorted.");
+        if (level.foundationSlots == 0)
+            TryShow("tip_void", "The Void: no foundations. Clear categories as pure runs in the columns.");
+        if (level.levelName != null &&
+            (level.levelName.IndexOf("Boss", System.StringComparison.OrdinalIgnoreCase) >= 0
+             || level.levelName.IndexOf("Final Star", System.StringComparison.OrdinalIgnoreCase) >= 0
+             || level.levelName.IndexOf("Nexus", System.StringComparison.OrdinalIgnoreCase) >= 0))
+            TryShow("tip_boss", "Boss node — tighter stars, denser modifiers, bigger coin payout.");
+    }
+}

@@ -110,7 +110,10 @@ manager.solitaireHistory.Clear();
         manager.SetupPileComponents(activeSlotLimit);
         if (manager.GetComponent<AbilitySystem>() != null) manager.GetComponent<AbilitySystem>().Initialize(manager.activeLevel);
         manager.UpdateMoveCountText();
-        
+
+        ModifierHud.Ensure()?.ShowForLevel(manager.activeLevel, manager);
+        OnboardingTipSystem.Ensure()?.NotifyLevelStarted(manager.activeLevel);
+
         manager.ChangeState(new SolitaireDealingState(manager));
     }
 }
@@ -179,6 +182,12 @@ public class SolitaireWinState : SolitaireStateBase
         }
 
         int coinsEarned = stars * 5;
+        // Boss / page-climax nodes pay a flat bonus so abilities stay funded for harder maps.
+        bool bossNode = manager.activeLevel != null && manager.activeLevel.levelName != null &&
+            (manager.activeLevel.levelName.IndexOf("Boss", System.StringComparison.OrdinalIgnoreCase) >= 0
+             || manager.activeLevel.levelName.IndexOf("Final Star", System.StringComparison.OrdinalIgnoreCase) >= 0
+             || manager.activeLevel.levelName.IndexOf("Apex", System.StringComparison.OrdinalIgnoreCase) >= 0);
+        if (bossNode) coinsEarned += 10;
 
         if (!rewardsGranted && ProgressionManager.Instance != null)
         {
@@ -218,6 +227,7 @@ public class SolitaireGameOverState : SolitaireStateBase
         if (manager.gameOverPanel != null && !manager.gameOverPanel.activeSelf)
         {
             manager.gameOverPanel.SetActive(true);
+            GameOverPanelController.AttachAndShow(manager.gameOverPanel, manager);
         }
     }
 }

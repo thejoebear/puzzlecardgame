@@ -82,6 +82,22 @@ public class ProgressionManager : MonoBehaviour
         return level != null ? level.isUnlocked : (index <= currentSave.lastUnlockedLevelIndex);
     }
 
+    public bool HasSeenTip(string tipId)
+    {
+        if (string.IsNullOrEmpty(tipId) || currentSave == null) return false;
+        if (currentSave.seenTipIds == null) currentSave.seenTipIds = new System.Collections.Generic.List<string>();
+        return currentSave.seenTipIds.Contains(tipId);
+    }
+
+    public void MarkTipSeen(string tipId)
+    {
+        if (string.IsNullOrEmpty(tipId) || currentSave == null) return;
+        if (currentSave.seenTipIds == null) currentSave.seenTipIds = new System.Collections.Generic.List<string>();
+        if (currentSave.seenTipIds.Contains(tipId)) return;
+        currentSave.seenTipIds.Add(tipId);
+        SaveProgress();
+    }
+
     private LevelProgress GetOrCreateLevelProgress(int index)
     {
         var level = currentSave.levelProgressList.FirstOrDefault(l => l.levelIndex == index);
@@ -101,11 +117,17 @@ public class ProgressionManager : MonoBehaviour
     private void LoadProgress()
     {
         currentSave = SaveSystem.Load();
-        
+
+        if (currentSave.seenTipIds == null)
+            currentSave.seenTipIds = new System.Collections.Generic.List<string>();
+
         // Initial setup for level 0 if list is empty
         if (currentSave.levelProgressList.Count == 0)
         {
             currentSave.levelProgressList.Add(new LevelProgress { levelIndex = 0, isUnlocked = true });
+            // Brand-new save: ensure starter ability budget even if older defaults loaded as 0
+            if (currentSave.astralCoins < 5)
+                currentSave.astralCoins = 5;
         }
     }
 

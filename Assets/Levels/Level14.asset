@@ -12,36 +12,41 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 41d2a1daff1f55c4393b8ae8404ef970, type: 3}
   m_Name: Level14
   m_EditorClassIdentifier: Assembly-CSharp::LevelData
-  levelName: Star 14
+  levelName: 'Level 14: Twin Tempests'
   categoryMappings:
   - category: 0
     factPack: {fileID: 11400000, guid: 3c678b20ac02b5d4c9e1e519d0c7ea40, type: 2}
-    cardCount: 5
-  - category: 1
-    factPack: {fileID: 11400000, guid: 64bcca170b64e7443a02d14745cfb912, type: 2}
-    cardCount: 5
-  foundationSlots: 2
-  theme: {fileID: 0}
-  threeStarMoves: 80
-  twoStarMoves: 120
-  useMysteryCards: 0
-  mysteryChance: 0.2
-  useAnomalies: 0
+    cardCount: 11
+  - category: 6
+    factPack: {fileID: 11400000, guid: e5272753fab649e4682b400382a4f92f, type: 2}
+    cardCount: 10
+  - category: 5
+    factPack: {fileID: 11400000, guid: da7c802e08476904fad2f9052602459b, type: 2}
+    cardCount: 8
+  - category: 4
+    factPack: {fileID: 11400000, guid: 4ce21ae2847e804459d074c76dfd97a7, type: 2}
+    cardCount: 7
+  foundationSlots: 4
+  theme: {fileID: 11400000, guid: c8530f22aa1fd25498983e811cea3237, type: 2}
+  threeStarMoves: 185
+  twoStarMoves: 280
+  useMysteryCards: 1
+  mysteryChance: 0.3
+  useAnomalies: 1
   anomalyChance: 0.1
-  tableauCapacity: 0
-  lockedFoundationSlots: 0
-  focusCharges: 2
-  gravityCharges: 1
-  nebulaCharges: 1
-  isNebulaNode: 0
+  tableauCapacity: 9
+  lockedFoundationSlots: 1
+  astralSightCharges: 3
+  gravitationalPullCharges: 2
+  nebulaCharges: 2
+  isNebulaNode: 1
   branchFromIndex: -1
   branchOffset: {x: 200, y: 0}
   constellationShape:
-  - {x: -3, y: 0}
-  - {x: -3, y: 3}
-  - {x: -1.5, y: 1}
   - {x: 0, y: 3}
-  - {x: 1.5, y: 1}
-  - {x: 3, y: 3}
-  - {x: 3, y: 0}
-  - {x: -3, y: 0}
+  - {x: 2.5, y: 1}
+  - {x: 2.5, y: -1}
+  - {x: 0, y: -3}
+  - {x: -2.5, y: -1}
+  - {x: -2.5, y: 1}
+  - {x: 0, y: 3}

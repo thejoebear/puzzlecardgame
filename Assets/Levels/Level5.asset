@@ -12,41 +12,38 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 41d2a1daff1f55c4393b8ae8404ef970, type: 3}
   m_Name: Level5
   m_EditorClassIdentifier: Assembly-CSharp::LevelData
-  levelName: Level 5
+  levelName: 'Level 5: Veiled Gardens'
   categoryMappings:
+  - category: 4
+    factPack: {fileID: 11400000, guid: 4ce21ae2847e804459d074c76dfd97a7, type: 2}
+    cardCount: 10
   - category: 3
     factPack: {fileID: 11400000, guid: 443ee3dd10144df4fa9acbc24d17806a, type: 2}
-    cardCount: 12
-  - category: 2
-    factPack: {fileID: 11400000, guid: 4cb784f1e5d3d5046aba3c08fddbc10b, type: 2}
-    cardCount: 10
+    cardCount: 8
   - category: 0
     factPack: {fileID: 11400000, guid: 3c678b20ac02b5d4c9e1e519d0c7ea40, type: 2}
-    cardCount: 8
-  - category: 1
-    factPack: {fileID: 11400000, guid: 64bcca170b64e7443a02d14745cfb912, type: 2}
     cardCount: 6
-  foundationSlots: 4
+  foundationSlots: 3
   theme: {fileID: 11400000, guid: c8530f22aa1fd25498983e811cea3237, type: 2}
-  threeStarMoves: 185
-  twoStarMoves: 290
-  useMysteryCards: 0
+  threeStarMoves: 140
+  twoStarMoves: 210
+  useMysteryCards: 1
   mysteryChance: 0.2
   useAnomalies: 0
   anomalyChance: 0.1
   tableauCapacity: 0
   lockedFoundationSlots: 0
-  focusCharges: 2
-  gravityCharges: 1
-  nebulaCharges: 2
+  astralSightCharges: 2
+  gravitationalPullCharges: 1
+  nebulaCharges: 1
   isNebulaNode: 0
   branchFromIndex: -1
   branchOffset: {x: 200, y: 0}
   constellationShape:
   - {x: 0, y: 3}
-  - {x: 2.6, y: 1.5}
-  - {x: 2.6, y: -1.5}
+  - {x: 2.5, y: 1}
+  - {x: 2.5, y: -1}
   - {x: 0, y: -3}
-  - {x: -2.6, y: -1.5}
-  - {x: -2.6, y: 1.5}
+  - {x: -2.5, y: -1}
+  - {x: -2.5, y: 1}
   - {x: 0, y: 3}

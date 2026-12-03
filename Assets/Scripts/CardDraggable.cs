@@ -118,11 +118,11 @@ public class CardDraggable : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
         lastMousePos = eventData.position;
         velocityX = 0;
 
-        // Highlight valid targets
+        // Highlight valid targets (include dragged stack size for column capacity)
         SolitaireManager manager = Object.FindAnyObjectByType<SolitaireManager>();
         if (manager != null)
         {
-            manager.HighlightValidMoves(myDisplay.cardData);
+            manager.HighlightValidMoves(myDisplay.cardData, 1 + stackChildren.Count);
         }
     }
 

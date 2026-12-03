@@ -12,6 +12,7 @@ public class SolitaireHistory
     private Stack<ISolitaireCommand> history = new Stack<ISolitaireCommand>();
 
     public int Count => history.Count;
+    public bool CanUndo => history.Count > 0;
 
     public void Clear() => history.Clear();
 
