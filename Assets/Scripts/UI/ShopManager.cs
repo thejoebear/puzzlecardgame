@@ -2,41 +2,56 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
+/// <summary>
+/// Cosmetics shop placeholder. Must not spend Astral Coins until real unlocks exist
+/// (App Store: no deceptive "purchase" that grants nothing).
+/// </summary>
 public class ShopManager : MonoBehaviour
 {
     public TextMeshProUGUI coinText;
     public Button[] buyButtons;
-    public int[] costs = { 50, 100, 200 }; // Costs for some hypothetical unlocks
+    public int[] costs = { 50, 100, 200 };
+    public bool purchasesEnabled = false; // flip when real unlocks ship
 
     void OnEnable()
     {
         RefreshUI();
+        SetButtonsInteractable(purchasesEnabled);
     }
 
     public void RefreshUI()
     {
-        if (ProgressionManager.Instance != null)
-        {
+        if (coinText != null && ProgressionManager.Instance != null)
             coinText.text = ProgressionManager.Instance.GetCoins().ToString();
-        }
     }
 
     public void BuyItem(int index)
     {
+        if (!purchasesEnabled)
+        {
+            PlayFeedbackToast.Ensure()?.Show("Shop unlocks coming soon — earn Astral Coins from wins.");
+            if (AudioManager.Instance != null) AudioManager.Instance.PlayError();
+            return;
+        }
+
         if (index < 0 || index >= costs.Length) return;
 
         if (ProgressionManager.Instance != null && ProgressionManager.Instance.SpendCoins(costs[index]))
         {
-            Debug.Log($"Bought item {index}!");
-            // Implementation of what was bought would go here
-            // e.g., unlocking a permanent perk
             RefreshUI();
             if (AudioManager.Instance != null) AudioManager.Instance.PlayLevelWin();
         }
         else
         {
-            Debug.Log("Not enough coins!");
-            // Shake or feedback
+            PlayFeedbackToast.Ensure()?.Show("Not enough Astral Coins.");
+            if (AudioManager.Instance != null) AudioManager.Instance.PlayError();
         }
+    }
+
+    private void SetButtonsInteractable(bool on)
+    {
+        if (buyButtons == null) return;
+        foreach (var b in buyButtons)
+            if (b != null) b.interactable = on;
     }
 }

@@ -133,4 +133,29 @@ public class ProgressionManager : MonoBehaviour
 
     // Helper for potential future features
     public SaveData GetSaveData() => currentSave;
+
+    /// <summary>Highest unlocked campaign index (for Continue).</summary>
+    public int GetContinueLevelIndex()
+    {
+        int best = 0;
+        if (currentSave == null) return 0;
+        best = Mathf.Max(0, currentSave.lastUnlockedLevelIndex);
+        foreach (var level in currentSave.levelProgressList)
+        {
+            if (level != null && level.isUnlocked)
+                best = Mathf.Max(best, level.levelIndex);
+        }
+        return best;
+    }
+
+    public void ResetAllProgress()
+    {
+        SaveSystem.ClearSave();
+        currentSave = new SaveData();
+        currentSave.levelProgressList.Add(new LevelProgress { levelIndex = 0, isUnlocked = true });
+        currentSave.astralCoins = 5;
+        currentSave.seenTipIds = new System.Collections.Generic.List<string>();
+        SaveProgress();
+        Debug.Log("<color=orange>Progress reset.</color>");
+    }
 }

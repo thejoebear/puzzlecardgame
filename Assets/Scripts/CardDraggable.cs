@@ -9,6 +9,7 @@ public class CardDraggable : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
     private RectTransform rectTransform;
     private CanvasGroup canvasGroup;
     private CardMotion motion;
+    private SolitaireManager cachedManager;
 
     private bool isDragging = false;
     private Vector2 lastMousePos;
@@ -119,11 +120,18 @@ public class CardDraggable : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
         velocityX = 0;
 
         // Highlight valid targets (include dragged stack size for column capacity)
-        SolitaireManager manager = Object.FindAnyObjectByType<SolitaireManager>();
+        SolitaireManager manager = GetManager();
         if (manager != null)
         {
             manager.HighlightValidMoves(myDisplay.cardData, 1 + stackChildren.Count);
         }
+    }
+
+    private SolitaireManager GetManager()
+    {
+        if (cachedManager == null)
+            cachedManager = Object.FindAnyObjectByType<SolitaireManager>();
+        return cachedManager;
     }
 
     public void OnDrag(PointerEventData eventData)
@@ -162,7 +170,7 @@ public class CardDraggable : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
         if (shadowObj != null) shadowObj.SetActive(false);
 
         // Clear highlights
-SolitaireManager manager = Object.FindAnyObjectByType<SolitaireManager>();
+        SolitaireManager manager = GetManager();
         if (manager != null) manager.ClearHighlights();
 
         GameObject dropTarget = eventData.pointerCurrentRaycast.gameObject;
@@ -206,7 +214,7 @@ else
     {
         if (!eventData.dragging && eventData.clickCount == 2)
         {
-            SolitaireManager manager = Object.FindAnyObjectByType<SolitaireManager>();
+            SolitaireManager manager = GetManager();
             if (manager != null)
             {
                 manager.TryAutoMove(gameObject, transform.parent);

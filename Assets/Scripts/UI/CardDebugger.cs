@@ -17,6 +17,9 @@ public class CardDebugger : MonoBehaviour
 
     public void ToggleDebug()
     {
+#if !UNITY_EDITOR && !DEVELOPMENT_BUILD
+        return;
+#endif
         if (debugPanel != null)
         {
             debugPanel.SetActive(!debugPanel.activeSelf);

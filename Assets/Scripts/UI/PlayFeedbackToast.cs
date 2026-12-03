@@ -78,11 +78,11 @@ public class PlayFeedbackToast : MonoBehaviour
 
     private IEnumerator HideAfter(float seconds)
     {
-        yield return new WaitForSeconds(seconds);
+        yield return new WaitForSecondsRealtime(seconds);
         float t = 0f;
         while (t < 0.35f)
         {
-            t += Time.deltaTime;
+            t += Time.unscaledDeltaTime;
             canvasGroup.alpha = Mathf.Lerp(1f, 0f, t / 0.35f);
             yield return null;
         }

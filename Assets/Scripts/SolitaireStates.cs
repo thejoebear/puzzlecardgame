@@ -149,6 +149,7 @@ public class SolitaireWinState : SolitaireStateBase
     public override void Enter()
     {
         if (AudioManager.Instance != null) AudioManager.Instance.PlayLevelWin();
+        MobileHaptics.WinCelebration();
 
         // Gather all cards and play the celestial sequence
         if (CelestialVFXManager.Instance != null && manager.activeLevel != null)
