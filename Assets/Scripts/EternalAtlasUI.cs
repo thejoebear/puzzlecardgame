@@ -44,6 +44,11 @@ public class EternalAtlasUI : MonoBehaviour
     private Coroutine revealRoutine;
     private TextMeshProUGUI summaryLabel;
     private TextMeshProUGUI emptyCoachLabel;
+    private GameObject emptyStatePanel;
+    private TextMeshProUGUI emptyStateTitle;
+    private TextMeshProUGUI emptyStateBody;
+    private Button emptyClearSearchButton;
+    private Button emptyShowAllButton;
     private VerticalLayoutGroup factsLayout;
     private ScrollRect factsScroll;
     private AtlasLeafDetailPanel leafDetail;
@@ -583,6 +588,12 @@ public class EternalAtlasUI : MonoBehaviour
         {
             foreach (Transform child in factsContent) Destroy(child.gameObject);
         }
+        // Destroyed with factsContent children — rebuild on demand.
+        emptyStatePanel = null;
+        emptyStateTitle = null;
+        emptyStateBody = null;
+        emptyClearSearchButton = null;
+        emptyShowAllButton = null;
 
         visibleLeafIndices.Clear();
         int collected = 0;
@@ -713,30 +724,65 @@ public class EternalAtlasUI : MonoBehaviour
     private void UpdateEmptyCoach(int collected, int total, int visibleCount)
     {
         EnsureEmptyCoach();
-        if (emptyCoachLabel == null) return;
+        EnsureEmptyStatePanel();
 
-        if (visibleCount <= 0 && total > 0)
+        bool showEmpty = (visibleCount <= 0 && total > 0)
+                         || (collected <= 0 && total > 0 && leafFilter == LeafFilter.All && string.IsNullOrWhiteSpace(searchQuery));
+
+        if (!showEmpty)
         {
-            emptyCoachLabel.gameObject.SetActive(true);
-            if (!string.IsNullOrWhiteSpace(searchQuery))
-                emptyCoachLabel.text = $"No leaves match “{searchQuery.Trim()}” — clear search or switch category.";
-            else if (leafFilter == LeafFilter.Restored)
-                emptyCoachLabel.text = "No restored leaves in this filter — clear a category on the board, or switch to ALL / SEALED.";
-            else if (leafFilter == LeafFilter.Sealed)
-                emptyCoachLabel.text = "Nothing sealed here — this constellation is fully restored.";
-            else if (leafFilter == LeafFilter.Unread)
-                emptyCoachLabel.text = "No unread NEW leaves — restore a category, or open recently restored leaves before they mark as seen.";
-            else
-                emptyCoachLabel.text = "No leaves restored yet — clear a full category on the board to illuminate this archive.";
+            if (emptyCoachLabel != null) emptyCoachLabel.gameObject.SetActive(false);
+            if (emptyStatePanel != null) emptyStatePanel.SetActive(false);
+            return;
         }
-        else if (collected <= 0 && total > 0 && leafFilter == LeafFilter.All)
+
+        string title;
+        string body;
+        bool offerClearSearch = !string.IsNullOrWhiteSpace(searchQuery);
+        bool offerShowAll = leafFilter != LeafFilter.All || offerClearSearch;
+
+        if (offerClearSearch)
         {
-            emptyCoachLabel.gameObject.SetActive(true);
-            emptyCoachLabel.text = "No leaves restored yet — clear a full category on the board to illuminate this archive.";
+            title = "No matching leaves";
+            body = $"Nothing in {selectedPack.category} matches “{searchQuery.Trim()}”. Clear search or switch category.";
+        }
+        else if (leafFilter == LeafFilter.Restored)
+        {
+            title = "No restored leaves yet";
+            body = "Clear a full category on the board to illuminate this archive — or browse SEALED / ALL.";
+        }
+        else if (leafFilter == LeafFilter.Sealed)
+        {
+            title = "Nothing sealed";
+            body = "This constellation is fully restored. Switch to RESTORED or ALL to reread its leaves.";
+        }
+        else if (leafFilter == LeafFilter.Unread)
+        {
+            title = "No unread NEW leaves";
+            body = "Restore a category in play, or open recently restored leaves before they mark as seen.";
         }
         else
         {
-            emptyCoachLabel.gameObject.SetActive(false);
+            title = "Archive still dark";
+            body = "No leaves restored yet — clear a full category on the board to illuminate this constellation.";
+            offerShowAll = false;
+        }
+
+        if (emptyCoachLabel != null)
+        {
+            emptyCoachLabel.gameObject.SetActive(true);
+            emptyCoachLabel.text = $"{title} — {body}";
+        }
+
+        if (emptyStatePanel != null)
+        {
+            emptyStatePanel.SetActive(true);
+            if (emptyStateTitle != null) emptyStateTitle.text = title;
+            if (emptyStateBody != null) emptyStateBody.text = body;
+            if (emptyClearSearchButton != null)
+                emptyClearSearchButton.gameObject.SetActive(offerClearSearch);
+            if (emptyShowAllButton != null)
+                emptyShowAllButton.gameObject.SetActive(offerShowAll);
         }
     }
 
@@ -769,6 +815,119 @@ public class EternalAtlasUI : MonoBehaviour
         emptyCoachLabel.alignment = TextAlignmentOptions.Left;
         emptyCoachLabel.enableWordWrapping = true;
         emptyCoachLabel.raycastTarget = false;
+    }
+
+    private void EnsureEmptyStatePanel()
+    {
+        if (factsContent == null) return;
+        if (emptyStatePanel != null) return;
+
+        Transform existing = factsContent.Find("AtlasEmptyState");
+        GameObject go = existing != null ? existing.gameObject : null;
+        if (go == null)
+        {
+            go = new GameObject("AtlasEmptyState", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(LayoutElement));
+            go.transform.SetParent(factsContent, false);
+        }
+
+        emptyStatePanel = go;
+        RectTransform rt = go.GetComponent<RectTransform>();
+        rt.anchorMin = new Vector2(0f, 1f);
+        rt.anchorMax = new Vector2(1f, 1f);
+        rt.pivot = new Vector2(0.5f, 1f);
+        rt.sizeDelta = new Vector2(0f, 160f);
+
+        LayoutElement layout = go.GetComponent<LayoutElement>();
+        layout.minHeight = 150f;
+        layout.preferredHeight = 160f;
+        layout.flexibleWidth = 1f;
+
+        Image bg = go.GetComponent<Image>();
+        bg.color = new Color(0.08f, 0.12f, 0.2f, 0.55f);
+        bg.raycastTarget = false;
+
+        emptyStateTitle = EnsureChildLabel(go.transform, "Title", new Vector2(0.06f, 0.58f), new Vector2(0.94f, 0.92f), 20f, FontStyles.Bold);
+        emptyStateBody = EnsureChildLabel(go.transform, "Body", new Vector2(0.06f, 0.28f), new Vector2(0.94f, 0.58f), 15f, FontStyles.Normal);
+        emptyStateBody.color = new Color(0.78f, 0.84f, 0.95f, 0.95f);
+
+        emptyClearSearchButton = EnsureEmptyActionButton(go.transform, "ClearSearchBtn", new Vector2(0.08f, 0.06f), new Vector2(0.46f, 0.24f), "Clear search", ClearSearchAndRefresh);
+        emptyShowAllButton = EnsureEmptyActionButton(go.transform, "ShowAllBtn", new Vector2(0.54f, 0.06f), new Vector2(0.92f, 0.24f), "Show ALL", () => SetLeafFilter(LeafFilter.All));
+        emptyStatePanel.SetActive(false);
+    }
+
+    private static TextMeshProUGUI EnsureChildLabel(Transform parent, string name, Vector2 min, Vector2 max, float size, FontStyles style)
+    {
+        Transform existing = parent.Find(name);
+        GameObject go = existing != null ? existing.gameObject : null;
+        if (go == null)
+        {
+            go = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+            go.transform.SetParent(parent, false);
+        }
+
+        RectTransform rt = go.GetComponent<RectTransform>();
+        rt.anchorMin = min;
+        rt.anchorMax = max;
+        rt.offsetMin = Vector2.zero;
+        rt.offsetMax = Vector2.zero;
+        TextMeshProUGUI tmp = go.GetComponent<TextMeshProUGUI>();
+        tmp.fontSize = size;
+        tmp.fontStyle = style;
+        tmp.enableWordWrapping = true;
+        tmp.alignment = TextAlignmentOptions.TopLeft;
+        tmp.color = Color.white;
+        tmp.raycastTarget = false;
+        return tmp;
+    }
+
+    private Button EnsureEmptyActionButton(Transform parent, string name, Vector2 min, Vector2 max, string label, UnityEngine.Events.UnityAction action)
+    {
+        Transform existing = parent.Find(name);
+        GameObject go = existing != null ? existing.gameObject : null;
+        if (go == null)
+        {
+            go = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
+            go.transform.SetParent(parent, false);
+        }
+
+        RectTransform rt = go.GetComponent<RectTransform>();
+        rt.anchorMin = min;
+        rt.anchorMax = max;
+        rt.offsetMin = Vector2.zero;
+        rt.offsetMax = Vector2.zero;
+        Image img = go.GetComponent<Image>();
+        img.color = new Color(0.35f, 0.55f, 0.95f, 0.55f);
+        Button btn = go.GetComponent<Button>();
+        btn.transition = Selectable.Transition.ColorTint;
+        btn.onClick.RemoveAllListeners();
+        btn.onClick.AddListener(action);
+
+        Transform labelT = go.transform.Find("Label");
+        GameObject labelGo = labelT != null ? labelT.gameObject : null;
+        if (labelGo == null)
+        {
+            labelGo = new GameObject("Label", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+            labelGo.transform.SetParent(go.transform, false);
+        }
+        RectTransform lrt = labelGo.GetComponent<RectTransform>();
+        lrt.anchorMin = Vector2.zero;
+        lrt.anchorMax = Vector2.one;
+        lrt.offsetMin = Vector2.zero;
+        lrt.offsetMax = Vector2.zero;
+        TextMeshProUGUI tmp = labelGo.GetComponent<TextMeshProUGUI>();
+        tmp.text = label;
+        tmp.fontSize = 14f;
+        tmp.fontStyle = FontStyles.Bold;
+        tmp.alignment = TextAlignmentOptions.Center;
+        tmp.raycastTarget = false;
+        return btn;
+    }
+
+    private void ClearSearchAndRefresh()
+    {
+        searchQuery = string.Empty;
+        if (searchField != null) searchField.SetTextWithoutNotify(string.Empty);
+        RefreshDetailView(animateNew: false);
     }
 
     private void EnsureFactsLayout()
