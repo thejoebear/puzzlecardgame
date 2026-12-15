@@ -174,9 +174,14 @@ public static class CelebrationCopy
             BuildStarSummaryImmediate(gradeLine, bestLine),
             BuildStarSummaryTipBlock(thresholdHint, bossLine, dailyLine, unlockLine, finaleLine));
 
+    /// <summary>Tips land slightly before continue undims so the tip can be read as the CTA wakes.</summary>
+    public const float SummaryTipRevealLeadSeconds = 0.08f;
+
     /// <summary>Tip reveal delay matches continue-gate ignition settle (same clock as VictoryStarIgnition).</summary>
     public static float SummaryTipRevealFromIgnition(float initialDelay, float delayBetweenStars, float popDuration, int stars) =>
-        ContinueGateDelayFromIgnition(initialDelay, delayBetweenStars, popDuration, stars);
+        ClampContinueGateSeconds(
+            ContinueGateDelayFromIgnition(initialDelay, delayBetweenStars, popDuration, stars)
+            - SummaryTipRevealLeadSeconds);
 
     /// <summary>0-based level indices that use KEEP GOING CTAs (L1–L4). Aligns with first-session energy without owning onboarding tips.</summary>
     public const int EarlyCampaignKeepGoingCount = 4;
@@ -883,7 +888,11 @@ public static class CelebrationCopy
     public static string OrReturnPhrase => OrTipWord + ReturnTipVerb;
     public static string DailyStampReturnTomorrow => TodayWord + " " + OrReturnPhrase + " " + TomorrowWord;
     public static string DailyStampPerfectPrefix => DailyArchiveStampLead + PerfectTipVerb + " ";
-    public static string DailyStampDefault => DailyArchiveStampLead + ChaseDailyTipSentence + " " + DailyStampReturnTomorrow;
+    /// <summary>Under-perfect daily tip: chase invite + (CHASE DAILY) CTA echo + today/tomorrow egress.</summary>
+    public static string DailyStampDefault =>
+        DailyArchiveStampLead + ChaseDailyTipSentence
+        + TipParenOpen + ChaseDailyLabel + TipParenClose
+        + " " + DailyStampReturnTomorrow;
     public static string UnlockedWord => "unlocked";
     public static string UnlockedTipWord => UnlockedWord;
     public static string HeadWord => "head";
@@ -899,10 +908,14 @@ public static class CelebrationCopy
     public static string EveryTipWord => EveryWord;
     public static string LeftoverStarsChaseTip => ChaseTipVerb + " " + LeftoverTipWord + " " + StarFilledGlyph;
     public static string FinalePerfectLine => SagaTitle + " " + MasteredTipVerb + EmDashSeparator + EveryTipWord + " " + StarFilledGlyph + " " + ClaimedWord + EmDashSeparator + ViewTheMapTipSentence;
-    public static string FinaleLeftoverStarsLine => SagaTitle + " " + ChartedTipVerb + EmDashSeparator + LeftoverStarsChaseTip + EmDashSeparator + ChaseOnMapTipSentence;
+    public static string FinaleLeftoverStarsLine =>
+        SagaTitle + " " + ChartedTipVerb + EmDashSeparator + LeftoverStarsChaseTip + EmDashSeparator
+        + ChaseOnMapTipSentence + TipParenOpen + ChaseMapLabel + TipParenClose;
     public static string BossApexMasteredPrefix => ConstellationWord + " " + ApexTipWord + " " + MasteredTipVerb + " ";
     public static string ChaseStarsTipSentence => ChaseTipVerb + " " + StarsTipWord;
-    public static string BossApexClearedLine => ApexTitle + " " + ClearedTipVerb + EmDashSeparator + LeftoverStarsChaseTip + EmDashSeparator + ChaseStarsTipSentence;
+    public static string BossApexClearedLine =>
+        ApexTitle + " " + ClearedTipVerb + EmDashSeparator + LeftoverStarsChaseTip + EmDashSeparator
+        + ChaseStarsTipSentence + TipParenOpen + ChaseStarsLabel + TipParenClose;
 
     /// <summary>Daily stamp: perfect glyphs vs CHASE DAILY invite.</summary>
     public static string DailyStampLine(int stars) =>
