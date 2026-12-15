@@ -10,38 +10,48 @@ public class GravitationalPullAbility : AbilityEffect
         bool foundInLoop = true;
         int pulled = 0;
 
-        while (foundInLoop)
+        // Pull auto-sorts should not eat Nebula's free-stack budget.
+        bool prevSuppress = system.suppressNebulaConsume;
+        system.suppressNebulaConsume = true;
+        try
         {
-            foundInLoop = false;
-            
-            // Check Waste
-            if (manager.waste.Count > 0)
+            while (foundInLoop)
             {
-                CardData card = manager.waste[manager.waste.Count - 1];
-                if (TryMoveToAnyFoundation(card, manager.wastePile.GetComponent<Pile>(), manager))
-                {
-                    movedAny = true;
-                    foundInLoop = true;
-                    pulled++;
-                    continue;
-                }
-            }
+                foundInLoop = false;
 
-            // Check Tableaus
-            for (int i = 0; i < manager.tableauPiles.Length; i++)
-            {
-                if (manager.tableaus[i].Count > 0)
+                // Check Waste
+                if (manager.waste.Count > 0)
                 {
-                    CardData card = manager.tableaus[i][manager.tableaus[i].Count - 1];
-                    if (TryMoveToAnyFoundation(card, manager.tableauPiles[i].GetComponent<Pile>(), manager))
+                    CardData card = manager.waste[manager.waste.Count - 1];
+                    if (TryMoveToAnyFoundation(card, manager.wastePile.GetComponent<Pile>(), manager))
                     {
                         movedAny = true;
                         foundInLoop = true;
                         pulled++;
-                        break;
+                        continue;
+                    }
+                }
+
+                // Check Tableaus
+                for (int i = 0; i < manager.tableauPiles.Length; i++)
+                {
+                    if (manager.tableaus[i].Count > 0)
+                    {
+                        CardData card = manager.tableaus[i][manager.tableaus[i].Count - 1];
+                        if (TryMoveToAnyFoundation(card, manager.tableauPiles[i].GetComponent<Pile>(), manager))
+                        {
+                            movedAny = true;
+                            foundInLoop = true;
+                            pulled++;
+                            break;
+                        }
                     }
                 }
             }
+        }
+        finally
+        {
+            system.suppressNebulaConsume = prevSuppress;
         }
 
         if (movedAny)

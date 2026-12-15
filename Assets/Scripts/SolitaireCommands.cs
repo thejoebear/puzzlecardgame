@@ -17,8 +17,12 @@ internal static class SolitaireMoveAccounting
         nebulaWasActive = AbilitySystem.Instance != null && AbilitySystem.Instance.isNebulaActive;
         nebulaMovesBefore = AbilitySystem.Instance != null ? AbilitySystem.Instance.nebulaMovesRemaining : 0;
 
-        // Only Nebula-consuming moves skip the star counter.
-        countedMove = !(nebulaWasActive && consumesNebula);
+        bool nebulaSuppressed = AbilitySystem.Instance != null && AbilitySystem.Instance.suppressNebulaConsume;
+        bool burnNebula = consumesNebula && !nebulaSuppressed;
+
+        // Nebula free-move window: player reorgs and Pull auto-sorts skip the star counter.
+        // Stock/recycle still count, and never burn the window.
+        countedMove = !(nebulaWasActive && (burnNebula || nebulaSuppressed));
 
         if (countedMove)
             manager.moveCount++;
@@ -26,7 +30,7 @@ internal static class SolitaireMoveAccounting
         manager.UpdateMoveCountText();
         if (AbilitySystem.Instance != null)
         {
-            if (consumesNebula)
+            if (burnNebula)
                 AbilitySystem.Instance.OnMoveMade();
             else
                 AbilitySystem.Instance.RefreshAffordance();

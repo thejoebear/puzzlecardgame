@@ -28,6 +28,11 @@ public class AbilitySystem : MonoBehaviour
     public bool isNebulaActive = false;
     public int nebulaMovesRemaining = 0;
 
+    /// <summary>
+    /// When true, card moves (e.g. Gravitational Pull auto-sorts) do not burn the Nebula window.
+    /// </summary>
+    public bool suppressNebulaConsume;
+
     private AbilitySlot lastUsedSlot;
     private int lastSpentCost;
     private bool warnedNebulaLastMove;
