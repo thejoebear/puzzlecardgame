@@ -140,9 +140,9 @@ public class CardMotion : MonoBehaviour
             elapsed += Time.deltaTime;
             float t = Mathf.Clamp01(elapsed / duration);
             float squash = t < 0.4f
-                ? Mathf.Lerp(1f, 0.1f, t / 0.4f)
-                : Mathf.Lerp(0.1f, 1f, (t - 0.4f) / 0.6f);
-            transform.localScale = new Vector3(baseScale.x * (1.07f - squash * 0.07f), baseScale.y * squash, baseScale.z);
+                ? Mathf.Lerp(1f, 0.08f, t / 0.4f)
+                : Mathf.Lerp(0.08f, 1f, (t - 0.4f) / 0.6f);
+            transform.localScale = new Vector3(baseScale.x * (1.09f - squash * 0.09f), baseScale.y * squash, baseScale.z);
             yield return null;
         }
         transform.localScale = baseScale;
