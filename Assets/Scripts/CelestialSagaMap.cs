@@ -246,8 +246,8 @@ public class CelestialSagaMap : MonoBehaviour
         float usableH = Mathf.Max(240f, viewport.y - margin * 2f - titleTax);
 
         float widen = landscape ? landscapeWiden : portraitWiden;
-        float radiusX = Mathf.Min(nodeSpacing * widen, usableW * 0.44f);
-        float radiusY = Mathf.Min(nodeSpacing * (landscape ? 0.80f : 0.96f), usableH * (landscape ? 0.42f : 0.39f));
+        float radiusX = Mathf.Min(nodeSpacing * widen, usableW * 0.45f);
+        float radiusY = Mathf.Min(nodeSpacing * (landscape ? 0.82f : 0.97f), usableH * (landscape ? 0.43f : 0.4f));
 
         // Keep nodes from stacking when the ellipse is tight
         float clearance = landscape ? Mathf.Max(minNodeClearance, 0.46f) : minNodeClearance;

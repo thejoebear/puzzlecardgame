@@ -152,7 +152,7 @@ public class SolitairePlayState : SolitaireStateBase
     private IEnumerator LevelKickoffToast()
     {
         // Delay past onboarding tips; spotlight bosses, page starts, and first-of-kind lessons
-        yield return new WaitForSeconds(2.0f);
+        yield return new WaitForSeconds(1.8f);
         if (manager == null || manager.activeLevel == null || manager.levelManager == null) yield break;
         int idx = manager.levelManager.currentLevelIndex;
         LevelData level = manager.activeLevel;
