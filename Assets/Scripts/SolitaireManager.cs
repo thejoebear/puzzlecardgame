@@ -1309,8 +1309,8 @@ foundationCategories[index] = null; // Release the slot
             if (!CanMoveToFoundation(card, i)) continue;
             Pile pile = foundationPiles[i].GetComponent<Pile>();
             if (pile == null) continue;
-            pile.SetHighlight(true, new Color(1f, 0.85f, 0.35f, 0.65f));
-            FlashPileHighlight(pile, 0.8f);
+            pile.SetHighlight(true, new Color(1f, 0.85f, 0.35f, 0.7f));
+            FlashPileHighlight(pile, 0.85f);
             break;
         }
     }
