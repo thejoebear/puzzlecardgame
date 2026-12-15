@@ -87,7 +87,7 @@ public class Pile : MonoBehaviour
         if (auraImage != null && auraImage.gameObject.activeSelf)
         {
             float speed = nearCompleteAura ? auraPulseSpeed * 5.0f : auraPulseSpeed;
-            float amp = nearCompleteAura ? 0.28f : 0.095f;
+            float amp = nearCompleteAura ? 0.3f : 0.1f;
             float pulse = Mathf.PingPong(Time.time * speed, amp);
             auraImage.transform.localScale = Vector3.one * (baseAuraScale + pulse);
 
