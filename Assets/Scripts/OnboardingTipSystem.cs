@@ -1,26 +1,11 @@
 using UnityEngine;
-using System.Collections;
-using System.Collections.Generic;
 
 /// <summary>
-/// One-shot tips for puzzle modifiers + first-session beats.
-/// Queues messages so toasts do not stomp each other during the opening minutes.
+/// One-shot tips for puzzle modifiers. Persisted via ProgressionManager tip ids.
 /// </summary>
 public class OnboardingTipSystem : MonoBehaviour
 {
     public static OnboardingTipSystem Instance { get; private set; }
-
-    private struct QueuedTip
-    {
-        public string tipId;
-        public string message;
-        public float delay;
-        public float duration;
-    }
-
-    private readonly Queue<QueuedTip> queue = new Queue<QueuedTip>();
-    private bool draining;
-    private Coroutine drainRoutine;
 
     void Awake()
     {
@@ -36,82 +21,105 @@ public class OnboardingTipSystem : MonoBehaviour
         return Instance;
     }
 
-    public void TryShow(string tipId, string message, float duration = 3.6f)
-    {
-        EnqueueTip(tipId, message, 0f, duration);
-    }
-
-    public void EnqueueTip(string tipId, string message, float delay, float duration)
+    public void TryShow(string tipId, string message)
     {
         if (string.IsNullOrEmpty(tipId) || string.IsNullOrEmpty(message)) return;
         if (ProgressionManager.Instance != null && ProgressionManager.Instance.HasSeenTip(tipId)) return;
 
-        queue.Enqueue(new QueuedTip
-        {
-            tipId = tipId,
-            message = message,
-            delay = Mathf.Max(0f, delay),
-            duration = Mathf.Max(1.5f, duration)
-        });
+        if (ProgressionManager.Instance != null)
+            ProgressionManager.Instance.MarkTipSeen(tipId);
 
-        if (!draining)
-        {
-            if (drainRoutine != null) StopCoroutine(drainRoutine);
-            drainRoutine = StartCoroutine(DrainQueue());
-        }
+        PlayFeedbackToast toast = PlayFeedbackToast.Ensure();
+        if (toast != null)
+            toast.Show(message, 3.6f);
+        else
+            ShipLog.Info($"<color=cyan>[Tip]</color> {message}");
     }
 
-    private IEnumerator DrainQueue()
-    {
-        draining = true;
-        while (queue.Count > 0)
-        {
-            QueuedTip tip = queue.Dequeue();
-            if (ProgressionManager.Instance != null && ProgressionManager.Instance.HasSeenTip(tip.tipId))
-                continue;
-
-            if (tip.delay > 0f)
-                yield return new WaitForSecondsRealtime(tip.delay);
-
-            if (ProgressionManager.Instance != null)
-                ProgressionManager.Instance.MarkTipSeen(tip.tipId);
-
-            PlayFeedbackToast toast = PlayFeedbackToast.Ensure();
-            if (toast != null)
-                toast.Show(tip.message, tip.duration);
-            else
-                ShipLog.Info($"<color=cyan>[Tip]</color> {tip.message}");
-
-            // Hold the lane slightly past toast fade so the next tip lands clean.
-            yield return new WaitForSecondsRealtime(tip.duration + 0.45f);
-        }
-        draining = false;
-        drainRoutine = null;
-    }
-
-    public void NotifyLevelStarted(LevelData level, int levelIndex = -1)
+    public void NotifyLevelStarted(LevelData level)
     {
         if (level == null) return;
 
-        // During early session on L1/L2, FirstSessionHook owns the first toast lane —
-        // delay modifier tips. From L3+, modifiers are the headline so land sooner.
-        bool early = FirstSessionHook.Instance != null && FirstSessionHook.Instance.IsEarlySession();
-        float delay = early ? (levelIndex <= 1 ? 4.2f : 1.1f) : 0f;
+        // Daily brief is toasted from MainMenuManager on start; keep tips for modifiers only.
 
         if (level.useMysteryCards)
-            EnqueueTip("tip_mystery", "Mystery cards hide their topic until revealed — try Astral Sight if you get stuck.", delay, 3.6f);
+            TryShow("tip_mystery", "Mystery cards hide their topic until revealed — try Astral Sight if you get stuck.");
         if (level.lockedFoundationSlots > 0)
-            EnqueueTip("tip_locks", "Some foundations are locked. Clear a full category to unlock the next slot.", delay, 3.6f);
-        if (level.tableauCapacity > 0)
-            EnqueueTip("tip_capacity", $"Columns cap at {level.tableauCapacity} cards this level — plan your stacks.", delay, 3.6f);
+            TryShow("tip_locks", "Some foundations are locked. Clear a full category to unlock the next slot.");
+        bool voidBoard = level.isTheVoid || level.foundationSlots == 0;
+        if (level.tableauCapacity > 0 && !voidBoard)
+            TryShow("tip_capacity", $"Columns cap at {level.tableauCapacity} cards this level — plan your stacks.");
         if (level.useAnomalies)
-            EnqueueTip("tip_anomaly", "Anomaly cards trigger special effects when sorted.", delay, 3.6f);
-        if (level.foundationSlots == 0)
-            EnqueueTip("tip_void", "The Void: no foundations. Clear categories as pure runs in the columns.", delay, 3.6f);
+            TryShow("tip_anomaly", "Anomaly cards trigger special effects when sorted.");
+        if (voidBoard)
+        {
+            string voidTip = "The Void: no foundations. Build a full category run at the bottom of a column to clear — Nebula reshuffles; Pull stays sealed.";
+            if (!string.IsNullOrEmpty(level.dailyArchetypeId))
+            {
+                if (level.dailyArchetypeId.EndsWith(".Fog"))
+                    voidTip = "Fog Void: thick mystery and no foundations. Astral Sight peels the fog; clear pure column runs.";
+                else if (level.dailyArchetypeId.EndsWith(".Deep"))
+                    voidTip = "Deep Void: four topics, no foundations. Lean on Nebula to reshuffle under the column cap.";
+                else if (level.dailyArchetypeId.EndsWith(".Tight"))
+                    voidTip = "Tight Void: brutal column caps and no foundations. Pure runs only — plan every stack.";
+            }
+            else if (level.tableauCapacity > 0)
+                voidTip = $"The Void: cap {level.tableauCapacity}. Pure column runs only — Nebula reshuffles; Pull stays sealed.";
+            if (ProgressionManager.Instance != null
+                && !ProgressionManager.Instance.HasClearedDailyToday()
+                && ProgressionManager.Instance.GetDailyStreak() > 0
+                && DailyChallengeManager.HoursUntilLocalMidnight() <= 6)
+            {
+                int streak = ProgressionManager.Instance.GetDailyStreak();
+                voidTip += $" {DailyRetentionCopy.DiesInClock(streak)}.";
+            }
+            TryShow("tip_void", voidTip);
+        }
+        else if (level.isDailyChallenge)
+        {
+            // Once-per-archetype Daily tips (calendar tease still once/day).
+            if (level.dailyArchetypeId == "CapSqueeze")
+                TryShow("tip_daily_capsqueeze",
+                    "Cap Squeeze: columns are height-capped — carve space before you jam.");
+            else if (level.dailyArchetypeId == "LockArchive")
+                TryShow("tip_daily_lockarchive",
+                    "Lock Archive: some foundations start locked — clear a category to pry the next open.");
+            else if (level.dailyArchetypeId == "MysteryForge")
+                TryShow("tip_daily_mysteryforge",
+                    "Mystery Forge: heavy fog under a soft column squeeze — Sight first.");
+            else if (level.dailyArchetypeId == "TwinBeams")
+                TryShow("tip_daily_twinbeams",
+                    "Twin Beams: two topics only — every stack has to earn its keep.");
+            else if (level.dailyArchetypeId == "TripleVeil")
+                TryShow("tip_daily_tripleveil",
+                    "Triple Veil: three topics under mystery — Astral Sight pays off.");
+            else if (level.dailyArchetypeId == "WideSky")
+                TryShow("tip_daily_widesky",
+                    "Wide Sky: four topics, open board — race the move targets.");
+
+            string voidTease = DailyRetentionCopy.UpcomingVoidTease();
+            if (!string.IsNullOrEmpty(voidTease))
+                TryShow("tip_void_soon_" + DailyChallengeManager.TodayYmd(),
+                    $"{voidTease} — clear today's Archive to keep the streak (Void: no foundations; Pull sealed).");
+
+            if (ProgressionManager.Instance != null
+                && !ProgressionManager.Instance.HasClearedDailyToday()
+                && ProgressionManager.Instance.GetDailyStreak() > 0
+                && DailyChallengeManager.HoursUntilLocalMidnight() <= 6)
+            {
+                int streak = ProgressionManager.Instance.GetDailyStreak();
+                string voidTease = DailyRetentionCopy.UpcomingVoidTease();
+                string msg = $"{DailyRetentionCopy.DiesInClock(streak)} — one clear tonight saves it.";
+                if (!string.IsNullOrEmpty(voidTease)
+                    && voidTease.IndexOf("tonight", System.StringComparison.OrdinalIgnoreCase) < 0)
+                    msg += $" {voidTease}.";
+                TryShow("tip_streak_clock_" + DailyChallengeManager.TodayYmd(), msg);
+            }
+        }
         if (level.levelName != null &&
             (level.levelName.IndexOf("Boss", System.StringComparison.OrdinalIgnoreCase) >= 0
              || level.levelName.IndexOf("Final Star", System.StringComparison.OrdinalIgnoreCase) >= 0
              || level.levelName.IndexOf("Nexus", System.StringComparison.OrdinalIgnoreCase) >= 0))
-            EnqueueTip("tip_boss", "Boss node — tighter stars, denser modifiers, bigger coin payout.", delay, 3.6f);
+            TryShow("tip_boss", "Boss node — tighter stars, denser modifiers, bigger coin payout.");
     }
 }

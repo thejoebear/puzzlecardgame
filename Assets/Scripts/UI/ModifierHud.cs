@@ -66,17 +66,46 @@ public class ModifierHud : MonoBehaviour
         int locks = manager != null ? manager.activeLockedSlots : level.lockedFoundationSlots;
 
         var lines = new List<string>();
-        // Only surface active modifiers — goal/stars already live in the header chrome
-        bool boss = level.levelName != null && (
+        // Compact strip — goal/stars live in header chrome; Daily/Void lead when active.
+        if (level.isDailyChallenge)
+        {
+            if (!string.IsNullOrEmpty(level.dailyArchetypeId))
+                lines.Add(PrettifyArchetype(level.dailyArchetypeId));
+            else if (level.isTheVoid || level.foundationSlots == 0)
+                lines.Add("The Void");
+            else
+                lines.Add("Daily Archive");
+
+            // Compact streak clock + short Void calendar — toast/menu own the loud anxiety.
+            if (ProgressionManager.Instance != null
+                && !ProgressionManager.Instance.HasClearedDailyToday())
+            {
+                int streak = ProgressionManager.Instance.GetDailyStreak();
+                if (streak > 0)
+                    lines.Add(DailyRetentionCopy.AtRiskClock(streak));
+                string voidTease = DailyRetentionCopy.UpcomingVoidTease();
+                if (!string.IsNullOrEmpty(voidTease)
+                    && !(level.isTheVoid || level.foundationSlots == 0))
+                    lines.Add(voidTease);
+            }
+        }
+
+        bool boss = !level.isDailyChallenge && level.levelName != null && (
             level.levelName.IndexOf("Boss", System.StringComparison.OrdinalIgnoreCase) >= 0
             || level.levelName.IndexOf("Final Star", System.StringComparison.OrdinalIgnoreCase) >= 0
             || level.levelName.IndexOf("Apex", System.StringComparison.OrdinalIgnoreCase) >= 0);
         if (boss) lines.Add("Boss node");
         if (locks > 0) lines.Add($"Locked foundations ×{locks}");
-        if (cap > 0) lines.Add($"Column cap {cap}");
+        bool voidBoard = level.isTheVoid || level.foundationSlots == 0;
+        if (cap > 0)
+            lines.Add(voidBoard ? $"Void cap {cap}" : $"Column cap {cap}");
         if (level.useMysteryCards) lines.Add("Mystery cards");
         if (level.useAnomalies) lines.Add("Anomalies");
-        if (level.foundationSlots == 0) lines.Add("The Void — clear in columns");
+        if (voidBoard)
+        {
+            lines.Add(level.isDailyChallenge ? "Pure runs only" : "The Void — clear in columns");
+            if (level.isDailyChallenge) lines.Add("Pull sealed");
+        }
         if (level.isNebulaNode && !boss) lines.Add("Nebula fog");
 
         bool show = lines.Count > 0;
@@ -96,8 +125,37 @@ public class ModifierHud : MonoBehaviour
                     label.fontSize = landscape ? 12.5f : 15f;
                     label.enableWordWrapping = false;
                     label.overflowMode = TextOverflowModes.Ellipsis;
+                    bool hotClock = label.text.IndexOf("streak", System.StringComparison.OrdinalIgnoreCase) >= 0
+                        && (DailyChallengeManager.HoursUntilLocalMidnight() <= 3
+                            || DailyChallengeManager.DaysUntilNextVoid() <= 1);
+                    bool voidLead = level.isTheVoid || level.foundationSlots == 0;
+                    if (hotClock)
+                        label.color = new Color(1f, 0.78f, 0.62f, 0.98f);
+                    else if (voidLead)
+                        label.color = new Color(0.82f, 0.72f, 1f, 0.98f);
+                    else
+                        label.color = new Color(0.95f, 0.97f, 1f, 0.98f);
                 }
             }
+        }
+    }
+
+    private static string PrettifyArchetype(string id)
+    {
+        if (string.IsNullOrEmpty(id)) return "Daily";
+        switch (id)
+        {
+            case "TwinBeams": return "Twin Beams";
+            case "TripleVeil": return "Triple Veil";
+            case "CapSqueeze": return "Cap Squeeze";
+            case "LockArchive": return "Lock Archive";
+            case "WideSky": return "Wide Sky";
+            case "MysteryForge": return "Mystery Forge";
+            case "TheVoid": return "The Void";
+            case "TheVoid.Tight": return "Tight Void";
+            case "TheVoid.Fog": return "Fog Void";
+            case "TheVoid.Deep": return "Deep Void";
+            default: return id;
         }
     }
 

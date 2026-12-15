@@ -4,8 +4,6 @@ using TMPro;
 
 public class MainMenuManager : MonoBehaviour
 {
-    public static MainMenuManager Instance { get; private set; }
-
     public GameObject mainMenuPanel;
     public GameObject levelSelectPanel;
     public GameObject boardPanel;
@@ -23,50 +21,28 @@ public class MainMenuManager : MonoBehaviour
     private bool settingsControlsWired;
     private bool pauseMenuWired;
 
-    void Awake()
-    {
-        Instance = this;
-    }
-
-    void OnDestroy()
-    {
-        if (Instance == this) Instance = null;
-    }
-
     void Start()
     {
         ApplyBatterySaver(PlayerPrefs.GetInt(BATTERY_SAVER_KEY, 0) == 1);
-        AccessibilityRuntime.Ensure();
         SettingsPanelBinder.AttachTo(settingsPanel);
         PauseController.Attach(this);
-        ChromeSafeAreaBootstrap.EnsureChromeSafeAreas();
-        if (abilityBar != null) ChromeSafeAreaBootstrap.EnsureOn(abilityBar);
-        if (mainMenuPanel != null) ChromeSafeAreaBootstrap.EnsureOn(mainMenuPanel);
-        if (creditsPanel != null) ChromeSafeAreaBootstrap.EnsureOn(creditsPanel);
-        if (levelSelectPanel != null) ChromeSafeAreaBootstrap.EnsureOn(levelSelectPanel);
+        DailyArchiveNudge.Attach(this);
         HideShopUi();
         CreditsPanelBinder.AttachTo(creditsPanel);
         WirePlayButtonToContinue();
         EnsureConstellationMapButton();
         RefreshVersionFooter();
         RefreshPlayButtonLabel();
-        RefreshAtlasBadge();
         BackToMainMenu();
 
-        // First-session funnel: paced How to Play + Play label refresh (PR #3 owns Play→Continue wiring).
-        FirstSessionHook.Ensure(this).BeginMenuFlow();
-        RefreshPlayButtonLabel();
-        FirstSessionHook.Instance?.RefreshDailyVisibility();
-    }
-
-    public void RefreshAtlasBadge()
-    {
-        AtlasMenuBadge.Refresh(mainMenuPanel);
+        if (HowToPlayOverlay.ShouldAutoShow())
+            HowToPlayOverlay.Ensure()?.Show(markSeen: true);
     }
 
     /// <summary>
     /// Primary CTA: jump into furthest unlocked campaign level.
-    /// Brand-new saves still start Level 1; map stays available via Map button.
+    /// Falls back to the constellation map when there is no campaign progress yet
+    /// and the player explicitly wants browsing — fresh saves still start Level 1.
     /// </summary>
     public void PlayCampaign()
     {
@@ -74,6 +50,7 @@ public class MainMenuManager : MonoBehaviour
         if (ProgressionManager.Instance != null)
             index = ProgressionManager.Instance.GetContinueLevelIndex();
 
+        // Brand-new save: start Level 1 immediately (hook), map stays available via Map button.
         StartLevel(index);
     }
 
@@ -173,18 +150,6 @@ public class MainMenuManager : MonoBehaviour
             return;
         }
         if (shopPanel != null) shopPanel.SetActive(true);
-        // Unfinished cosmetics: remind once that Astral Coins stay for abilities.
-        if (ProgressionManager.Instance == null
-            || !ProgressionManager.Instance.HasSeenTip(AbilityTips.ShopFence))
-        {
-            if (ProgressionManager.Instance != null)
-                ProgressionManager.Instance.MarkTipSeen(AbilityTips.ShopFence);
-            int wallet = ProgressionManager.Instance != null ? ProgressionManager.Instance.GetCoins() : 0;
-            PlayFeedbackToast.Ensure()?.Show(
-                $"Shop coming soon — {AbilityEconomy.WalletCue(wallet)} fuels {AbilityEconomy.TierCostsLine()}", 2.4f);
-        }
-        ShopManager shop = shopPanel != null ? shopPanel.GetComponentInChildren<ShopManager>(true) : null;
-        if (shop != null) shop.RefreshUI();
     }
 
     public void CloseShop()
@@ -199,11 +164,7 @@ public class MainMenuManager : MonoBehaviour
 
     public void OpenMenu()
     {
-        if (menuPanel != null)
-        {
-            PauseMenuBinder.AttachTo(menuPanel, this);
-            menuPanel.SetActive(true);
-        }
+        if (menuPanel != null) menuPanel.SetActive(true);
         WirePauseMenuControls();
     }
 
@@ -251,7 +212,6 @@ public class MainMenuManager : MonoBehaviour
 
     public void OpenHowToPlay()
     {
-        // Settings / return visit: full primer (includes Daily). First-run uses ShowFirstRun.
         HowToPlayOverlay.Ensure()?.Show(markSeen: true);
     }
 
@@ -337,8 +297,6 @@ public class MainMenuManager : MonoBehaviour
                 if (orrery != null && orrery.enabled) orrery.InitializeOrrery();
             }
         }
-
-        FirstSessionHook.Instance?.NotifyMapOpened();
     }
 
     private static void EnsureSafeArea(GameObject host)
@@ -349,11 +307,8 @@ public class MainMenuManager : MonoBehaviour
             host.AddComponent<SafeAreaController>();
     }
 
-    /// <summary>Alias for PlayCampaign — furthest unlocked / frontier level; map via Map button.</summary>
+    /// <summary>Alias for PlayCampaign — furthest unlocked level; map via Map button.</summary>
     public void ContinueCampaign() => PlayCampaign();
-
-    /// <summary>Alias kept for prefab / inspector wiring.</summary>
-    public void PlayPrimary() => PlayCampaign();
 
     /// <summary>Stops win/recycle work and hides end panels so menu/level-select cannot race rewards.</summary>
     private void TeardownBoardSession()
@@ -397,10 +352,7 @@ public class MainMenuManager : MonoBehaviour
         ModifierHud.Instance?.Hide();
         RefreshVersionFooter();
         RefreshPlayButtonLabel();
-        RefreshAtlasBadge();
-        FirstSessionHook.Instance?.RefreshPlayButton();
-        FirstSessionHook.Instance?.RefreshDailyVisibility();
-        FirstSessionHook.Instance?.NotifyReturnedToMenu();
+        DailyMenuBinder.Refresh(mainMenuPanel);
     }
 
     public void BacktoMainmenu2()
@@ -423,8 +375,6 @@ public class MainMenuManager : MonoBehaviour
             EnsureSafeArea(boardPanel);
         }
         if (abilityBar != null) abilityBar.SetActive(true);
-        if (AbilitySystem.Instance != null)
-            AbilitySystem.Instance.UpdateHUDCoins();
 
         if (solitaireManager != null && solitaireManager.levelManager != null)
         {
@@ -448,8 +398,6 @@ public class MainMenuManager : MonoBehaviour
             EnsureSafeArea(boardPanel);
         }
         if (abilityBar != null) abilityBar.SetActive(true);
-        if (AbilitySystem.Instance != null)
-            AbilitySystem.Instance.UpdateHUDCoins();
 
         if (DailyChallengeManager.Instance != null && solitaireManager != null)
         {
@@ -462,20 +410,60 @@ public class MainMenuManager : MonoBehaviour
             LevelData dailyLevel = DailyChallengeManager.Instance.GenerateDailyLevel();
             solitaireManager.RequestRngRestoreAfterDeal(previousRng);
             solitaireManager.InitializeGame(dailyLevel);
+
+            var brief = DailyChallengeManager.Instance.GetTodayBrief();
+            bool clearedToday = ProgressionManager.Instance != null
+                && ProgressionManager.Instance.HasClearedDailyToday();
+            string toast;
+            if (clearedToday)
+            {
+                string voidTease = DailyRetentionCopy.UpcomingVoidTease();
+                if (!string.IsNullOrEmpty(voidTease) && brief.IsVoid)
+                    toast = $"Void practice — streak safe. Next up: {voidTease}.";
+                else if (!string.IsNullOrEmpty(voidTease))
+                    toast = $"Practice run — streak safe. {voidTease}.";
+                else
+                    toast = brief.IsVoid
+                        ? "Void practice — streak already claimed today."
+                        : "Practice run — streak already claimed today.";
+            }
+            else
+            {
+                toast = brief.IsVoid
+                    ? $"{VoidKickoffLabel(brief)} — {brief.OneLiner}"
+                    : brief.OneLiner;
+                if (ProgressionManager.Instance != null)
+                {
+                    int streak = ProgressionManager.Instance.GetDailyStreak();
+                    if (streak == 2) toast += " · Triad in 1 clear";
+                    else if (streak == 6) toast += " · Week streak in 1 clear";
+                    else if (streak > 0)
+                    {
+                        int hours = DailyChallengeManager.HoursUntilLocalMidnight();
+                        toast += hours <= 6
+                            ? $" · {DailyRetentionCopy.DiesInClock(streak)}"
+                            : $" · Streak {streak} on the line";
+                    }
+                    // Void-eve and Void-in-Nd are baked into brief.OneLiner — don't double-speak.
+                }
+            }
+            PlayFeedbackToast.Ensure()?.Show(toast, 3.8f);
+        }
+    }
+
+    private static string VoidKickoffLabel(DailyChallengeManager.DailyBrief brief)
+    {
+        switch (brief.VoidFlavor)
+        {
+            case DailyChallengeManager.VoidVariant.Fog: return "Fog Void";
+            case DailyChallengeManager.VoidVariant.Deep: return "Deep Void";
+            default: return "Tight Void";
         }
     }
 
     public void CloseSettingsPanel()
     {
         if (settingsPanel != null) settingsPanel.SetActive(false);
-    }
-
-    private void ShowAbilityBar()
-    {
-        if (abilityBar != null) abilityBar.SetActive(true);
-        // Sync coin costs/affordance as soon as the bar appears.
-        if (AbilitySystem.Instance != null)
-            AbilitySystem.Instance.UpdateHUDCoins();
     }
 
     private void HideShopUi()

@@ -1,6 +1,21 @@
 using UnityEngine;
 using System.Linq;
 
+public struct DailyClearResult
+{
+    public bool firstClearToday;
+    public bool isVoid;
+    public bool wasComeback; // cleared after a broken streak (gap > 1 day)
+    public bool newBestStreak;
+    public int streak;
+    public int bestStreak;
+    public int streakBonusCoins;
+    public int voidBonusCoins;
+    public int milestoneBonusCoins;
+    public int comebackBonusCoins;
+    public string summaryLine;
+}
+
 public class ProgressionManager : MonoBehaviour
 {
     public static ProgressionManager Instance;
@@ -226,8 +241,136 @@ public class ProgressionManager : MonoBehaviour
             seenTipIds = new System.Collections.Generic.List<string>()
         };
         currentSave.levelProgressList.Add(new LevelProgress { levelIndex = 0, isUnlocked = true });
+        currentSave.dailyStreak = 0;
+        currentSave.bestDailyStreak = 0;
+        currentSave.lastDailyClearYmd = 0;
+        currentSave.voidClears = 0;
         currentSave.campaignWins = 0;
         SaveProgress();
         ShipLog.Info("<color=orange>Progress reset.</color>");
+    }
+
+    public int GetDailyStreak() => currentSave != null ? currentSave.dailyStreak : 0;
+    public int GetBestDailyStreak() => currentSave != null ? currentSave.bestDailyStreak : 0;
+    public int GetVoidClears() => currentSave != null ? currentSave.voidClears : 0;
+    public bool HasClearedDailyToday()
+    {
+        if (currentSave == null) return false;
+        return currentSave.lastDailyClearYmd == DailyChallengeManager.TodayYmd();
+    }
+
+    /// <summary>
+    /// If the player skipped a day, zero the live streak so menu "at risk" isn't a lie.
+    /// Returns true when a previously positive streak was broken this call.
+    /// </summary>
+    public bool ExpireBrokenDailyStreak()
+    {
+        if (currentSave == null) return false;
+        int today = DailyChallengeManager.TodayYmd();
+        int yesterday = YesterdayYmd(today);
+        if (currentSave.lastDailyClearYmd == today || currentSave.lastDailyClearYmd == yesterday)
+            return false;
+        if (currentSave.dailyStreak <= 0)
+            return false;
+
+        currentSave.dailyStreak = 0;
+        SaveProgress();
+        return true;
+    }
+
+    /// <summary>
+    /// Records a daily win once per calendar day. Pass <paramref name="clearYmd"/> when the
+    /// board was generated for a specific date (midnight rollover edge case).
+    /// </summary>
+    public DailyClearResult RecordDailyClear(bool isVoid, int clearYmd = 0)
+    {
+        var result = new DailyClearResult { isVoid = isVoid };
+        if (currentSave == null) return result;
+
+        int day = clearYmd > 0 ? clearYmd : DailyChallengeManager.TodayYmd();
+        if (currentSave.lastDailyClearYmd == day)
+        {
+            result.firstClearToday = false;
+            result.streak = currentSave.dailyStreak;
+            result.bestStreak = currentSave.bestDailyStreak;
+            result.summaryLine = $"Streak {result.streak} · already claimed for that day";
+            return result;
+        }
+
+        result.firstClearToday = true;
+        int previousDay = YesterdayYmd(day);
+        if (currentSave.lastDailyClearYmd == previousDay)
+        {
+            currentSave.dailyStreak = Mathf.Max(1, currentSave.dailyStreak) + 1;
+            result.wasComeback = false;
+        }
+        else
+        {
+            result.wasComeback = currentSave.lastDailyClearYmd > 0 && currentSave.lastDailyClearYmd != day;
+            currentSave.dailyStreak = 1;
+        }
+
+        currentSave.lastDailyClearYmd = day;
+        if (currentSave.dailyStreak > currentSave.bestDailyStreak)
+        {
+            currentSave.bestDailyStreak = currentSave.dailyStreak;
+            result.newBestStreak = true;
+        }
+
+        if (isVoid)
+            currentSave.voidClears++;
+
+        result.streak = currentSave.dailyStreak;
+        result.bestStreak = currentSave.bestDailyStreak;
+
+        // +1 coin per streak day, capped at 7.
+        result.streakBonusCoins = Mathf.Min(result.streak, 7);
+        if (result.streak == 3) result.milestoneBonusCoins = 3;
+        else if (result.streak == 7) result.milestoneBonusCoins = 7;
+        else if (result.streak > 0 && result.streak % 7 == 0) result.milestoneBonusCoins = 7;
+
+        if (isVoid) result.voidBonusCoins = 5;
+        if (result.wasComeback) result.comebackBonusCoins = 2;
+
+        int bonus = result.streakBonusCoins + result.milestoneBonusCoins + result.voidBonusCoins + result.comebackBonusCoins;
+        if (bonus > 0) AddCoins(bonus);
+
+        SaveProgress();
+
+        result.summaryLine = BuildDailySummary(result);
+        PlayerPrefs.SetInt("DailyArchive_" + day, 1);
+        PlayerPrefs.Save();
+        return result;
+    }
+
+    private static string BuildDailySummary(DailyClearResult r)
+    {
+        string line;
+        if (r.wasComeback && r.isVoid) line = $"Void comeback · streak {r.streak}";
+        else if (r.wasComeback) line = $"Comeback · streak {r.streak}";
+        else if (r.isVoid && r.streak == 3) line = "Void Triad streak!";
+        else if (r.isVoid && r.streak == 7) line = "Void Week streak!";
+        else if (r.streak == 3) line = "Triad streak!";
+        else if (r.streak == 7) line = "Week streak!";
+        else if (r.streak > 0 && r.streak % 7 == 0) line = $"Week×{r.streak / 7} streak!";
+        else line = $"Daily streak {r.streak}";
+
+        if (r.newBestStreak) line += " · new best!";
+        else if (r.bestStreak > r.streak) line += $" (best {r.bestStreak})";
+        // Flavor name is prepended by SolitaireWinState when available; keep a fallback beat.
+        if (r.isVoid && !r.wasComeback && r.streak != 3 && r.streak != 7)
+            line += " · survived the Void";
+        int bonus = r.streakBonusCoins + r.milestoneBonusCoins + r.voidBonusCoins + r.comebackBonusCoins;
+        if (r.firstClearToday && bonus > 0) line += $" · +{bonus} coins";
+        return line;
+    }
+
+    private static int YesterdayYmd(int todayYmd)
+    {
+        int y = todayYmd / 10000;
+        int m = (todayYmd / 100) % 100;
+        int d = todayYmd % 100;
+        var dt = new System.DateTime(y, m, d).AddDays(-1);
+        return dt.Year * 10000 + dt.Month * 100 + dt.Day;
     }
 }
