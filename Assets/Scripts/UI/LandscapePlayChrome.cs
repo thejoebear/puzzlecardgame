@@ -112,12 +112,12 @@ public class LandscapePlayChrome : MonoBehaviour
             {
                 LayoutElement starLe = starBar.GetComponent<LayoutElement>();
                 if (starLe != null && starLe.preferredHeight > 0f)
-                    starLe.preferredHeight = landscape ? 26f : 34f;
+                    starLe.preferredHeight = landscape ? 24f : 32f;
                 RectTransform starRt = starBar as RectTransform;
                 if (starRt != null)
                 {
                     Vector2 size = starRt.sizeDelta;
-                    size.y = landscape ? 26f : 38f;
+                    size.y = landscape ? 24f : 36f;
                     starRt.sizeDelta = size;
                 }
             }

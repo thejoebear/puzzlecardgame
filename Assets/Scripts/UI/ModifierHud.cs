@@ -93,7 +93,7 @@ public class ModifierHud : MonoBehaviour
                 rt.sizeDelta = new Vector2(landscape ? 560f : 480f, landscape ? 24f : 32f);
                 if (label != null)
                 {
-                    label.fontSize = landscape ? 14f : 16f;
+                    label.fontSize = landscape ? 13f : 15f;
                     label.enableWordWrapping = false;
                     label.overflowMode = TextOverflowModes.Ellipsis;
                 }
