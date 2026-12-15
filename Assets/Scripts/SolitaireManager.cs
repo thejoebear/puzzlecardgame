@@ -34,6 +34,8 @@ public Deck deck;
     public float minCardSpacing = 14f;
     public float bottomPadding = 28f;
     public float wasteFanSpacing = 28f;
+    [Tooltip("Extra bottom pad in portrait so long stacks clear the home indicator.")]
+    public float portraitBottomPadding = 36f;
 
     public Transform completedPile;
 
@@ -1541,6 +1543,7 @@ internal float GetVerticalSpacing(int cardCount, float containerHeight)
     float height = containerHeight > 1f ? containerHeight : 500f;
     float pad = bottomPadding;
     if (Screen.width > Screen.height) pad = Mathf.Max(12f, bottomPadding * 0.55f);
+    else pad = Mathf.Max(pad, portraitBottomPadding);
 
     float availableHeight = Mathf.Max(cardHeight * 0.35f, height - cardHeight - pad);
     float spacing = availableHeight / (cardCount - 1);
