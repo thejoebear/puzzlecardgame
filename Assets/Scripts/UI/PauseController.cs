@@ -42,13 +42,10 @@ public class PauseController : MonoBehaviour
 
         int streak = ProgressionManager.Instance != null ? ProgressionManager.Instance.GetDailyStreak() : 0;
         bool voidBoard = sol.activeLevel.isTheVoid || sol.activeLevel.foundationSlots == 0;
-        int hours = DailyChallengeManager.HoursUntilLocalMidnight();
-        string clock = streak > 0 && hours <= 6
-            ? $" · {DailyChallengeManager.StreakClockLabel()} left"
-            : "";
         string voidTease = DailyRetentionCopy.UpcomingVoidTease();
         string mode = DailyChallengeManager.DisplayNameForArchetypeId(sol.activeLevel.dailyArchetypeId);
         if (string.IsNullOrEmpty(mode)) mode = voidBoard ? "the Void" : "Daily Archive";
+        string clock = DailyRetentionCopy.ClockLeftFragment(streak);
         string msg;
         if (voidBoard && streak > 0)
             msg = $"Paused in {mode} — streak {streak} needs a pure-run clear{clock}.";

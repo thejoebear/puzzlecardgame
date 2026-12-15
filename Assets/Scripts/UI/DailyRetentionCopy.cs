@@ -29,6 +29,26 @@ public static class DailyRetentionCopy
         return $"streak {streak}";
     }
 
+    /// <summary>Restart suffix when streak still open: " · streak N · Nh left" or milder.</summary>
+    public static string OpenStreakSuffix(int streak)
+    {
+        if (streak <= 0) return "";
+        int hours = DailyChallengeManager.HoursUntilLocalMidnight();
+        if (hours <= 6)
+            return $" · streak {streak} · {DailyChallengeManager.StreakClockLabel()} left";
+        return $" · streak {streak} still open";
+    }
+
+    /// <summary>Short clock fragment for mid-sentence pause copy: " · Nh left" or "".</summary>
+    public static string ClockLeftFragment(int streak)
+    {
+        if (streak <= 0) return "";
+        int hours = DailyChallengeManager.HoursUntilLocalMidnight();
+        if (hours <= 6)
+            return $" · {DailyChallengeManager.StreakClockLabel()} left";
+        return "";
+    }
+
     public static string VoidEveOrNull()
     {
         return DailyChallengeManager.DaysUntilNextVoid() == 1

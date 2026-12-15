@@ -1652,11 +1652,7 @@ foundationCategories[index] = null; // Release the slot
                 && !ProgressionManager.Instance.HasClearedDailyToday())
             {
                 int streak = ProgressionManager.Instance.GetDailyStreak();
-                int hours = DailyChallengeManager.HoursUntilLocalMidnight();
-                if (streak > 0 && hours <= 6)
-                    fresh += $" · streak {streak} · {DailyChallengeManager.StreakClockLabel()} left";
-                else if (streak > 0)
-                    fresh += $" · streak {streak} still open";
+                fresh += DailyRetentionCopy.OpenStreakSuffix(streak);
                 string voidTease = DailyRetentionCopy.UpcomingVoidTease();
                 if (!string.IsNullOrEmpty(voidTease))
                     fresh += $" · {voidTease}";
