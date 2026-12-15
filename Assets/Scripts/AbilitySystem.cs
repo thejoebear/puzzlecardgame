@@ -127,8 +127,10 @@ public class AbilitySystem : MonoBehaviour
 
     public int GetCost(AbilityEffect effect)
     {
-        if (effect == null) return chargeCost;
-        return effect.GetCoinCost(chargeCost);
+        int fallback = chargeCost > 0 ? chargeCost : AbilityEconomy.PullCostDefault;
+        if (effect == null) return fallback;
+        int cost = effect.GetCoinCost(fallback);
+        return cost > 0 ? cost : fallback;
     }
 
     public void UseAbility(int index)
