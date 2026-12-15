@@ -195,13 +195,23 @@ public class LevelNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
         // Smooth scaling
         transform.localScale = Vector3.Lerp(transform.localScale, targetScale, Time.deltaTime * transitionSpeed);
 
-        if (isPulsing && glowImage != null)
+        if (isPulsing)
         {
             pulseTime += Time.deltaTime * 3f;
-            float alpha = 0.5f + Mathf.PingPong(pulseTime, 0.5f);
-            Color c = glowImage.color;
-            c.a = alpha;
-            glowImage.color = c;
+            if (glowImage != null)
+            {
+                float alpha = 0.55f + Mathf.PingPong(pulseTime, 0.45f);
+                Color c = glowImage.color;
+                c.a = alpha;
+                glowImage.color = c;
+            }
+            // Soft breathe so the "play here" node stays findable without fighting hover
+            if (targetScale == baseScale || targetScale == baseScale * hoverScale)
+            {
+                float breathe = 1f + Mathf.Sin(pulseTime * 0.85f) * 0.035f;
+                if (targetScale == baseScale)
+                    transform.localScale = Vector3.Lerp(transform.localScale, baseScale * breathe, Time.deltaTime * transitionSpeed);
+            }
         }
     }
 

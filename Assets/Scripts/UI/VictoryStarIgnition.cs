@@ -54,12 +54,30 @@ public class VictoryStarIgnition : MonoBehaviour
             }
             else
             {
-                // Star not earned - stays inactive but maybe does a tiny "thud" or just stays gray
-                starIcons[i].color = inactiveColor;
+                // Missed star: brief dim thud so the gap between earned and lost reads
+                if (starIcons[i] != null)
+                    StartCoroutine(MissedStarThud(starIcons[i]));
             }
 
             yield return new WaitForSecondsRealtime(delayBetweenStars);
         }
+    }
+
+    private IEnumerator MissedStarThud(Image star)
+    {
+        star.color = inactiveColor;
+        Vector3 baseScale = Vector3.one;
+        float elapsed = 0f;
+        float duration = 0.22f;
+        while (elapsed < duration)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            float t = Mathf.Clamp01(elapsed / duration);
+            float s = 1f - Mathf.Sin(t * Mathf.PI) * 0.12f;
+            star.transform.localScale = baseScale * s;
+            yield return null;
+        }
+        star.transform.localScale = baseScale;
     }
 
     private IEnumerator AnimateStar(Image star, bool isActive)

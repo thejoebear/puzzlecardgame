@@ -479,6 +479,8 @@ UnityEngine.UI.Button btn = stockPile.GetComponent<UnityEngine.UI.Button>();
                 if (foundationPiles[i].gameObject.activeSelf && CanMoveToFoundation(cardData, i))
                 {
                     Pile targetPile = foundationPiles[i].GetComponent<Pile>();
+                    // Double-tap auto-foundation should feel intentional
+                    cardObj.GetComponent<CardMotion>()?.PopSnap(0.1f);
                     solitaireHistory.PushAndExecute(new MoveCardCommand(this, stackData, sourcePile, targetPile));
                     return;
                 }
@@ -1570,9 +1572,9 @@ internal float GetVerticalSpacing(int cardCount, float containerHeight)
     float spacing = availableHeight / (cardCount - 1);
 
     float floor = minCardSpacing;
-    // Landscape phones: keep a slightly higher floor so ranks stay glanceable
+    // Landscape phones: keep a higher floor so ranks stay glanceable under chrome
     if (Screen.width > Screen.height)
-        floor = Mathf.Max(floor, 12f);
+        floor = Mathf.Max(floor, 15f);
 
     return Mathf.Clamp(spacing, floor, baseCardSpacing);
 }
