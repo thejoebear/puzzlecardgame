@@ -267,6 +267,8 @@ public class VictoryPanelController : MonoBehaviour
     {
         if (titleText == null) return;
         titleText.text = CelebrationCopy.VictoryHeadline(stars, isDaily, isBoss, hasNext);
+        // Perfect clears get primary gold; others stay bright white for readability
+        titleText.color = stars >= CelebrationCopy.MaxStars ? CtaPrimaryColor : Color.white;
     }
 
     private void ApplyStarSummary(int stars, int coinsEarned, SolitaireManager manager, int previousBestStars, bool hasNext)
