@@ -122,7 +122,7 @@ public class Pile : MonoBehaviour
         auraImage.color = auraColor;
         
         float progress = (float)currentCount / targetCount;
-        baseAuraScale = 1.0f + (progress * (nearCompleteAura ? 0.24f : 0.12f));
+        baseAuraScale = 1.0f + (progress * (nearCompleteAura ? 0.26f : 0.13f));
         auraImage.transform.localScale = Vector3.one * baseAuraScale;
     }
 
