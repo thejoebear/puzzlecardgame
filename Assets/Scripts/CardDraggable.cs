@@ -103,7 +103,7 @@ public class CardDraggable : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
             sRT.anchoredPosition = landscape ? new Vector2(16, -14) : new Vector2(11, -11);
 
             UnityEngine.UI.Image sImg = shadowObj.GetComponent<UnityEngine.UI.Image>();
-            sImg.color = new Color(0, 0, 0, landscape ? 0.6f : 0.5f);
+            sImg.color = new Color(0, 0, 0, landscape ? 0.65f : 0.55f);
             sImg.raycastTarget = false;
             
             // Try to match the card sprite if possible, else solid color is fine
@@ -197,7 +197,7 @@ public class CardDraggable : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
         {
             // Smooth return of the entire stack
             transform.SetParent(originalParent, true);
-            motion.MoveTo(originalLocalPos, 0.12f, () => {
+            motion.MoveTo(originalLocalPos, 0.11f, () => {
                 transform.localPosition = originalLocalPos;
                 // Re-parent stack back to the original pile
                 for (int i = 0; i < stackChildren.Count; i++)
