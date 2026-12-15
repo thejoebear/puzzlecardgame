@@ -1017,10 +1017,12 @@ public static class CelebrationCopy
     public static string BossName => "Boss";
     public static string ConstellationBossName => ConstellationWord + " " + BossName;
 
+    public static bool HasLevelName(string levelName) => !string.IsNullOrEmpty(levelName);
+
     /// <summary>CTA-friendly short title from LevelData.levelName.</summary>
     public static string ShortLevelTitle(string levelName, int maxLen = ShortLevelTitleMaxLen)
     {
-        if (string.IsNullOrEmpty(levelName)) return null;
+        if (!HasLevelName(levelName)) return null;
         if (maxLen < TruncationEllipsis.Length)
             maxLen = TruncationEllipsis.Length;
 
