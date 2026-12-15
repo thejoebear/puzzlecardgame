@@ -14,7 +14,7 @@ public class AdaptiveColumnScaler : MonoBehaviour
     public float horizontalPadding = 60f; // Total L+R padding beyond HLG padding
     public bool useDynamicSpacing = true;
     public float maxScale = 1.0f;
-    public float minScale = 0.61f;
+    public float minScale = 0.62f;
 
     [Header("Landscape / Height")]
     public float landscapeMinScale = 0.73f;
@@ -166,9 +166,9 @@ public class AdaptiveColumnScaler : MonoBehaviour
         if (le == null) return;
 
         if (le.preferredHeight > 0f)
-            le.preferredHeight = landscape ? Mathf.Min(le.preferredHeight, 48f) : Mathf.Max(le.preferredHeight, 110f);
+            le.preferredHeight = landscape ? Mathf.Min(le.preferredHeight, 46f) : Mathf.Max(le.preferredHeight, 110f);
         else if (landscape)
-            le.preferredHeight = 48f;
+            le.preferredHeight = 46f;
     }
 
     private float EstimateTopPilesHeight()
