@@ -47,7 +47,8 @@ public static class CelebrationCopy
         };
     }
 
-    public static string CoinsLine(int coinsEarned) => $"+{coinsEarned} Astral coins";
+    public static string CoinsLine(int coinsEarned) =>
+        coinsEarned == 1 ? "+1 Astral coin" : $"+{coinsEarned} Astral coins";
 
     public static string MoveFormat(int threeStarMoves, int twoStarMoves) =>
         $"MOVES: {{0}}  ·  3★≤{threeStarMoves}  ·  2★≤{twoStarMoves}";
@@ -273,7 +274,12 @@ public static class CelebrationCopy
 
         if (name.StartsWith("Level ") && name.Length > 6 && char.IsDigit(name[6]))
             name = "Voyage " + name.Substring(6).Trim();
+        else if (name.StartsWith("Star ") && name.Length > 5 && char.IsDigit(name[5]))
+            name = "Voyage " + name.Substring(5).Trim();
         else if (name.StartsWith("Final Star of Constellation"))
+            name = "Constellation Apex";
+        else if (name.Equals("Constellation Boss", System.StringComparison.OrdinalIgnoreCase) ||
+                 name.Equals("Boss", System.StringComparison.OrdinalIgnoreCase))
             name = "Constellation Apex";
 
         if (name.Length > maxLen)
