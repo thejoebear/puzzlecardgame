@@ -56,6 +56,9 @@ public class SettingsPanelBinder : MonoBehaviour
         EnsureAccessibilityControls();
         EnsureExtraControls();
         PolishBackButton();
+        if (GetComponent<SettingsFocusOrder>() == null)
+            gameObject.AddComponent<SettingsFocusOrder>();
+        GetComponent<SettingsFocusOrder>()?.Apply();
         bound = true;
     }
 
