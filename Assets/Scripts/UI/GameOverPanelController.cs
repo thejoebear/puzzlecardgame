@@ -38,6 +38,7 @@ public class GameOverPanelController : MonoBehaviour
     private const float CtaFontSizeMax = 28f;
     private const int SubtextMaxVisibleLines = 5;
     private const float CtaRowMinSpacing = 24f;
+    private const float CtaMinWidthFactor = 0.75f;
     private static readonly Color CtaPrimaryColor = new Color(1f, 0.92f, 0.78f, 1f);
     private static readonly Color CtaSecondaryColor = new Color(0.75f, 0.8f, 0.9f, 0.9f);
 
@@ -206,7 +207,7 @@ public class GameOverPanelController : MonoBehaviour
             LayoutElement le = restartButton.GetComponent<LayoutElement>();
             if (le == null) le = restartButton.gameObject.AddComponent<LayoutElement>();
             le.preferredWidth = Mathf.Max(le.preferredWidth, RestartCtaPreferredWidth);
-            le.minWidth = Mathf.Max(le.minWidth, RestartCtaPreferredWidth * 0.75f);
+            le.minWidth = Mathf.Max(le.minWidth, RestartCtaPreferredWidth * CtaMinWidthFactor);
             le.flexibleWidth = RestartCtaFlexibleWidth;
         }
 
@@ -215,7 +216,7 @@ public class GameOverPanelController : MonoBehaviour
             LayoutElement le = menuButton.GetComponent<LayoutElement>();
             if (le == null) le = menuButton.gameObject.AddComponent<LayoutElement>();
             le.preferredWidth = Mathf.Max(le.preferredWidth, MapCtaPreferredWidth);
-            le.minWidth = Mathf.Max(le.minWidth, MapCtaPreferredWidth * 0.75f);
+            le.minWidth = Mathf.Max(le.minWidth, MapCtaPreferredWidth * CtaMinWidthFactor);
             le.flexibleWidth = MapCtaFlexibleWidth;
         }
 

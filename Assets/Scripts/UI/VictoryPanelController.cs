@@ -51,6 +51,7 @@ public class VictoryPanelController : MonoBehaviour
     private const float CtaFontSizeMin = 14f;
     private const float CtaFontSizeMax = 28f;
     private const float CtaRowMinSpacing = 24f;
+    private const float CtaMinWidthFactor = 0.75f;
     private static readonly Color CtaPrimaryColor = new Color(1f, 0.95f, 0.75f, 1f);
     private static readonly Color CtaSecondaryColor = new Color(0.78f, 0.82f, 0.9f, 0.92f);
     private static readonly Color CtaChaseColor = new Color(1f, 0.88f, 0.55f, 1f);
@@ -352,13 +353,13 @@ public class VictoryPanelController : MonoBehaviour
         LayoutElement nextLe = nextButton.GetComponent<LayoutElement>();
         if (nextLe == null) nextLe = nextButton.gameObject.AddComponent<LayoutElement>();
         nextLe.preferredWidth = Mathf.Max(nextLe.preferredWidth, NextCtaPreferredWidth);
-        nextLe.minWidth = Mathf.Max(nextLe.minWidth, NextCtaPreferredWidth * 0.75f);
+        nextLe.minWidth = Mathf.Max(nextLe.minWidth, NextCtaPreferredWidth * CtaMinWidthFactor);
         nextLe.flexibleWidth = NextCtaFlexibleWidth;
 
         LayoutElement replayLe = replayButton.GetComponent<LayoutElement>();
         if (replayLe == null) replayLe = replayButton.gameObject.AddComponent<LayoutElement>();
         replayLe.preferredWidth = Mathf.Max(replayLe.preferredWidth, ReplayCtaPreferredWidth);
-        replayLe.minWidth = Mathf.Max(replayLe.minWidth, ReplayCtaPreferredWidth * 0.75f);
+        replayLe.minWidth = Mathf.Max(replayLe.minWidth, ReplayCtaPreferredWidth * CtaMinWidthFactor);
         replayLe.flexibleWidth = ReplayCtaFlexibleWidth;
     }
 
