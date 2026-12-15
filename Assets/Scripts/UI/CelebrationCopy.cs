@@ -1238,21 +1238,14 @@ public static class CelebrationCopy
     public static string ResolveLoseMovesTrail(bool nearMiss, int moveCount, string starNudge) =>
         nearMiss && !string.IsNullOrEmpty(starNudge) ? "" : LoseMovesTrail(moveCount);
 
-    /// <summary>Daily near-miss: soft chase echo so FRESH DEAL pairs with victory CHASE DAILY language.</summary>
-    public static string DailyNearMissChaseEcho =>
-        " " + ChaseDailyTipSentence + TipParenOpen + ChaseDailyLabel + TipParenClose + SentencePeriod;
-
-    public static string ResolveDailyNearMissChaseEcho(bool isDaily, bool nearMiss) =>
-        isDaily && nearMiss ? DailyNearMissChaseEcho : "";
-
     public static string LoseSubtext(
         bool canUndo, bool canAbility, int remaining, bool nearMiss, int moveCount, string starNudge, bool isDaily = false)
     {
+        // Daily near-miss guidance already names Fresh Daily — no extra CHASE DAILY echo on lose
         return ResolveLoseNearLead(nearMiss, remaining, isDaily)
             + SelectLoseGuidance(canUndo, canAbility, nearMiss, isDaily)
             + ResolveLoseMovesTrail(nearMiss, moveCount, starNudge)
-            + (starNudge ?? "")
-            + ResolveDailyNearMissChaseEcho(isDaily, nearMiss);
+            + (starNudge ?? "");
     }
 
     /// <summary>Saga map treats every page-end node as boss/apex.</summary>
