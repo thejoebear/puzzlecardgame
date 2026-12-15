@@ -318,6 +318,9 @@ public class DrawStockCommand : ISolitaireCommand
         if (cardObj.GetComponent<CardDraggable>() == null)
             cardObj.AddComponent<CardDraggable>();
 
+        if (manager.stock.Count == 0)
+            PlayFeedbackToast.Ensure()?.Show("Stock empty — recycle when ready", 1.6f);
+
         SolitaireMoveAccounting.RecordExecute(manager, out countedMove, out nebulaWasActive, out nebulaMovesBefore);
     }
 
