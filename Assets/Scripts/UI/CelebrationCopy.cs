@@ -2,6 +2,7 @@ using UnityEngine;
 
 /// <summary>
 /// Central win/lose celebration copy + presentation tuning (layout/typography/color/gates).
+/// Vocabulary atoms (CHASE/NEXT/MAP/DAILY/APEX/…) compose CTAs, headlines, and tips.
 /// Iterate here without touching juice VFX. Do not wire FeelFeedback / panel juice here.
 /// </summary>
 public static class CelebrationCopy
