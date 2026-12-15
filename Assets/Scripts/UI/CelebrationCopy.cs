@@ -598,6 +598,7 @@ public static class CelebrationCopy
     public static string NextPrefix => NextLabel + CtaDotSeparator;
 
     public static string NextApexLabel => NextPrefix + ApexTitle;
+    public static string NextApexTipSentence => NextTipWord + " " + ApexTipWord;
 
     public static string NextApexPrefix => NextApexLabel + CtaDotSeparator;
 
