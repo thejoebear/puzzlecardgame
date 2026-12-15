@@ -125,7 +125,7 @@ public class GameOverPanelController : MonoBehaviour
         AbilitySystem abilities = Object.FindAnyObjectByType<AbilitySystem>(FindObjectsInactive.Include);
         if (abilities != null && abilities.chargeCost > 0)
             abilityCost = abilities.chargeCost;
-        bool canAbility = coins >= abilityCost;
+        bool canAbility = CelebrationCopy.CanAffordAbility(coins, abilityCost);
         int remaining = RemainingCards(manager);
         bool nearMiss = CelebrationCopy.IsNearMiss(remaining);
 

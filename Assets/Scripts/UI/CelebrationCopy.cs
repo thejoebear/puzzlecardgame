@@ -130,6 +130,9 @@ public static class CelebrationCopy
     /// <summary>Fallback coins needed before lose guidance mentions ability spend (overridden by AbilitySystem.chargeCost when present).</summary>
     public const int AbilityAffordCoinThreshold = 5;
 
+    public static bool CanAffordAbility(int coins, int cost) =>
+        coins >= Mathf.Max(1, cost);
+
     /// <summary>Saga map levels per constellation page (matches CelestialSagaMap).</summary>
     public const int SagaLevelsPerPage = 10;
 
