@@ -33,7 +33,9 @@ public class CardDraggable : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
 
     public void OnBeginDrag(PointerEventData eventData)
     {
-        if (motion.IsMoving) return;
+        if (motion != null && motion.IsMoving) return;
+        if (canvas == null) canvas = GetComponentInParent<Canvas>();
+        if (canvas == null) return;
 
         CardDisplay myDisplay = GetComponent<CardDisplay>();
         if (myDisplay == null || !myDisplay.IsFaceUp) return;
@@ -140,11 +142,12 @@ public class CardDraggable : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
 
     public void OnDrag(PointerEventData eventData)
     {
-        if (!isDragging) return;
+        if (!isDragging || canvas == null || rectTransform == null) return;
         
         Vector2 currentMousePos = eventData.position;
         Vector2 delta = currentMousePos - lastMousePos;
-        rectTransform.anchoredPosition += delta / canvas.scaleFactor;
+        float scale = canvas.scaleFactor != 0f ? canvas.scaleFactor : 1f;
+        rectTransform.anchoredPosition += delta / scale;
         
         // Smoothly update velocity for tilt
         velocityX = Mathf.Lerp(velocityX, delta.x / Time.deltaTime, Time.deltaTime * 10f);

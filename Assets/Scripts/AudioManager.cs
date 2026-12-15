@@ -51,12 +51,19 @@ public class AudioManager : MonoBehaviour
                 }
             }
 
+            // ProgressionManager may not exist yet in Awake; Start() re-applies from save
             LoadSettings();
         }
         else
         {
             Destroy(gameObject);
         }
+    }
+
+    void Start()
+    {
+        // Re-load after all Awakes so SaveData volumes win over PlayerPrefs fallback
+        LoadSettings();
     }
 
     private void LoadSettings()
@@ -67,8 +74,11 @@ public class AudioManager : MonoBehaviour
         if (ProgressionManager.Instance != null)
         {
             var data = ProgressionManager.Instance.GetSaveData();
-            musicVol = data.musicVolume;
-            sfxVol = data.sfxVolume;
+            if (data != null)
+            {
+                musicVol = data.musicVolume;
+                sfxVol = data.sfxVolume;
+            }
         }
         else
         {
@@ -76,25 +86,22 @@ public class AudioManager : MonoBehaviour
             sfxVol = PlayerPrefs.GetFloat(SFX_VOL_KEY, 0.75f);
         }
         
-        SetMusicVolume(musicVol);
-        SetSFXVolume(sfxVol);
+        ApplyMusicVolume(musicVol);
+        ApplySFXVolume(sfxVol);
     }
 
     public void SetMusicVolume(float volume)
     {
-        if (masterMixer != null)
-        {
-            masterMixer.SetFloat("MusicVolume", LinearToDecibel(volume));
-        }
-        else
-        {
-            musicSource.volume = volume;
-        }
+        ApplyMusicVolume(volume);
 
         if (ProgressionManager.Instance != null)
         {
-            ProgressionManager.Instance.GetSaveData().musicVolume = volume;
-            ProgressionManager.Instance.SaveProgress();
+            var data = ProgressionManager.Instance.GetSaveData();
+            if (data != null)
+            {
+                data.musicVolume = volume;
+                ProgressionManager.Instance.SaveProgress();
+            }
         }
         else
         {
@@ -105,25 +112,38 @@ public class AudioManager : MonoBehaviour
 
     public void SetSFXVolume(float volume)
     {
-        if (masterMixer != null)
-        {
-            masterMixer.SetFloat("SFXVolume", LinearToDecibel(volume));
-        }
-        else
-        {
-            audioSource.volume = volume;
-        }
+        ApplySFXVolume(volume);
 
         if (ProgressionManager.Instance != null)
         {
-            ProgressionManager.Instance.GetSaveData().sfxVolume = volume;
-            ProgressionManager.Instance.SaveProgress();
+            var data = ProgressionManager.Instance.GetSaveData();
+            if (data != null)
+            {
+                data.sfxVolume = volume;
+                ProgressionManager.Instance.SaveProgress();
+            }
         }
         else
         {
             PlayerPrefs.SetFloat(SFX_VOL_KEY, volume);
             PlayerPrefs.Save();
         }
+    }
+
+    private void ApplyMusicVolume(float volume)
+    {
+        if (masterMixer != null)
+            masterMixer.SetFloat("MusicVolume", LinearToDecibel(volume));
+        else if (musicSource != null)
+            musicSource.volume = volume;
+    }
+
+    private void ApplySFXVolume(float volume)
+    {
+        if (masterMixer != null)
+            masterMixer.SetFloat("SFXVolume", LinearToDecibel(volume));
+        else if (audioSource != null)
+            audioSource.volume = volume;
     }
 
     public void TransitionToCosmic(bool active, float duration = 1.0f)

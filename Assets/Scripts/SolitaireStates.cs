@@ -246,9 +246,12 @@ public class SolitaireWinState : SolitaireStateBase
         if (CelestialVFXManager.Instance != null) delay = CelestialVFXManager.Instance.winSequenceDelay;
         yield return new WaitForSeconds(delay);
 
+        // Restart/menu StopAllCoroutines usually cancels this; still guard a destroyed panel
+        if (manager == null || manager.victoryPanel == null) yield break;
+
         manager.victoryPanel.SetActive(true);
         if (manager.winParticles != null) manager.winParticles.Play();
-        
+
         int stars = 0;
         if (manager.activeLevel != null)
         {
@@ -269,7 +272,7 @@ public class SolitaireWinState : SolitaireStateBase
         {
             rewardsGranted = true;
 
-            if (manager.levelManager.currentLevelIndex >= 0)
+            if (manager.levelManager != null && manager.levelManager.currentLevelIndex >= 0)
             {
                 ProgressionManager.Instance.UnlockNextLevel(manager.levelManager.currentLevelIndex);
                 ProgressionManager.Instance.SaveStars(manager.levelManager.currentLevelIndex, stars);
@@ -281,7 +284,7 @@ public class SolitaireWinState : SolitaireStateBase
                 AbilitySystem.Instance.UpdateHUDCoins();
         }
 
-        if (manager.levelManager.currentLevelIndex == -1)
+        if (manager.levelManager != null && manager.levelManager.currentLevelIndex == -1)
         {
             PlayerPrefs.SetInt("DailyArchive_" + DateTime.Today.ToString("yyyyMMdd"), 1);
             PlayerPrefs.Save();

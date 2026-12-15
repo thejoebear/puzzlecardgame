@@ -57,15 +57,16 @@ public class AbilitySystem : MonoBehaviour
 
     public void UseAbility(int index)
     {
-        if (index < 0 || index >= abilities.Count) return;
+        if (abilities == null || index < 0 || index >= abilities.Count) return;
         
         AbilitySlot slot = abilities[index];
-        if (slot.effect == null) return;
+        if (slot == null || slot.effect == null) return;
 
         // If nebula is active, we don't want to spend more coins to "use" it again if it's already running
-        // Or if the user wants to overlap? Usually abilities are one-off or toggle.
-        // Nebula is a state.
         if (slot.effect is NebulaAbility && isNebulaActive) return;
+
+        if (manager == null) manager = GetComponent<SolitaireManager>();
+        if (manager == null) return;
 
         if (ProgressionManager.Instance != null && ProgressionManager.Instance.SpendCoins(chargeCost))
         {
