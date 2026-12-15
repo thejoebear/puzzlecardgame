@@ -171,7 +171,7 @@ public class VictoryPanelController : MonoBehaviour
             GateContinueUntilStarsSettle(stars);
     }
 
-    /// <summary>Stop continue gate and restore Next interactable + full alpha.</summary>
+    /// <summary>Stop continue gate and restore Next interactable + full alpha; keep Replay available.</summary>
     private void EnsureContinueReady()
     {
         if (continueGateRoutine != null)
@@ -189,6 +189,12 @@ public class VictoryPanelController : MonoBehaviour
             Color c = nextLabel.color;
             c.a = 1f;
             nextLabel.color = c;
+        }
+        // Replay / CHASE STARS / CHASE DAILY stays available (same as during gate)
+        if (replayButton != null)
+        {
+            Button replayBtn = replayButton.GetComponent<Button>();
+            if (replayBtn != null) replayBtn.interactable = true;
         }
     }
 
