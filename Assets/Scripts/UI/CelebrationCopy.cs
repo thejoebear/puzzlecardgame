@@ -267,15 +267,15 @@ public static class CelebrationCopy
     /// <summary>Coins needed before lose guidance mentions ability spend.</summary>
     public const int AbilityAffordCoinThreshold = 5;
 
-    public static string DailyStampPerfect => "Daily archive stamped — perfect ★★★";
+    public static string DailyStampPerfectPrefix => "Daily archive stamped — perfect ";
     public static string DailyStampDefault => "Daily archive stamped — chase ★ or return tomorrow";
     public static string UnlockVoyageLine => "New voyage unlocked — open the map";
     public static string FinaleLeftoverStarsLine => "Saga charted — chase leftover ★ on the map";
-    public static string BossApexMasteredLine => "Constellation apex mastered ★★★";
+    public static string BossApexMasteredPrefix => "Constellation apex mastered ";
     public static string BossApexClearedLine => "Apex cleared — chase leftover ★";
 
     public static string DailyStampLine(int stars) =>
-        stars >= MaxStars ? DailyStampPerfect : DailyStampDefault;
+        stars >= MaxStars ? DailyStampPerfectPrefix + StarGlyphs(MaxStars) : DailyStampDefault;
 
     public static string UnlockLine(bool hasNext, int previousBestStars) =>
         hasNext && previousBestStars <= 0 ? UnlockVoyageLine : null;
@@ -285,7 +285,7 @@ public static class CelebrationCopy
 
     public static string BossClearLine(bool isBoss, int stars) =>
         !isBoss ? null
-        : (stars >= MaxStars ? BossApexMasteredLine : BossApexClearedLine);
+        : (stars >= MaxStars ? BossApexMasteredPrefix + StarGlyphs(MaxStars) : BossApexClearedLine);
 
     public static string LoseStarNudgeThree(int threeStarMoves) =>
         $" Still inside the 3★ line (≤{threeStarMoves}).";
