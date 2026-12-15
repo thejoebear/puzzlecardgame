@@ -117,6 +117,7 @@ public class VictoryPanelController : MonoBehaviour
                 starRatingText.fontSizeMin = SummaryFontSizeMin;
                 starRatingText.fontSizeMax = SummaryFontSizeMax;
                 starRatingText.enableWordWrapping = true;
+                starRatingText.overflowMode = TextOverflowModes.Ellipsis;
                 starRatingText.alignment = TextAlignmentOptions.Center;
             }
         }

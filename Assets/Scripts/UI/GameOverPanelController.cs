@@ -92,6 +92,7 @@ public class GameOverPanelController : MonoBehaviour
                 subText.fontSizeMax = SubtextFontSizeMax;
                 subText.alignment = TextAlignmentOptions.Center;
                 subText.enableWordWrapping = true;
+                subText.overflowMode = TextOverflowModes.Ellipsis;
             }
         }
 

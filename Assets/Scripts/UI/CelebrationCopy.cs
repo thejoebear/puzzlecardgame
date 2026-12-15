@@ -263,6 +263,12 @@ public static class CelebrationCopy
     /// <summary>Default max length for Next CTA short titles.</summary>
     public const int ShortLevelTitleMaxLen = 22;
 
+    public static string TruncationEllipsis => "…";
+
+    public static string VoyagePrefix => "Voyage ";
+
+    public static string ConstellationApexShort => "Constellation Apex";
+
     /// <summary>CTA-friendly short title from LevelData.levelName.</summary>
     public static string ShortLevelTitle(string levelName, int maxLen = ShortLevelTitleMaxLen)
     {
@@ -279,17 +285,17 @@ public static class CelebrationCopy
         }
 
         if (name.StartsWith("Level ") && name.Length > 6 && char.IsDigit(name[6]))
-            name = "Voyage " + name.Substring(6).Trim();
+            name = VoyagePrefix + name.Substring(6).Trim();
         else if (name.StartsWith("Star ") && name.Length > 5 && char.IsDigit(name[5]))
-            name = "Voyage " + name.Substring(5).Trim();
+            name = VoyagePrefix + name.Substring(5).Trim();
         else if (name.StartsWith("Final Star of Constellation"))
-            name = "Constellation Apex";
+            name = ConstellationApexShort;
         else if (name.Equals("Constellation Boss", System.StringComparison.OrdinalIgnoreCase) ||
                  name.Equals("Boss", System.StringComparison.OrdinalIgnoreCase))
-            name = "Constellation Apex";
+            name = ConstellationApexShort;
 
         if (name.Length > maxLen)
-            name = name.Substring(0, maxLen - 2).TrimEnd() + "…";
+            name = name.Substring(0, maxLen - TruncationEllipsis.Length).TrimEnd() + TruncationEllipsis;
         return name;
     }
 }
