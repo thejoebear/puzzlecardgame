@@ -1246,7 +1246,7 @@ public void UpdateMoveCountText()
     {
         if (activeLevel != null)
         {
-            moveCountText.text = $"Moves: {moveCount} / {activeLevel.threeStarMoves} (3★ · {3 * AbilityEconomy.CoinsPerStar}c)";
+            moveCountText.text = $"Moves: {moveCount}/{activeLevel.threeStarMoves} · {3 * AbilityEconomy.CoinsPerStar}c @3★";
         }
         else
         {
