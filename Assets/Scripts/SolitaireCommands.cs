@@ -142,11 +142,11 @@ public class MoveCardCommand : ISolitaireCommand
 
             if (JuiceManager.Instance != null)
             {
-                JuiceManager.Instance.PulseBloom(2.2f, 0.32f);
-                JuiceManager.Instance.FlashColor(Color.white, 0.34f);
+                JuiceManager.Instance.PulseBloom(2.35f, 0.34f);
+                JuiceManager.Instance.FlashColor(Color.white, 0.36f);
             }
             if (CelestialJuiceManager.Instance != null)
-                CelestialJuiceManager.Instance.PulseBloom(1.35f, 0.28f);
+                CelestialJuiceManager.Instance.PulseBloom(1.45f, 0.3f);
 
             // Brief gold flash on the foundation slot so the goal feels tangible
             targetPile.SetHighlight(true, new Color(1f, 0.88f, 0.38f, 0.72f));
