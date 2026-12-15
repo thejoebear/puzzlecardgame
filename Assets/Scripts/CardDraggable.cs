@@ -74,8 +74,7 @@ public class CardDraggable : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
         }
         else if (transform.GetSiblingIndex() < originalParent.childCount - 1)
         {
-            // Mid-waste / buried cards aren't grabable — tiny reject cue
-            motion?.Shake();
+            // Mid-waste / buried cards aren't grabable — stay quiet (avoid shake spam)
             return;
         }
 
