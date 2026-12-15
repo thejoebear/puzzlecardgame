@@ -301,8 +301,9 @@ public static class CelebrationCopy
         };
     }
 
-    public static string AstralCoinWord => "Astral coin";
-    public static string AstralCoinsWord => "Astral coins";
+    public static string AstralWord => "Astral";
+    public static string AstralCoinWord => AstralWord + " coin";
+    public static string AstralCoinsWord => AstralWord + " coins";
     public static string CoinSingular => "+1 " + AstralCoinWord;
     public static string CoinsPluralFormat => "+{0} " + AstralCoinsWord;
 
@@ -597,8 +598,12 @@ public static class CelebrationCopy
             ? BossApexMasteredPrefix + StarGlyphs(MaxStars) + EmDashSeparator + NextConstellationLabel
             : BossApexClearedLine);
 
-    public static string LoseStarNudgeLead => " Still inside the ";
-    public static string LoseStarNudgeLineSuffix => " line";
+    public static string StillTipWord => "Still";
+    public static string InsideTipWord => "inside";
+    public static string TheTipWord => "the";
+    public static string LineTipWord => "line";
+    public static string LoseStarNudgeLead => " " + StillTipWord + " " + InsideTipWord + " " + TheTipWord + " ";
+    public static string LoseStarNudgeLineSuffix => " " + LineTipWord;
     public static string LoseStarNudgeThree(int threeStarMoves) =>
         LoseStarNudgeLead + MaxStars + StarFilledGlyph + LoseStarNudgeLineSuffix + LessEqualCap(threeStarMoves) + ".";
     public static string LoseStarNudgeTwo(int twoStarMoves) =>
