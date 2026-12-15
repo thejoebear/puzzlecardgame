@@ -199,9 +199,11 @@ public static class CelebrationCopy
     }
 
     /// <summary>Grade row: glyphs + grade, optionally · coins when earned.</summary>
-    public static string GradeSummaryLine(int stars, int coinsEarned)
+    /// <param name="includeCoins">False when a separate CoinsEarned readout owns the award line.</param>
+    public static string GradeSummaryLine(int stars, int coinsEarned, bool includeCoins = true)
     {
         string grade = $"{StarGlyphs(stars)}  {StarGrade(stars)}";
+        if (!includeCoins) return grade;
         string coins = CoinsLine(coinsEarned);
         return string.IsNullOrEmpty(coins) ? grade : grade + SummarySeparator + coins;
     }
@@ -400,6 +402,7 @@ public static class CelebrationCopy
     public static string DailyStampPerfectPrefix => DailyArchiveStampLead + PerfectTipVerb + " ";
     public static string DailyStampDefault => DailyArchiveStampLead + ChaseDailyLabel + " today or return tomorrow";
     public static string UnlockVoyageLine => "New " + VoyageWord.ToLowerInvariant() + " unlocked — head to the " + MapLabel.ToLowerInvariant();
+    /// <summary>Shared leftover-star chase tip for finale map + apex CHASE STARS beats.</summary>
     public static string LeftoverStarsChaseTip => ChaseTipVerb + " leftover " + StarFilledGlyph;
     public static string FinalePerfectLine => SagaTitle + " " + MasteredTipVerb + " — every " + StarFilledGlyph + " " + ClaimedWord + " (" + SagaChartedMapLabel + ")";
     public static string FinaleLeftoverStarsLine => SagaTitle + " " + ChartedTipVerb + " — " + LeftoverStarsChaseTip + " (" + ChaseMapLabel + ")";

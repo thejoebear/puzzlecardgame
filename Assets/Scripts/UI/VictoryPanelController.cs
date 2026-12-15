@@ -329,9 +329,11 @@ public class VictoryPanelController : MonoBehaviour
 
         // Cap density: grade + up to 3 context lines.
         // Order: best → threshold → boss → daily → unlock → finale (threshold preferred over flavor).
+        // Skip coins in the grade row when CoinsEarnedText owns the award (avoid double coin copy).
+        bool coinReadoutOwnsAward = FindDeep("CoinsEarnedText") != null && coinsEarned > 0;
         var lines = new System.Collections.Generic.List<string>
         {
-            CelebrationCopy.GradeSummaryLine(stars, coinsEarned)
+            CelebrationCopy.GradeSummaryLine(stars, coinsEarned, includeCoins: !coinReadoutOwnsAward)
         };
         void AddCapped(string line)
         {
