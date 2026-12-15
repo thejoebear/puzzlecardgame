@@ -1019,6 +1019,34 @@ public static class CelebrationCopy
 
     public static bool HasLevelName(string levelName) => !string.IsNullOrEmpty(levelName);
 
+    /// <summary>Strip colon / dash lead-ins from LevelData.levelName before short-title mapping.</summary>
+    public static string StripTitleLead(string levelName)
+    {
+        if (!HasLevelName(levelName)) return null;
+        string name = levelName;
+        int colon = name.IndexOf(ReadoutColon.TrimEnd());
+        if (colon >= 0 && colon + 1 < name.Length)
+            return name.Substring(colon + 1).Trim();
+
+        int dashAscii = name.IndexOf(TitleDashSeparator);
+        int dashEn = name.IndexOf(TitleEnDashSeparator);
+        int dash = -1;
+        string dashSep = TitleDashSeparator;
+        if (dashAscii >= 0 && (dashEn < 0 || dashAscii <= dashEn))
+        {
+            dash = dashAscii;
+            dashSep = TitleDashSeparator;
+        }
+        else if (dashEn >= 0)
+        {
+            dash = dashEn;
+            dashSep = TitleEnDashSeparator;
+        }
+        if (dash >= 0 && dash + dashSep.Length < name.Length)
+            return name.Substring(dash + dashSep.Length).Trim();
+        return name.Trim();
+    }
+
     /// <summary>CTA-friendly short title from LevelData.levelName.</summary>
     public static string ShortLevelTitle(string levelName, int maxLen = ShortLevelTitleMaxLen)
     {
@@ -1026,30 +1054,7 @@ public static class CelebrationCopy
         if (maxLen < TruncationEllipsis.Length)
             maxLen = TruncationEllipsis.Length;
 
-        string name = levelName;
-        int colon = name.IndexOf(ReadoutColon.TrimEnd());
-        if (colon >= 0 && colon + 1 < name.Length)
-            name = name.Substring(colon + 1).Trim();
-        else
-        {
-            int dashAscii = name.IndexOf(TitleDashSeparator);
-            int dashEn = name.IndexOf(TitleEnDashSeparator);
-            int dash = -1;
-            string dashSep = TitleDashSeparator;
-            if (dashAscii >= 0 && (dashEn < 0 || dashAscii <= dashEn))
-            {
-                dash = dashAscii;
-                dashSep = TitleDashSeparator;
-            }
-            else if (dashEn >= 0)
-            {
-                dash = dashEn;
-                dashSep = TitleEnDashSeparator;
-            }
-            if (dash >= 0 && dash + dashSep.Length < name.Length)
-                name = name.Substring(dash + dashSep.Length).Trim();
-        }
-
+        string name = StripTitleLead(levelName);
         if (string.IsNullOrEmpty(name)) return null;
 
         if (IsNumberedPrefix(name, LevelNamePrefix))
