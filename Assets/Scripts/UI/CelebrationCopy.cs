@@ -272,8 +272,11 @@ public static class CelebrationCopy
     public static string AlignedTipVerb => AlignedWord.ToLowerInvariant();
     public static string CompleteTipVerb => CompleteWord.ToLowerInvariant();
     public static string HeadlineDailyPerfect => DailyWord + " " + PerfectWord;
+    public static string DailyPerfectTipSentence => DailyTipWord + " " + PerfectTipVerb;
     public static string HeadlineDailyCleared => DailyWord + " " + ClearedWord;
+    public static string DailyClearedTipSentence => DailyTipWord + " " + ClearedTipVerb;
     public static string HeadlineDailySurvived => DailyWord + " " + SurvivedWord;
+    public static string DailySurvivedTipSentence => DailyTipWord + " " + SurvivedTipVerb;
     public static string HeadlineApexAligned => ApexWord + " " + AlignedWord;
     public static string ApexAlignedTipSentence => ApexTipWord + " " + AlignedTipVerb;
     public static string HeadlineApexCleared => ApexWord + " " + ClearedWord;
