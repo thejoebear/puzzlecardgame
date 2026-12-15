@@ -124,6 +124,8 @@ public static class CelebrationCopy
     public static string PerfectWord => "PERFECT";
     public static string ClearedWord => "CLEARED";
     public static string SurvivedWord => "SURVIVED";
+    public static string VoyageWord => "Voyage";
+    public static string ConstellationWord => "Constellation";
     public static string HeadlineDailyPerfect => DailyWord + " " + PerfectWord;
     public static string HeadlineDailyCleared => DailyWord + " " + ClearedWord;
     public static string HeadlineDailySurvived => DailyWord + " " + SurvivedWord;
@@ -463,11 +465,7 @@ public static class CelebrationCopy
 
     public static string TruncationEllipsis => "…";
 
-    public static string VoyageWord => "Voyage";
-
     public static string VoyagePrefix => VoyageWord + " ";
-
-    public static string ConstellationWord => "Constellation";
 
     public static string ConstellationApexShort => ConstellationWord + " " + ApexTitle;
 
