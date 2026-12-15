@@ -450,6 +450,7 @@ public static class CelebrationCopy
     public static string ReplayTipWord => TitleCaseWord(ReplayWord);
     public static string ReplayDailyLabel => ReplayLabelDefault + " " + DailyWord;
     public static string ChaseDailyLabel => ChaseLabel + " " + DailyWord;
+    public static string ChaseDailyTipSentence => ChaseTipVerb + " " + DailyTipWord;
     public static string StarsCtaWord => "STARS";
     public static string StarsTipWord => StarsCtaWord.ToLowerInvariant();
     public static string ChaseStarsLabel => ChaseLabel + " " + StarsCtaWord;
@@ -619,7 +620,7 @@ public static class CelebrationCopy
     public static string OrReturnPhrase => OrTipWord + ReturnTipVerb;
     public static string DailyStampReturnTomorrow => TodayWord + " " + OrReturnPhrase + " " + TomorrowWord;
     public static string DailyStampPerfectPrefix => DailyArchiveStampLead + PerfectTipVerb + " ";
-    public static string DailyStampDefault => DailyArchiveStampLead + ChaseDailyLabel + " " + DailyStampReturnTomorrow;
+    public static string DailyStampDefault => DailyArchiveStampLead + ChaseDailyTipSentence + " " + DailyStampReturnTomorrow;
     public static string UnlockedWord => "unlocked";
     public static string UnlockedTipWord => UnlockedWord;
     public static string HeadWord => "head";
