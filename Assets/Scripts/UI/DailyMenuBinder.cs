@@ -58,7 +58,13 @@ public class DailyMenuBinder : MonoBehaviour
                 string mode = brief.IsVoid
                     ? VoidShortLabel(brief.VoidFlavor)
                     : ShortArchetypeLabel(brief.Archetype);
-                subtitle = $"Streak {streak} at risk · {mode}";
+                int daysToVoid = DailyChallengeManager.DaysUntilNextVoid();
+                if (!brief.IsVoid && daysToVoid == 1)
+                    subtitle = $"Streak {streak} at risk · {mode} · Void tomorrow";
+                else if (!brief.IsVoid && daysToVoid > 1 && daysToVoid <= 3)
+                    subtitle = $"Streak {streak} at risk · {mode} · Void in {daysToVoid}d";
+                else
+                    subtitle = $"Streak {streak} at risk · {mode}";
             }
             else if (brief.IsVoid)
                 subtitle = $"{VoidShortLabel(brief.VoidFlavor)} — column clears only";

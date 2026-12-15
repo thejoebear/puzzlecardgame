@@ -1409,11 +1409,18 @@ foundationCategories[index] = null; // Release the slot
             CelestialVFXManager.Instance.ShowStarlightPath(cardObj.transform.position, target.position);
     }
 
-    /// <summary>Soft nudge after idle — visual cue only, no toast spam.</summary>
+    /// <summary>Soft nudge after idle — visual cue; Void near-cap may whisper once.</summary>
     public void SoftIdleHint()
     {
         ShowHint(quiet: true);
-        WarnNearCapacityColumns();
+        int nearCap = WarnNearCapacityColumns();
+        bool voidBoard = activeLevel != null &&
+            (activeLevel.isTheVoid || activeLevel.foundationSlots == 0);
+        if (voidBoard && nearCap > 0 && activeTableauCapacity > 1)
+        {
+            PlayFeedbackToast.Ensure()?.Show(
+                $"Void column at {activeTableauCapacity - 1}/{activeTableauCapacity} — pure run soon", 1.55f);
+        }
         // Soft pop on the waste tip so the playable card reads without a toast
         if (wastePile != null)
         {
@@ -1468,19 +1475,29 @@ foundationCategories[index] = null; // Release the slot
         }
     }
 
-    /// <summary>Orange pulse on columns one card from the level's height cap.</summary>
-    public void WarnNearCapacityColumns()
+    /// <summary>Pulse columns one card from the height cap. Returns how many columns flashed.</summary>
+    public int WarnNearCapacityColumns()
     {
-        if (activeTableauCapacity <= 1 || tableauPiles == null || tableaus == null) return;
+        if (activeTableauCapacity <= 1 || tableauPiles == null || tableaus == null) return 0;
+        bool voidBoard = activeLevel != null &&
+            (activeLevel.isTheVoid || activeLevel.foundationSlots == 0);
+        Color warn = voidBoard
+            ? new Color(0.72f, 0.42f, 1f, 0.72f)
+            : new Color(1f, 0.55f, 0.28f, 0.62f);
+        int flashed = 0;
         for (int i = 0; i < tableauPiles.Length && i < tableaus.Length; i++)
         {
             if (tableaus[i] == null || tableaus[i].Count != activeTableauCapacity - 1) continue;
             if (tableauPiles[i] == null) continue;
             Pile pile = tableauPiles[i].GetComponent<Pile>();
             if (pile == null) continue;
-            pile.SetHighlight(true, new Color(1f, 0.5f, 0.22f, 0.78f));
-            FlashPileHighlight(pile, 1.5f);
+            // Void uses violet; campaign uses hotter orange from playability.
+            Color color = voidBoard ? warn : new Color(1f, 0.5f, 0.22f, 0.78f);
+            pile.SetHighlight(true, color);
+            FlashPileHighlight(pile, voidBoard ? 1.35f : 1.5f);
+            flashed++;
         }
+        return flashed;
     }
 
     /// <summary>After a stock draw, gold-flash a legal foundation so the opportunity reads.</summary>

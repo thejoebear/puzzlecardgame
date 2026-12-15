@@ -46,11 +46,12 @@ public class OnboardingTipSystem : MonoBehaviour
             TryShow("tip_mystery", "Mystery cards hide their topic until revealed — try Astral Sight if you get stuck.");
         if (level.lockedFoundationSlots > 0)
             TryShow("tip_locks", "Some foundations are locked. Clear a full category to unlock the next slot.");
-        if (level.tableauCapacity > 0)
+        bool voidBoard = level.isTheVoid || level.foundationSlots == 0;
+        if (level.tableauCapacity > 0 && !voidBoard)
             TryShow("tip_capacity", $"Columns cap at {level.tableauCapacity} cards this level — plan your stacks.");
         if (level.useAnomalies)
             TryShow("tip_anomaly", "Anomaly cards trigger special effects when sorted.");
-        if (level.isTheVoid || level.foundationSlots == 0)
+        if (voidBoard)
         {
             string voidTip = "The Void: no foundations. Build a full category run at the bottom of a column to clear — Nebula reshuffles; Pull stays sealed.";
             if (!string.IsNullOrEmpty(level.dailyArchetypeId))
@@ -62,6 +63,8 @@ public class OnboardingTipSystem : MonoBehaviour
                 else if (level.dailyArchetypeId.EndsWith(".Tight"))
                     voidTip = "Tight Void: brutal column caps and no foundations. Pure runs only — plan every stack.";
             }
+            else if (level.tableauCapacity > 0)
+                voidTip = $"The Void: cap {level.tableauCapacity}. Pure column runs only — Nebula reshuffles; Pull stays sealed.";
             TryShow("tip_void", voidTip);
         }
         if (level.levelName != null &&

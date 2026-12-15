@@ -83,12 +83,14 @@ public class ModifierHud : MonoBehaviour
             || level.levelName.IndexOf("Apex", System.StringComparison.OrdinalIgnoreCase) >= 0);
         if (boss) lines.Add("Boss node");
         if (locks > 0) lines.Add($"Locked foundations ×{locks}");
-        if (cap > 0) lines.Add($"Column cap {cap}");
+        bool voidBoard = level.isTheVoid || level.foundationSlots == 0;
+        if (cap > 0)
+            lines.Add(voidBoard ? $"Void cap {cap}" : $"Column cap {cap}");
         if (level.useMysteryCards) lines.Add("Mystery cards");
         if (level.useAnomalies) lines.Add("Anomalies");
-        if (level.isTheVoid || level.foundationSlots == 0)
+        if (voidBoard)
         {
-            lines.Add(level.isDailyChallenge ? "No foundations" : "The Void — clear in columns");
+            lines.Add(level.isDailyChallenge ? "Pure runs only" : "The Void — clear in columns");
             if (level.isDailyChallenge) lines.Add("Pull sealed");
         }
         if (level.isNebulaNode && !boss) lines.Add("Nebula fog");
