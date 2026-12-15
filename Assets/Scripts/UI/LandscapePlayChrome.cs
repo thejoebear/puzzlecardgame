@@ -13,7 +13,7 @@ public class LandscapePlayChrome : MonoBehaviour
     public RectTransform headerBar;
 
     [Header("Landscape")]
-    public float landscapeAbilityHeight = 36f;
+    public float landscapeAbilityHeight = 34f;
     public float landscapeAbilityY = 0f;
     public float landscapeHeaderHeight = 54f;
     public float portraitAbilityHeight = 60f;
