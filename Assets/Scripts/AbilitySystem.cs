@@ -77,6 +77,12 @@ public class AbilitySystem : MonoBehaviour
                 if (AudioManager.Instance != null) AudioManager.Instance.TransitionToCosmic(true, 1.5f);
             }
 
+            if (slot.buttonJuice != null) slot.buttonJuice.SetPulse(true);
+            string abilityMsg = PrettyAbilityName(slot.effect);
+            if (slot.effect is NebulaAbility && nebulaMovesRemaining > 0)
+                abilityMsg = $"Nebula — {nebulaMovesRemaining} free moves · caps ignored";
+            PlayFeedbackToast.Ensure()?.Show(abilityMsg, 1.75f);
+
             UpdateUI();
             UpdateHUDCoins();
         }
@@ -85,6 +91,7 @@ public class AbilitySystem : MonoBehaviour
             // Not enough coins feedback
             if (slot.buttonJuice != null) slot.buttonJuice.Shake();
             if (AudioManager.Instance != null) AudioManager.Instance.PlayError();
+            PlayFeedbackToast.Ensure()?.Show($"Need {chargeCost} coins", 1.4f);
         }
     }
 
@@ -113,6 +120,13 @@ public class AbilitySystem : MonoBehaviour
                 if (CelestialVFXManager.Instance != null) CelestialVFXManager.Instance.PlayNebulaEffect(false);
                 if (AudioManager.Instance != null) AudioManager.Instance.TransitionToCosmic(false, 2.0f);
                 if (CelestialJuiceManager.Instance != null) CelestialJuiceManager.Instance.SetNebulaJuice(false, 2.0f);
+                PlayFeedbackToast.Ensure()?.Show("Nebula fades — rules return", 1.7f);
+                if (CelestialJuiceManager.Instance != null)
+                    CelestialJuiceManager.Instance.PulseBloom(1.4f, 0.25f);
+            }
+            else if (nebulaMovesRemaining == 1)
+            {
+                PlayFeedbackToast.Ensure()?.Show("Nebula: one free move left", 1.45f);
             }
             UpdateUI();
         }
@@ -159,6 +173,15 @@ public class AbilitySystem : MonoBehaviour
                 slot.buttonJuice.SetPulse(canAfford && !isNebulaActive);
             }
         }
+    }
+
+    private static string PrettyAbilityName(AbilityEffect effect)
+    {
+        if (effect is AstralSightAbility) return "Astral Sight";
+        if (effect is GravitationalPullAbility) return "Gravitational Pull";
+        if (effect is NebulaAbility) return "Nebula";
+        if (effect == null) return "Ability";
+        return effect.GetType().Name.Replace("Ability", "");
     }
 
     // Legacy methods for UI button compatibility if needed, but better to call UseAbility(index)

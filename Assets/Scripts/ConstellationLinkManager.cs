@@ -47,7 +47,7 @@ public class ConstellationLinkManager : MonoBehaviour
 
     private void Update()
     {
-        float pulse = 0.7f + Mathf.PingPong(Time.time * 2f, 0.3f);
+        float pulse = 0.58f + Mathf.PingPong(Time.time * 4.0f, 0.42f);
         foreach (var link in activeLinks)
         {
             if (link != null)
@@ -71,7 +71,9 @@ public class ConstellationLinkManager : MonoBehaviour
         float distance = direction.magnitude;
         
         rt.localPosition = p1 + direction * 0.5f;
-        rt.sizeDelta = new Vector2(distance, 10f); // Width is the distance between cards
+        // Landscape: thinner links so they don't obscure ranks in compressed columns
+        float thickness = Screen.width > Screen.height ? 8f : 11f;
+        rt.sizeDelta = new Vector2(distance, thickness);
         
         float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
         rt.localRotation = Quaternion.Euler(0, 0, angle);

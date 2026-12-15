@@ -9,7 +9,7 @@ public static class SaveSystem
     {
         string json = JsonUtility.ToJson(data, true);
         File.WriteAllText(SavePath, json);
-        Debug.Log($"<color=green>Game Saved to:</color> {SavePath}");
+        ShipLog.Info($"<color=green>Game Saved to:</color> {SavePath}");
     }
 
     public static SaveData Load()
@@ -19,8 +19,8 @@ public static class SaveSystem
             string json = File.ReadAllText(SavePath);
             return JsonUtility.FromJson<SaveData>(json);
         }
-        
-        Debug.Log("No save file found, creating new SaveData.");
+
+        ShipLog.Info("No save file found, creating new SaveData.");
         return new SaveData();
     }
 

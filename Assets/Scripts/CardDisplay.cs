@@ -33,7 +33,7 @@ public TextMeshProUGUI categoryText;
     public void SetLift(float lift)
     {
         float baseDistance = 2f;
-        float maxDistance = 15f;
+        float maxDistance = Screen.width > Screen.height ? 24f : 17f;
         float currentDistance = Mathf.Lerp(baseDistance, maxDistance, lift);
 
         if (shadows != null)
@@ -46,7 +46,8 @@ public TextMeshProUGUI categoryText;
                 }
             }
         }
-        transform.localScale = Vector3.one * (1f + (lift * 0.05f));
+        float scaleAmp = Screen.width > Screen.height ? 0.075f : 0.055f;
+        transform.localScale = Vector3.one * (1f + (lift * scaleAmp));
     }
 
     private void OnDisable()
@@ -90,16 +91,35 @@ public TextMeshProUGUI categoryText;
         {
             isMystery = false;
             UpdateVisuals();
-            // Optional: Juice/VFX
-            GetComponent<CardMotion>()?.Shake();
+            GetComponent<CardMotion>()?.RevealPop();
+            if (borderImage != null)
+                StartCoroutine(FlashRevealBorder());
         }
     }
 
-    public void Flip(bool faceUp)
+    private System.Collections.IEnumerator FlashRevealBorder()
     {
+        if (borderImage == null) yield break;
+        Color from = borderImage.color;
+        Color flash = new Color(1f, 0.97f, 0.78f, 1f);
+        float elapsed = 0f;
+        while (elapsed < 0.22f)
+        {
+            elapsed += Time.deltaTime;
+            borderImage.color = Color.Lerp(flash, from, elapsed / 0.22f);
+            yield return null;
+        }
+        borderImage.color = from;
+    }
+
+    public void Flip(bool faceUp, bool animate = false)
+    {
+        bool wasUp = isFaceUp;
         isFaceUp = faceUp;
-        frontVisuals.SetActive(isFaceUp);
-        backVisuals.SetActive(!isFaceUp);
+        if (frontVisuals != null) frontVisuals.SetActive(isFaceUp);
+        if (backVisuals != null) backVisuals.SetActive(!isFaceUp);
+        if (animate && !wasUp && faceUp && Application.isPlaying)
+            GetComponent<CardMotion>()?.FlipReveal();
     }
 
     private VisualTheme currentTheme;
@@ -112,10 +132,11 @@ public TextMeshProUGUI categoryText;
         {
             rankText.text = "?";
             categoryText.text = "???";
-            factText.text = "This celestial archive is hidden in shadow. Sort it to reveal its truth.";
+            factText.text = "Hidden archive — sort to reveal.";
             if (iconImage != null) iconImage.gameObject.SetActive(false);
-            if (borderImage != null) borderImage.color = Color.gray;
-            categoryText.color = Color.gray;
+            // Cool violet border so mystery cards read as a modifier, not damaged art
+            if (borderImage != null) borderImage.color = new Color(0.62f, 0.5f, 0.92f, 1f);
+            categoryText.color = new Color(0.8f, 0.74f, 0.98f, 1f);
             return;
         }
 
