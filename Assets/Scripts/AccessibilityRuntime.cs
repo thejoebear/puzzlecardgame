@@ -62,6 +62,7 @@ public class AccessibilityRuntime : MonoBehaviour
         DontDestroyOnLoad(gameObject);
         AccessibilitySettings.Changed -= OnSettingsChanged;
         AccessibilitySettings.Changed += OnSettingsChanged;
+        AccessibilitySettings.HydrateFromSaveDataIfNeeded();
     }
 
     void OnDestroy()

@@ -94,9 +94,41 @@ public static class AccessibilitySettings
 
     private static void Notify()
     {
+        MirrorToSaveData();
         Changed?.Invoke();
         AccessibilityRuntime.Ensure()?.ApplyAll();
         NotifyFeelFeedbackIfPresent();
+    }
+
+    /// <summary>Optional SaveData mirror; PlayerPrefs stay canonical for juice.</summary>
+    public static void MirrorToSaveData()
+    {
+        if (ProgressionManager.Instance == null) return;
+        var data = ProgressionManager.Instance.GetSaveData();
+        if (data == null) return;
+        data.reducedMotion = ReducedMotion;
+        data.highContrast = HighContrast;
+        data.hapticsEnabled = HapticsEnabled;
+        data.textScale = TextScale;
+        ProgressionManager.Instance.SaveProgress();
+    }
+
+    /// <summary>Hydrate PlayerPrefs from SaveData when prefs are untouched (fresh device restore).</summary>
+    public static void HydrateFromSaveDataIfNeeded()
+    {
+        if (ProgressionManager.Instance == null) return;
+        var data = ProgressionManager.Instance.GetSaveData();
+        if (data == null) return;
+
+        if (!PlayerPrefs.HasKey(ReducedMotionKey) && data.reducedMotion)
+            PlayerPrefs.SetInt(ReducedMotionKey, 1);
+        if (!PlayerPrefs.HasKey(HighContrastKey) && data.highContrast)
+            PlayerPrefs.SetInt(HighContrastKey, 1);
+        if (!PlayerPrefs.HasKey(HapticsKey) && !data.hapticsEnabled)
+            PlayerPrefs.SetInt(HapticsKey, 0);
+        if (!PlayerPrefs.HasKey(TextScaleKey) && data.textScale > 1.01f)
+            PlayerPrefs.SetFloat(TextScaleKey, data.textScale);
+        PlayerPrefs.Save();
     }
 
     /// <summary>
