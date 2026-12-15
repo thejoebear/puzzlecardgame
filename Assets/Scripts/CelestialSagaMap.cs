@@ -362,8 +362,8 @@ public class CelestialSagaMap : MonoBehaviour
         bool isRevealed = cachedProg != null && cachedProg.IsLevelUnlocked(fromIndex) && cachedProg.IsLevelUnlocked(toIndex);
         bool leadsToCurrent = cachedProg != null && cachedProg.IsLevelUnlocked(toIndex) && cachedProg.GetStars(toIndex) == 0;
         float thickness = intoBoss
-            ? (landscape ? 6.5f : 7f)
-            : (leadsToCurrent ? (landscape ? 6f : 6.5f) : (landscape ? 4.5f : 5f));
+            ? (landscape ? 7f : 7.5f)
+            : (leadsToCurrent ? (landscape ? 6.5f : 7f) : (landscape ? 4.5f : 5f));
         lineView.rectTransform.sizeDelta = new Vector2(drawDist, thickness);
         lineView.rectTransform.localRotation = Quaternion.Euler(0, 0, angle);
 
@@ -373,18 +373,18 @@ public class CelestialSagaMap : MonoBehaviour
             float targetA;
             if (isRevealed && leadsToCurrent)
             {
-                rgb = new Color(0.75f, 0.95f, 1f, 1f);
-                targetA = 0.9f;
+                rgb = new Color(0.8f, 0.98f, 1f, 1f);
+                targetA = 0.95f;
             }
             else if (isRevealed)
             {
                 rgb = new Color(0.7f, 0.85f, 1f, 1f);
-                targetA = 0.45f;
+                targetA = 0.48f;
             }
             else
             {
                 rgb = new Color(1f, 1f, 1f, 1f);
-                targetA = 0.08f;
+                targetA = 0.1f;
             }
             rgb.a = 0f;
             lineView.image.color = rgb;
