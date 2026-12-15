@@ -152,7 +152,8 @@ public class PlayFeedbackToast : MonoBehaviour
             || m.Contains("broke even") || m.Contains("stake held") || m.Contains("wallet ")
             || m.Contains("ready (") || m.Contains("back in coins") || m.Contains("tops ready")
             || m.Contains("more for sight") || m.Contains("more for pull") || m.Contains("more for nebula")
-            || m.Contains("protects ") || m.Contains("still protecting") || m.Contains("bought time"))
+            || m.Contains("protects ") || m.Contains("still protecting") || m.Contains("bought time")
+            || m.Contains("free stacks paid off"))
             return BgEarn;
         return BgNeutral;
     }

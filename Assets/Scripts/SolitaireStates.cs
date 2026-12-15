@@ -246,7 +246,15 @@ public class SolitaireWinState : SolitaireStateBase
         PlayFeedbackToast.Ensure()?.Show(winLine, 2.8f);
 
         // Quiet banked / net payoff beat after the breakdown toast (wallet already on the payout line).
-        if (spent <= 0 && coinsEarned > 0)
+        if (AbilitySystem.Instance != null
+            && AbilitySystem.Instance.isNebulaActive
+            && ProgressionManager.Instance != null
+            && !ProgressionManager.Instance.HasSeenTip(AbilityTips.NebulaWin))
+        {
+            ProgressionManager.Instance.MarkTipSeen(AbilityTips.NebulaWin);
+            PlayFeedbackToast.Ensure()?.Show("Nebula still running at the win — free stacks paid off", 2.2f);
+        }
+        else if (spent <= 0 && coinsEarned > 0)
         {
             PlayFeedbackToast.Ensure()?.Show("Coins banked — abilities ready next deal", 2.0f);
         }
