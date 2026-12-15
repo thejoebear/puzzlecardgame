@@ -400,10 +400,11 @@ public static class CelebrationCopy
     public static string DailyStampPerfectPrefix => DailyArchiveStampLead + PerfectTipVerb + " ";
     public static string DailyStampDefault => DailyArchiveStampLead + ChaseDailyLabel + " today or return tomorrow";
     public static string UnlockVoyageLine => "New " + VoyageWord.ToLowerInvariant() + " unlocked — head to the " + MapLabel.ToLowerInvariant();
+    public static string LeftoverStarsChaseTip => ChaseTipVerb + " leftover " + StarFilledGlyph;
     public static string FinalePerfectLine => SagaTitle + " " + MasteredTipVerb + " — every " + StarFilledGlyph + " " + ClaimedWord + " (" + SagaChartedMapLabel + ")";
-    public static string FinaleLeftoverStarsLine => SagaTitle + " " + ChartedTipVerb + " — " + ChaseTipVerb + " leftover " + StarFilledGlyph + " (" + ChaseMapLabel + ")";
+    public static string FinaleLeftoverStarsLine => SagaTitle + " " + ChartedTipVerb + " — " + LeftoverStarsChaseTip + " (" + ChaseMapLabel + ")";
     public static string BossApexMasteredPrefix => ConstellationWord + " " + ApexTitle.ToLowerInvariant() + " " + MasteredTipVerb + " ";
-    public static string BossApexClearedLine => ApexTitle + " " + ClearedTipVerb + " — " + ChaseTipVerb + " leftover " + StarFilledGlyph + " (" + ChaseStarsLabel + ")";
+    public static string BossApexClearedLine => ApexTitle + " " + ClearedTipVerb + " — " + LeftoverStarsChaseTip + " (" + ChaseStarsLabel + ")";
 
     /// <summary>Daily stamp: perfect glyphs vs CHASE DAILY invite.</summary>
     public static string DailyStampLine(int stars) =>
@@ -450,7 +451,7 @@ public static class CelebrationCopy
     public static string LoseGuidanceAbility =>
         "Spend coins on Astral Sight, Gravitational Pull, or Nebula — or " + LoseRestartDefaultSentence + " / " + MapLabel + ".";
     public static string LoseGuidanceDefault =>
-        "Out of moves. " + LoseRestartDefaultSentence + " for a new deal, open " + MapLabel + " to leave, or clear a level to earn ability coins.";
+        "Out of moves. " + LoseRestartDefaultSentence + " for a new deal, open " + MapLabel + " to leave, or " + ClearGradeWord + " a level to earn ability coins.";
 
     /// <summary>Near-miss lead; empty at 1 card so LoseTitleOneCard owns that beat.</summary>
     public static string LoseNearMissLead(int remaining) =>
