@@ -239,15 +239,16 @@ public class CelestialSagaMap : MonoBehaviour
         float radiusY = Mathf.Min(nodeSpacing * (landscape ? 0.78f : 0.95f), usableH * (landscape ? 0.40f : 0.38f));
 
         // Keep nodes from stacking when the ellipse is tight
-        float minGap = Mathf.Min(radiusX, radiusY) * minNodeClearance;
+        float clearance = landscape ? Mathf.Max(minNodeClearance, 0.46f) : minNodeClearance;
+        float minGap = Mathf.Min(radiusX, radiusY) * clearance;
         if (count > 2)
         {
             float chord = 2f * Mathf.PI * ((radiusX + radiusY) * 0.5f) / Mathf.Max(1, count - 1);
             if (chord < minGap && minGap > 1f)
             {
                 float grow = minGap / chord;
-                radiusX = Mathf.Min(radiusX * grow, usableW * 0.46f);
-                radiusY = Mathf.Min(radiusY * grow, usableH * 0.42f);
+                radiusX = Mathf.Min(radiusX * grow, usableW * 0.48f);
+                radiusY = Mathf.Min(radiusY * grow, usableH * (landscape ? 0.44f : 0.42f));
             }
         }
 
