@@ -286,7 +286,8 @@ public static class CelebrationCopy
     }
 
     public static string ClearGradeWord => "clear";
-    public static string StrongGradeWord => "Strong";
+    public static string StrongWord => "Strong";
+    public static string StrongGradeWord => StrongWord;
     public static string GradePerfect => PerfectTitle + " " + ClearGradeWord;
     public static string GradeStrong => StrongGradeWord + " " + ClearGradeWord;
     public static string GradeCleared => TitleCaseWord(ClearGradeWord);
@@ -435,6 +436,7 @@ public static class CelebrationCopy
     public static string ReplayDailyLabel => ReplayLabelDefault + " " + DailyWord;
     public static string ChaseDailyLabel => ChaseLabel + " " + DailyWord;
     public static string StarsCtaWord => "STARS";
+    public static string StarsTipWord => StarsCtaWord.ToLowerInvariant();
     public static string ChaseStarsLabel => ChaseLabel + " " + StarsCtaWord;
 
     /// <summary>
@@ -493,14 +495,15 @@ public static class CelebrationCopy
         return ThresholdShaveForTwo(moves, shaveTwo, twoStarMoves);
     }
 
-    public static string CardTipWord => "card";
+    public static string CardWord => "CARD";
+    public static string CardTipWord => CardWord.ToLowerInvariant();
     public static string CardsTipWord => CardTipWord + "s";
     public static string OneWord => "ONE";
     public static string LeftWord => "LEFT";
     public static string NoCtaWord => "NO";
     public static string MoreCtaWord => "MORE";
     public static string NoMorePrefix => NoCtaWord + " " + MoreCtaWord + " ";
-    public static string LoseTitleOneCard => OneWord + " " + CardTipWord.ToUpperInvariant() + " " + LeftWord;
+    public static string LoseTitleOneCard => OneWord + " " + CardWord + " " + LeftWord;
     public static string SoWord => "SO";
     public static string CloseWord => "CLOSE";
     public static string LoseTitleNearMiss => SoWord + " " + CloseWord;
