@@ -297,6 +297,7 @@ UnityEngine.UI.Button btn = stockPile.GetComponent<UnityEngine.UI.Button>();
 
         for (int i = 0; i < foundationPiles.Length; i++)
         {
+            if (foundationPiles[i] == null) continue;
             bool isActive = i < slotLimit;
             foundationPiles[i].gameObject.SetActive(isActive);
             if (isActive)
@@ -305,17 +306,14 @@ UnityEngine.UI.Button btn = stockPile.GetComponent<UnityEngine.UI.Button>();
                 if (p == null) p = foundationPiles[i].gameObject.AddComponent<Pile>();
                 p.type = PileType.Foundation; p.index = i;
 
-                // Initial Locking
-                if (i >= (slotLimit - activeLockedSlots))
-                {
+                // Initial Locking (clamp so Void/0-slot levels cannot invert the range)
+                int lockStart = Mathf.Max(0, slotLimit - Mathf.Max(0, activeLockedSlots));
+                if (i >= lockStart)
                     p.SetLocked(true);
-                }
                 else
-                {
                     p.SetLocked(false);
-                }
             }
-}
+        }
 
         for (int i = 0; i < tableauPiles.Length; i++)
         {
@@ -855,6 +853,7 @@ UnityEngine.UI.Button btn = stockPile.GetComponent<UnityEngine.UI.Button>();
         int targetSizeFinal = 0;
         if (activeCategorySizes.TryGetValue(cat.Value, out targetSizeFinal))
         {
+            if (targetSizeFinal <= 0) return;
             if (foundation.Count >= targetSizeFinal)
             {
 ShipLog.Info($"[Completion] Foundation {index} completed category {cat.Value} ({foundation.Count}/{targetSizeFinal})!");
@@ -951,7 +950,7 @@ foundationCategories[index] = null; // Release the slot
         if (!activeCategorySizes.TryGetValue(cat, out requiredSize)) return;
 
         // Must match solver: exact full set, every card same category (no Nebula leftovers wiped)
-        if (tableau.Count != requiredSize) return;
+        if (requiredSize <= 0 || tableau.Count != requiredSize) return;
 
         for (int i = 0; i < tableau.Count; i++)
         {
