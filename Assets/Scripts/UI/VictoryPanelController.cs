@@ -338,10 +338,10 @@ public class VictoryPanelController : MonoBehaviour
         string finaleLine = CelebrationCopy.FinaleLine(hasNext, isDaily, stars);
         string bossLine = CelebrationCopy.ResolveBossLine(isBoss, stars, finaleLine);
 
-        // Grade + best with ignition; tip lines (threshold / chase / unlock) after star settle.
-        // Full text stays SummaryMaxLines-capped; tips are the remainder after the immediate block.
+        // Grade only during ignition; best + chase/unlock tips after settle (no tip/star-pop overlap).
+        // Full text stays SummaryMaxLines-capped; tips are the remainder after the grade line.
         string gradeLine = CelebrationCopy.GradeSummaryLine(stars, coinsEarned, includeCoins: !coinReadoutOwnsAward);
-        string immediate = CelebrationCopy.BuildStarSummaryImmediate(gradeLine, bestLine);
+        string immediate = CelebrationCopy.BuildStarSummaryImmediate(gradeLine);
         string full = CelebrationCopy.BuildStarSummaryText(
             gradeLine, bestLine, thresholdHint, bossLine, dailyLine, unlockLine, finaleLine);
         starRatingText.text = immediate;

@@ -125,30 +125,50 @@ public static class CelebrationCopy
         lines.Add(line);
     }
 
-    /// <summary>Grade + best show with star ignition; tip lines reveal after settle.</summary>
-    public static string BuildStarSummaryImmediate(string gradeLine, string bestLine)
+    /// <summary>
+    /// Grade only during star ignition — best/chase tips wait so copy does not overlap star pops.
+    /// </summary>
+    public static string BuildStarSummaryImmediate(string gradeLine)
     {
         var lines = new System.Collections.Generic.List<string>();
         TryAddSummaryLine(lines, gradeLine);
-        TryAddSummaryLine(lines, bestLine);
         return string.Join(SummaryLineBreak, lines);
     }
 
-    /// <summary>Deferred tip block (threshold / boss / daily / unlock / finale) — paced vs ignition.</summary>
+    /// <summary>Legacy overload — best is deferred with tips to avoid ignition overlap.</summary>
+    public static string BuildStarSummaryImmediate(string gradeLine, string bestLine) =>
+        BuildStarSummaryImmediate(gradeLine);
+
+    /// <summary>
+    /// Deferred tip block after ignition: best → threshold → boss → daily → unlock → finale.
+    /// Cap is remaining SummaryMaxLines after the immediate grade line.
+    /// </summary>
     public static string BuildStarSummaryTipBlock(
+        string bestLine,
         string thresholdHint,
         string bossLine,
         string dailyLine,
         string unlockLine,
-        string finaleLine)
+        string finaleLine,
+        int maxLines = SummaryMaxLines - 1)
     {
         var lines = new System.Collections.Generic.List<string>();
-        TryAddSummaryLine(lines, thresholdHint);
-        TryAddSummaryLine(lines, bossLine);
-        TryAddSummaryLine(lines, dailyLine);
-        TryAddSummaryLine(lines, unlockLine);
-        TryAddSummaryLine(lines, finaleLine);
+        int cap = Mathf.Max(0, maxLines);
+        if (cap <= 0) return "";
+        TryAddSummaryLineCapped(lines, bestLine, cap);
+        TryAddSummaryLineCapped(lines, thresholdHint, cap);
+        TryAddSummaryLineCapped(lines, bossLine, cap);
+        TryAddSummaryLineCapped(lines, dailyLine, cap);
+        TryAddSummaryLineCapped(lines, unlockLine, cap);
+        TryAddSummaryLineCapped(lines, finaleLine, cap);
         return string.Join(SummaryLineBreak, lines);
+    }
+
+    public static void TryAddSummaryLineCapped(
+        System.Collections.Generic.List<string> lines, string line, int maxLines)
+    {
+        if (lines == null || string.IsNullOrEmpty(line) || lines.Count >= maxLines) return;
+        lines.Add(line);
     }
 
     public static string JoinSummaryParts(string immediate, string tips)
@@ -171,11 +191,14 @@ public static class CelebrationCopy
         string unlockLine,
         string finaleLine) =>
         JoinSummaryParts(
-            BuildStarSummaryImmediate(gradeLine, bestLine),
-            BuildStarSummaryTipBlock(thresholdHint, bossLine, dailyLine, unlockLine, finaleLine));
+            BuildStarSummaryImmediate(gradeLine),
+            BuildStarSummaryTipBlock(bestLine, thresholdHint, bossLine, dailyLine, unlockLine, finaleLine));
 
-    /// <summary>Tips land slightly before continue undims so the tip can be read as the CTA wakes.</summary>
-    public const float SummaryTipRevealLeadSeconds = 0.08f;
+    /// <summary>
+    /// Buffer after ignition settle before tips start — avoids tip/star-pop overlap.
+    /// Continue CTA may undim at settle; tips wait this extra beat.
+    /// </summary>
+    public const float SummaryTipRevealBufferSeconds = 0.12f;
     /// <summary>Stagger between deferred tip lines after ignition settle.</summary>
     public const float SummaryTipStaggerSeconds = 0.12f;
     public const float SummaryTipStaggerMinSeconds = 0.06f;
@@ -184,11 +207,11 @@ public static class CelebrationCopy
     public static float ClampSummaryTipStaggerSeconds(float delay) =>
         Mathf.Clamp(delay, SummaryTipStaggerMinSeconds, SummaryTipStaggerMaxSeconds);
 
-    /// <summary>Tip reveal delay matches continue-gate ignition settle (same clock as VictoryStarIgnition).</summary>
+    /// <summary>Tip reveal starts after ignition settle + buffer (no overlap with star pops).</summary>
     public static float SummaryTipRevealFromIgnition(float initialDelay, float delayBetweenStars, float popDuration, int stars) =>
         ClampContinueGateSeconds(
             ContinueGateDelayFromIgnition(initialDelay, delayBetweenStars, popDuration, stars)
-            - SummaryTipRevealLeadSeconds);
+            + SummaryTipRevealBufferSeconds);
 
     /// <summary>0-based level indices that use KEEP GOING CTAs (L1–L4). Aligns with first-session energy without owning onboarding tips.</summary>
     public const int EarlyCampaignKeepGoingCount = 4;
@@ -374,8 +397,8 @@ public static class CelebrationCopy
     public const float StarBandDropFlashScale = 1.2f;
     /// <summary>Soft HUD pulse when Undo/ability dismisses lose and returns to play (flow only — no VFX).</summary>
     public static readonly Color ResumeFromLoseHudFlashColor = CtaChaseColor;
-    public const float ResumeFromLoseHudFlashSeconds = 0.22f;
-    public const float ResumeFromLoseHudFlashScale = 1.12f;
+    public const float ResumeFromLoseHudFlashSeconds = 0.18f;
+    public const float ResumeFromLoseHudFlashScale = 1.1f;
     #endregion
 
     #region Copy — headlines, grades, CTAs, summary beats, lose guidance
@@ -1016,6 +1039,11 @@ public static class CelebrationCopy
         TapTipVerb + " " + UndoWord + " " + OnTipWord + TheTipWord + " " + HudWord + EmDashSeparator
         + YouCanStillPhrase + SalvageTipVerb + " " + ThisTipWord + " " + DealLowerTipWord
         + EmDashSeparator + OrTipWord + TakeAPhrase + " " + LoseRestartNearMissSentence + SentencePeriod;
+    /// <summary>Daily near-miss undo: salvage today's Daily before Fresh Deal.</summary>
+    public static string LoseGuidanceUndoNearMissDaily =>
+        TapTipVerb + " " + UndoWord + " " + OnTipWord + TheTipWord + " " + HudWord + EmDashSeparator
+        + YouCanStillPhrase + SalvageTipVerb + " " + TodaysDailyPhrase
+        + EmDashSeparator + OrTipWord + TakeAPhrase + " " + LoseRestartNearMissSentence + SentencePeriod;
     public static string IfWord => "if";
     public static string IfTipWord => IfWord;
     public static string NeededWord => "needed";
@@ -1065,6 +1093,10 @@ public static class CelebrationCopy
     public static string LoseGuidanceAbilityNearMiss =>
         WellTimedAbilityMightPhrase + FinishTheLastCardsPhrase + EmDashSeparator
         + OrTipWord + TakeAPhrase + " " + LoseRestartNearMissSentence + SlashSeparator + MapLabel + SentencePeriod;
+    /// <summary>Daily near-miss ability: finish today's Daily — or Fresh Deal / MAP.</summary>
+    public static string LoseGuidanceAbilityNearMissDaily =>
+        WellTimedAbilityMightPhrase + FinishTipPhrase + TodaysDailyPhrase + EmDashSeparator
+        + OrTipWord + TakeAPhrase + " " + LoseRestartNearMissSentence + SlashSeparator + MapLabel + SentencePeriod;
     public static string SightAbilityWord => "Sight";
     public static string AbilityAstralSight => AstralWord + " " + SightAbilityWord;
     public static string GravitationalAbilityWord => "Gravitational";
@@ -1101,6 +1133,10 @@ public static class CelebrationCopy
     /// <summary>Near-miss with no undo/ability: own the almost-clear beat before Fresh Deal.</summary>
     public static string LoseGuidanceNearMissDefault =>
         YouWereClosePhrase + EmDashSeparator + FreshDealTipSentence + " " + AndTipWord + FinishTheLastCardsPhrase + SentencePeriod;
+    /// <summary>Daily near-miss default: close on today's Daily before Fresh Deal.</summary>
+    public static string LoseGuidanceNearMissDefaultDaily =>
+        YouWereClosePhrase + " " + OnTipWord + TodaysDailyPhrase + EmDashSeparator
+        + FreshDealTipSentence + " " + AndTipWord + FinishTheLastCardsPhrase + SentencePeriod;
 
     public static string OnlyWord => "Only";
     public static string OnlyTipWord => OnlyWord;
@@ -1109,6 +1145,10 @@ public static class CelebrationCopy
     public static string ThereWord => "there";
     public static string ThereTipWord => ThereWord;
     public static string AlmostThereLead => AlmostTipWord + " " + ThereTipWord + SentencePeriod + " ";
+    public static string TodaysWord => TodayWord + "'s";
+    public static string TodaysDailyPhrase => TodaysWord + " " + DailyTitle;
+    public static string AlmostOnTodaysDailyLead =>
+        AlmostTipWord + " " + OnTipWord.TrimEnd() + " " + TodaysDailyPhrase + SentencePeriod + " ";
     public static string FoundationWord => "foundation";
     public static string FoundationTipWord => FoundationWord;
     public static string AwayWord => "away";
@@ -1116,10 +1156,14 @@ public static class CelebrationCopy
     /// <summary>One-card near-miss lead under ONE CARD LEFT title.</summary>
     public static string LoseOneCardLead =>
         OneTipWord + " " + FoundationTipWord + " " + AwayTipWord + SentencePeriod + " ";
+    public static string LoseOneCardDailyLead =>
+        OneTipWord + " " + FoundationTipWord + " " + AwayTipWord + " " + OnTipWord + TodaysDailyPhrase + SentencePeriod + " ";
     /// <summary>Multi-card near-miss lead under N CARDS LEFT — title owns the count.</summary>
     public static bool ShowsNearMissCardLead(int remaining) => remaining > 1;
     public static string LoseNearMissLead(int remaining) =>
         !ShowsNearMissCardLead(remaining) ? "" : AlmostThereLead;
+    public static string LoseNearMissDailyLead(int remaining) =>
+        !ShowsNearMissCardLead(remaining) ? "" : AlmostOnTodaysDailyLead;
 
     public static string EndedWord => "Ended";
     public static string EndedTipWord => EndedWord;
@@ -1131,23 +1175,28 @@ public static class CelebrationCopy
         HasMovesTrail(moveCount) ? EndedAtPhrase + moveCount + " " + MovesTipWord + SentencePeriod : "";
 
     /// <summary>
-    /// Lose guidance priority: undo+near-miss → undo → ability+near-miss → ability → near-miss default → default;
-    /// optional near-miss lead, moves trail, and star nudge append.
+    /// Lose guidance priority: undo+near-miss → undo → ability+near-miss → ability → near-miss default → default.
+    /// Daily near-miss uses Daily-specific salvage/finish lines.
     /// </summary>
-    public static string SelectLoseGuidance(bool canUndo, bool canAbility, bool nearMiss)
+    public static string SelectLoseGuidance(bool canUndo, bool canAbility, bool nearMiss, bool isDaily = false)
     {
-        if (canUndo && nearMiss) return LoseGuidanceUndoNearMiss;
+        if (canUndo && nearMiss)
+            return isDaily ? LoseGuidanceUndoNearMissDaily : LoseGuidanceUndoNearMiss;
         if (canUndo) return LoseGuidanceUndo;
-        if (canAbility && nearMiss) return LoseGuidanceAbilityNearMiss;
+        if (canAbility && nearMiss)
+            return isDaily ? LoseGuidanceAbilityNearMissDaily : LoseGuidanceAbilityNearMiss;
         if (canAbility) return LoseGuidanceAbility;
-        if (nearMiss) return LoseGuidanceNearMissDefault;
+        if (nearMiss)
+            return isDaily ? LoseGuidanceNearMissDefaultDaily : LoseGuidanceNearMissDefault;
         return LoseGuidanceDefault;
     }
 
-    /// <summary>Near-miss lead: one card → foundation-away; multi-card → Almost — only N left.</summary>
-    public static string ResolveLoseNearLead(bool nearMiss, int remaining) =>
+    /// <summary>Near-miss lead: Daily owns "on today's Daily"; else foundation-away / Almost there.</summary>
+    public static string ResolveLoseNearLead(bool nearMiss, int remaining, bool isDaily = false) =>
         !nearMiss ? ""
-        : (IsOneCardNearMiss(nearMiss, remaining) ? LoseOneCardLead : LoseNearMissLead(remaining));
+        : isDaily
+            ? (IsOneCardNearMiss(nearMiss, remaining) ? LoseOneCardDailyLead : LoseNearMissDailyLead(remaining))
+            : (IsOneCardNearMiss(nearMiss, remaining) ? LoseOneCardLead : LoseNearMissLead(remaining));
 
     /// <summary>
     /// Near-miss: prefer star-band nudge over "Ended at N moves" when both apply —
@@ -1156,10 +1205,11 @@ public static class CelebrationCopy
     public static string ResolveLoseMovesTrail(bool nearMiss, int moveCount, string starNudge) =>
         nearMiss && !string.IsNullOrEmpty(starNudge) ? "" : LoseMovesTrail(moveCount);
 
-    public static string LoseSubtext(bool canUndo, bool canAbility, int remaining, bool nearMiss, int moveCount, string starNudge)
+    public static string LoseSubtext(
+        bool canUndo, bool canAbility, int remaining, bool nearMiss, int moveCount, string starNudge, bool isDaily = false)
     {
-        return ResolveLoseNearLead(nearMiss, remaining)
-            + SelectLoseGuidance(canUndo, canAbility, nearMiss)
+        return ResolveLoseNearLead(nearMiss, remaining, isDaily)
+            + SelectLoseGuidance(canUndo, canAbility, nearMiss, isDaily)
             + ResolveLoseMovesTrail(nearMiss, moveCount, starNudge)
             + (starNudge ?? "");
     }

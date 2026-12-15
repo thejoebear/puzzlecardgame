@@ -1278,7 +1278,7 @@ public void Undo()
 public void ResumeFromLoseIfNeeded()
 {
     if (!(currentState is SolitaireGameOverState)) return;
-    // Clear gate + bind before hide so mid-gate Restart never lands on a resumed board
+    // Clear gate + bind + copy before hide so mid-gate Restart never lands on a resumed board
     GameOverPanelController.DismissIfShowing(gameOverPanel);
     // Celebration egress hygiene (lose panel may have cleared particles on show; keep board clean)
     VictoryPanelController.StopWinParticles(this);
@@ -1286,8 +1286,8 @@ public void ResumeFromLoseIfNeeded()
     if (victoryPanel != null) victoryPanel.SetActive(false);
     ChangeState(new SolitairePlayState(this));
     UpdateMoveCountText();
-    // Soft HUD pulse — board is live again after salvage Undo/ability
-    if (moveCountText != null)
+    // Soft HUD pulse only when still in play — skip if CheckGameOver immediately re-showed lose
+    if (currentState is SolitairePlayState && moveCountText != null)
         StartCoroutine(FlashResumeFromLoseHud());
 }
 

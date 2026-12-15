@@ -31,12 +31,18 @@ public class GameOverPanelController : MonoBehaviour
     }
 
     /// <summary>
-    /// Undo/ability resume: clear restart gate, drop bind, hide panel so play feels immediate.
-    /// Prefer this over raw SetActive(false) so a mid-gate Restart never fires into play.
+    /// Undo/ability resume: clear restart gate, blank copy, drop bind, hide panel so play feels immediate.
+    /// Prefer this over raw SetActive(false) so a mid-gate Restart never fires into play
+    /// and stale lose copy never flashes under the resumed board.
     /// </summary>
     public void DismissForResume()
     {
         EnsureRestartReady();
+        // Blank copy before hide — next ShowGuidance owns fresh text; avoids one-frame stale flash
+        if (titleText != null) titleText.text = "";
+        if (subText != null) subText.text = "";
+        if (restartButton != null) restartButton.interactable = false;
+        if (menuButton != null) menuButton.interactable = false;
         boundManager = null;
         gameObject.SetActive(false);
     }
@@ -153,6 +159,8 @@ public class GameOverPanelController : MonoBehaviour
             manager != null ? manager.totalCardsInCurrentGame : 0,
             manager != null ? manager.completedCardsCount : 0);
         bool nearMiss = CelebrationCopy.IsNearMiss(remaining);
+        bool isDaily = manager?.levelManager != null
+            && CelebrationCopy.IsDailyLevel(manager.levelManager.currentLevelIndex);
 
         if (titleText != null)
         {
@@ -173,7 +181,8 @@ public class GameOverPanelController : MonoBehaviour
             subText.maxVisibleLines = nearMiss
                 ? CelebrationCopy.SubtextMaxVisibleLinesNearMiss
                 : CelebrationCopy.SubtextMaxVisibleLines;
-            subText.text = CelebrationCopy.LoseSubtext(canUndo, canAbility, remaining, nearMiss, moves, starNudge);
+            subText.text = CelebrationCopy.LoseSubtext(
+                canUndo, canAbility, remaining, nearMiss, moves, starNudge, isDaily);
         }
 
         if (restartLabel != null)
