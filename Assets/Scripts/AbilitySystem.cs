@@ -311,6 +311,12 @@ public class AbilitySystem : MonoBehaviour
                 bool shouldPulse = nebulaRunning || (canCast && useful);
                 slot.buttonJuice.SetPulse(shouldPulse);
                 slot.buttonJuice.SetAffordable(canCast || nebulaRunning);
+
+                // Gently faster pulse when the spend is both affordable and useful.
+                if (shouldPulse && canCast && useful)
+                    slot.buttonJuice.pulseSpeed = 2.8f;
+                else if (shouldPulse)
+                    slot.buttonJuice.pulseSpeed = 2.0f;
             }
 
             Button button = slot.buttonJuice != null
