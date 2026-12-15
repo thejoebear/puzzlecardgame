@@ -338,10 +338,7 @@ public class VictoryPanelController : MonoBehaviour
             : CelebrationCopy.UnlockLine(hasNext, previousBestStars);
         string dailyLine = isDaily ? CelebrationCopy.DailyStampLine(stars) : null;
         string finaleLine = CelebrationCopy.FinaleLine(hasNext, isDaily, stars);
-        // Saga-end finale beat owns leftover/perfect copy; skip apex boss line to avoid double chase
-        string bossLine = string.IsNullOrEmpty(finaleLine)
-            ? CelebrationCopy.BossClearLine(isBoss, stars)
-            : null;
+        string bossLine = CelebrationCopy.ResolveBossLine(isBoss, stars, finaleLine);
 
         // Skip coins in the grade row when CoinsEarnedText owns the award (avoid double coin copy).
         starRatingText.text = CelebrationCopy.BuildStarSummaryText(

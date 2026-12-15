@@ -762,6 +762,10 @@ public static class CelebrationCopy
             ? BossApexClearedLine
             : BossApexMasteredPrefix + StarGlyphs(MaxStars) + EmDashSeparator + NextConstellationTipSentence);
 
+    /// <summary>Saga-end finale owns leftover/perfect copy; skip apex boss line to avoid double chase.</summary>
+    public static string ResolveBossLine(bool isBoss, int stars, string finaleLine) =>
+        string.IsNullOrEmpty(finaleLine) ? BossClearLine(isBoss, stars) : null;
+
     public static string StillWord => "Still";
     public static string StillTipWord => StillWord;
     public static string InsideWord => "inside";
