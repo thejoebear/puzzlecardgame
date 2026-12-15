@@ -43,6 +43,19 @@ public class GameOverPanelController : MonoBehaviour
             subText.text = "Spend Astral Coins on Astral Sight, Gravitational Pull, or Nebula — or Restart for a fresh deal.";
         else
             subText.text = "Out of moves. Restart for a new solvable deal, or earn coins on wins to unlock abilities.";
+
+        // Point the player at the best recovery action
+        HighlightRecoveryButton(canUndo ? "UndoButton" : (canAbility ? null : "RestartButton"));
+    }
+
+    private static void HighlightRecoveryButton(string buttonName)
+    {
+        if (string.IsNullOrEmpty(buttonName)) return;
+        GameObject go = GameObject.Find(buttonName);
+        if (go == null) return;
+        var juice = go.GetComponent<UIButtonJuice>();
+        if (juice == null) juice = go.AddComponent<UIButtonJuice>();
+        juice.SetPulse(true);
     }
 
     public static void AttachAndShow(GameObject panel, SolitaireManager manager)
