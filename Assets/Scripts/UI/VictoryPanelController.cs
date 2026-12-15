@@ -352,11 +352,13 @@ public class VictoryPanelController : MonoBehaviour
         LayoutElement nextLe = nextButton.GetComponent<LayoutElement>();
         if (nextLe == null) nextLe = nextButton.gameObject.AddComponent<LayoutElement>();
         nextLe.preferredWidth = Mathf.Max(nextLe.preferredWidth, NextCtaPreferredWidth);
+        nextLe.minWidth = Mathf.Max(nextLe.minWidth, NextCtaPreferredWidth * 0.75f);
         nextLe.flexibleWidth = NextCtaFlexibleWidth;
 
         LayoutElement replayLe = replayButton.GetComponent<LayoutElement>();
         if (replayLe == null) replayLe = replayButton.gameObject.AddComponent<LayoutElement>();
         replayLe.preferredWidth = Mathf.Max(replayLe.preferredWidth, ReplayCtaPreferredWidth);
+        replayLe.minWidth = Mathf.Max(replayLe.minWidth, ReplayCtaPreferredWidth * 0.75f);
         replayLe.flexibleWidth = ReplayCtaFlexibleWidth;
     }
 

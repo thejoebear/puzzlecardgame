@@ -8,6 +8,7 @@ public static class CelebrationCopy
 {
     public const int MaxStars = 3;
     public const int TwoStarCount = 2;
+    public const int OneStarCount = 1;
 
     /// <summary>Shared dim alpha while continue/restart CTAs are gated.</summary>
     public const float GateDimAlpha = 0.45f;
@@ -50,7 +51,7 @@ public static class CelebrationCopy
         {
             MaxStars => GradePerfect,
             TwoStarCount => GradeStrong,
-            1 => GradeCleared,
+            OneStarCount => GradeCleared,
             _ => GradeComplete
         };
     }

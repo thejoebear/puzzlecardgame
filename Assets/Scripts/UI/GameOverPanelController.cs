@@ -206,6 +206,7 @@ public class GameOverPanelController : MonoBehaviour
             LayoutElement le = restartButton.GetComponent<LayoutElement>();
             if (le == null) le = restartButton.gameObject.AddComponent<LayoutElement>();
             le.preferredWidth = Mathf.Max(le.preferredWidth, RestartCtaPreferredWidth);
+            le.minWidth = Mathf.Max(le.minWidth, RestartCtaPreferredWidth * 0.75f);
             le.flexibleWidth = RestartCtaFlexibleWidth;
         }
 
@@ -214,6 +215,7 @@ public class GameOverPanelController : MonoBehaviour
             LayoutElement le = menuButton.GetComponent<LayoutElement>();
             if (le == null) le = menuButton.gameObject.AddComponent<LayoutElement>();
             le.preferredWidth = Mathf.Max(le.preferredWidth, MapCtaPreferredWidth);
+            le.minWidth = Mathf.Max(le.minWidth, MapCtaPreferredWidth * 0.75f);
             le.flexibleWidth = MapCtaFlexibleWidth;
         }
 
