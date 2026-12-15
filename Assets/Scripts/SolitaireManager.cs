@@ -30,7 +30,7 @@ public Deck deck;
     public StarProgressBar starProgressBar;
 
     [Header("Dynamic Spacing")]
-    public float baseCardSpacing = 51f;
+    public float baseCardSpacing = 52f;
     public float minCardSpacing = 17f;
     public float bottomPadding = 24f;
     public float wasteFanSpacing = 41f;

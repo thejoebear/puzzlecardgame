@@ -18,14 +18,14 @@ public class AdaptiveColumnScaler : MonoBehaviour
 
     [Header("Landscape / Height")]
     public float landscapeMinScale = 0.67f;
-    public float landscapeMaxSpacing = 58f;
+    public float landscapeMaxSpacing = 60f;
     public float portraitSidePadding = 44f;
     public float landscapeSidePadding = 22f;
     public float portraitVerticalPadding = 20f;
     public float landscapeVerticalPadding = 2f;
     public float stockWasteMinSpacing = 22f;
     public float stockWasteMaxSpacing = 58f;
-    public float foundationMinSpacing = 34f;
+    public float foundationMinSpacing = 36f;
     public float foundationMaxSpacing = 84f;
 
     [Header("Optional Alignment")]
