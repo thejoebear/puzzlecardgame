@@ -246,6 +246,7 @@ public static class CelebrationCopy
     public static string CompleteWord => "COMPLETE";
     public static string VoyageWord => "Voyage";
     public static string ConstellationWord => "Constellation";
+    public static string ConstellationTipWord => ConstellationWord.ToLowerInvariant();
     /// <summary>Title-case companions for summary grades (pairs with ALL CAPS headline words).</summary>
     public static string PerfectTitle => TitleCaseWord(PerfectWord);
     public static string SurvivedTitle => TitleCaseWord(SurvivedWord);
@@ -442,6 +443,7 @@ public static class CelebrationCopy
     public static string ChaseTipVerb => ChaseLabel.ToLowerInvariant();
     public static string ReplayWord => "REPLAY";
     public static string ReplayLabelDefault => ReplayWord;
+    public static string ReplayTipWord => TitleCaseWord(ReplayWord);
     public static string ReplayDailyLabel => ReplayLabelDefault + " " + DailyWord;
     public static string ChaseDailyLabel => ChaseLabel + " " + DailyWord;
     public static string StarsCtaWord => "STARS";
