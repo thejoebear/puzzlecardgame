@@ -96,7 +96,7 @@ public class StarProgressBar : MonoBehaviour
             {
                 elapsed += Time.unscaledDeltaTime;
                 float t = Mathf.PingPong(elapsed * 5.2f, 1f);
-                fillImage.color = Color.Lerp(baseColor, lossFlashColor, t * 0.75f);
+                fillImage.color = Color.Lerp(baseColor, lossFlashColor, t * 0.8f);
                 yield return null;
             }
         }

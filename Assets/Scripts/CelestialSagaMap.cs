@@ -362,8 +362,8 @@ public class CelestialSagaMap : MonoBehaviour
         bool isRevealed = cachedProg != null && cachedProg.IsLevelUnlocked(fromIndex) && cachedProg.IsLevelUnlocked(toIndex);
         bool leadsToCurrent = cachedProg != null && cachedProg.IsLevelUnlocked(toIndex) && cachedProg.GetStars(toIndex) == 0;
         float thickness = intoBoss
-            ? (landscape ? 7.5f : 8f)
-            : (leadsToCurrent ? (landscape ? 7.5f : 8f) : (landscape ? 5f : 5.5f));
+            ? (landscape ? 8f : 8.5f)
+            : (leadsToCurrent ? (landscape ? 8f : 8.5f) : (landscape ? 5.5f : 6f));
         lineView.rectTransform.sizeDelta = new Vector2(drawDist, thickness);
         lineView.rectTransform.localRotation = Quaternion.Euler(0, 0, angle);
 

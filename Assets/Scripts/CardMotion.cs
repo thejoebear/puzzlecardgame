@@ -146,7 +146,7 @@ public class CardMotion : MonoBehaviour
             yield return null;
         }
         transform.localScale = baseScale;
-        yield return PopSnapRoutine(0.19f);
+        yield return PopSnapRoutine(0.2f);
         juiceCoroutine = null;
     }
 

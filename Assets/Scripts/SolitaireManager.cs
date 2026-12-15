@@ -1124,8 +1124,8 @@ foundationCategories[index] = null; // Release the slot
             // Soft pulse so the continue CTA reads as the victory climax
             var juice = nlBtn.GetComponent<UIButtonJuice>();
             if (juice == null) juice = nlBtn.gameObject.AddComponent<UIButtonJuice>();
-            juice.pulseScaleAmount = 0.11f;
-            juice.pulseSpeed = 2.95f;
+            juice.pulseScaleAmount = 0.12f;
+            juice.pulseSpeed = 3.1f;
             juice.SetPulse(true);
         }
     }
@@ -1274,7 +1274,7 @@ foundationCategories[index] = null; // Release the slot
         if (wastePile != null)
         {
             CardDisplay tip = GetTopCard(wastePile);
-            tip?.GetComponent<CardMotion>()?.PopSnap(0.15f);
+            tip?.GetComponent<CardMotion>()?.PopSnap(0.16f);
         }
         GameObject hintBtn = GameObject.Find("HintButton");
         if (hintBtn != null)
