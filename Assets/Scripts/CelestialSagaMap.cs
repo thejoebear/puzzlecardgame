@@ -21,7 +21,7 @@ public class CelestialSagaMap : MonoBehaviour
     private int currentPage = 0;
 
     [Header("Layout Settings")]
-    public float nodeSpacing = 228f;
+    public float nodeSpacing = 232f;
     public Vector2 centerOffset = new Vector2(0, -6f);
     [Tooltip("Minimum gap between node centers as a fraction of the shorter ellipse radius.")]
     public float minNodeClearance = 0.45f;
@@ -355,7 +355,7 @@ public class CelestialSagaMap : MonoBehaviour
 
         // Stop short of node centers so lines don't eat stars
         bool landscape = lastOrientationSign >= 0;
-        float trim = intoBoss ? (landscape ? 48f : 52f) : (landscape ? 40f : 44f);
+        float trim = intoBoss ? (landscape ? 50f : 54f) : (landscape ? 42f : 46f);
         float drawDist = Mathf.Max(12f, dist - trim);
 
         lineView.rectTransform.anchoredPosition = (p1 + p2) * 0.5f;
