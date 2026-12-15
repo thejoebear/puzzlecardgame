@@ -213,12 +213,12 @@ public static class CelebrationCopy
     public static string FirstClearPrefix => "First clear — ";
     public static string FirstClearSuffix => " claimed";
     public static string MatchedBestLine => "Matched your best";
-    public static string MatchedBestClimbLine => "Matched your best — chase more " + StarFilledGlyph;
+    public static string MatchedBestClimbLine => "Matched your best — " + ChaseTipVerb + " more " + StarFilledGlyph;
 
     public static string NewBestPrefix => "New best · was ";
     public static string BestRemainsPrefix => "Best remains ";
-    public static string BestRemainsSuffix => " — chase " + StarFilledGlyph;
-    public static string NewBestSuffix => " · chase more " + StarFilledGlyph;
+    public static string BestRemainsSuffix => " — " + ChaseTipVerb + " " + StarFilledGlyph;
+    public static string NewBestSuffix => " · " + ChaseTipVerb + " more " + StarFilledGlyph;
 
     /// <summary>Legacy single-glyph first-clear string; prefer BestLine for star count.</summary>
     public static string FirstClearLine => FirstClearPrefix + StarFilledGlyph + FirstClearSuffix;
@@ -273,6 +273,8 @@ public static class CelebrationCopy
     }
 
     public static string ChaseLabel => "CHASE";
+    /// <summary>Sentence-case chase verb for summary tips (pairs with ChaseLabel CTAs).</summary>
+    public static string ChaseTipVerb => ChaseLabel.ToLowerInvariant();
     public static string ReplayLabelDefault => "REPLAY";
     public static string ReplayDailyLabel => ReplayLabelDefault + " DAILY";
     public static string ChaseDailyLabel => ChaseLabel + " DAILY";
@@ -382,9 +384,9 @@ public static class CelebrationCopy
     public static string DailyStampDefault => DailyTitle + " archive stamped — " + ChaseDailyLabel + " today or return tomorrow";
     public static string UnlockVoyageLine => "New " + VoyageWord.ToLowerInvariant() + " unlocked — head to the " + MapLabel.ToLowerInvariant();
     public static string FinalePerfectLine => SagaTitle + " mastered — every " + StarFilledGlyph + " claimed (" + SagaChartedMapLabel + ")";
-    public static string FinaleLeftoverStarsLine => SagaTitle + " charted — chase leftover " + StarFilledGlyph + " (" + ChaseMapLabel + ")";
+    public static string FinaleLeftoverStarsLine => SagaTitle + " charted — " + ChaseTipVerb + " leftover " + StarFilledGlyph + " (" + ChaseMapLabel + ")";
     public static string BossApexMasteredPrefix => ConstellationWord + " " + ApexTitle.ToLowerInvariant() + " mastered ";
-    public static string BossApexClearedLine => ApexTitle + " cleared — chase leftover " + StarFilledGlyph + " (" + ChaseStarsLabel + ")";
+    public static string BossApexClearedLine => ApexTitle + " cleared — " + ChaseTipVerb + " leftover " + StarFilledGlyph + " (" + ChaseStarsLabel + ")";
 
     /// <summary>Daily stamp: perfect glyphs vs CHASE DAILY invite.</summary>
     public static string DailyStampLine(int stars) =>
