@@ -127,6 +127,24 @@ public class CelestialSagaMap : MonoBehaviour
         lastLayoutSize = viewport;
         lastOrientationSign = viewport.x >= viewport.y ? 1 : -1;
 
+        // Keep map content sized to the viewport so the ellipse stays framed (no huge empty scroll plane)
+        if (content != null)
+        {
+            content.anchorMin = new Vector2(0.5f, 0.5f);
+            content.anchorMax = new Vector2(0.5f, 0.5f);
+            content.pivot = new Vector2(0.5f, 0.5f);
+            content.anchoredPosition = Vector2.zero;
+            content.sizeDelta = new Vector2(Mathf.Max(400f, viewport.x), Mathf.Max(320f, viewport.y));
+        }
+
+        var scroll = GetComponent<ScrollRect>();
+        if (scroll != null)
+        {
+            scroll.horizontal = false;
+            scroll.vertical = false;
+            scroll.normalizedPosition = new Vector2(0.5f, 0.5f);
+        }
+
         int startIdx = currentPage * levelsPerPage;
         int endIdx = Mathf.Min(startIdx + levelsPerPage, levelManager.levels.Count);
         int count = endIdx - startIdx;
