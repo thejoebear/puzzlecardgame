@@ -452,13 +452,22 @@ public class VictoryPanelController : MonoBehaviour
             menu.CloseSettings();
             menu.CloseCredits();
             menu.CloseShop();
+            HideNamedPanel("JournalPanel");
             menu.OpenLevelSelect();
             return;
         }
 
         // Fallback: hide board panels if menu wiring is missing
+        HideNamedPanel("JournalPanel");
         GameObject levelSelect = GameObject.Find("LevelSelectPanel");
         if (levelSelect != null) levelSelect.SetActive(true);
+    }
+
+    private static void HideNamedPanel(string panelName)
+    {
+        if (string.IsNullOrEmpty(panelName)) return;
+        GameObject panel = GameObject.Find(panelName);
+        if (panel != null) panel.SetActive(false);
     }
 
     private static bool HasNextCampaignLevel(SolitaireManager manager)
