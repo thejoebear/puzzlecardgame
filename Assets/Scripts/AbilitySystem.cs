@@ -227,6 +227,12 @@ public class AbilitySystem : MonoBehaviour
                     msg += " · clear a category";
                 else if (!string.IsNullOrEmpty(cheaper))
                     msg += $" · {cheaper}";
+                else if (manager != null)
+                {
+                    int stake = manager.GetCurrentWinStake(out _);
+                    if (stake > 0)
+                        msg += $" · win stake {stake}c";
+                }
                 PlayFeedbackToast.Ensure()?.Show(msg, 1.8f, urgent: true);
             }
             else
