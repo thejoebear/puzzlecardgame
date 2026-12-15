@@ -1,4 +1,5 @@
 using UnityEngine;
+using TMPro;
 
 /// <summary>
 /// Central win/lose celebration copy + presentation tuning (layout/typography/color/gates).
@@ -7,6 +8,19 @@ using UnityEngine;
 /// </summary>
 public static class CelebrationCopy
 {
+    /// <summary>Shared CTA label typography for victory Next/Replay and lose Restart/MAP.</summary>
+    public static void PrepareCtaLabel(TextMeshProUGUI label)
+    {
+        if (label == null) return;
+        label.enableAutoSizing = true;
+        label.fontSizeMin = CtaFontSizeMin;
+        label.fontSizeMax = Mathf.Max(label.fontSizeMax, CtaFontSizeMax);
+        label.overflowMode = TextOverflowModes.Ellipsis;
+        label.enableWordWrapping = false;
+        label.raycastTarget = false;
+        label.alignment = TextAlignmentOptions.Center;
+    }
+
     #region Tuning — stars, gates, layout, typography, color
     public const int MaxStars = 3;
     public const int TwoStarCount = 2;

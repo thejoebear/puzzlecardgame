@@ -95,27 +95,15 @@ public class VictoryPanelController : MonoBehaviour
         if (nextButton != null)
         {
             nextLabel = nextButton.GetComponentInChildren<TextMeshProUGUI>(true);
-            PrepareCtaLabel(nextLabel);
+            CelebrationCopy.PrepareCtaLabel(nextLabel);
         }
 
         replayButton = FindDeep("PlayAgainButton", "ButtonContainer/PlayAgainButton");
         if (replayButton != null)
         {
             replayLabel = replayButton.GetComponentInChildren<TextMeshProUGUI>(true);
-            PrepareCtaLabel(replayLabel);
+            CelebrationCopy.PrepareCtaLabel(replayLabel);
         }
-    }
-
-    private static void PrepareCtaLabel(TextMeshProUGUI label)
-    {
-        if (label == null) return;
-        label.enableAutoSizing = true;
-        label.fontSizeMin = CelebrationCopy.CtaFontSizeMin;
-        label.fontSizeMax = Mathf.Max(label.fontSizeMax, CelebrationCopy.CtaFontSizeMax);
-        label.overflowMode = TextOverflowModes.Ellipsis;
-        label.enableWordWrapping = false;
-        label.raycastTarget = false;
-        label.alignment = TextAlignmentOptions.Center;
     }
 
     private Transform FindDeep(params string[] paths)
