@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 using TMPro;
 
 /// <summary>
@@ -19,6 +20,17 @@ public static class CelebrationCopy
         label.enableWordWrapping = false;
         label.raycastTarget = false;
         label.alignment = TextAlignmentOptions.Center;
+    }
+
+    /// <summary>Shared HorizontalLayoutGroup settings for celebration CTA rows.</summary>
+    public static void ApplyCtaRowLayout(HorizontalLayoutGroup row)
+    {
+        if (row == null) return;
+        row.childForceExpandWidth = false;
+        row.childForceExpandHeight = false;
+        row.childControlWidth = true;
+        row.childAlignment = TextAnchor.MiddleCenter;
+        row.spacing = Mathf.Max(row.spacing, CtaRowMinSpacing);
     }
 
     /// <summary>Find a child by path candidates, then by leaf name (includes inactive).</summary>

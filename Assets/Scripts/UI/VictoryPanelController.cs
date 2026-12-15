@@ -376,14 +376,7 @@ public class VictoryPanelController : MonoBehaviour
         HorizontalLayoutGroup row = nextButton.parent != null
             ? nextButton.parent.GetComponent<HorizontalLayoutGroup>()
             : null;
-        if (row != null)
-        {
-            row.childForceExpandWidth = false;
-            row.childForceExpandHeight = false;
-            row.childControlWidth = true;
-            row.childAlignment = TextAnchor.MiddleCenter;
-            row.spacing = Mathf.Max(row.spacing, CelebrationCopy.CtaRowMinSpacing);
-        }
+        CelebrationCopy.ApplyCtaRowLayout(row);
 
         // Prefer a wider Next slot; bump when the label is a long NEXT CONSTELLATION · name
         LayoutElement nextLe = nextButton.GetComponent<LayoutElement>();

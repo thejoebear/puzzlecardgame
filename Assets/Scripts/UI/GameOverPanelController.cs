@@ -163,14 +163,7 @@ public class GameOverPanelController : MonoBehaviour
         Transform rowParent = restartButton != null ? restartButton.transform.parent
             : (menuButton != null ? menuButton.transform.parent : null);
         HorizontalLayoutGroup row = rowParent != null ? rowParent.GetComponent<HorizontalLayoutGroup>() : null;
-        if (row != null)
-        {
-            row.childForceExpandWidth = false;
-            row.childForceExpandHeight = false;
-            row.childControlWidth = true;
-            row.childAlignment = TextAnchor.MiddleCenter;
-            row.spacing = Mathf.Max(row.spacing, CelebrationCopy.CtaRowMinSpacing);
-        }
+        CelebrationCopy.ApplyCtaRowLayout(row);
 
         if (restartButton != null)
         {
