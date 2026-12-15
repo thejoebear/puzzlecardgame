@@ -629,10 +629,13 @@ public static class CelebrationCopy
             ? BossApexMasteredPrefix + StarGlyphs(MaxStars) + EmDashSeparator + NextConstellationLabel
             : BossApexClearedLine);
 
-    public static string StillTipWord => "Still";
-    public static string InsideTipWord => "inside";
+    public static string StillWord => "Still";
+    public static string StillTipWord => StillWord;
+    public static string InsideWord => "inside";
+    public static string InsideTipWord => InsideWord;
     public static string TheTipWord => TheCtaWord.ToLowerInvariant();
-    public static string LineTipWord => "line";
+    public static string LineWord => "line";
+    public static string LineTipWord => LineWord;
     public static string LoseStarNudgeLead => " " + StillTipWord + " " + InsideTipWord + " " + TheTipWord + " ";
     public static string LoseStarNudgeLineSuffix => " " + LineTipWord;
     public static string LoseStarNudgeThree(int threeStarMoves) =>
@@ -651,23 +654,32 @@ public static class CelebrationCopy
     }
 
     public static string UndoWord => "Undo";
-    public static string HitTipVerb => "Hit";
+    public static string HitWord => "Hit";
+    public static string HitTipVerb => HitWord;
     public static string HudWord => "HUD";
-    public static string SalvageTipVerb => "salvage";
-    public static string RewindTipVerb => "rewind";
-    public static string YouTipWord => "you";
-    public static string CanTipWord => "can";
+    public static string SalvageWord => "salvage";
+    public static string SalvageTipVerb => SalvageWord;
+    public static string RewindWord => "rewind";
+    public static string RewindTipVerb => RewindWord;
+    public static string YouWord => "you";
+    public static string YouTipWord => YouWord;
+    public static string CanWord => "can";
+    public static string CanTipWord => CanWord;
     public static string StillLowerTipWord => StillTipWord.ToLowerInvariant();
     public static string YouCanStillPhrase => YouTipWord + " " + CanTipWord + " " + StillLowerTipWord + " ";
-    public static string ThisTipWord => "this";
+    public static string ThisWord => "this";
+    public static string ThisTipWord => ThisWord;
     public static string LoseGuidanceUndoNearMiss =>
         HitTipVerb + " " + UndoWord + " " + OnTipWord + TheTipWord + " " + HudWord + EmDashSeparator + YouCanStillPhrase + SalvageTipVerb + " " + ThisTipWord + ".";
-    public static string IfTipWord => "if";
-    public static string NeededTipWord => "needed";
+    public static string IfWord => "if";
+    public static string IfTipWord => IfWord;
+    public static string NeededWord => "needed";
+    public static string NeededTipWord => NeededWord;
     public static string IfNeededPhrase => IfTipWord + " " + NeededTipWord;
     public static string AbilityWord => "ability";
     public static string CoinsTipWord => CoinTipWord + "s";
-    public static string SpendTipVerb => "spend";
+    public static string SpendWord => "spend";
+    public static string SpendTipVerb => SpendWord;
     public static string OnTipWord => OnCtaWord.ToLowerInvariant() + " ";
     public static string AnTipWord => "an";
     public static string AnTipPhrase => AnTipWord + " ";
