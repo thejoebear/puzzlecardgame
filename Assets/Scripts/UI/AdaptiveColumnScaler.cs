@@ -166,9 +166,9 @@ public class AdaptiveColumnScaler : MonoBehaviour
         if (le == null) return;
 
         if (le.preferredHeight > 0f)
-            le.preferredHeight = landscape ? Mathf.Min(le.preferredHeight, 26f) : Mathf.Max(le.preferredHeight, 102f);
+            le.preferredHeight = landscape ? Mathf.Min(le.preferredHeight, 24f) : Mathf.Max(le.preferredHeight, 100f);
         else if (landscape)
-            le.preferredHeight = 26f;
+            le.preferredHeight = 24f;
     }
 
     private float EstimateTopPilesHeight()
@@ -222,7 +222,7 @@ public class AdaptiveColumnScaler : MonoBehaviour
         // Shorter top band in landscape to free tableau height
         LayoutElement topLe = topPilesContainer.GetComponent<LayoutElement>();
         if (topLe != null)
-            topLe.preferredHeight = landscape ? 84f : 154f;
+            topLe.preferredHeight = landscape ? 82f : 152f;
     }
 
     private void SyncStockWasteAndFoundations(bool landscape, float scale)
