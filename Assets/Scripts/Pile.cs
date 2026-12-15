@@ -53,7 +53,7 @@ public class Pile : MonoBehaviour
         // Foundations need a stronger empty-slot cue in landscape; stock recycle uses its own tint
         float a = silhouetteAlpha;
         if (type == PileType.Foundation)
-            a = Screen.width > Screen.height ? 0.54f : 0.42f;
+            a = Screen.width > Screen.height ? 0.56f : 0.44f;
         else if (type == PileType.Tableau)
             a = Screen.width > Screen.height ? 0.34f : 0.3f;
         c.a = a;

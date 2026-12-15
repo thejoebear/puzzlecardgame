@@ -295,7 +295,7 @@ public class SolitaireWinState : SolitaireStateBase
 
     private IEnumerator DeferredContinueNudge()
     {
-        yield return new WaitForSecondsRealtime(1.5f);
+        yield return new WaitForSecondsRealtime(1.4f);
         int idx = manager.levelManager != null ? manager.levelManager.currentLevelIndex : -1;
         if (idx == 0)
             PlayFeedbackToast.Ensure()?.Show("Nice clear — Play continues into Level 2!", 2.7f);
