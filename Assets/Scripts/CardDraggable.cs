@@ -154,8 +154,8 @@ public class CardDraggable : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
         transform.localRotation = Quaternion.Euler(0, 0, Mathf.Clamp(tilt, -tiltMax, tiltMax));
 
         // Premium Fanning: readable stagger + horizontal motion accent
-        float fanStrength = Mathf.Abs(velocityX) * 0.0026f;
-        float baseGap = 38f;
+        float fanStrength = Mathf.Abs(velocityX) * 0.0028f;
+        float baseGap = 40f;
         SolitaireManager dragMgr = GetManager();
         if (dragMgr != null)
             baseGap = Mathf.Max(30f, dragMgr.baseCardSpacing * 0.88f);

@@ -106,7 +106,7 @@ public class MoveCardCommand : ISolitaireCommand
                         display.transform.SetParent(targetPile.transform, true);
                         display.transform.localPosition = targetLocalPos;
                         // Land juice: foundation snaps feel punchier than tableau parks
-                        display.GetComponent<CardMotion>()?.PopSnap(toFoundation ? 0.4f : 0.2f);
+                        display.GetComponent<CardMotion>()?.PopSnap(toFoundation ? 0.42f : 0.21f);
                     }
                     if (AudioManager.Instance != null) AudioManager.Instance.PlayCardSnap();
                 }, Quaternion.identity, Vector3.one);
