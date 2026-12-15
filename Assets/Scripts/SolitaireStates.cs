@@ -265,6 +265,19 @@ public class SolitaireGameOverState : SolitaireStateBase
         if (AbilitySystem.Instance == null || ProgressionManager.Instance == null) yield break;
 
         int coins = ProgressionManager.Instance.GetCoins();
+
+        // Broke on game-over: small consolation so the next attempt can afford Sight.
+        if (coins < AbilityEconomy.SightCostDefault)
+        {
+            int grant = AbilityEconomy.SightCostDefault - coins;
+            ProgressionManager.Instance.AddCoins(grant);
+            if (AbilitySystem.Instance != null)
+                AbilitySystem.Instance.UpdateHUDCoins();
+            PlayFeedbackToast.Ensure()?.Show(
+                $"+{grant} Astral Coins — enough for Sight on the retry", 2.8f);
+            yield break;
+        }
+
         string tip = null;
 
         // Point at the strongest spend they can still afford.
