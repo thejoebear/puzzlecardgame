@@ -65,8 +65,8 @@ public static class CelebrationCopy
         if (string.IsNullOrEmpty(nextShortName)) return NextVoyageLabel;
         // Early campaign mirrors first-session "keep going" energy without juice pulses
         if (levelIndex >= 0 && levelIndex < 4)
-            return $"KEEP GOING: {nextShortName}";
-        return stars >= 3 ? $"ONWARD: {nextShortName}" : $"NEXT: {nextShortName}";
+            return KeepGoingPrefix + nextShortName;
+        return (stars >= 3 ? OnwardPrefix : NextPrefix) + nextShortName;
     }
 
     public static string ReplayLabel(bool isDaily, int stars, int previousBestStars)
@@ -111,6 +111,12 @@ public static class CelebrationCopy
     public static string ReturnToMapLabel => "RETURN TO MAP";
 
     public static string NextVoyageLabel => "NEXT VOYAGE";
+
+    public static string KeepGoingPrefix => "KEEP GOING: ";
+
+    public static string OnwardPrefix => "ONWARD: ";
+
+    public static string NextPrefix => "NEXT: ";
 
     public static string DailyStampLine(int stars) =>
         stars >= 3 ? "Daily archive stamped — perfect run" : "Daily archive stamped — return tomorrow or chase stars";
