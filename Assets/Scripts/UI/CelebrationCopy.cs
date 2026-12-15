@@ -210,6 +210,10 @@ public static class CelebrationCopy
     public static readonly Color LoseCtaPrimaryColor = new Color(1f, 0.92f, 0.78f, 1f);
     public static readonly Color LoseCtaSecondaryColor = new Color(0.75f, 0.8f, 0.9f, 0.9f);
     public static readonly Color TitleDefaultColor = Color.white;
+    /// <summary>HUD flash when move count drops a star band (pairs with chase CTA gold).</summary>
+    public static readonly Color StarBandDropFlashColor = CtaChaseColor;
+    public const float StarBandDropFlashSeconds = 0.3f;
+    public const float StarBandDropFlashScale = 1.2f;
     #endregion
 
     #region Copy — headlines, grades, CTAs, summary beats, lose guidance

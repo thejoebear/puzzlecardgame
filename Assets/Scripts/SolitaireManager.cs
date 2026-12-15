@@ -1251,13 +1251,13 @@ private IEnumerator FlashMoveCountRed()
 {
     if (moveCountText == null) yield break;
     Color originalColor = moveCountText.color;
-    moveCountText.color = Color.red;
-    // Simple scale pop
+    // Chase-tint flash (celebration owns star-band HUD feedback; not juice VFX)
+    moveCountText.color = CelebrationCopy.StarBandDropFlashColor;
     Vector3 originalScale = moveCountText.transform.localScale;
-    moveCountText.transform.localScale = originalScale * 1.2f;
-    
-    yield return new WaitForSeconds(0.3f);
-    
+    moveCountText.transform.localScale = originalScale * CelebrationCopy.StarBandDropFlashScale;
+
+    yield return new WaitForSeconds(CelebrationCopy.StarBandDropFlashSeconds);
+
     moveCountText.color = originalColor;
     moveCountText.transform.localScale = originalScale;
 }
