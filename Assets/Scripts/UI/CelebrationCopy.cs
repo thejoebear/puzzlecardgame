@@ -319,6 +319,7 @@ public static class CelebrationCopy
     public static string LoseRestartNearMiss => "FRESH DEAL";
     public static string LoseRestartDefault => "RESTART";
     public static string LoseRestartNearMissSentence => "Fresh Deal";
+    public static string LoseRestartDefaultSentence => "Restart";
 
     /// <summary>Lose title: 1 card → ONE CARD LEFT; near-miss → SO CLOSE; else NO MORE MOVES.</summary>
     public static string LoseTitle(bool nearMiss, int remaining = 0)
@@ -409,13 +410,13 @@ public static class CelebrationCopy
     public static string LoseGuidanceUndoNearMiss =>
         "Hit Undo on the HUD — you can still salvage this.";
     public static string LoseGuidanceUndo =>
-        "Undo to rewind, or spend coins on an ability — then " + LoseRestartDefault + " or " + MapLabel + " if needed.";
+        "Undo to rewind, or spend coins on an ability — then " + LoseRestartDefaultSentence + " or " + MapLabel + " if needed.";
     public static string LoseGuidanceAbilityNearMiss =>
         "A well-timed ability might finish it — or take a " + LoseRestartNearMissSentence + " / " + MapLabel + ".";
     public static string LoseGuidanceAbility =>
-        "Spend coins on Astral Sight, Gravitational Pull, or Nebula — or " + LoseRestartDefault + " / " + MapLabel + ".";
+        "Spend coins on Astral Sight, Gravitational Pull, or Nebula — or " + LoseRestartDefaultSentence + " / " + MapLabel + ".";
     public static string LoseGuidanceDefault =>
-        "Out of moves. " + LoseRestartDefault + " for a new deal, open " + MapLabel + " to leave, or clear a level to earn ability coins.";
+        "Out of moves. " + LoseRestartDefaultSentence + " for a new deal, open " + MapLabel + " to leave, or clear a level to earn ability coins.";
 
     /// <summary>Near-miss lead; empty at 1 card so LoseTitleOneCard owns that beat.</summary>
     public static string LoseNearMissLead(int remaining) =>
