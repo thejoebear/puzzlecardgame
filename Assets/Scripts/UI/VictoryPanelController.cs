@@ -204,6 +204,7 @@ public class VictoryPanelController : MonoBehaviour
 
     private void OnContinueClicked()
     {
+        EnsureContinueReady();
         // SolitaireManager.NextLevel already routes OpenMap via TryResolveContinue
         if (boundManager != null)
             boundManager.NextLevel();
@@ -211,6 +212,7 @@ public class VictoryPanelController : MonoBehaviour
 
     private void OnReplayClicked()
     {
+        EnsureContinueReady();
         if (boundManager != null)
             boundManager.RestartRound();
     }

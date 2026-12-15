@@ -217,12 +217,14 @@ public class GameOverPanelController : MonoBehaviour
 
     private void OnRestartClicked()
     {
+        EnsureRestartReady();
         if (boundManager != null)
             boundManager.RestartRound();
     }
 
     private void OnMapClicked()
     {
+        EnsureRestartReady();
         if (boundManager != null)
             boundManager.ReturnToMap();
         else
