@@ -20,7 +20,6 @@ public class GameOverPanelController : MonoBehaviour
     private Coroutine restartGateRoutine;
 
     private const float RestartGateSeconds = 0.45f;
-    private const float RestartGateDimAlpha = 0.45f;
     private const float TitleMinWidth = 640f;
     private const float TitleMinHeight = 70f;
     private const float SubtextMinWidth = 560f;
@@ -232,7 +231,7 @@ public class GameOverPanelController : MonoBehaviour
         if (restartLabel != null)
         {
             Color dim = labelColor;
-            dim.a = RestartGateDimAlpha;
+            dim.a = CelebrationCopy.GateDimAlpha;
             restartLabel.color = dim;
         }
 

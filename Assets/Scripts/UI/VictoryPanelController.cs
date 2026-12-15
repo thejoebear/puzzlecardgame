@@ -28,7 +28,6 @@ public class VictoryPanelController : MonoBehaviour
     private const float ContinueGateMinSeconds = 0.2f;
     private const float ContinueGateMaxSeconds = 2.5f;
     private const float ContinueGateFallbackSeconds = 0.35f;
-    private const float ContinueGateDimAlpha = 0.45f;
     private const float IgnitionPopSettleFactor = 0.5f;
 
     private const float TitleMinWidth = 640f;
@@ -398,7 +397,7 @@ public class VictoryPanelController : MonoBehaviour
         if (nextLabel != null)
         {
             Color dim = labelColor;
-            dim.a = ContinueGateDimAlpha;
+            dim.a = CelebrationCopy.GateDimAlpha;
             nextLabel.color = dim;
         }
 
