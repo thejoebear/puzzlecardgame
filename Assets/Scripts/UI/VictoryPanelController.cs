@@ -379,21 +379,12 @@ public class VictoryPanelController : MonoBehaviour
         CelebrationCopy.ApplyCtaRowLayout(row);
 
         // Prefer a wider Next slot; bump when the label is a long NEXT CONSTELLATION · name
-        LayoutElement nextLe = nextButton.GetComponent<LayoutElement>();
-        if (nextLe == null) nextLe = nextButton.gameObject.AddComponent<LayoutElement>();
         float nextWidth = CelebrationCopy.NextCtaPreferredWidth;
         if (nextLabel != null && !string.IsNullOrEmpty(nextLabel.text)
             && nextLabel.text.Length > CelebrationCopy.ShortLevelTitleMaxLen)
             nextWidth += CelebrationCopy.ChaseCtaWidthBump;
-        nextLe.preferredWidth = Mathf.Max(nextLe.preferredWidth, nextWidth);
-        nextLe.minWidth = Mathf.Max(nextLe.minWidth, CelebrationCopy.NextCtaPreferredWidth * CelebrationCopy.CtaMinWidthFactor);
-        nextLe.flexibleWidth = CelebrationCopy.NextCtaFlexibleWidth;
-
-        LayoutElement replayLe = replayButton.GetComponent<LayoutElement>();
-        if (replayLe == null) replayLe = replayButton.gameObject.AddComponent<LayoutElement>();
-        replayLe.preferredWidth = Mathf.Max(replayLe.preferredWidth, CelebrationCopy.ReplayCtaPreferredWidth);
-        replayLe.minWidth = Mathf.Max(replayLe.minWidth, CelebrationCopy.ReplayCtaPreferredWidth * CelebrationCopy.CtaMinWidthFactor);
-        replayLe.flexibleWidth = CelebrationCopy.ReplayCtaFlexibleWidth;
+        CelebrationCopy.ApplyCtaLayoutElement(nextButton.gameObject, nextWidth, CelebrationCopy.NextCtaFlexibleWidth);
+        CelebrationCopy.ApplyCtaLayoutElement(replayButton.gameObject, CelebrationCopy.ReplayCtaPreferredWidth, CelebrationCopy.ReplayCtaFlexibleWidth);
     }
 
     /// <summary>
@@ -423,22 +414,14 @@ public class VictoryPanelController : MonoBehaviour
         // Chase invitation: slight preferred-width bump so CHASE STARS / CHASE ON MAP / CHASE DAILY read as real choices
         if (replayButton != null)
         {
-            LayoutElement replayLe = replayButton.GetComponent<LayoutElement>();
-            if (replayLe != null)
-            {
-                float chaseWidth = CelebrationCopy.ReplayCtaPreferredWidth
-                    + ((inviteStarChase || dailyChasePrimary) ? CelebrationCopy.ChaseCtaWidthBump : 0f);
-                replayLe.preferredWidth = Mathf.Max(replayLe.preferredWidth, chaseWidth);
-            }
+            float chaseWidth = CelebrationCopy.ReplayCtaPreferredWidth
+                + ((inviteStarChase || dailyChasePrimary) ? CelebrationCopy.ChaseCtaWidthBump : 0f);
+            CelebrationCopy.ApplyCtaLayoutElement(replayButton.gameObject, chaseWidth, CelebrationCopy.ReplayCtaFlexibleWidth);
         }
         if (finaleChaseMap && nextButton != null)
         {
-            LayoutElement nextLe = nextButton.GetComponent<LayoutElement>();
-            if (nextLe != null)
-            {
-                float chaseWidth = CelebrationCopy.NextCtaPreferredWidth + CelebrationCopy.ChaseCtaWidthBump;
-                nextLe.preferredWidth = Mathf.Max(nextLe.preferredWidth, chaseWidth);
-            }
+            float chaseWidth = CelebrationCopy.NextCtaPreferredWidth + CelebrationCopy.ChaseCtaWidthBump;
+            CelebrationCopy.ApplyCtaLayoutElement(nextButton.gameObject, chaseWidth, CelebrationCopy.NextCtaFlexibleWidth);
         }
     }
 

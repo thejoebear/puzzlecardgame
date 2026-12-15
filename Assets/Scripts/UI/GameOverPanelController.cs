@@ -168,21 +168,13 @@ public class GameOverPanelController : MonoBehaviour
         if (restartButton != null)
         {
             restartButton.transform.SetAsLastSibling();
-            LayoutElement le = restartButton.GetComponent<LayoutElement>();
-            if (le == null) le = restartButton.gameObject.AddComponent<LayoutElement>();
             float restartWidth = CelebrationCopy.RestartCtaPreferredWidth + (nearMiss ? CelebrationCopy.NearMissRestartWidthBump : 0f);
-            le.preferredWidth = Mathf.Max(le.preferredWidth, restartWidth);
-            le.minWidth = Mathf.Max(le.minWidth, CelebrationCopy.RestartCtaPreferredWidth * CelebrationCopy.CtaMinWidthFactor);
-            le.flexibleWidth = CelebrationCopy.RestartCtaFlexibleWidth;
+            CelebrationCopy.ApplyCtaLayoutElement(restartButton.gameObject, restartWidth, CelebrationCopy.RestartCtaFlexibleWidth);
         }
 
         if (menuButton != null)
         {
-            LayoutElement le = menuButton.GetComponent<LayoutElement>();
-            if (le == null) le = menuButton.gameObject.AddComponent<LayoutElement>();
-            le.preferredWidth = Mathf.Max(le.preferredWidth, CelebrationCopy.MapCtaPreferredWidth);
-            le.minWidth = Mathf.Max(le.minWidth, CelebrationCopy.MapCtaPreferredWidth * CelebrationCopy.CtaMinWidthFactor);
-            le.flexibleWidth = CelebrationCopy.MapCtaFlexibleWidth;
+            CelebrationCopy.ApplyCtaLayoutElement(menuButton.gameObject, CelebrationCopy.MapCtaPreferredWidth, CelebrationCopy.MapCtaFlexibleWidth);
         }
 
         // Brief beat so SO CLOSE / guidance can be read before tapping Restart

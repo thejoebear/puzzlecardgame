@@ -33,6 +33,18 @@ public static class CelebrationCopy
         row.spacing = Mathf.Max(row.spacing, CtaRowMinSpacing);
     }
 
+    /// <summary>Ensure a LayoutElement with preferred/min/flexible width for a CTA button.</summary>
+    public static LayoutElement ApplyCtaLayoutElement(GameObject go, float preferredWidth, float flexibleWidth)
+    {
+        if (go == null) return null;
+        LayoutElement le = go.GetComponent<LayoutElement>();
+        if (le == null) le = go.AddComponent<LayoutElement>();
+        le.preferredWidth = Mathf.Max(le.preferredWidth, preferredWidth);
+        le.minWidth = Mathf.Max(le.minWidth, preferredWidth * CtaMinWidthFactor);
+        le.flexibleWidth = flexibleWidth;
+        return le;
+    }
+
     /// <summary>Find a child by path candidates, then by leaf name (includes inactive).</summary>
     public static Transform FindDeep(Component root, params string[] paths)
     {
