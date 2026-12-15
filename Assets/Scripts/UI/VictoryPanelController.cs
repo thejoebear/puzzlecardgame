@@ -420,11 +420,9 @@ public class VictoryPanelController : MonoBehaviour
                 name = name.Substring(dash + 3).Trim();
         }
 
-        // "Level 5" / "Star 11" → shorter CTA-friendly labels
+        // "Level 5" → "Voyage 5" for CTA-friendly destinations
         if (name.StartsWith("Level ") && name.Length > 6 && char.IsDigit(name[6]))
             name = "Voyage " + name.Substring(6).Trim();
-        else if (name.StartsWith("Star ") && name.Length > 5 && char.IsDigit(name[5]))
-            name = name; // already short
 
         if (name.Length > 22)
             name = name.Substring(0, 20).TrimEnd() + "…";
