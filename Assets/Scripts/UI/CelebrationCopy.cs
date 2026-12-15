@@ -1075,7 +1075,8 @@ public static class CelebrationCopy
     public static string LoseGuidanceUndoNearMiss =>
         TapTipVerb + " " + UndoWord + " " + OnTipWord + TheTipWord + " " + HudWord + EmDashSeparator
         + YouCanStillPhrase + SalvageTipVerb + " " + ThisTipWord + " " + DealLowerTipWord
-        + EmDashSeparator + OrTipWord + TakeAPhrase + " " + LoseRestartNearMissSentence + SentencePeriod;
+        + EmDashSeparator + OrTipWord + TakeAPhrase + " " + LoseRestartNearMissSentence
+        + TipParenOpen + LoseRestartNearMiss + TipParenClose + SentencePeriod;
     /// <summary>Daily near-miss undo: salvage today's Daily before Fresh Daily (CTA paren).</summary>
     public static string LoseGuidanceUndoNearMissDaily =>
         TapTipVerb + " " + UndoWord + " " + OnTipWord + TheTipWord + " " + HudWord + EmDashSeparator
@@ -1130,7 +1131,9 @@ public static class CelebrationCopy
     /// <summary>Near-miss ability: finish the last cards — or Fresh Deal / MAP.</summary>
     public static string LoseGuidanceAbilityNearMiss =>
         WellTimedAbilityMightPhrase + FinishTheLastCardsPhrase + EmDashSeparator
-        + OrTipWord + TakeAPhrase + " " + LoseRestartNearMissSentence + SlashSeparator + MapLabel + SentencePeriod;
+        + OrTipWord + TakeAPhrase + " " + LoseRestartNearMissSentence
+        + TipParenOpen + LoseRestartNearMiss + TipParenClose
+        + SlashSeparator + MapLabel + SentencePeriod;
     /// <summary>Daily near-miss ability: finish today's Daily — or Fresh Daily / MAP.</summary>
     public static string LoseGuidanceAbilityNearMissDaily =>
         WellTimedAbilityMightPhrase + FinishTipPhrase + TodaysDailyPhrase + EmDashSeparator
@@ -1172,7 +1175,9 @@ public static class CelebrationCopy
     public static string YouWereClosePhrase => TitleCaseWord(YouTipWord) + " " + WereTipWord + " " + CloseLowerTipWord;
     /// <summary>Near-miss with no undo/ability: own the almost-clear beat before Fresh Deal.</summary>
     public static string LoseGuidanceNearMissDefault =>
-        YouWereClosePhrase + EmDashSeparator + FreshDealTipSentence + " " + AndTipWord + FinishTheLastCardsPhrase + SentencePeriod;
+        YouWereClosePhrase + EmDashSeparator + FreshDealTipSentence
+        + TipParenOpen + LoseRestartNearMiss + TipParenClose
+        + " " + AndTipWord + FinishTheLastCardsPhrase + SentencePeriod;
     /// <summary>Daily near-miss default: close on today's Daily before Fresh Daily (CTA paren).</summary>
     public static string LoseGuidanceNearMissDefaultDaily =>
         YouWereClosePhrase + " " + OnTipWord + TodaysDailyPhrase + EmDashSeparator
