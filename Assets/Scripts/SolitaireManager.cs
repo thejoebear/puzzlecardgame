@@ -519,7 +519,7 @@ UnityEngine.UI.Button btn = stockPile.GetComponent<UnityEngine.UI.Button>();
         if (pick >= 0)
         {
             Pile targetPile = tableauPiles[pick].GetComponent<Pile>();
-            cardObj.GetComponent<CardMotion>()?.PopSnap(0.1f);
+            cardObj.GetComponent<CardMotion>()?.PopSnap(0.12f);
             solitaireHistory.PushAndExecute(new MoveCardCommand(this, stackData, sourcePile, targetPile, true));
             return;
         }
@@ -861,7 +861,7 @@ ShipLog.Info($"[Completion] Foundation {index} completed category {cat.Value} ({
                             card.SetParent(completedPile, true);
                             CardMotion cm = card.GetComponent<CardMotion>();
                             if (cm == null) cm = card.gameObject.AddComponent<CardMotion>();
-                            StartCoroutine(DelayedMoveToCompleted(cm, i * 0.032f));
+                            StartCoroutine(DelayedMoveToCompleted(cm, i * 0.03f));
                         }
                     }
                 }
@@ -959,7 +959,7 @@ foundationCategories[index] = null; // Release the slot
                         card.SetParent(completedPile, true);
                         CardMotion cm = card.GetComponent<CardMotion>();
                         if (cm == null) cm = card.gameObject.AddComponent<CardMotion>();
-                        StartCoroutine(DelayedMoveToCompleted(cm, i * 0.035f));
+                        StartCoroutine(DelayedMoveToCompleted(cm, i * 0.03f));
                     }
                 }
             }
@@ -1179,7 +1179,7 @@ foundationCategories[index] = null; // Release the slot
             Pile stockVisual = stockPile.GetComponent<Pile>();
             if (stockVisual != null)
             {
-                stockVisual.SetHighlight(true, new Color(1f, 0.9f, 0.4f, 0.55f));
+                stockVisual.SetHighlight(true, new Color(1f, 0.92f, 0.42f, 0.62f));
                 FlashPileHighlight(stockVisual, hold);
             }
             stockPile.GetComponent<CardMotion>()?.Shake();
@@ -1258,7 +1258,7 @@ foundationCategories[index] = null; // Release the slot
         Pile pile = target.GetComponent<Pile>();
         if (pile != null)
         {
-            pile.SetHighlight(true, new Color(1f, 0.9f, 0.4f, 0.55f));
+            pile.SetHighlight(true, new Color(1f, 0.92f, 0.42f, 0.62f));
             FlashPileHighlight(pile, holdSeconds);
         }
         if (CelestialVFXManager.Instance != null)
