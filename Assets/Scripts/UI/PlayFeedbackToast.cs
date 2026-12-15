@@ -38,7 +38,7 @@ public class PlayFeedbackToast : MonoBehaviour
         bgRt.offsetMin = Vector2.zero;
         bgRt.offsetMax = Vector2.zero;
         UnityEngine.UI.Image img = bg.GetComponent<UnityEngine.UI.Image>();
-        img.color = new Color(0.04f, 0.07f, 0.15f, 0.9f);
+        img.color = new Color(0.03f, 0.06f, 0.14f, 0.92f);
         img.raycastTarget = false;
 
         GameObject textGo = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI));
