@@ -247,13 +247,13 @@ public class AtlasFactEntryView : MonoBehaviour
         {
             if (titleLabel != null)
             {
-                titleLabel.text = "Sealed Archive";
+                titleLabel.text = "◈ Sealed Archive";
                 titleLabel.color = HiddenInk;
             }
 
             if (bodyLabel != null)
             {
-                bodyLabel.text = "Clear this topic’s constellation to restore the leaf.";
+                bodyLabel.text = "Still dark in the journal — clear this topic’s constellation to restore the leaf.";
                 bodyLabel.color = HiddenInk;
             }
 

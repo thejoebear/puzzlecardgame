@@ -490,7 +490,7 @@ public class EternalAtlasUI : MonoBehaviour
         {
             string filterNote = leafFilter == LeafFilter.All ? "" : $" · showing {visibleCount}";
             progressText.text = fullyRestored
-                ? $"Constellation restored · {collected}/{total}{filterNote}"
+                ? $"✦ Constellation restored · {collected}/{total}{filterNote}"
                 : $"Restoration {collected}/{total} · {Mathf.RoundToInt(percent * 100f)}%{filterNote}";
         }
 

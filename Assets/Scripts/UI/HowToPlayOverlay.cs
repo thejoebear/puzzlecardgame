@@ -13,7 +13,7 @@ public class HowToPlayOverlay : MonoBehaviour
     private static readonly string[] Pages =
     {
         "<b>Celestial Solitaire</b>\n\nStack cards by <b>category</b> (Science, History, Mythology…), not by suit colour.\nEmpty columns accept any card. Same-category stacks drag together.",
-        "<b>Foundations & clears</b>\n\nStart a foundation with rank 1 (START). Add that category in any order.\nA full category clears from a foundation — or as a pure run at the bottom of a column — and restores Eternal Atlas leaves for that topic.",
+        "<b>Foundations & clears</b>\n\nStart a foundation with rank 1 (START). Add that category in any order.\nA full category clears from a foundation — or as a pure run at the bottom of a column — and restores Eternal Atlas leaves. Open the Atlas journal to filter All/Restored/Sealed and tap a leaf to read it.",
         "<b>Stars, coins & abilities</b>\n\nFinish under the move targets for 3★ / 2★ / 1★. Stars earn Astral Coins.\nSpend coins on Astral Sight, Gravitational Pull, and Nebula. Failed casts refund.",
         "<b>Levels & daily</b>\n\nCampaign nodes remix the rules with mystery cards, column caps, and locked foundations.\nDaily Challenge is the same puzzle for everyone that day. Beat each constellation boss to open the next map page."
     };
