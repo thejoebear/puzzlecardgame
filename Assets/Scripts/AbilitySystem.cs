@@ -238,7 +238,7 @@ public class AbilitySystem : MonoBehaviour
             if (slot.buttonJuice != null) slot.buttonJuice.Shake();
             if (AudioManager.Instance != null) AudioManager.Instance.PlayError();
 
-            int shortfall = Mathf.Max(0, cost - wallet);
+            int shortfall = AbilityEconomy.Shortfall(wallet, cost);
             string abilityName = AbilityEconomy.ShortName(slot.effect);
             string glyph = AbilityEconomy.CostGlyph(cost, wallet);
             string cheaper = FindCheaperAffordableTip(wallet, cost);
@@ -402,11 +402,10 @@ public class AbilitySystem : MonoBehaviour
                 StartCoroutine(DeferredToast(
                     $"Pull ({AbilityEconomy.PullCostDefault}) can tidy tops · {AbilityEconomy.WalletCue(wallet)}", 2.0f, 1.5f));
             }
-            else if (wallet > 0 && wallet < AbilityEconomy.PullCostDefault && BoardHasLegalPull())
+            else if (AbilityEconomy.IsNearMiss(wallet, AbilityEconomy.PullCostDefault) && BoardHasLegalPull())
             {
-                int shortfall = AbilityEconomy.PullCostDefault - wallet;
                 StartCoroutine(DeferredToast(
-                    $"Tops ready — {shortfall} more for Pull", 2.0f, 1.5f));
+                    $"Tops ready — {AbilityEconomy.Shortfall(wallet, AbilityEconomy.PullCostDefault)} more for Pull", 2.0f, 1.5f));
             }
         }
 
@@ -722,10 +721,9 @@ public class AbilitySystem : MonoBehaviour
         if (AbilityEconomy.IsNearMiss(coins, AbilityEconomy.SightCostDefault)
             && !ProgressionManager.Instance.HasSeenTip("tip_near_sight"))
         {
-            int need = AbilityEconomy.SightCostDefault - coins;
             ProgressionManager.Instance.MarkTipSeen("tip_near_sight");
             StartCoroutine(DeferredToast(
-                $"Almost — {need} more for Sight", 1.8f, 1.6f));
+                $"Almost — {AbilityEconomy.Shortfall(coins, AbilityEconomy.SightCostDefault)} more for Sight", 1.8f, 1.6f));
             return;
         }
 
@@ -733,10 +731,9 @@ public class AbilitySystem : MonoBehaviour
             && AbilityEconomy.IsNearMiss(coins, AbilityEconomy.PullCostDefault)
             && !ProgressionManager.Instance.HasSeenTip("tip_near_pull"))
         {
-            int need = AbilityEconomy.PullCostDefault - coins;
             ProgressionManager.Instance.MarkTipSeen("tip_near_pull");
             StartCoroutine(DeferredToast(
-                $"Almost — {need} more for Pull", 2.0f, 1.6f));
+                $"Almost — {AbilityEconomy.Shortfall(coins, AbilityEconomy.PullCostDefault)} more for Pull", 2.0f, 1.6f));
             return;
         }
 
@@ -744,10 +741,9 @@ public class AbilitySystem : MonoBehaviour
             && AbilityEconomy.IsNearMiss(coins, AbilityEconomy.NebulaCostDefault)
             && !ProgressionManager.Instance.HasSeenTip("tip_near_nebula"))
         {
-            int need = AbilityEconomy.NebulaCostDefault - coins;
             ProgressionManager.Instance.MarkTipSeen("tip_near_nebula");
             StartCoroutine(DeferredToast(
-                $"Almost — {need} more for Nebula", 2.2f, 1.6f));
+                $"Almost — {AbilityEconomy.Shortfall(coins, AbilityEconomy.NebulaCostDefault)} more for Nebula", 2.2f, 1.6f));
         }
     }
 

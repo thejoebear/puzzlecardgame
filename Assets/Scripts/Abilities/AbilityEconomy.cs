@@ -40,10 +40,13 @@ public static class AbilityEconomy
 
     public static string CoinWord(int amount) => amount == 1 ? "Astral Coin" : "Astral Coins";
 
+    /// <summary>Coins short of a cost (0 when affordable).</summary>
+    public static int Shortfall(int wallet, int cost) => Mathf.Max(0, cost - wallet);
+
     /// <summary>True when wallet is 1–2 coins short of a cost (category-clear range).</summary>
     public static bool IsNearMiss(int wallet, int cost)
     {
-        int shortfall = cost - wallet;
+        int shortfall = Shortfall(wallet, cost);
         return wallet > 0 && shortfall > 0 && shortfall <= 2;
     }
 
@@ -51,7 +54,7 @@ public static class AbilityEconomy
     public static string CostGlyph(int cost, int wallet)
     {
         if (IsNearMiss(wallet, cost))
-            return $"~{cost - wallet}";
+            return $"~{Shortfall(wallet, cost)}";
         return $"·{cost}";
     }
 
