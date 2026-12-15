@@ -41,7 +41,13 @@ public class VictoryPanelController : MonoBehaviour
         // Stop mid-roll / mid-ignition coroutines so the next Present starts clean.
         // Visual ignite only — juice owns SFX inside VictoryStarIgnition; we only halt the coroutine.
         MoveCountRoller roller = GetComponentInChildren<MoveCountRoller>(true);
-        if (roller != null) roller.StopAllCoroutines();
+        if (roller != null)
+        {
+            roller.StopAllCoroutines();
+            // Reset mid-pop scale so the next Present doesn't inherit a stuck scale
+            if (roller.moveText != null)
+                roller.moveText.transform.localScale = Vector3.one;
+        }
         VictoryStarIgnition ignition = GetComponentInChildren<VictoryStarIgnition>(true);
         if (ignition != null) ignition.StopAllCoroutines();
     }
