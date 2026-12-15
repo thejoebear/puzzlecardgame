@@ -150,7 +150,7 @@ public class MoveCardCommand : ISolitaireCommand
 
             // Brief gold flash on the foundation slot so the goal feels tangible
             targetPile.SetHighlight(true, new Color(1f, 0.88f, 0.38f, 0.72f));
-            manager.FlashPileHighlight(targetPile, 0.72f);
+            manager.FlashPileHighlight(targetPile, 0.8f);
 
             CardCategory? cat = manager.foundationCategories[targetPile.index];
             // One-away punch wins over open-slot toast when a 2-card category opens

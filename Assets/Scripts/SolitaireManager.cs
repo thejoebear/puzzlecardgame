@@ -195,7 +195,7 @@ if (motion == null) motion = cardObj.AddComponent<CardMotion>();
 
         // Let the last glide land before reflow so columns don't snap mid-flight
         int settleIdx = levelManager != null ? levelManager.currentLevelIndex : 0;
-        float settleWait = settleIdx == 0 ? 0.2f : (settleIdx >= 10 ? 0.14f : 0.24f);
+        float settleWait = settleIdx == 0 ? 0.18f : (settleIdx >= 10 ? 0.12f : 0.22f);
         yield return new WaitForSeconds(settleWait);
         RefreshAllPileLayouts();
 

@@ -75,7 +75,7 @@ public class PlayFeedbackToast : MonoBehaviour
         if (rt != null)
         {
             bool landscape = Screen.width > Screen.height;
-            float yAnchor = landscape ? 0.24f : 0.15f;
+            float yAnchor = landscape ? 0.26f : 0.16f;
             rt.anchorMin = new Vector2(0.5f, yAnchor);
             rt.anchorMax = new Vector2(0.5f, yAnchor);
             rt.sizeDelta = new Vector2(landscape ? 680f : 740f, landscape ? 52f : 64f);

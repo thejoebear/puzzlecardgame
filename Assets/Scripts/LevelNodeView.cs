@@ -20,7 +20,7 @@ public class LevelNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     private Vector3 targetScale = Vector3.one;
 
     [Header("State Colors")]
-    public float glowIntensity = 1.6f;
+    public float glowIntensity = 1.65f;
     public Color lockedColor = new Color(0.3f, 0.3f, 0.3f, 0.5f);
     public Color lockedGlow = new Color(0.0f, 1.0f, 1.0f, 0.15f);
     
