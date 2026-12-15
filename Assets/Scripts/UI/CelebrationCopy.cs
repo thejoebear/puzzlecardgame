@@ -590,9 +590,11 @@ public static class CelebrationCopy
         // Approaching an apex node
         if (nextIsBoss)
             return BossApproachContinueLabel(nextShortName);
-        if (!HasNextShortName(nextShortName)) return NextVoyageLabel;
+        if (!HasNextShortName(nextShortName)) return NamelessAdvanceContinueLabel;
         return NamedAdvanceContinueLabel(stars, nextShortName, levelIndex);
     }
+
+    public static string NamelessAdvanceContinueLabel => NextVoyageLabel;
 
     public static string AdvanceContinuePrefix(int stars) =>
         InvitesStarChase(stars) ? NextPrefix : OnwardPrefix;
