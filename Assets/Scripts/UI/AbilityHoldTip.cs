@@ -1,0 +1,63 @@
+using UnityEngine;
+using UnityEngine.EventSystems;
+using System.Collections;
+
+/// <summary>
+/// Hold an ability button to read its name, cost, and what it does.
+/// </summary>
+public class AbilityHoldTip : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
+{
+    public AbilityEffect effect;
+    public AbilitySystem system;
+
+    private Coroutine holdRoutine;
+    private bool tipShown;
+
+    public static void EnsureOn(AbilitySlot slot, AbilitySystem system)
+    {
+        if (slot == null || slot.buttonJuice == null || slot.effect == null || system == null) return;
+        AbilityHoldTip tip = slot.buttonJuice.GetComponent<AbilityHoldTip>();
+        if (tip == null) tip = slot.buttonJuice.gameObject.AddComponent<AbilityHoldTip>();
+        tip.effect = slot.effect;
+        tip.system = system;
+    }
+
+    public void OnPointerDown(PointerEventData eventData)
+    {
+        tipShown = false;
+        if (holdRoutine != null) StopCoroutine(holdRoutine);
+        holdRoutine = StartCoroutine(HoldRoutine());
+    }
+
+    public void OnPointerUp(PointerEventData eventData) => CancelHold();
+    public void OnPointerExit(PointerEventData eventData) => CancelHold();
+
+    private void CancelHold()
+    {
+        if (holdRoutine != null)
+        {
+            StopCoroutine(holdRoutine);
+            holdRoutine = null;
+        }
+    }
+
+    private IEnumerator HoldRoutine()
+    {
+        yield return new WaitForSecondsRealtime(0.45f);
+        tipShown = true;
+        if (effect == null) yield break;
+
+        int cost = system != null ? system.GetCost(effect) : effect.GetCoinCost();
+        string name = effect.DisplayName;
+        string body = !string.IsNullOrEmpty(effect.description)
+            ? effect.description
+            : effect.GetCastMessage();
+
+        // Keep it short for the toast strip.
+        if (body != null && body.Length > 90)
+            body = body.Substring(0, 87) + "…";
+
+        PlayFeedbackToast.Ensure()?.Show($"{name} · {cost} coins — {body}", 3.2f);
+        holdRoutine = null;
+    }
+}

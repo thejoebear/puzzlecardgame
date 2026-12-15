@@ -52,9 +52,16 @@ public class AbilitySystem : MonoBehaviour
 
     void Start()
     {
+        WireHoldTips();
         UpdateHUDCoins();
         UpdateUI();
         TryShowFirstAbilityTip();
+    }
+
+    private void WireHoldTips()
+    {
+        foreach (var slot in abilities)
+            AbilityHoldTip.EnsureOn(slot, this);
     }
 
     public void UpdateHUDCoins()
