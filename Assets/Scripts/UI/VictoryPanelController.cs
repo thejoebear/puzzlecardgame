@@ -38,7 +38,17 @@ public class VictoryPanelController : MonoBehaviour
                 if (t.name == "VictoryText") { title = t; break; }
             }
         }
-        if (title != null) titleText = title.GetComponent<TextMeshProUGUI>();
+        if (title != null)
+        {
+            titleText = title.GetComponent<TextMeshProUGUI>();
+            if (titleText != null)
+            {
+                titleText.enableAutoSizing = true;
+                titleText.fontSizeMin = 28f;
+                titleText.fontSizeMax = Mathf.Max(titleText.fontSizeMax, 60f);
+                titleText.alignment = TextAlignmentOptions.Center;
+            }
+        }
 
         Transform stars = transform.Find("StarRatingText");
         if (stars == null)
