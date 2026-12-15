@@ -1080,7 +1080,7 @@ public void ApplyGlobalTheme(VisualTheme theme)
 GameObject canvas = GameObject.Find("Canvas");
     if (canvas != null)
     {
-        string[] panelNames = { "VictoryPanel", "MainMenuPanel", "LevelSelectPanel", "JournalPanel", "AbilityBar", "SettingsPanel", "MenuPanel", "CreditsPanel" };
+        string[] panelNames = { "VictoryPanel", "GameOverPanel", "MainMenuPanel", "LevelSelectPanel", "JournalPanel", "AbilityBar", "SettingsPanel", "MenuPanel", "CreditsPanel" };
 foreach (string pName in panelNames)
         {
             Transform t = canvas.transform.Find(pName);
