@@ -155,11 +155,13 @@ public class CelestialSagaMap : MonoBehaviour
             CreateNode(startIdx + i, positions[i], isBoss);
         }
 
-        // Path: sequential ring, then last ring node into boss
+        // Path: sequential ring, then last ring node into boss (fade in after nodes assemble)
         for (int i = 0; i < count - 1; i++)
         {
             bool intoBoss = (i == count - 2) && count == levelsPerPage;
-            CreateLine(positions[i], positions[i + 1], startIdx + i, startIdx + i + 1, intoBoss);
+            LineView line = CreateLine(positions[i], positions[i + 1], startIdx + i, startIdx + i + 1, intoBoss);
+            if (line != null)
+                StartCoroutine(FadeInLine(line, 0.15f + i * 0.04f));
         }
 
         if (nextButton != null)
@@ -270,7 +272,7 @@ public class CelestialSagaMap : MonoBehaviour
         activeNodes.Add(view);
     }
 
-    private void CreateLine(Vector2 p1, Vector2 p2, int fromIndex, int toIndex, bool intoBoss)
+    private LineView CreateLine(Vector2 p1, Vector2 p2, int fromIndex, int toIndex, bool intoBoss)
     {
         GameObject lineGo = Instantiate(linePrefab, content);
         LineView lineView = lineGo.GetComponent<LineView>();
@@ -295,19 +297,69 @@ public class CelestialSagaMap : MonoBehaviour
         {
             bool isRevealed = cachedProg != null && cachedProg.IsLevelUnlocked(fromIndex) && cachedProg.IsLevelUnlocked(toIndex);
             bool leadsToCurrent = cachedProg != null && cachedProg.IsLevelUnlocked(toIndex) && cachedProg.GetStars(toIndex) == 0;
+            Color rgb;
+            float targetA;
             if (isRevealed && leadsToCurrent)
-                lineView.image.color = new Color(0.75f, 0.95f, 1f, 0.85f);
+            {
+                rgb = new Color(0.75f, 0.95f, 1f, 1f);
+                targetA = 0.85f;
+            }
             else if (isRevealed)
-                lineView.image.color = new Color(0.7f, 0.85f, 1f, 0.45f);
+            {
+                rgb = new Color(0.7f, 0.85f, 1f, 1f);
+                targetA = 0.45f;
+            }
             else
-                lineView.image.color = new Color(1f, 1f, 1f, 0.08f);
+            {
+                rgb = new Color(1f, 1f, 1f, 1f);
+                targetA = 0.08f;
+            }
+            rgb.a = 0f;
+            lineView.image.color = rgb;
+            pendingLineAlphas[lineView] = targetA;
         }
 
         activeLines.Add(lineView);
+        return lineView;
+    }
+
+    private readonly Dictionary<LineView, float> pendingLineAlphas = new Dictionary<LineView, float>();
+
+    private System.Collections.IEnumerator FadeInLine(LineView line, float delay)
+    {
+        if (line == null) yield break;
+        if (delay > 0f) yield return new WaitForSeconds(delay);
+        if (line == null || line.image == null) yield break;
+
+        float targetA = 0.45f;
+        if (pendingLineAlphas.TryGetValue(line, out float stored))
+        {
+            targetA = stored;
+            pendingLineAlphas.Remove(line);
+        }
+
+        Color c = line.image.color;
+        float elapsed = 0f;
+        float duration = 0.35f;
+        while (elapsed < duration && line != null && line.image != null)
+        {
+            elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsed / duration);
+            c.a = Mathf.Lerp(0f, targetA, t);
+            line.image.color = c;
+            yield return null;
+        }
+        if (line != null && line.image != null)
+        {
+            c.a = targetA;
+            line.image.color = c;
+        }
     }
 
     private void ClearMap()
     {
+        StopAllCoroutines();
+        pendingLineAlphas.Clear();
         if (content != null)
         {
             for (int i = content.childCount - 1; i >= 0; i--)
