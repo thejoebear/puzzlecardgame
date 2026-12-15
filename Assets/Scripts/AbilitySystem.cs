@@ -226,6 +226,18 @@ public class AbilitySystem : MonoBehaviour
                     StartCoroutine(DeferredToast(
                         "Free stacks pause stars — stock draws still cost a move", 2.4f, 2.0f));
                 }
+                else if (manager != null
+                    && ProgressionManager.Instance != null
+                    && !ProgressionManager.Instance.HasSeenTip(AbilityTips.NebulaBoughtTime))
+                {
+                    int untilDrop = manager.MovesUntilStarDrop();
+                    if (untilDrop >= 0 && untilDrop <= 2)
+                    {
+                        ProgressionManager.Instance.MarkTipSeen(AbilityTips.NebulaBoughtTime);
+                        StartCoroutine(DeferredToast(
+                            "Nebula bought time — free stacks won't tick the stake", 2.2f, 2.0f));
+                    }
+                }
             }
             else if (slot.buttonJuice != null)
             {
