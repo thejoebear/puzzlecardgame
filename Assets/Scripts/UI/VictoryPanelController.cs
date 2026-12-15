@@ -112,51 +112,14 @@ public class VictoryPanelController : MonoBehaviour
     private void ApplyHeadline(int stars, bool isDaily, bool isBoss, bool hasNext)
     {
         if (titleText == null) return;
-
-        if (isDaily)
-        {
-            titleText.text = stars >= 3 ? "DAILY PERFECT" : (stars == 2 ? "DAILY CLEARED" : "DAILY SURVIVED");
-            return;
-        }
-
-        if (isBoss)
-        {
-            titleText.text = stars >= 3 ? "APEX ALIGNED" : (stars == 2 ? "APEX CLEARED" : "APEX SURVIVED");
-            return;
-        }
-
-        if (!hasNext)
-        {
-            titleText.text = stars >= 3 ? "SAGA MASTERED" : "SAGA COMPLETE";
-            return;
-        }
-
-        titleText.text = stars >= 3
-            ? "PERFECT ALIGNMENT"
-            : (stars == 2 ? "CONSTELLATION CLEARED" : "VOYAGE COMPLETE");
+        titleText.text = CelebrationCopy.VictoryHeadline(stars, isDaily, isBoss, hasNext);
     }
 
     private void ApplyStarSummary(int stars, int coinsEarned, SolitaireManager manager, int previousBestStars, bool hasNext)
     {
         if (starRatingText == null) return;
 
-        string glyphs = stars switch
-        {
-            3 => "★★★",
-            2 => "★★☆",
-            1 => "★☆☆",
-            _ => "☆☆☆"
-        };
-
-        string grade = stars switch
-        {
-            3 => "Perfect clear",
-            2 => "Strong clear",
-            1 => "Cleared",
-            _ => "Complete"
-        };
-
-        string bestLine = BuildBestLine(stars, previousBestStars);
+        string bestLine = CelebrationCopy.BestLine(stars, previousBestStars);
         string thresholdHint = BuildThresholdHint(stars, manager);
         string unlockLine = null;
         if (hasNext && previousBestStars <= 0)
@@ -164,31 +127,12 @@ public class VictoryPanelController : MonoBehaviour
 
         var lines = new System.Collections.Generic.List<string>
         {
-            $"{glyphs}  {grade}  ·  +{coinsEarned} coins"
+            $"{CelebrationCopy.StarGlyphs(stars)}  {CelebrationCopy.StarGrade(stars)}  ·  +{coinsEarned} coins"
         };
         if (!string.IsNullOrEmpty(bestLine)) lines.Add(bestLine);
         if (!string.IsNullOrEmpty(unlockLine)) lines.Add(unlockLine);
         if (!string.IsNullOrEmpty(thresholdHint)) lines.Add(thresholdHint);
         starRatingText.text = string.Join("\n", lines);
-    }
-
-    private static string BuildBestLine(int stars, int previousBestStars)
-    {
-        if (previousBestStars <= 0 && stars > 0)
-            return "First clear on this node";
-        if (stars > previousBestStars)
-            return $"New best — was {StarGlyphs(previousBestStars)}";
-        if (stars == previousBestStars && stars > 0)
-            return stars >= 3 ? "Matched your best" : "Matched your best — room to climb";
-        if (stars < previousBestStars)
-            return $"Best remains {StarGlyphs(previousBestStars)} — chase it";
-        return null;
-    }
-
-    private static string StarGlyphs(int stars)
-    {
-        stars = Mathf.Clamp(stars, 0, 3);
-        return new string('★', stars) + new string('☆', 3 - stars);
     }
 
     private static string BuildThresholdHint(int stars, SolitaireManager manager)
@@ -222,55 +166,23 @@ public class VictoryPanelController : MonoBehaviour
     {
         if (nextButton == null) return;
 
-        if (isDaily)
-        {
-            continueMode = ContinueMode.OpenMap;
-            nextButton.gameObject.SetActive(true);
-            if (nextLabel != null) nextLabel.text = "TO THE MAP";
-            return;
-        }
-
-        if (hasNext)
-        {
-            continueMode = ContinueMode.NextLevel;
-            nextButton.gameObject.SetActive(true);
-            if (nextLabel != null)
-            {
-                int nextIdx = manager.levelManager.currentLevelIndex + 1;
-                // Crossing a constellation page boundary after a boss
-                if (IsBossNode(manager))
-                {
-                    nextLabel.text = "NEXT CONSTELLATION";
-                }
-                else
-                {
-                    string nextName = ShortLevelName(manager, nextIdx);
-                    if (string.IsNullOrEmpty(nextName))
-                        nextLabel.text = "NEXT VOYAGE";
-                    else if (stars >= 3)
-                        nextLabel.text = $"ONWARD: {nextName}";
-                    else
-                        nextLabel.text = $"NEXT: {nextName}";
-                }
-            }
-            return;
-        }
-
-        // Final campaign node — send player back to the saga map
-        continueMode = ContinueMode.OpenMap;
+        bool isBoss = IsBossNode(manager);
+        continueMode = (!isDaily && hasNext) ? ContinueMode.NextLevel : ContinueMode.OpenMap;
         nextButton.gameObject.SetActive(true);
-        if (nextLabel != null) nextLabel.text = "RETURN TO MAP";
+
+        if (nextLabel == null) return;
+
+        string nextName = null;
+        if (hasNext && manager?.levelManager != null)
+            nextName = ShortLevelName(manager, manager.levelManager.currentLevelIndex + 1);
+
+        nextLabel.text = CelebrationCopy.ContinueLabel(isDaily, isBoss, hasNext, stars, nextName);
     }
 
     private void ApplyReplayLabel(bool isDaily, int stars, int previousBestStars)
     {
         if (replayLabel == null) return;
-        if (isDaily)
-            replayLabel.text = "REPLAY DAILY";
-        else if (stars < 3 || stars < previousBestStars)
-            replayLabel.text = "CHASE STARS";
-        else
-            replayLabel.text = "REPLAY";
+        replayLabel.text = CelebrationCopy.ReplayLabel(isDaily, stars, previousBestStars);
     }
 
     private void PromoteContinueButton()
@@ -320,6 +232,11 @@ public class VictoryPanelController : MonoBehaviour
         MainMenuManager menu = Object.FindAnyObjectByType<MainMenuManager>(FindObjectsInactive.Include);
         if (menu != null)
         {
+            // Clear overlay menus so the saga map is the only surface
+            menu.CloseMenu();
+            menu.CloseSettings();
+            menu.CloseCredits();
+            menu.CloseShop();
             menu.OpenLevelSelect();
             return;
         }
