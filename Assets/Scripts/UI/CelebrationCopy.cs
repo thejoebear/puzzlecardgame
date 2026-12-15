@@ -1061,9 +1061,7 @@ public static class CelebrationCopy
             name = VoyagePrefix + name.Substring(LevelNamePrefix.Length).Trim();
         else if (IsNumberedPrefix(name, StarNamePrefix))
             name = VoyagePrefix + name.Substring(StarNamePrefix.Length).Trim();
-        else if (name.StartsWith(FinalStarOfConstellationPrefix))
-            name = ConstellationApexShort;
-        else if (IsBossLevelName(name))
+        else if (IsFinalStarTitle(name) || IsBossLevelName(name))
             name = ConstellationApexShort;
 
         if (NeedsTitleTruncation(name, maxLen))
@@ -1082,5 +1080,8 @@ public static class CelebrationCopy
         !string.IsNullOrEmpty(name)
         && (name.Equals(ConstellationBossName, System.StringComparison.OrdinalIgnoreCase)
             || name.Equals(BossName, System.StringComparison.OrdinalIgnoreCase));
+
+    public static bool IsFinalStarTitle(string name) =>
+        !string.IsNullOrEmpty(name) && name.StartsWith(FinalStarOfConstellationPrefix);
     #endregion
 }
