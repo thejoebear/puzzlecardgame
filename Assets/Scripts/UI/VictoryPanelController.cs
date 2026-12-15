@@ -277,6 +277,8 @@ public class VictoryPanelController : MonoBehaviour
         {
             roller.labelFormat = moveFormat;
             if (roller.moveText == null) roller.moveText = moveText;
+            if (roller.moveText != null)
+                roller.moveText.transform.localScale = Vector3.one;
             roller.RollTo(moves);
         }
         else if (moveText != null)
