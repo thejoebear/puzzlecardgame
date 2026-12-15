@@ -114,6 +114,7 @@ public class LevelNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
 
         if (starIndicators != null)
         {
+            float starScale = Screen.width > Screen.height ? 0.85f : 1f;
             for (int i = 0; i < starIndicators.Length; i++)
             {
                 bool active = i < stars;
@@ -121,11 +122,12 @@ public class LevelNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
                 {
                     // If turning on, trigger pop
                     starIndicators[i].SetActive(true);
-                    StartCoroutine(PopStar(starIndicators[i].transform, i * 0.1f));
+                    StartCoroutine(PopStar(starIndicators[i].transform, i * 0.1f, starScale));
                 }
                 else
                 {
                     starIndicators[i].SetActive(active);
+                    if (active) starIndicators[i].transform.localScale = Vector3.one * starScale;
                 }
             }
         }
@@ -168,7 +170,7 @@ public class LevelNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
         label.raycastTarget = false;
     }
 
-    private System.Collections.IEnumerator PopStar(Transform star, float delay)
+    private System.Collections.IEnumerator PopStar(Transform star, float delay, float endScale = 1f)
     {
         star.localScale = Vector3.zero;
         yield return new WaitForSeconds(delay);
@@ -181,13 +183,13 @@ public class LevelNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
             float t = elapsed / duration;
             // Overshoot curve: 0 -> 1.2 -> 1.0
             float s = 0;
-            if (t < 0.7f) s = Mathf.Lerp(0, 1.2f, t / 0.7f);
-            else s = Mathf.Lerp(1.2f, 1.0f, (t - 0.7f) / 0.3f);
+            if (t < 0.7f) s = Mathf.Lerp(0, 1.2f * endScale, t / 0.7f);
+            else s = Mathf.Lerp(1.2f * endScale, endScale, (t - 0.7f) / 0.3f);
             
             star.localScale = Vector3.one * s;
             yield return null;
         }
-        star.localScale = Vector3.one;
+        star.localScale = Vector3.one * endScale;
     }
 
     private void Update()
