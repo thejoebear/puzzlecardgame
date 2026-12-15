@@ -1274,7 +1274,7 @@ foundationCategories[index] = null; // Release the slot
         if (wastePile != null)
         {
             CardDisplay tip = GetTopCard(wastePile);
-            tip?.GetComponent<CardMotion>()?.PopSnap(0.16f);
+            tip?.GetComponent<CardMotion>()?.PopSnap(0.18f);
         }
         GameObject hintBtn = GameObject.Find("HintButton");
         if (hintBtn != null)
@@ -1294,7 +1294,7 @@ foundationCategories[index] = null; // Release the slot
             if (tableaus[i] == null || tableaus[i].Count != activeTableauCapacity - 1) continue;
             Pile pile = tableauPiles[i].GetComponent<Pile>();
             if (pile == null) continue;
-            pile.SetHighlight(true, new Color(1f, 0.55f, 0.28f, 0.7f));
+            pile.SetHighlight(true, new Color(1f, 0.5f, 0.22f, 0.78f));
             FlashPileHighlight(pile, 1.25f);
         }
     }
@@ -1618,12 +1618,12 @@ private IEnumerator PopVictoryCoin(Transform coin)
 
 private IEnumerator FlashMoveCountRed()
 {
-    yield return FlashMoveCountColor(new Color(1f, 0.35f, 0.35f, 1f), 0.4f, 0.22f);
+    yield return FlashMoveCountColor(new Color(1f, 0.32f, 0.32f, 1f), 0.42f, 0.24f);
 }
 
 private IEnumerator FlashMoveCountAmber()
 {
-    yield return FlashMoveCountColor(new Color(1f, 0.78f, 0.35f, 1f), 0.34f, 0.16f);
+    yield return FlashMoveCountColor(new Color(1f, 0.8f, 0.32f, 1f), 0.36f, 0.18f);
 }
 
 private IEnumerator FlashMoveCountColor(Color flash, float duration, float scaleAmp)
@@ -1657,9 +1657,9 @@ public void Undo()
     if (wastePile != null)
     {
         CardDisplay top = GetTopCard(wastePile);
-        top?.GetComponent<CardMotion>()?.PopSnap(0.15f);
+        top?.GetComponent<CardMotion>()?.PopSnap(0.18f);
     }
-    PlayFeedbackToast.Ensure()?.Show("Undone", 0.65f);
+    PlayFeedbackToast.Ensure()?.Show("Undone", 0.7f);
 }
 
 public CardDisplay FindCardDisplay(CardData data)

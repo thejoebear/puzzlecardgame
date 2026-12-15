@@ -118,7 +118,7 @@ public class CardMotion : MonoBehaviour
     {
         if (!isActiveAndEnabled) return;
         if (juiceCoroutine != null) StopCoroutine(juiceCoroutine);
-        juiceCoroutine = StartCoroutine(PopSnapRoutine(0.28f));
+        juiceCoroutine = StartCoroutine(PopSnapRoutine(0.3f));
     }
 
     /// <summary>Quick Y-squash flip cue when a buried card turns face-up.</summary>
@@ -134,19 +134,19 @@ public class CardMotion : MonoBehaviour
         Vector3 baseScale = transform.localScale;
         if (baseScale == Vector3.zero) baseScale = Vector3.one;
         float elapsed = 0f;
-        float duration = 0.12f;
+        float duration = 0.13f;
         while (elapsed < duration)
         {
             elapsed += Time.deltaTime;
             float t = Mathf.Clamp01(elapsed / duration);
             float squash = t < 0.4f
-                ? Mathf.Lerp(1f, 0.08f, t / 0.4f)
-                : Mathf.Lerp(0.08f, 1f, (t - 0.4f) / 0.6f);
-            transform.localScale = new Vector3(baseScale.x * (1.09f - squash * 0.09f), baseScale.y * squash, baseScale.z);
+                ? Mathf.Lerp(1f, 0.06f, t / 0.4f)
+                : Mathf.Lerp(0.06f, 1f, (t - 0.4f) / 0.6f);
+            transform.localScale = new Vector3(baseScale.x * (1.1f - squash * 0.1f), baseScale.y * squash, baseScale.z);
             yield return null;
         }
         transform.localScale = baseScale;
-        yield return PopSnapRoutine(0.2f);
+        yield return PopSnapRoutine(0.22f);
         juiceCoroutine = null;
     }
 
