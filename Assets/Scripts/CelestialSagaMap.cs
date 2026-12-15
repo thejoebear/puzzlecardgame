@@ -21,11 +21,11 @@ public class CelestialSagaMap : MonoBehaviour
     private int currentPage = 0;
 
     [Header("Layout Settings")]
-    public float nodeSpacing = 380f;
+    public float nodeSpacing = 384f;
     public Vector2 centerOffset = new Vector2(0, -2f);
     [Tooltip("Minimum gap between node centers as a fraction of the shorter ellipse radius.")]
     public float minNodeClearance = 0.5f;
-    public float landscapeWiden = 2.24f;
+    public float landscapeWiden = 2.26f;
     public float portraitWiden = 1.72f;
     public float edgeMargin = 62f;
 
@@ -242,7 +242,7 @@ public class CelestialSagaMap : MonoBehaviour
         bool landscape = viewport.x >= viewport.y;
 
         // Landscape phones: less chrome tax so the ellipse doesn't squash into the boss
-        float titleTax = landscape ? 10f : 36f;
+        float titleTax = landscape ? 8f : 34f;
         float margin = landscape ? Mathf.Max(44f, edgeMargin * 0.6f) : edgeMargin;
         float usableW = Mathf.Max(280f, viewport.x - margin * 2f);
         float usableH = Mathf.Max(240f, viewport.y - margin * 2f - titleTax);

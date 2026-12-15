@@ -33,7 +33,7 @@ public Deck deck;
     public float baseCardSpacing = 104f;
     public float minCardSpacing = 17f;
     public float bottomPadding = 20f;
-    public float wasteFanSpacing = 100f;
+    public float wasteFanSpacing = 104f;
     [Tooltip("Extra bottom pad in portrait so long stacks clear the home indicator.")]
     public float portraitBottomPadding = 24f;
 
@@ -1280,7 +1280,9 @@ foundationCategories[index] = null; // Release the slot
         if (wastePile != null)
         {
             CardDisplay tip = GetTopCard(wastePile);
-            tip?.GetComponent<CardMotion>()?.PopSnap(0.36f);
+            tip?.GetComponent<CardMotion>()?.PopSnap(0.38f);
+            if (tip != null && tip.cardData != null)
+                FlashFoundationOpportunity(tip.cardData);
         }
         // Empty stock + waste: pulse recycle so the reshuffle read isn't buried
         if (stockPile != null && stock != null && stock.Count == 0 && waste != null && waste.Count > 0)
