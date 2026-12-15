@@ -539,6 +539,12 @@ UnityEngine.UI.Button btn = stockPile.GetComponent<UnityEngine.UI.Button>();
             solitaireHistory.PushAndExecute(new ResetStockCommand(this));
             resetStockCoroutine = StartCoroutine(ResetStockRoutine());
         }
+        else
+        {
+            // Dead click — soft reject so the stock doesn't feel broken
+            stockPile?.GetComponent<CardMotion>()?.Shake();
+            if (AudioManager.Instance != null) AudioManager.Instance.PlayError();
+        }
     }
 
     internal void CancelStockReset()
