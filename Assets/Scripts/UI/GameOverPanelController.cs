@@ -26,6 +26,11 @@ public class GameOverPanelController : MonoBehaviour
 
     void OnDisable()
     {
+        EnsureRestartReady();
+    }
+
+    private void EnsureRestartReady()
+    {
         if (restartGateRoutine != null)
         {
             StopCoroutine(restartGateRoutine);
