@@ -126,6 +126,7 @@ public class GameOverPanelController : MonoBehaviour
         label.fontSizeMax = Mathf.Max(label.fontSizeMax, CtaFontSizeMax);
         label.overflowMode = TextOverflowModes.Ellipsis;
         label.enableWordWrapping = false;
+        label.raycastTarget = false;
     }
 
     private Transform FindDeep(params string[] paths)
