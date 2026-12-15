@@ -235,13 +235,13 @@ public class Pile : MonoBehaviour
         {
             // Landscape: slightly smaller so the stock badge doesn't dominate the top band
             bool landscape = Screen.width > Screen.height;
-            countText.fontSize = landscape ? 26f : 32f;
+            countText.fontSize = landscape ? 24f : 30f;
             countText.text = hasCards ? cardCount.ToString() : "↻";
             if (!hasCards && canReshuffle)
             {
-                float pulse = 1f + Mathf.PingPong(Time.time * 1.9f, 0.15f);
+                float pulse = 1f + Mathf.PingPong(Time.time * 2.1f, 0.18f);
                 countText.transform.localScale = Vector3.one * pulse;
-                countText.color = new Color(0.8f, 1f, 0.92f, 1f);
+                countText.color = new Color(0.75f, 1f, 0.9f, 1f);
             }
             else
             {
