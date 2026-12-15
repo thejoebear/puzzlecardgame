@@ -360,7 +360,9 @@ public static class CelebrationCopy
 
     public static string NextPrefix => NextLabel + " · ";
 
-    public static string NextApexLabel => NextPrefix + "Apex";
+    public static string ApexTitle => char.ToUpperInvariant(ApexWord[0]) + ApexWord.Substring(1).ToLowerInvariant();
+
+    public static string NextApexLabel => NextPrefix + ApexTitle;
 
     public static string NextApexPrefix => NextApexLabel + " · ";
 
