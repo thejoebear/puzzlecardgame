@@ -329,17 +329,17 @@ public static class CelebrationCopy
     public static string MovesTipWord => MovesWord.ToLowerInvariant();
     public static string MoveFormatFallback => MovesWord + ": {0}";
 
-    public static string MoveFormat(int threeStarMoves, int twoStarMoves)
-    {
-        NormalizeStarBands(ref threeStarMoves, ref twoStarMoves);
-        return $"{MovesWord}: {{0}}{SummarySeparator}{MaxStars}{StarFilledGlyph} {LessEqualGlyph}{threeStarMoves}{SummarySeparator}{TwoStarCount}{StarFilledGlyph} {LessEqualGlyph}{twoStarMoves}";
-    }
-
     public const char StarFilledGlyph = '★';
     public const char StarEmptyGlyph = '☆';
     public const char LessEqualGlyph = '≤';
     /// <summary>Paren cap e.g. (≤ 12) for threshold and lose star-nudge tips.</summary>
     public static string LessEqualCap(int moves) => TipParenOpen + LessEqualGlyph + " " + moves + TipParenClose;
+
+    public static string MoveFormat(int threeStarMoves, int twoStarMoves)
+    {
+        NormalizeStarBands(ref threeStarMoves, ref twoStarMoves);
+        return $"{MovesWord}: {{0}}{SummarySeparator}{MaxStars}{StarFilledGlyph} {LessEqualGlyph}{threeStarMoves}{SummarySeparator}{TwoStarCount}{StarFilledGlyph} {LessEqualGlyph}{twoStarMoves}";
+    }
 
     public static string StarGlyphs(int stars)
     {
