@@ -1648,9 +1648,9 @@ public void Undo()
     if (wastePile != null)
     {
         CardDisplay top = GetTopCard(wastePile);
-        top?.GetComponent<CardMotion>()?.PopSnap(0.08f);
+        top?.GetComponent<CardMotion>()?.PopSnap(0.11f);
     }
-    PlayFeedbackToast.Ensure()?.Show("Undone", 0.9f);
+    PlayFeedbackToast.Ensure()?.Show("Undone", 0.75f);
 }
 
 public CardDisplay FindCardDisplay(CardData data)
