@@ -106,15 +106,33 @@ public class SettingsPanelBinder : MonoBehaviour
 
     private void EnsureAccessibilityControls()
     {
-        if (transform.Find("A11ySection") != null) return;
+        if (transform.Find("A11ySection") != null || transform.Find("Content/A11ySection") != null)
+            return;
 
-        GameObject section = new GameObject("A11ySection", typeof(RectTransform));
-        section.transform.SetParent(transform, false);
+        Transform content = transform.Find("Content");
+        Transform parent = content != null ? content : transform;
+
+        GameObject section = new GameObject("A11ySection", typeof(RectTransform), typeof(LayoutElement));
+        section.transform.SetParent(parent, false);
+        // Sit after battery / audio rows inside the vertical layout when present.
+        if (content != null)
+            section.transform.SetAsLastSibling();
+
         RectTransform srt = section.GetComponent<RectTransform>();
-        srt.anchorMin = new Vector2(0.5f, 0.42f);
-        srt.anchorMax = new Vector2(0.5f, 0.42f);
-        srt.sizeDelta = new Vector2(620f, 200f);
-        srt.anchoredPosition = Vector2.zero;
+        LayoutElement le = section.GetComponent<LayoutElement>();
+        le.minHeight = 210f;
+        le.preferredHeight = 220f;
+        le.flexibleWidth = 1f;
+        srt.sizeDelta = new Vector2(360f, 220f);
+
+        if (content == null)
+        {
+            // Prefab without Content: dock below existing chrome.
+            srt.anchorMin = new Vector2(0.5f, 0.28f);
+            srt.anchorMax = new Vector2(0.5f, 0.28f);
+            srt.anchoredPosition = Vector2.zero;
+            srt.sizeDelta = new Vector2(620f, 220f);
+        }
 
         CreateSectionTitle(section.transform, "ACCESSIBILITY");
 
@@ -141,10 +159,18 @@ public class SettingsPanelBinder : MonoBehaviour
             {
                 AccessibilitySettings.CycleTextScale();
                 RefreshTextScaleLabel();
-            }, new Vector2(280f, 40f));
+            }, new Vector2(280f, 44f));
 
         var labelTf = section.transform.Find("TextScaleButton/Label");
         if (labelTf != null) textScaleLabel = labelTf.GetComponent<TextMeshProUGUI>();
+
+        // Grow Content so a11y rows aren't clipped by the 500px prefab box.
+        if (content != null)
+        {
+            RectTransform crt = content as RectTransform;
+            if (crt != null && crt.sizeDelta.y < 720f)
+                crt.sizeDelta = new Vector2(crt.sizeDelta.x, 720f);
+        }
     }
 
     private void RefreshTextScaleLabel()
@@ -165,11 +191,40 @@ public class SettingsPanelBinder : MonoBehaviour
 
     private void EnsureExtraControls()
     {
-        if (transform.Find("HowToPlayButton") == null)
-            CreateTextButton(transform, "HowToPlayButton", new Vector2(0.5f, 0.16f), "HOW TO PLAY", OpenHowToPlay);
+        Transform content = transform.Find("Content");
+        Transform host = content != null ? content : transform;
 
-        if (transform.Find("ResetProgressButton") == null)
-            CreateTextButton(transform, "ResetProgressButton", new Vector2(0.5f, 0.07f), "RESET PROGRESS", ConfirmReset);
+        if (transform.Find("HowToPlayButton") == null && transform.Find("Content/HowToPlayButton") == null)
+        {
+            CreateTextButton(host, "HowToPlayButton", content != null ? new Vector2(0.5f, 0.5f) : new Vector2(0.5f, 0.16f),
+                "HOW TO PLAY", OpenHowToPlay, new Vector2(280f, 44f));
+            if (content != null)
+            {
+                var ht = host.Find("HowToPlayButton") as RectTransform;
+                if (ht != null)
+                {
+                    var le = ht.gameObject.AddComponent<LayoutElement>();
+                    le.minHeight = 44f;
+                    le.preferredHeight = 44f;
+                }
+            }
+        }
+
+        if (transform.Find("ResetProgressButton") == null && transform.Find("Content/ResetProgressButton") == null)
+        {
+            CreateTextButton(host, "ResetProgressButton", content != null ? new Vector2(0.5f, 0.5f) : new Vector2(0.5f, 0.07f),
+                "RESET PROGRESS", ConfirmReset, new Vector2(280f, 44f));
+            if (content != null)
+            {
+                var rt = host.Find("ResetProgressButton") as RectTransform;
+                if (rt != null)
+                {
+                    var le = rt.gameObject.AddComponent<LayoutElement>();
+                    le.minHeight = 44f;
+                    le.preferredHeight = 44f;
+                }
+            }
+        }
 
         if (transform.Find("PrivacyBlurb") == null)
         {
@@ -323,10 +378,22 @@ public class SettingsPanelBinder : MonoBehaviour
         GameObject go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
         go.transform.SetParent(parent, false);
         RectTransform rt = go.GetComponent<RectTransform>();
-        rt.anchorMin = anchor;
-        rt.anchorMax = anchor;
-        rt.sizeDelta = size ?? new Vector2(260f, 44f);
-        rt.anchoredPosition = Vector2.zero;
+        bool inLayout = parent != null && parent.GetComponent<LayoutGroup>() != null;
+        if (inLayout)
+        {
+            rt.anchorMin = new Vector2(0f, 0.5f);
+            rt.anchorMax = new Vector2(1f, 0.5f);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = size ?? new Vector2(0f, 44f);
+            rt.anchoredPosition = Vector2.zero;
+        }
+        else
+        {
+            rt.anchorMin = anchor;
+            rt.anchorMax = anchor;
+            rt.sizeDelta = size ?? new Vector2(260f, 44f);
+            rt.anchoredPosition = Vector2.zero;
+        }
         go.GetComponent<Image>().color = new Color(0.2f, 0.28f, 0.42f, 0.95f);
         go.GetComponent<Button>().onClick.AddListener(action);
 

@@ -36,11 +36,17 @@ public class VictoryAura : MonoBehaviour
 
     void Update()
     {
+        if (AccessibilitySettings.ReducedMotion)
+        {
+            transform.localScale = Vector3.one * baseScale;
+            return;
+        }
+
         // Rotation
-        transform.Rotate(0, 0, rotateSpeed * Time.deltaTime);
+        transform.Rotate(0, 0, rotateSpeed * Time.unscaledDeltaTime);
 
         // Pulse
-        float s = Mathf.Lerp(minScale, maxScale, (Mathf.Sin(Time.time * pulseSpeed) + 1.0f) / 2.0f);
+        float s = Mathf.Lerp(minScale, maxScale, (Mathf.Sin(Time.unscaledTime * pulseSpeed) + 1.0f) / 2.0f);
         transform.localScale = new Vector3(s, s, 1) * baseScale;
     }
 

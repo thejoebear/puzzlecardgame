@@ -27,23 +27,27 @@ public class PauseMenuBinder : MonoBehaviour
             }
         }
 
-        EnsureResumeLabel();
+        EnlargeButton(FindDeep(transform, "ResumeButton"), "RESUME", minWidth: 260f, minHeight: 64f);
+        EnlargeButton(FindDeep(transform, "RestartButton"), null, minWidth: 240f, minHeight: 56f);
+        EnlargeButton(FindDeep(transform, "SettingsButton"), null, minWidth: 240f, minHeight: 56f);
+        EnlargeButton(FindDeep(transform, "QuitButton"), "QUIT TO MENU", minWidth: 240f, minHeight: 56f);
         EnsureDimBackdrop();
         WireSettingsButton();
         ChromeSafeAreaBootstrap.EnsureOn(gameObject);
     }
 
-    private void EnsureResumeLabel()
+    private static void EnlargeButton(Transform button, string labelOverride, float minWidth, float minHeight)
     {
-        Transform resume = FindDeep(transform, "ResumeButton");
-        if (resume == null) return;
-        var label = resume.GetComponentInChildren<TextMeshProUGUI>(true);
-        if (label != null) label.text = "RESUME";
+        if (button == null) return;
+        if (!string.IsNullOrEmpty(labelOverride))
+        {
+            var label = button.GetComponentInChildren<TextMeshProUGUI>(true);
+            if (label != null) label.text = labelOverride;
+        }
 
-        // Enlarge hit area slightly for thumbs in landscape.
-        RectTransform rt = resume as RectTransform;
-        if (rt != null && rt.sizeDelta.y < 56f)
-            rt.sizeDelta = new Vector2(Mathf.Max(rt.sizeDelta.x, 220f), 56f);
+        RectTransform rt = button as RectTransform;
+        if (rt != null)
+            rt.sizeDelta = new Vector2(Mathf.Max(rt.sizeDelta.x, minWidth), Mathf.Max(rt.sizeDelta.y, minHeight));
     }
 
     private void EnsureDimBackdrop()
