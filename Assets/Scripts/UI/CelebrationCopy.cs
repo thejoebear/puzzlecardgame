@@ -623,12 +623,14 @@ public static class CelebrationCopy
     public static string LoseGuidanceDefault =>
         "Out of " + MovesTipWord + ". " + LoseRestartDefaultSentence + " " + ForANewPhrase + DealWord.ToLowerInvariant() + ", open " + MapLabel + " " + ToLeavePhrase + ", or " + ClearGradeWord + " " + EarnAbilityCoinsPhrase + ".";
 
+    public static string OnlyTipWord => "Only";
     /// <summary>Near-miss lead; empty at 1 card so LoseTitleOneCard owns that beat.</summary>
     public static string LoseNearMissLead(int remaining) =>
-        remaining <= 1 ? "" : $"Only {remaining} {CardsTipWord} left. ";
+        remaining <= 1 ? "" : OnlyTipWord + " " + remaining + " " + CardsTipWord + " left. ";
 
+    public static string EndedAtPhrase => " Ended at ";
     public static string LoseMovesTrail(int moveCount) =>
-        moveCount > 0 ? $" Ended at {moveCount} {MovesTipWord}." : "";
+        moveCount > 0 ? EndedAtPhrase + moveCount + " " + MovesTipWord + "." : "";
 
     /// <summary>
     /// Lose guidance priority: undo+near-miss → undo → ability+near-miss → ability → default;
