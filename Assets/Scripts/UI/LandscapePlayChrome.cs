@@ -13,9 +13,9 @@ public class LandscapePlayChrome : MonoBehaviour
     public RectTransform headerBar;
 
     [Header("Landscape")]
-    public float landscapeAbilityHeight = 8f;
+    public float landscapeAbilityHeight = 6f;
     public float landscapeAbilityY = 0f;
-    public float landscapeHeaderHeight = 24f;
+    public float landscapeHeaderHeight = 22f;
     public float portraitAbilityHeight = 60f;
     public float portraitAbilityY = 20f;
     public float portraitHeaderHeight = 90f;
@@ -112,12 +112,12 @@ public class LandscapePlayChrome : MonoBehaviour
             {
                 LayoutElement starLe = starBar.GetComponent<LayoutElement>();
                 if (starLe != null && starLe.preferredHeight > 0f)
-                    starLe.preferredHeight = landscape ? 16f : 32f;
+                    starLe.preferredHeight = landscape ? 14f : 30f;
                 RectTransform starRt = starBar as RectTransform;
                 if (starRt != null)
                 {
                     Vector2 size = starRt.sizeDelta;
-                    size.y = landscape ? 16f : 36f;
+                    size.y = landscape ? 14f : 34f;
                     starRt.sizeDelta = size;
                 }
             }
