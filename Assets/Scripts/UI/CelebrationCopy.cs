@@ -2,6 +2,7 @@ using UnityEngine;
 
 /// <summary>
 /// Central win/lose celebration strings — easy to iterate without touching juice VFX.
+/// Owned by celebration UX track (PR panels/CTAs). Do not wire FeelFeedback / panel juice here.
 /// </summary>
 public static class CelebrationCopy
 {
