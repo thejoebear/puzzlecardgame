@@ -282,6 +282,7 @@ if (motion == null) motion = cardObj.AddComponent<CardMotion>();
         
         completedCardsCount = 0;
         moveCount = 0;
+        lastStarCount = 3;
     }
 
     public void SetupPileComponents(int slotLimit)
