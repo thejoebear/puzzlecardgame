@@ -788,9 +788,16 @@ if (motion == null) motion = cardObj.AddComponent<CardMotion>();
                     {
                         bool voidBoard = activeLevel != null &&
                             (activeLevel.isTheVoid || activeLevel.foundationSlots == 0);
-                        string msg = voidBoard
-                            ? $"Void cap {activeTableauCapacity} — clear a pure run!"
-                            : $"Column full ({activeTableauCapacity}) — clear space!";
+                        string msg;
+                        if (voidBoard)
+                        {
+                            string flavor = DailyChallengeManager.DisplayNameForArchetypeId(
+                                activeLevel != null ? activeLevel.dailyArchetypeId : null);
+                            string head = string.IsNullOrEmpty(flavor) ? "Void" : flavor;
+                            msg = $"{head} cap {activeTableauCapacity} — clear a pure run!";
+                        }
+                        else
+                            msg = $"Column full ({activeTableauCapacity}) — clear space!";
                         PlayFeedbackToast.Ensure()?.Show(msg, 1.85f);
                     }
                 }
