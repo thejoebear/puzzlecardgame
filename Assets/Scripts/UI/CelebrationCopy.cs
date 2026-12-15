@@ -443,8 +443,11 @@ public static class CelebrationCopy
     /// <summary>
     /// Under-perfect daily or finale: chase-primary continue (CHASE DAILY / CHASE ON MAP) — skip settle gate.
     /// </summary>
+    /// <summary>Under-perfect clear invites CHASE STARS / CHASE DAILY replay emphasis.</summary>
+    public static bool InvitesStarChase(int stars) => stars < MaxStars;
+
     public static bool IsChasePrimaryContinue(bool isDaily, bool hasNext, int stars) =>
-        stars < MaxStars && (isDaily || !hasNext);
+        InvitesStarChase(stars) && (isDaily || !hasNext);
 
     /// <summary>
     /// Continue CTA priority: daily map → finale map → leave apex → approach apex →
@@ -454,7 +457,7 @@ public static class CelebrationCopy
     {
         if (isDaily) return ToTheMapLabel;
         // Finale: perfect → VIEW THE MAP; under-perfect → CHASE ON MAP
-        if (!hasNext) return stars >= MaxStars ? SagaChartedMapLabel : ChaseMapLabel;
+        if (!hasNext) return InvitesStarChase(stars) ? ChaseMapLabel : SagaChartedMapLabel;
         // Leaving an apex node opens the next constellation page
         if (isBoss)
             return string.IsNullOrEmpty(nextShortName)
@@ -469,7 +472,7 @@ public static class CelebrationCopy
         // Early campaign mirrors first-session "keep going" energy without juice pulses
         if (IsEarlyCampaignKeepGoing(levelIndex))
             return KeepGoingPrefix + nextShortName;
-        return (stars >= MaxStars ? OnwardPrefix : NextPrefix) + nextShortName;
+        return (InvitesStarChase(stars) ? NextPrefix : OnwardPrefix) + nextShortName;
     }
 
     public static string ChaseLabel => "CHASE";
@@ -492,8 +495,8 @@ public static class CelebrationCopy
     public static string ReplayLabel(bool isDaily, int stars, int previousBestStars)
     {
         if (isDaily)
-            return stars < MaxStars ? ChaseDailyLabel : ReplayDailyLabel;
-        if (stars < MaxStars || stars < previousBestStars) return ChaseStarsLabel;
+            return InvitesStarChase(stars) ? ChaseDailyLabel : ReplayDailyLabel;
+        if (InvitesStarChase(stars) || stars < previousBestStars) return ChaseStarsLabel;
         return ReplayLabelDefault;
     }
 
