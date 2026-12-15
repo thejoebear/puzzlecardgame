@@ -27,8 +27,16 @@ public class GameOverPanelController : MonoBehaviour
     private const float SubtextMinHeight = 90f;
     private const float RestartCtaPreferredWidth = 200f;
     private const float MapCtaPreferredWidth = 140f;
+    private const float RestartCtaFlexibleWidth = 1.15f;
+    private const float MapCtaFlexibleWidth = 1f;
     private const int NearMissRemainingCards = 8;
     private const int AbilityAffordCoinThreshold = 5;
+    private const float TitleFontSizeMin = 26f;
+    private const float TitleFontSizeMax = 48f;
+    private const float SubtextFontSizeMin = 16f;
+    private const float SubtextFontSizeMax = 28f;
+    private static readonly Color CtaPrimaryColor = new Color(1f, 0.92f, 0.78f, 1f);
+    private static readonly Color CtaSecondaryColor = new Color(0.75f, 0.8f, 0.9f, 0.9f);
 
     void Awake()
     {
@@ -71,8 +79,8 @@ public class GameOverPanelController : MonoBehaviour
             if (titleText != null)
             {
                 titleText.enableAutoSizing = true;
-                titleText.fontSizeMin = 26f;
-                titleText.fontSizeMax = 48f;
+                titleText.fontSizeMin = TitleFontSizeMin;
+                titleText.fontSizeMax = TitleFontSizeMax;
                 titleText.alignment = TextAlignmentOptions.Center;
             }
         }
@@ -94,8 +102,8 @@ public class GameOverPanelController : MonoBehaviour
             if (subText != null)
             {
                 subText.enableAutoSizing = true;
-                subText.fontSizeMin = 16f;
-                subText.fontSizeMax = 28f;
+                subText.fontSizeMin = SubtextFontSizeMin;
+                subText.fontSizeMax = SubtextFontSizeMax;
                 subText.alignment = TextAlignmentOptions.Center;
                 subText.enableWordWrapping = true;
             }
@@ -149,10 +157,8 @@ public class GameOverPanelController : MonoBehaviour
             menuLabel.text = CelebrationCopy.MapLabel;
 
         // Restart reads as primary recovery; MAP is secondary egress
-        Color primary = new Color(1f, 0.92f, 0.78f, 1f);
-        Color secondary = new Color(0.75f, 0.8f, 0.9f, 0.9f);
-        if (restartLabel != null) restartLabel.color = primary;
-        if (menuLabel != null) menuLabel.color = secondary;
+        if (restartLabel != null) restartLabel.color = CtaPrimaryColor;
+        if (menuLabel != null) menuLabel.color = CtaSecondaryColor;
 
         if (restartButton != null)
         {
@@ -160,7 +166,7 @@ public class GameOverPanelController : MonoBehaviour
             LayoutElement le = restartButton.GetComponent<LayoutElement>();
             if (le == null) le = restartButton.gameObject.AddComponent<LayoutElement>();
             le.preferredWidth = Mathf.Max(le.preferredWidth, RestartCtaPreferredWidth);
-            le.flexibleWidth = 1.15f;
+            le.flexibleWidth = RestartCtaFlexibleWidth;
         }
 
         if (menuButton != null)
@@ -168,7 +174,7 @@ public class GameOverPanelController : MonoBehaviour
             LayoutElement le = menuButton.GetComponent<LayoutElement>();
             if (le == null) le = menuButton.gameObject.AddComponent<LayoutElement>();
             le.preferredWidth = Mathf.Max(le.preferredWidth, MapCtaPreferredWidth);
-            le.flexibleWidth = 1f;
+            le.flexibleWidth = MapCtaFlexibleWidth;
         }
 
         // Brief beat so SO CLOSE / guidance can be read before tapping Restart

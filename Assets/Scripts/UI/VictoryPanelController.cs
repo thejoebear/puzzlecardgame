@@ -39,7 +39,18 @@ public class VictoryPanelController : MonoBehaviour
     private const float MoveReadoutMinHeight = 40f;
     private const float NextCtaPreferredWidth = 220f;
     private const float ReplayCtaPreferredWidth = 160f;
+    private const float NextCtaFlexibleWidth = 1.15f;
+    private const float ReplayCtaFlexibleWidth = 1f;
     private const int SummaryMaxLines = 4;
+    private const float TitleFontSizeMin = 28f;
+    private const float TitleFontSizeMax = 60f;
+    private const float SummaryFontSizeMin = 18f;
+    private const float SummaryFontSizeMax = 32f;
+    private const float MoveFontSizeMin = 16f;
+    private const float MoveFontSizeMax = 35f;
+    private static readonly Color CtaPrimaryColor = new Color(1f, 0.95f, 0.75f, 1f);
+    private static readonly Color CtaSecondaryColor = new Color(0.78f, 0.82f, 0.9f, 0.92f);
+    private static readonly Color CtaChaseColor = new Color(1f, 0.88f, 0.55f, 1f);
 
     void Awake()
     {
@@ -86,8 +97,8 @@ public class VictoryPanelController : MonoBehaviour
             if (titleText != null)
             {
                 titleText.enableAutoSizing = true;
-                titleText.fontSizeMin = 28f;
-                titleText.fontSizeMax = Mathf.Max(titleText.fontSizeMax, 60f);
+                titleText.fontSizeMin = TitleFontSizeMin;
+                titleText.fontSizeMax = Mathf.Max(titleText.fontSizeMax, TitleFontSizeMax);
                 titleText.alignment = TextAlignmentOptions.Center;
             }
         }
@@ -116,8 +127,8 @@ public class VictoryPanelController : MonoBehaviour
             if (starRatingText != null)
             {
                 starRatingText.enableAutoSizing = true;
-                starRatingText.fontSizeMin = 18f;
-                starRatingText.fontSizeMax = 32f;
+                starRatingText.fontSizeMin = SummaryFontSizeMin;
+                starRatingText.fontSizeMax = SummaryFontSizeMax;
                 starRatingText.enableWordWrapping = true;
                 starRatingText.alignment = TextAlignmentOptions.Center;
             }
@@ -192,8 +203,8 @@ public class VictoryPanelController : MonoBehaviour
             if (moveRt != null)
                 moveRt.sizeDelta = new Vector2(Mathf.Max(moveRt.sizeDelta.x, MoveReadoutMinWidth), Mathf.Max(moveRt.sizeDelta.y, MoveReadoutMinHeight));
             moveText.enableAutoSizing = true;
-            moveText.fontSizeMin = 16f;
-            moveText.fontSizeMax = 35f;
+            moveText.fontSizeMin = MoveFontSizeMin;
+            moveText.fontSizeMax = MoveFontSizeMax;
         }
 
         int moves = manager != null ? manager.moveCount : 0;
@@ -310,12 +321,12 @@ public class VictoryPanelController : MonoBehaviour
         LayoutElement nextLe = nextButton.GetComponent<LayoutElement>();
         if (nextLe == null) nextLe = nextButton.gameObject.AddComponent<LayoutElement>();
         nextLe.preferredWidth = Mathf.Max(nextLe.preferredWidth, NextCtaPreferredWidth);
-        nextLe.flexibleWidth = 1.15f;
+        nextLe.flexibleWidth = NextCtaFlexibleWidth;
 
         LayoutElement replayLe = replayButton.GetComponent<LayoutElement>();
         if (replayLe == null) replayLe = replayButton.gameObject.AddComponent<LayoutElement>();
         replayLe.preferredWidth = Mathf.Max(replayLe.preferredWidth, ReplayCtaPreferredWidth);
-        replayLe.flexibleWidth = 1f;
+        replayLe.flexibleWidth = ReplayCtaFlexibleWidth;
     }
 
     /// <summary>
@@ -324,14 +335,10 @@ public class VictoryPanelController : MonoBehaviour
     /// </summary>
     private void ApplyCtaEmphasis(bool inviteStarChase)
     {
-        Color primary = new Color(1f, 0.95f, 0.75f, 1f);
-        Color secondary = new Color(0.78f, 0.82f, 0.9f, 0.92f);
-        Color chase = new Color(1f, 0.88f, 0.55f, 1f);
-
         if (nextLabel != null)
-            nextLabel.color = primary;
+            nextLabel.color = CtaPrimaryColor;
         if (replayLabel != null)
-            replayLabel.color = inviteStarChase ? chase : secondary;
+            replayLabel.color = inviteStarChase ? CtaChaseColor : CtaSecondaryColor;
     }
 
     /// <summary>

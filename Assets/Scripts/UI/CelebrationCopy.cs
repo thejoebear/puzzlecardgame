@@ -206,8 +206,11 @@ public static class CelebrationCopy
     public static bool IsBossIndex(int levelIndex) =>
         levelIndex >= 0 && ((levelIndex + 1) % SagaLevelsPerPage) == 0;
 
+    /// <summary>Default max length for Next CTA short titles.</summary>
+    public const int ShortLevelTitleMaxLen = 22;
+
     /// <summary>CTA-friendly short title from LevelData.levelName.</summary>
-    public static string ShortLevelTitle(string levelName, int maxLen = 22)
+    public static string ShortLevelTitle(string levelName, int maxLen = ShortLevelTitleMaxLen)
     {
         if (string.IsNullOrEmpty(levelName)) return null;
         string name = levelName;
