@@ -269,12 +269,7 @@ public class VictoryPanelController : MonoBehaviour
         if (titleText == null) return;
         titleText.text = CelebrationCopy.VictoryHeadline(stars, isDaily, isBoss, hasNext);
         // Perfect → primary gold; incomplete apex → chase tint; else white
-        if (stars >= CelebrationCopy.MaxStars)
-            titleText.color = CtaPrimaryColor;
-        else if (stars < CelebrationCopy.MaxStars)
-            titleText.color = CtaChaseColor;
-        else
-            titleText.color = TitleDefaultColor;
+        titleText.color = stars >= CelebrationCopy.MaxStars ? CtaPrimaryColor : CtaChaseColor;
     }
 
     private void ApplyStarSummary(int stars, int coinsEarned, SolitaireManager manager, int previousBestStars, bool hasNext)
