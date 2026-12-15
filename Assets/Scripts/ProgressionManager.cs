@@ -129,6 +129,20 @@ public class ProgressionManager : MonoBehaviour
             if (currentSave.astralCoins < 5)
                 currentSave.astralCoins = 5;
         }
+        else
+        {
+            // Soft rescue for pre-economy saves stuck at 0 coins with no stars yet.
+            bool anyStars = false;
+            foreach (var level in currentSave.levelProgressList)
+            {
+                if (level != null && level.stars > 0) { anyStars = true; break; }
+            }
+            if (!anyStars && currentSave.astralCoins <= 0)
+            {
+                currentSave.astralCoins = 5;
+                SaveProgress();
+            }
+        }
     }
 
     // Helper for potential future features

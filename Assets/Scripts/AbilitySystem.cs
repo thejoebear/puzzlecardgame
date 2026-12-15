@@ -107,6 +107,7 @@ public class AbilitySystem : MonoBehaviour
                 int moves = nebulaMovesRemaining > 0 ? nebulaMovesRemaining : 5;
                 PlayFeedbackToast.Ensure()?.Show(
                     $"Nebula — free stacks for {moves} moves (no move cost)", 2.0f);
+                TryMarkFirstCastTip("tip_cast_nebula");
             }
             else if (slot.buttonJuice != null)
             {
@@ -260,6 +261,13 @@ public class AbilitySystem : MonoBehaviour
         ProgressionManager.Instance.MarkTipSeen("tip_abilities_economy");
         PlayFeedbackToast.Ensure()?.Show(
             "Astral Coins fuel abilities — Sight is cheap, Nebula is premium", 3.4f);
+    }
+
+    private void TryMarkFirstCastTip(string tipId)
+    {
+        if (ProgressionManager.Instance == null) return;
+        if (ProgressionManager.Instance.HasSeenTip(tipId)) return;
+        ProgressionManager.Instance.MarkTipSeen(tipId);
     }
 
     // Legacy methods for UI button compatibility if needed, but better to call UseAbility(index)

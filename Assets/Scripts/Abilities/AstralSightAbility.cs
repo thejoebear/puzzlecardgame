@@ -33,10 +33,18 @@ public class AstralSightAbility : AbilityEffect
         }
         else
         {
-            // Override generic cast toast with a concrete payoff.
-            PlayFeedbackToast.Ensure()?.Show(
-                revealed == 1 ? "Astral Sight — 1 mystery revealed" : $"Astral Sight — {revealed} mysteries revealed",
-                1.5f);
+            bool first = ProgressionManager.Instance != null
+                && !ProgressionManager.Instance.HasSeenTip("tip_cast_sight");
+            if (first && ProgressionManager.Instance != null)
+                ProgressionManager.Instance.MarkTipSeen("tip_cast_sight");
+
+            // First cast teaches the verb; later casts report the count.
+            string msg = first
+                ? "Astral Sight — mysteries stay revealed for this deal"
+                : (revealed == 1
+                    ? "Astral Sight — 1 mystery revealed"
+                    : $"Astral Sight — {revealed} mysteries revealed");
+            PlayFeedbackToast.Ensure()?.Show(msg, first ? 2.2f : 1.5f);
         }
     }
 }
