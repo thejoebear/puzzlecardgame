@@ -215,6 +215,8 @@ public static class CelebrationCopy
     public static string SummarySeparator => "  ·  ";
     /// <summary>Compact middle-dot separator for CTAs and best-line suffixes (tighter than SummarySeparator).</summary>
     public static string CtaDotSeparator => " · ";
+    /// <summary>Em dash beat separator for summary tips (best remains, finale, matched climb).</summary>
+    public static string EmDashSeparator => " — ";
 
     public static string DailyWord => "DAILY";
     public static string DailyTitle => TitleCaseWord(DailyWord);
@@ -344,16 +346,16 @@ public static class CelebrationCopy
     public static string FirstWord => "First";
     public static string NewWord => "New";
     public static string YourTipWord => "your";
-    public static string FirstClearPrefix => FirstWord + " " + ClearGradeWord + " — ";
+    public static string FirstClearPrefix => FirstWord + " " + ClearGradeWord + EmDashSeparator;
     public static string FirstClearSuffix => " " + ClaimedWord;
     public static string MatchedBestLine => MatchedWord + " " + YourTipWord + " " + BestWord;
-    public static string MatchedBestClimbLine => MatchedBestLine + " — " + ChaseTipVerb + " " + MoreTipWord + " " + StarFilledGlyph;
+    public static string MatchedBestClimbLine => MatchedBestLine + EmDashSeparator + ChaseTipVerb + " " + MoreTipWord + " " + StarFilledGlyph;
 
     public static string BestTitle => TitleCaseWord(BestWord);
     public static string WasTipWord => "was";
     public static string NewBestPrefix => NewWord + " " + BestWord + CtaDotSeparator + WasTipWord + " ";
     public static string BestRemainsPrefix => BestTitle + " " + RemainsWord + " ";
-    public static string BestRemainsSuffix => " — " + ChaseTipVerb + " " + StarFilledGlyph;
+    public static string BestRemainsSuffix => EmDashSeparator + ChaseTipVerb + " " + StarFilledGlyph;
     public static string NewBestSuffix => CtaDotSeparator + ChaseTipVerb + " " + MoreTipWord + " " + StarFilledGlyph;
 
     /// <summary>Legacy single-glyph first-clear string; prefer BestLine for star count.</summary>
@@ -369,7 +371,7 @@ public static class CelebrationCopy
         {
             string line = FirstClearPrefix + StarGlyphs(stars) + FirstClearSuffix;
             if (levelIndex >= 0 && levelIndex < EarlyCampaignKeepGoingCount)
-                line += " — " + KeepGoingLabel;
+                line += EmDashSeparator + KeepGoingLabel;
             return line;
         }
         if (stars > previousBestStars)
@@ -542,7 +544,7 @@ public static class CelebrationCopy
 
     public static string NextVoyageLabel => NextPrefix + VoyageWord;
 
-    public static string ArchiveStampedPhrase => "archive stamped — ";
+    public static string ArchiveStampedPhrase => "archive stamped" + EmDashSeparator;
     public static string DailyArchiveStampLead => DailyTitle + " " + ArchiveStampedPhrase;
     public static string TodayWord => "today";
     public static string TomorrowWord => "tomorrow";
@@ -581,7 +583,7 @@ public static class CelebrationCopy
     public static string BossClearLine(bool isBoss, int stars) =>
         !isBoss ? null
         : (stars >= MaxStars
-            ? BossApexMasteredPrefix + StarGlyphs(MaxStars) + " — " + NextConstellationLabel
+            ? BossApexMasteredPrefix + StarGlyphs(MaxStars) + EmDashSeparator + NextConstellationLabel
             : BossApexClearedLine);
 
     public static string LoseStarNudgeLead => " Still inside the ";
@@ -608,21 +610,22 @@ public static class CelebrationCopy
     public static string RewindTipVerb => "rewind";
     public static string YouCanStillPhrase => "you can still ";
     public static string LoseGuidanceUndoNearMiss =>
-        HitTipVerb + " " + UndoWord + " on the " + HudWord + " — " + YouCanStillPhrase + SalvageTipVerb + " this.";
+        HitTipVerb + " " + UndoWord + " on the " + HudWord + EmDashSeparator + YouCanStillPhrase + SalvageTipVerb + " this.";
     public static string IfNeededPhrase => "if needed";
     public static string OrSpendCoinsOnAbilityPhrase => "or spend coins on an ability";
+    public static string ThenPhrase => "then ";
     public static string LoseGuidanceUndo =>
-        UndoWord + " to " + RewindTipVerb + ", " + OrSpendCoinsOnAbilityPhrase + " — then " + LoseRestartDefaultSentence + " or " + MapLabel + " " + IfNeededPhrase + ".";
+        UndoWord + " to " + RewindTipVerb + ", " + OrSpendCoinsOnAbilityPhrase + EmDashSeparator + ThenPhrase + LoseRestartDefaultSentence + " or " + MapLabel + " " + IfNeededPhrase + ".";
     public static string WellTimedAbilityLead => "A well-timed ability might finish it";
     public static string TakeAPhrase => "take a";
     public static string LoseGuidanceAbilityNearMiss =>
-        WellTimedAbilityLead + " — or " + TakeAPhrase + " " + LoseRestartNearMissSentence + " / " + MapLabel + ".";
+        WellTimedAbilityLead + EmDashSeparator + "or " + TakeAPhrase + " " + LoseRestartNearMissSentence + " / " + MapLabel + ".";
     public static string AbilityAstralSight => "Astral Sight";
     public static string AbilityGravitationalPull => "Gravitational Pull";
     public static string AbilityNebula => "Nebula";
     public static string SpendCoinsOnPhrase => "Spend coins on ";
     public static string LoseGuidanceAbility =>
-        SpendCoinsOnPhrase + AbilityAstralSight + ", " + AbilityGravitationalPull + ", or " + AbilityNebula + " — or " + LoseRestartDefaultSentence + " / " + MapLabel + ".";
+        SpendCoinsOnPhrase + AbilityAstralSight + ", " + AbilityGravitationalPull + ", or " + AbilityNebula + EmDashSeparator + "or " + LoseRestartDefaultSentence + " / " + MapLabel + ".";
     public static string ForANewPhrase => "for a new ";
     public static string ToLeavePhrase => "to leave";
     public static string EarnAbilityCoinsPhrase => "a level to earn ability coins";
