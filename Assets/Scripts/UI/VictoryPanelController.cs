@@ -36,6 +36,7 @@ public class VictoryPanelController : MonoBehaviour
     {
         // Clear any mid-gate dim / disabled Next so the next Present starts clean
         EnsureContinueReady();
+        ResetContinueMode();
     }
 
     private void Cache()
@@ -198,6 +199,12 @@ public class VictoryPanelController : MonoBehaviour
             Button replayBtn = replayButton.GetComponent<Button>();
             if (replayBtn != null) replayBtn.interactable = true;
         }
+    }
+
+    /// <summary>Clear OpenMap sticky mode when the panel hides so a later NextLevel is not hijacked.</summary>
+    private void ResetContinueMode()
+    {
+        continueMode = ContinueMode.NextLevel;
     }
 
     private void WireButtons()
