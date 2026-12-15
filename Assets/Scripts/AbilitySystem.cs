@@ -108,6 +108,7 @@ public class AbilitySystem : MonoBehaviour
         shownBrokeTipThisDeal = false;
         lastUsedSlot = null;
         lastSpentCost = 0;
+        WireHoldTips();
         UpdateUI();
         UpdateHUDCoins();
         TryShowFirstAbilityTip();
