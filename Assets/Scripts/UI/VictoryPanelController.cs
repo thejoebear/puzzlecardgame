@@ -34,23 +34,8 @@ public class VictoryPanelController : MonoBehaviour
 
     void OnDisable()
     {
-        if (continueGateRoutine != null)
-        {
-            StopCoroutine(continueGateRoutine);
-            continueGateRoutine = null;
-        }
-        if (nextButton != null)
-        {
-            Button btn = nextButton.GetComponent<Button>();
-            if (btn != null) btn.interactable = true;
-        }
-        // Restore undimmed primary color if gate was interrupted mid-fade
-        if (nextLabel != null)
-        {
-            Color c = nextLabel.color;
-            c.a = 1f;
-            nextLabel.color = c;
-        }
+        // Clear any mid-gate dim / disabled Next so the next Present starts clean
+        EnsureContinueReady();
     }
 
     private void Cache()
