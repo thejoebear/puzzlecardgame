@@ -195,7 +195,7 @@ if (motion == null) motion = cardObj.AddComponent<CardMotion>();
 
         // Let the last glide land before reflow so columns don't snap mid-flight
         int settleIdx = levelManager != null ? levelManager.currentLevelIndex : 0;
-        float settleWait = settleIdx == 0 ? 0.26f : (settleIdx >= 10 ? 0.2f : 0.3f);
+        float settleWait = settleIdx == 0 ? 0.24f : (settleIdx >= 10 ? 0.18f : 0.28f);
         yield return new WaitForSeconds(settleWait);
         RefreshAllPileLayouts();
 
@@ -205,8 +205,8 @@ if (motion == null) motion = cardObj.AddComponent<CardMotion>();
             if (tableauPiles[i] == null || tableaus[i] == null || tableaus[i].Count == 0) continue;
             CardDisplay top = FindCardDisplay(tableaus[i][tableaus[i].Count - 1]);
             if (top != null && top.IsFaceUp)
-                top.GetComponent<CardMotion>()?.PopSnap(0.12f);
-            yield return new WaitForSecondsRealtime(0.018f);
+                top.GetComponent<CardMotion>()?.PopSnap(0.13f);
+            yield return new WaitForSecondsRealtime(0.015f);
         }
 
         ChangeState(new SolitairePlayState(this));
