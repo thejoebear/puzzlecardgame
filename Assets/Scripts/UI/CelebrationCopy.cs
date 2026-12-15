@@ -139,4 +139,29 @@ public static class CelebrationCopy
             return near + "Spend Astral Coins on Astral Sight, Gravitational Pull, or Nebula — or Restart for a fresh deal." + movesLine + starNudge;
         return near + "Out of moves. Restart for a new solvable deal, or clear a level to earn coins for abilities." + movesLine + starNudge;
     }
+
+    /// <summary>CTA-friendly short title from LevelData.levelName.</summary>
+    public static string ShortLevelTitle(string levelName, int maxLen = 22)
+    {
+        if (string.IsNullOrEmpty(levelName)) return null;
+        string name = levelName;
+        int colon = name.IndexOf(':');
+        if (colon >= 0 && colon + 1 < name.Length)
+            name = name.Substring(colon + 1).Trim();
+        else
+        {
+            int dash = name.IndexOf(" - ");
+            if (dash >= 0 && dash + 3 < name.Length)
+                name = name.Substring(dash + 3).Trim();
+        }
+
+        if (name.StartsWith("Level ") && name.Length > 6 && char.IsDigit(name[6]))
+            name = "Voyage " + name.Substring(6).Trim();
+        else if (name.StartsWith("Final Star of Constellation"))
+            name = "Constellation Apex";
+
+        if (name.Length > maxLen)
+            name = name.Substring(0, maxLen - 2).TrimEnd() + "…";
+        return name;
+    }
 }

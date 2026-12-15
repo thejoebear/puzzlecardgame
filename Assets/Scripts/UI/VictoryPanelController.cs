@@ -407,28 +407,8 @@ public class VictoryPanelController : MonoBehaviour
         if (manager?.levelManager?.levels == null) return null;
         if (index < 0 || index >= manager.levelManager.levels.Count) return null;
         LevelData data = manager.levelManager.levels[index];
-        if (data == null || string.IsNullOrEmpty(data.levelName)) return null;
-
-        string name = data.levelName;
-        int colon = name.IndexOf(':');
-        if (colon >= 0 && colon + 1 < name.Length)
-            name = name.Substring(colon + 1).Trim();
-        else
-        {
-            int dash = name.IndexOf(" - ");
-            if (dash >= 0 && dash + 3 < name.Length)
-                name = name.Substring(dash + 3).Trim();
-        }
-
-        // "Level 5" → "Voyage 5" for CTA-friendly destinations
-        if (name.StartsWith("Level ") && name.Length > 6 && char.IsDigit(name[6]))
-            name = "Voyage " + name.Substring(6).Trim();
-        else if (name.StartsWith("Final Star of Constellation"))
-            name = "Constellation Apex";
-
-        if (name.Length > 22)
-            name = name.Substring(0, 20).TrimEnd() + "…";
-        return name;
+        if (data == null) return null;
+        return CelebrationCopy.ShortLevelTitle(data.levelName);
     }
 
     public static void AttachAndPresent(GameObject panel, SolitaireManager manager, int stars, int coinsEarned, int previousBestStars = 0)
