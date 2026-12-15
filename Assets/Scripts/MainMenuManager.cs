@@ -440,7 +440,7 @@ public class MainMenuManager : MonoBehaviour
                     else if (streak > 0)
                     {
                         int hours = DailyChallengeManager.HoursUntilLocalMidnight();
-                        toast += hours <= 3
+                        toast += hours <= 6
                             ? $" · {DailyRetentionCopy.DiesInClock(streak)}"
                             : $" · Streak {streak} on the line";
                     }

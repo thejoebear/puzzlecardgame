@@ -270,6 +270,8 @@ public class DailyMenuBinder : MonoBehaviour
                 || subtitle.IndexOf("m left", System.StringComparison.OrdinalIgnoreCase) >= 0
                 || subtitle.IndexOf("to midnight", System.StringComparison.OrdinalIgnoreCase) >= 0
                 || subtitle.IndexOf("tonight", System.StringComparison.OrdinalIgnoreCase) >= 0
+                || subtitle.IndexOf("prepare", System.StringComparison.OrdinalIgnoreCase) >= 0
+                || subtitle.IndexOf("dies in", System.StringComparison.OrdinalIgnoreCase) >= 0
                 || subtitle.IndexOf("Void tomorrow", System.StringComparison.OrdinalIgnoreCase) >= 0
                 || subtitle.IndexOf("tomorrow", System.StringComparison.OrdinalIgnoreCase) >= 0
                     && subtitle.IndexOf("Void", System.StringComparison.OrdinalIgnoreCase) >= 0
