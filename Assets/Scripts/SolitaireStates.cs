@@ -301,9 +301,9 @@ public class SolitaireWinState : SolitaireStateBase
         else if (idx == 9)
             PlayFeedbackToast.Ensure()?.Show("Boss down — the next map page awaits!", 3.0f);
         else if (idx == 10)
-            PlayFeedbackToast.Ensure()?.Show("New constellation — keep going!", 2.6f);
+            PlayFeedbackToast.Ensure()?.Show("New constellation — keep going!", 2.4f);
         else if (idx > 10 && idx < 14)
-            PlayFeedbackToast.Ensure()?.Show("Keep climbing — Apex awaits!", 2.6f);
+            PlayFeedbackToast.Ensure()?.Show("Keep climbing — Apex awaits!", 2.4f);
         else if (idx == 14)
             PlayFeedbackToast.Ensure()?.Show("Apex cleared — hunt leftover stars on the map!", 3.0f);
     }

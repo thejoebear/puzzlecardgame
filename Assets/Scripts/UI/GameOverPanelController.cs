@@ -36,6 +36,7 @@ public class GameOverPanelController : MonoBehaviour
         if (titleText != null)
         {
             titleText.text = "NO MORE MOVES";
+            LandscapePanelFit.EnsureOn(gameObject);
             StartCoroutine(PopTitle(titleText.transform));
         }
 
