@@ -18,6 +18,8 @@ public class SaveData
 
     // Starter coins: one ability available before the first win (5★ cost).
     public int astralCoins = 5;
+    /// <summary>Campaign clears only (not Daily/Void). Drives first-session bonuses.</summary>
+    public int campaignWins = 0;
     public float musicVolume = 0.75f;
     public float sfxVolume = 0.75f;
 

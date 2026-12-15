@@ -198,10 +198,25 @@ public class GameOverPanelController : MonoBehaviour
                 canUndo, canAbility, remaining, nearMiss, moves, starNudge, isDaily);
         }
 
+        // First-loss panel copy (once) — warmer title; celebration CTAs stay below.
+        bool early = FirstSessionHook.Instance != null && FirstSessionHook.Instance.IsEarlySession();
+        bool firstLoss = FirstSessionHook.Instance != null && FirstSessionHook.Instance.IsFirstLossPending();
+        if (FirstSessionHook.Instance != null
+            && FirstSessionHook.Instance.TryGetFirstLossPanelCopy(out string lossTitle, out string lossSub, canUndo, canAbility))
+        {
+            if (titleText != null) titleText.text = lossTitle;
+            if (subText != null) subText.text = lossSub;
+        }
+        FirstSessionHook.Instance?.NotifyGameOver(manager);
+
         if (restartLabel != null)
         {
             CelebrationCopy.PrepareCtaLabel(restartLabel);
-            restartLabel.text = CelebrationCopy.LoseRestartLabel(nearMiss, isDaily);
+            // Early / first-loss: RETRY DEAL; else celebration near-miss / Daily labels.
+            if (firstLoss || early)
+                restartLabel.text = "RETRY DEAL";
+            else
+                restartLabel.text = CelebrationCopy.LoseRestartLabel(nearMiss, isDaily);
         }
 
         if (menuLabel != null)
@@ -248,6 +263,66 @@ public class GameOverPanelController : MonoBehaviour
             else
                 EnsureRestartReady();
         }
+
+        // Point at the best recovery: Undo → Abilities → Restart (first-session punchier).
+        if (canUndo)
+            StartCoroutine(HighlightRecoveryTimed(
+                "UndoButton",
+                firstLoss ? 0.28f : 0.2f,
+                firstLoss ? 4.4f : 3.8f,
+                firstLoss ? 4.8f : 3.6f));
+        else if (canAbility)
+            StartCoroutine(PulseAbilityBarTimed(firstLoss ? 4.6f : 3.8f));
+        float restartPulse = firstLoss
+            ? (canUndo ? 0.2f : 0.26f)
+            : (canUndo ? 0.1f : 0.14f);
+        float restartSpeed = firstLoss
+            ? (canUndo ? 3.6f : 4.0f)
+            : (canUndo ? 2.6f : 3.2f);
+        StartCoroutine(HighlightRecoveryTimed(
+            "RestartButton",
+            restartPulse,
+            restartSpeed,
+            firstLoss ? 5.0f : 3.8f));
+    }
+
+    private IEnumerator PulseAbilityBarTimed(float seconds)
+    {
+        GameObject bar = GameObject.Find("AbilityBar");
+        if (bar == null) yield break;
+        var juices = new System.Collections.Generic.List<UIButtonJuice>();
+        foreach (var juice in bar.GetComponentsInChildren<UIButtonJuice>(true))
+        {
+            juice.SetPulse(true);
+            juices.Add(juice);
+        }
+        foreach (var btn in bar.GetComponentsInChildren<Button>(true))
+        {
+            if (!btn.interactable) continue;
+            var juice = btn.GetComponent<UIButtonJuice>();
+            if (juice == null) juice = btn.gameObject.AddComponent<UIButtonJuice>();
+            juice.SetPulse(true);
+            if (!juices.Contains(juice)) juices.Add(juice);
+        }
+        yield return new WaitForSecondsRealtime(seconds);
+        foreach (var juice in juices)
+        {
+            if (juice != null) juice.SetPulse(false);
+        }
+    }
+
+    private IEnumerator HighlightRecoveryTimed(string buttonName, float pulseAmount, float pulseSpeed, float seconds)
+    {
+        if (string.IsNullOrEmpty(buttonName)) yield break;
+        GameObject go = GameObject.Find(buttonName);
+        if (go == null) yield break;
+        var juice = go.GetComponent<UIButtonJuice>();
+        if (juice == null) juice = go.AddComponent<UIButtonJuice>();
+        juice.pulseScaleAmount = pulseAmount;
+        juice.pulseSpeed = pulseSpeed;
+        juice.SetPulse(true);
+        yield return new WaitForSecondsRealtime(seconds);
+        if (juice != null) juice.SetPulse(false);
     }
 
     private IEnumerator EnableRestartAfterBeat(Button btn, float delay)
