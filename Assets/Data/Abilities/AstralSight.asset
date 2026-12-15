@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: AstralSight
   m_EditorClassIdentifier: Assembly-CSharp::AstralSightAbility
   abilityName: Astral Sight
-  description: Cheap info. Reveals every mystery still hidden this deal. Refunds if none remain.
+  description: Cheap info (3). Reveals every mystery still hidden this deal. Refunds if none remain.
   icon: {fileID: 0}
   coinCost: 3
-  castHint: Astral Sight — mysteries revealed
+  castHint: Sight — mysteries revealed

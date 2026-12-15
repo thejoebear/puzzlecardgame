@@ -17,6 +17,8 @@ public class AbilitySystem : MonoBehaviour
     public static AbilitySystem Instance;
 
     private SolitaireManager manager;
+    /// <summary>Board this ability bar is wired to (for stake / tip copy).</summary>
+    public SolitaireManager Board => manager;
 
     [Header("Abilities")]
     public List<AbilitySlot> abilities = new List<AbilitySlot>();

@@ -60,8 +60,14 @@ public class AbilityHoldTip : MonoBehaviour, IPointerDownHandler, IPointerUpHand
 
         if (effect is NebulaAbility && system != null && system.isNebulaActive)
         {
-            PlayFeedbackToast.Ensure()?.Show(
-                $"Nebula active — {system.nebulaMovesRemaining} free move{(system.nebulaMovesRemaining == 1 ? "" : "s")} left", 2.4f);
+            string active = $"Nebula active — {system.nebulaMovesRemaining} free move{(system.nebulaMovesRemaining == 1 ? "" : "s")} left";
+            if (system.Board != null)
+            {
+                int stake = system.Board.GetCurrentWinStake(out int stars);
+                if (stars >= 2 && stake > 0)
+                    active += $" · protects {stake}c";
+            }
+            PlayFeedbackToast.Ensure()?.Show(active, 2.4f);
         }
         else
         {
