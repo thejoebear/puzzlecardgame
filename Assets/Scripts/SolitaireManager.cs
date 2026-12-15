@@ -246,6 +246,8 @@ if (motion == null) motion = cardObj.AddComponent<CardMotion>();
     internal void ClearBoard()
     {
         InvalidateVisualCleanups();
+        // Drop a pending Daily RNG restore if the board is torn down before play begins
+        pendingRngRestore = false;
 
         // Use Registry to find all active cards instead of FindObjectsByType
         List<CardDisplay> allCards = new List<CardDisplay>();
