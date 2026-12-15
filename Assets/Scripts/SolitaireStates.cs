@@ -353,12 +353,16 @@ public class SolitaireWinState : SolitaireStateBase
                     (dailyResult.newBestStreak || dailyResult.milestoneBonusCoins > 0 || dailyResult.wasComeback))
                     MobileHaptics.Light();
 
-                // Toast-only Void-eve tease after a real clear (celebration panel owned elsewhere).
-                if (dailyResult.firstClearToday)
+                // Toast-only calendar tease after a real clear (celebration panel owned elsewhere).
+                if (dailyResult.firstClearToday && !string.IsNullOrEmpty(dailySummary))
                 {
                     string eve = DailyChallengeManager.TomorrowVoidShortLabel();
-                    if (!string.IsNullOrEmpty(eve) && !string.IsNullOrEmpty(dailySummary))
+                    if (!string.IsNullOrEmpty(eve))
                         dailySummary += $" · {eve} tomorrow";
+                    else if (dailyResult.streak == 2)
+                        dailySummary += " · Triad tomorrow if you clear";
+                    else if (dailyResult.streak == 6)
+                        dailySummary += " · Week streak tomorrow if you clear";
                 }
             }
 

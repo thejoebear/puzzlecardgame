@@ -62,9 +62,13 @@ public class DailyArchiveNudge : MonoBehaviour
             if (ProgressionManager.Instance.HasSeenTip(tipId)) return;
             ProgressionManager.Instance.MarkTipSeen(tipId);
 
-            string msg = !string.IsNullOrEmpty(voidEve)
-                ? $"Last chance — streak {streak} dies in {hoursLeft}h. Clear {mode}; {voidEve} lands tomorrow."
-                : $"Last chance — streak {streak} dies in {hoursLeft}h. Clear {mode} before midnight.";
+            string msg;
+            if (DailyChallengeManager.DaysUntilNextVoid() == 0)
+                msg = $"Last chance — streak {streak} dies in {hoursLeft}h. Survive {mode} tonight.";
+            else if (!string.IsNullOrEmpty(voidEve))
+                msg = $"Last chance — streak {streak} dies in {hoursLeft}h. Clear {mode}; {voidEve} lands tomorrow.";
+            else
+                msg = $"Last chance — streak {streak} dies in {hoursLeft}h. Clear {mode} before midnight.";
             PlayFeedbackToast.Ensure()?.Show(msg, 4.2f);
             MobileHaptics.Light();
             return;
