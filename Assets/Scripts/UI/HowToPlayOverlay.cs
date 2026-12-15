@@ -130,7 +130,20 @@ public class HowToPlayOverlay : MonoBehaviour
     private void Refresh()
     {
         pageIndex = Mathf.Clamp(pageIndex, 0, Pages.Length - 1);
-        if (body != null) body.text = Pages[pageIndex];
+        if (body != null)
+        {
+            string text = Pages[pageIndex];
+            // Last page: live calendar beat so HowToPlay matches menu anxiety.
+            if (pageIndex == Pages.Length - 1)
+            {
+                string voidTease = DailyRetentionCopy.UpcomingVoidTease();
+                if (!string.IsNullOrEmpty(voidTease))
+                    text += $"\n\nRight now: <b>{voidTease}</b>.";
+                else if (DailyChallengeManager.DaysUntilNextVoid() > 0)
+                    text += $"\n\nNext Void in {DailyChallengeManager.DaysUntilNextVoid()}d.";
+            }
+            body.text = text;
+        }
         if (pageLabel != null) pageLabel.text = $"{pageIndex + 1} / {Pages.Length}";
     }
 
