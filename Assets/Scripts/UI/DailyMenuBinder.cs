@@ -118,14 +118,11 @@ public class DailyMenuBinder : MonoBehaviour
             {
                 int daysToVoid = DailyChallengeManager.DaysUntilNextVoid();
                 string mode = ShortArchetypeLabel(brief.Archetype);
-                string voidEve = daysToVoid == 1 ? DailyChallengeManager.TomorrowVoidShortLabel() : null;
-                string nextVoid = daysToVoid > 1 ? DailyChallengeManager.NextVoidShortLabel() : null;
+                string voidTease = DailyRetentionCopy.UpcomingVoidTease();
                 if (daysToVoid <= 0)
                     subtitle = mode;
-                else if (!string.IsNullOrEmpty(voidEve))
-                    subtitle = $"{mode} · {voidEve} tomorrow";
-                else if (!string.IsNullOrEmpty(nextVoid) && daysToVoid <= 3)
-                    subtitle = $"{mode} · {nextVoid} in {daysToVoid}d";
+                else if (!string.IsNullOrEmpty(voidTease))
+                    subtitle = $"{mode} · {voidTease}";
                 else
                     subtitle = $"{mode} · Void in {daysToVoid}d";
             }
