@@ -33,6 +33,9 @@ public class AbilitySystem : MonoBehaviour
     /// </summary>
     public bool suppressNebulaConsume;
 
+    /// <summary>Set by hold-to-read tips so releasing after a long-press doesn't cast.</summary>
+    public bool suppressNextCast;
+
     private AbilitySlot lastUsedSlot;
     private int lastSpentCost;
     private bool warnedNebulaLastMove;
@@ -115,6 +118,12 @@ public class AbilitySystem : MonoBehaviour
 
     public void UseAbility(int index)
     {
+        if (suppressNextCast)
+        {
+            suppressNextCast = false;
+            return;
+        }
+
         if (index < 0 || index >= abilities.Count) return;
 
         AbilitySlot slot = abilities[index];

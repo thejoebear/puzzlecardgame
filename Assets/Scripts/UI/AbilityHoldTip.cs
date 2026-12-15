@@ -58,6 +58,8 @@ public class AbilityHoldTip : MonoBehaviour, IPointerDownHandler, IPointerUpHand
             body = body.Substring(0, 87) + "…";
 
         PlayFeedbackToast.Ensure()?.Show($"{name} · {cost} coins — {body}", 3.2f);
+        // Swallow the click that fires when the finger lifts after a long-press.
+        if (system != null) system.suppressNextCast = true;
         holdRoutine = null;
     }
 }
