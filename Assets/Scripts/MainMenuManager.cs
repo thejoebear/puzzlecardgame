@@ -4,6 +4,8 @@ using TMPro;
 
 public class MainMenuManager : MonoBehaviour
 {
+    public static MainMenuManager Instance { get; private set; }
+
     public GameObject mainMenuPanel;
     public GameObject levelSelectPanel;
     public GameObject boardPanel;
@@ -19,6 +21,16 @@ public class MainMenuManager : MonoBehaviour
     /// <summary>Unfinished cosmetics shop stays hidden for v1 App Store.</summary>
     public const bool ShopEnabled = false;
 
+    void Awake()
+    {
+        Instance = this;
+    }
+
+    void OnDestroy()
+    {
+        if (Instance == this) Instance = null;
+    }
+
     void Start()
     {
         ApplyBatterySaver(PlayerPrefs.GetInt(BATTERY_SAVER_KEY, 0) == 1);
@@ -30,10 +42,16 @@ public class MainMenuManager : MonoBehaviour
         EnsureConstellationMapButton();
         RefreshVersionFooter();
         RefreshPlayButtonLabel();
+        RefreshAtlasBadge();
         BackToMainMenu();
 
         if (HowToPlayOverlay.ShouldAutoShow())
             HowToPlayOverlay.Ensure()?.Show(markSeen: true);
+    }
+
+    public void RefreshAtlasBadge()
+    {
+        AtlasMenuBadge.Refresh(mainMenuPanel);
     }
 
     /// <summary>
@@ -237,6 +255,7 @@ public class MainMenuManager : MonoBehaviour
         ModifierHud.Instance?.Hide();
         RefreshVersionFooter();
         RefreshPlayButtonLabel();
+        RefreshAtlasBadge();
     }
 
     public void BacktoMainmenu2()

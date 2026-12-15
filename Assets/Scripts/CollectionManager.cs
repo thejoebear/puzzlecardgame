@@ -11,7 +11,9 @@ public class CollectionManager : MonoBehaviour
 
     private HashSet<string> discoveredKeys = new HashSet<string>();
     private HashSet<string> sessionNewKeys = new HashSet<string>();
+    private HashSet<string> seenHighlightKeys = new HashSet<string>();
     private readonly List<string> pendingRevealBuffer = new List<string>();
+    private const string SeenPrefsKey = "AtlasSeenHighlights";
 
     void Awake()
     {
@@ -20,6 +22,7 @@ public class CollectionManager : MonoBehaviour
             Instance = this;
             DontDestroyOnLoad(gameObject);
             LoadCollection();
+            LoadSeenHighlights();
         }
         else
         {
@@ -177,18 +180,55 @@ public class CollectionManager : MonoBehaviour
     {
         if (pack == null) return false;
         string stable = pack.GetStableId(zeroBasedIndex);
-        if (sessionNewKeys.Contains(stable)) return true;
-        return sessionNewKeys.Contains(MakeKey(pack.category, zeroBasedIndex));
+        string fallback = MakeKey(pack.category, zeroBasedIndex);
+        bool sessionNew = sessionNewKeys.Contains(stable) || sessionNewKeys.Contains(fallback);
+        if (!sessionNew) return false;
+        // Pulse only until the player has "seen" the leaf in the atlas.
+        if (seenHighlightKeys.Contains(stable) || seenHighlightKeys.Contains(fallback))
+            return false;
+        return true;
+    }
+
+    public void MarkFactSeen(FactPack pack, int zeroBasedIndex)
+    {
+        if (pack == null) return;
+        string stable = pack.GetStableId(zeroBasedIndex);
+        if (seenHighlightKeys.Add(stable))
+            SaveSeenHighlights();
+    }
+
+    public void MarkPackSeen(FactPack pack)
+    {
+        if (pack == null) return;
+        bool dirty = false;
+        for (int i = 0; i < pack.FactCount; i++)
+        {
+            if (!IsFactDiscovered(pack, i)) continue;
+            string stable = pack.GetStableId(i);
+            if (seenHighlightKeys.Add(stable)) dirty = true;
+        }
+        if (dirty) SaveSeenHighlights();
     }
 
     public void ClearSessionHighlights()
     {
-        sessionNewKeys.Clear();
+        // Keep unread until MarkPackSeen; only clear the transient batch buffer.
+        pendingRevealBuffer.Clear();
     }
 
     public int GetDiscoveredCount() => discoveredKeys.Count;
 
     public int GetSessionNewCount() => sessionNewKeys.Count;
+
+    public int GetUnreadNewCount()
+    {
+        int unread = 0;
+        foreach (var key in sessionNewKeys)
+        {
+            if (!seenHighlightKeys.Contains(key)) unread++;
+        }
+        return unread;
+    }
 
     /// <summary>Best-effort atlas totals when EternalAtlasUI packs are wired.</summary>
     public void GetAtlasTotals(out int collected, out int total)
@@ -239,6 +279,24 @@ public class CollectionManager : MonoBehaviour
         {
             if (!string.IsNullOrEmpty(f))
                 discoveredKeys.Add(f);
+        }
+    }
+
+    private void SaveSeenHighlights()
+    {
+        PlayerPrefs.SetString(SeenPrefsKey, string.Join("|", seenHighlightKeys));
+        PlayerPrefs.Save();
+    }
+
+    private void LoadSeenHighlights()
+    {
+        seenHighlightKeys = new HashSet<string>();
+        string data = PlayerPrefs.GetString(SeenPrefsKey, "");
+        if (string.IsNullOrEmpty(data)) return;
+        foreach (var key in data.Split('|'))
+        {
+            if (!string.IsNullOrEmpty(key))
+                seenHighlightKeys.Add(key);
         }
     }
 }

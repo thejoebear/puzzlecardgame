@@ -86,9 +86,15 @@ public class EternalAtlasUI : MonoBehaviour
         }
 
         if (CollectionManager.Instance != null)
+        {
+            if (selectedPack != null)
+                CollectionManager.Instance.MarkPackSeen(selectedPack);
             CollectionManager.Instance.ClearSessionHighlights();
+        }
 
         if (panel != null) panel.SetActive(false);
+        if (MainMenuManager.Instance != null)
+            MainMenuManager.Instance.RefreshAtlasBadge();
     }
 
     private FactPack PickBestCategoryToShow()
@@ -203,6 +209,10 @@ public class EternalAtlasUI : MonoBehaviour
 
     public void SelectCategory(FactPack pack, bool animateNew)
     {
+        // Leaving a category marks its restored leaves as "seen" so NEW pulses don't repeat.
+        if (selectedPack != null && selectedPack != pack && CollectionManager.Instance != null)
+            CollectionManager.Instance.MarkPackSeen(selectedPack);
+
         selectedPack = pack;
         RefreshSidebarStyles();
         RefreshDetailView(animateNew);
