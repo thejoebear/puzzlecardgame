@@ -1263,11 +1263,17 @@ public void Undo()
     solitaireHistory.Undo();
 
     // Lose copy invites HUD Undo — dismiss Game Over and resume play after a successful rewind
-    if (currentState is SolitaireGameOverState)
-    {
-        if (gameOverPanel != null) gameOverPanel.SetActive(false);
-        ChangeState(new SolitairePlayState(this));
-    }
+    ResumeFromLoseIfNeeded();
+}
+
+/// <summary>
+/// Lose guidance invites Undo / abilities; dismiss Game Over and return to play when they act.
+/// </summary>
+public void ResumeFromLoseIfNeeded()
+{
+    if (!(currentState is SolitaireGameOverState)) return;
+    if (gameOverPanel != null) gameOverPanel.SetActive(false);
+    ChangeState(new SolitairePlayState(this));
 }
 
 public CardDisplay FindCardDisplay(CardData data)

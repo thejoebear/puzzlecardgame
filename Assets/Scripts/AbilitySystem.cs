@@ -71,6 +71,10 @@ public class AbilitySystem : MonoBehaviour
         {
             lastUsedSlot = slot;
             slot.effect.Execute(manager, this);
+
+            // Lose panel copy invites ability spend — resume play so the board is interactable again
+            if (manager != null)
+                manager.ResumeFromLoseIfNeeded();
             
             if (slot.effect is NebulaAbility)
             {
