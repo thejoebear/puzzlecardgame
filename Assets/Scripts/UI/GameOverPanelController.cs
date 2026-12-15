@@ -27,6 +27,7 @@ public class GameOverPanelController : MonoBehaviour
     void OnDisable()
     {
         EnsureRestartReady();
+        boundManager = null;
     }
 
     /// <summary>Stop restart gate and restore Restart interactable + full alpha; keep MAP available.</summary>

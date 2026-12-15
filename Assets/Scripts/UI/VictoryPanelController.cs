@@ -37,6 +37,7 @@ public class VictoryPanelController : MonoBehaviour
         // Clear any mid-gate dim / disabled Next so the next Present starts clean
         EnsureContinueReady();
         ResetContinueMode();
+        boundManager = null;
     }
 
     private void Cache()
