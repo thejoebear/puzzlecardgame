@@ -1203,6 +1203,10 @@ public void UpdateMoveCountText()
     if (currentStars < lastStarCount)
     {
         if (moveCountText != null) StartCoroutine(FlashMoveCountRed());
+        // Tie star loss to Astral Coin payout so mastery feels economically meaningful.
+        int coinNow = currentStars * AbilityEconomy.CoinsPerStar;
+        string grade = currentStars == 2 ? "2★" : "1★";
+        PlayFeedbackToast.Ensure()?.Show($"{grade} now — win pays {coinNow} coins", 1.6f);
     }
     lastStarCount = currentStars;
 
@@ -1210,7 +1214,7 @@ public void UpdateMoveCountText()
     {
         if (activeLevel != null)
         {
-            moveCountText.text = $"Moves: {moveCount} / {activeLevel.threeStarMoves} (3*)";
+            moveCountText.text = $"Moves: {moveCount} / {activeLevel.threeStarMoves} (3★ · {3 * AbilityEconomy.CoinsPerStar}c)";
         }
         else
         {
