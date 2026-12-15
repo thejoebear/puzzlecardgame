@@ -67,6 +67,13 @@ public class OnboardingTipSystem : MonoBehaviour
                 voidTip = $"The Void: cap {level.tableauCapacity}. Pure column runs only — Nebula reshuffles; Pull stays sealed.";
             TryShow("tip_void", voidTip);
         }
+        else if (level.isDailyChallenge)
+        {
+            string eve = DailyChallengeManager.TomorrowVoidShortLabel();
+            if (!string.IsNullOrEmpty(eve))
+                TryShow("tip_void_eve_" + DailyChallengeManager.TodayYmd(),
+                    $"Void eve — clear today's Archive. {eve} lands tomorrow (no foundations; Pull sealed).");
+        }
         if (level.levelName != null &&
             (level.levelName.IndexOf("Boss", System.StringComparison.OrdinalIgnoreCase) >= 0
              || level.levelName.IndexOf("Final Star", System.StringComparison.OrdinalIgnoreCase) >= 0

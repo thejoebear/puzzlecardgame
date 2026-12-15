@@ -1421,6 +1421,18 @@ foundationCategories[index] = null; // Release the slot
             PlayFeedbackToast.Ensure()?.Show(
                 $"Void column at {activeTableauCapacity - 1}/{activeTableauCapacity} — pure run soon", 1.55f);
         }
+        else if (activeLevel != null && activeLevel.isDailyChallenge
+            && ProgressionManager.Instance != null
+            && !ProgressionManager.Instance.HasClearedDailyToday())
+        {
+            int streak = ProgressionManager.Instance.GetDailyStreak();
+            int hours = DailyChallengeManager.HoursUntilLocalMidnight();
+            if (streak > 0 && hours <= 3)
+            {
+                PlayFeedbackToast.Ensure()?.Show(
+                    $"Streak {streak} dies in {hours}h — one clear saves it", 1.7f);
+            }
+        }
         // Soft pop on the waste tip so the playable card reads without a toast
         if (wastePile != null)
         {

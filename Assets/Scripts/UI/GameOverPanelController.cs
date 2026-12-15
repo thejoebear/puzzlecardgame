@@ -147,8 +147,15 @@ public class GameOverPanelController : MonoBehaviour
     {
         if (clearedToday || streak <= 0) return " Practice run — streak already safe.";
         int hours = DailyChallengeManager.HoursUntilLocalMidnight();
+        string eve = DailyChallengeManager.DaysUntilNextVoid() == 1
+            ? DailyChallengeManager.TomorrowVoidShortLabel()
+            : null;
+        if (hours <= 3 && !string.IsNullOrEmpty(eve))
+            return $" Streak {streak} dies in {hours}h — then {eve}.";
         if (hours <= 3)
             return $" Streak {streak} dies in {hours}h — clear once tonight.";
+        if (!string.IsNullOrEmpty(eve) && streak >= 3)
+            return $" Streak {streak} on the line — {eve} tomorrow.";
         if (streak >= 5)
             return $" Streak {streak} is on the line until midnight.";
         return $" Streak {streak} waits for a clear.";
