@@ -917,7 +917,7 @@ foundationCategories[index] = null; // Release the slot
         if (coinGroup != null)
         {
             TMPro.TextMeshProUGUI coinText = coinGroup.GetComponentInChildren<TMPro.TextMeshProUGUI>();
-            if (coinText != null) coinText.text = $"+{coinsEarned}";
+            if (coinText != null) coinText.text = $"+{coinsEarned} Astral";
         }
 
         // Star Ignition Animation (visual only — juice owns SFX/VFX hooks on that component)

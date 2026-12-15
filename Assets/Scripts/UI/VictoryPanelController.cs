@@ -131,7 +131,7 @@ public class VictoryPanelController : MonoBehaviour
 
         var lines = new System.Collections.Generic.List<string>
         {
-            $"{CelebrationCopy.StarGlyphs(stars)}  {CelebrationCopy.StarGrade(stars)}  ·  +{coinsEarned} coins"
+            $"{CelebrationCopy.StarGlyphs(stars)}  {CelebrationCopy.StarGrade(stars)}  ·  {CelebrationCopy.CoinsLine(coinsEarned)}"
         };
         if (!string.IsNullOrEmpty(bestLine)) lines.Add(bestLine);
         if (!string.IsNullOrEmpty(bossLine)) lines.Add(bossLine);

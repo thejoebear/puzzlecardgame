@@ -29,6 +29,8 @@ public static class CelebrationCopy
         };
     }
 
+    public static string CoinsLine(int coinsEarned) => $"+{coinsEarned} Astral coins";
+
     public static string StarGlyphs(int stars)
     {
         stars = Mathf.Clamp(stars, 0, 3);
