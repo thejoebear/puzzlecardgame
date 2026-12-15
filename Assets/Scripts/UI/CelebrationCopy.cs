@@ -424,9 +424,10 @@ public static class CelebrationCopy
     /// <summary>Sentence-case chase verb for summary tips (pairs with ChaseLabel CTAs).</summary>
     public static string ChaseTipVerb => ChaseLabel.ToLowerInvariant();
     public static string ReplayLabelDefault => "REPLAY";
-    public static string ReplayDailyLabel => ReplayLabelDefault + " DAILY";
-    public static string ChaseDailyLabel => ChaseLabel + " DAILY";
-    public static string ChaseStarsLabel => ChaseLabel + " STARS";
+    public static string ReplayDailyLabel => ReplayLabelDefault + " " + DailyWord;
+    public static string ChaseDailyLabel => ChaseLabel + " " + DailyWord;
+    public static string StarsCtaWord => "STARS";
+    public static string ChaseStarsLabel => ChaseLabel + " " + StarsCtaWord;
 
     /// <summary>
     /// Replay CTA: daily under-perfect → CHASE DAILY; campaign under-best → CHASE STARS; else REPLAY/REPLAY DAILY.
