@@ -553,6 +553,9 @@ public static class CelebrationCopy
     public static bool ShouldGateContinue(bool isDaily, bool hasNext, int stars) =>
         !IsChasePrimaryContinue(isDaily, hasNext, stars);
 
+    /// <summary>Default lose gates Restart; SO CLOSE / FRESH DEAL stays ready.</summary>
+    public static bool ShouldGateLoseRestart(bool nearMiss) => !nearMiss;
+
     /// <summary>
     /// Continue CTA priority: daily map → finale map → leave apex → approach apex →
     /// nameless next → early KEEP GOING → ONWARD/NEXT + short title.

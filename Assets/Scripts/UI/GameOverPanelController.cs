@@ -190,10 +190,10 @@ public class GameOverPanelController : MonoBehaviour
         // (EnsureRestartReady already cleared any prior gate at ShowGuidance start)
         if (restartButton != null)
         {
-            if (nearMiss)
-                EnsureRestartReady();
-            else
+            if (CelebrationCopy.ShouldGateLoseRestart(nearMiss))
                 restartGateRoutine = StartCoroutine(EnableRestartAfterBeat(restartButton, CelebrationCopy.LoseRestartGateSeconds));
+            else
+                EnsureRestartReady();
         }
     }
 
