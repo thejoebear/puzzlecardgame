@@ -122,6 +122,7 @@ public static class CelebrationCopy
     public static string ApexWord => "APEX";
     public static string ApexTitle => char.ToUpperInvariant(ApexWord[0]) + ApexWord.Substring(1).ToLowerInvariant();
     public static string SagaWord => "SAGA";
+    public static string SagaTitle => char.ToUpperInvariant(SagaWord[0]) + SagaWord.Substring(1).ToLowerInvariant();
     public static string PerfectWord => "PERFECT";
     public static string ClearedWord => "CLEARED";
     public static string SurvivedWord => "SURVIVED";
@@ -378,8 +379,8 @@ public static class CelebrationCopy
     public static string DailyStampPerfectPrefix => "Daily archive stamped — perfect ";
     public static string DailyStampDefault => "Daily archive stamped — " + ChaseDailyLabel + " today or return tomorrow";
     public static string UnlockVoyageLine => "New voyage unlocked — head to the map";
-    public static string FinalePerfectLine => "Saga mastered — every " + StarFilledGlyph + " claimed (" + SagaChartedMapLabel + ")";
-    public static string FinaleLeftoverStarsLine => "Saga charted — chase leftover " + StarFilledGlyph + " (" + ChaseMapLabel + ")";
+    public static string FinalePerfectLine => SagaTitle + " mastered — every " + StarFilledGlyph + " claimed (" + SagaChartedMapLabel + ")";
+    public static string FinaleLeftoverStarsLine => SagaTitle + " charted — chase leftover " + StarFilledGlyph + " (" + ChaseMapLabel + ")";
     public static string BossApexMasteredPrefix => ConstellationWord + " " + ApexTitle.ToLowerInvariant() + " mastered ";
     public static string BossApexClearedLine => ApexTitle + " cleared — chase leftover " + StarFilledGlyph + " (" + ChaseStarsLabel + ")";
 
