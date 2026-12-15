@@ -1295,13 +1295,15 @@ private IEnumerator FlashResumeFromLoseHud()
 {
     if (moveCountText == null) yield break;
     Color originalColor = moveCountText.color;
-    Vector3 originalScale = moveCountText.transform.localScale;
+    // Reset any mid-band-flash scale so resume pulse always starts clean
+    moveCountText.transform.localScale = Vector3.one;
+    Vector3 originalScale = Vector3.one;
     moveCountText.color = CelebrationCopy.ResumeFromLoseHudFlashColor;
     moveCountText.transform.localScale = originalScale * CelebrationCopy.ResumeFromLoseHudFlashScale;
     yield return new WaitForSeconds(CelebrationCopy.ResumeFromLoseHudFlashSeconds);
     if (moveCountText == null) yield break;
     moveCountText.color = originalColor;
-    moveCountText.transform.localScale = originalScale;
+    moveCountText.transform.localScale = Vector3.one;
 }
 
 public CardDisplay FindCardDisplay(CardData data)
