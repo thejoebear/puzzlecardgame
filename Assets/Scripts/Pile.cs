@@ -235,7 +235,7 @@ public class Pile : MonoBehaviour
         {
             // Landscape: slightly smaller so the stock badge doesn't dominate the top band
             bool landscape = Screen.width > Screen.height;
-            countText.fontSize = landscape ? 26f : 32f;
+            countText.fontSize = landscape ? 28f : 34f;
             countText.text = hasCards ? cardCount.ToString() : "↻";
             if (!hasCards && canReshuffle)
             {
