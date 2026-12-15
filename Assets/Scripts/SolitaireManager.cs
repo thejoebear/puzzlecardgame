@@ -409,10 +409,10 @@ UnityEngine.UI.Button btn = stockPile.GetComponent<UnityEngine.UI.Button>();
         if (cardData == null) return;
 
         bool landscape = Screen.width > Screen.height;
-        Color foundationColor = new Color(1f, 0.85f, 0.35f, landscape ? 0.78f : 0.58f);
+        Color foundationColor = new Color(1f, 0.85f, 0.35f, landscape ? 0.82f : 0.6f);
         Color tableauColor = Color.yellow;
         if (currentLevelTheme != null) tableauColor = currentLevelTheme.primaryUIColor;
-        tableauColor.a = landscape ? 0.72f : 0.52f;
+        tableauColor.a = landscape ? 0.75f : 0.55f;
 
         // Foundations read gold (goal); tableaus use theme color
         if (cardsToPlace <= 1)
