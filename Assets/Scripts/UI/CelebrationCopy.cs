@@ -791,8 +791,9 @@ public static class CelebrationCopy
     public static string AtWord => "at";
     public static string AtTipWord => AtWord;
     public static string EndedAtPhrase => " " + EndedTipWord + " " + AtTipWord + " ";
+    public static string SentencePeriod => ".";
     public static string LoseMovesTrail(int moveCount) =>
-        moveCount > 0 ? EndedAtPhrase + moveCount + " " + MovesTipWord + "." : "";
+        moveCount > 0 ? EndedAtPhrase + moveCount + " " + MovesTipWord + SentencePeriod : "";
 
     /// <summary>
     /// Lose guidance priority: undo+near-miss → undo → ability+near-miss → ability → default;

@@ -143,10 +143,11 @@ public class VictoryPanelController : MonoBehaviour
         bool inviteStarChase = stars < CelebrationCopy.MaxStars;
         bool finaleChaseMap = !hasNext && !isDaily && inviteStarChase;
         bool dailyChasePrimary = isDaily && inviteStarChase;
+        // Chase-primary beats: CHASE DAILY (replay) or CHASE ON MAP (finale Next) — no settle gate
+        bool chasePrimaryReady = dailyChasePrimary || finaleChaseMap;
         PromoteContinueButton(dailyChasePrimary);
         ApplyCtaEmphasis(inviteStarChase, finaleChaseMap, dailyChasePrimary);
-        // Chase-primary continue CTAs stay ready: CHASE DAILY (replay) or CHASE ON MAP (finale Next)
-        if (dailyChasePrimary || finaleChaseMap)
+        if (chasePrimaryReady)
             EnsureContinueReady();
         else
             GateContinueUntilStarsSettle(stars);
