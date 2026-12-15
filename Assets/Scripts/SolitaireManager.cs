@@ -1374,6 +1374,7 @@ public void UpdateMoveCountText()
              && moveCount == Mathf.Max(1, activeLevel.threeStarMoves - 2))
     {
         PlayFeedbackToast.Ensure()?.Show("3★ on the line — two moves of slack", 1.6f);
+        if (moveCountText != null) StartCoroutine(FlashMoveCountAmber());
     }
     lastStarCount = currentStars;
 
@@ -1481,15 +1482,28 @@ public bool CheckForPossibleMoves()
 
 private IEnumerator FlashMoveCountRed()
 {
+    yield return FlashMoveCountColor(new Color(1f, 0.35f, 0.35f, 1f), 0.45f, 0.18f);
+}
+
+private IEnumerator FlashMoveCountAmber()
+{
+    yield return FlashMoveCountColor(new Color(1f, 0.78f, 0.35f, 1f), 0.38f, 0.12f);
+}
+
+private IEnumerator FlashMoveCountColor(Color flash, float duration, float scaleAmp)
+{
     if (moveCountText == null) yield break;
     Color originalColor = moveCountText.color;
-    moveCountText.color = Color.red;
-    // Simple scale pop
+    moveCountText.color = flash;
     Vector3 originalScale = moveCountText.transform.localScale;
-    moveCountText.transform.localScale = originalScale * 1.2f;
-    
-    yield return new WaitForSeconds(0.3f);
-    
+    float elapsed = 0f;
+    while (elapsed < duration)
+    {
+        elapsed += Time.unscaledDeltaTime;
+        float t = Mathf.PingPong(elapsed * 6f, 1f);
+        moveCountText.transform.localScale = originalScale * (1f + t * scaleAmp);
+        yield return null;
+    }
     moveCountText.color = originalColor;
     moveCountText.transform.localScale = originalScale;
 }

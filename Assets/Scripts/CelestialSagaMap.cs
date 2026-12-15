@@ -170,6 +170,7 @@ public class CelestialSagaMap : MonoBehaviour
                 titleRt.sizeDelta = new Vector2(landscape ? 820f : 680f, landscape ? 78f : 92f);
                 titleRt.anchoredPosition = new Vector2(0f, landscape ? -18f : -24f);
             }
+            StartCoroutine(FadeInTitle(constellationTitle));
         }
 
         List<Vector2> positions = BuildConstellationPositions(count, viewport);
@@ -352,6 +353,27 @@ public class CelestialSagaMap : MonoBehaviour
     }
 
     private readonly Dictionary<LineView, float> pendingLineAlphas = new Dictionary<LineView, float>();
+
+    private System.Collections.IEnumerator FadeInTitle(TextMeshProUGUI title)
+    {
+        if (title == null) yield break;
+        Color c = title.color;
+        c.a = 0f;
+        title.color = c;
+        float elapsed = 0f;
+        while (elapsed < 0.4f && title != null)
+        {
+            elapsed += Time.deltaTime;
+            c.a = Mathf.Clamp01(elapsed / 0.4f);
+            title.color = c;
+            yield return null;
+        }
+        if (title != null)
+        {
+            c.a = 1f;
+            title.color = c;
+        }
+    }
 
     private System.Collections.IEnumerator FadeInLine(LineView line, float delay)
     {
