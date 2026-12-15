@@ -51,7 +51,7 @@ public class DailyArchiveNudge : MonoBehaviour
 
         int hour = System.DateTime.Now.Hour;
         string mode = DailyRetentionCopy.ModeLabelToday();
-        string voidEve = DailyRetentionCopy.VoidEveOrNull();
+        string voidTease = DailyRetentionCopy.UpcomingVoidTease();
 
         // Evening last-chance (streak ≥ 3).
         if (hour >= EveningHourLocal)
@@ -75,8 +75,8 @@ public class DailyArchiveNudge : MonoBehaviour
             string msg;
             if (DailyChallengeManager.DaysUntilNextVoid() == 0)
                 msg = $"Dusk — {DailyRetentionCopy.DiesInClock(streak)}. Survive {mode} tonight.";
-            else if (!string.IsNullOrEmpty(voidEve))
-                msg = $"Dusk — {DailyRetentionCopy.DiesInClock(streak)}. {voidEve} tomorrow after {mode}.";
+            else if (!string.IsNullOrEmpty(voidTease))
+                msg = $"Dusk — {DailyRetentionCopy.DiesInClock(streak)}. {voidTease} after {mode}.";
             else
                 msg = $"Dusk — {DailyRetentionCopy.DiesInClock(streak)}. Clear {mode} tonight.";
             PlayFeedbackToast.Ensure()?.Show(msg, 3.8f);
@@ -91,17 +91,9 @@ public class DailyArchiveNudge : MonoBehaviour
             if (ProgressionManager.Instance.HasSeenTip(tipId)) return;
             ProgressionManager.Instance.MarkTipSeen(tipId);
 
-            string msg;
-            if (!string.IsNullOrEmpty(voidEve))
-                msg = $"Streak {streak} still open — {voidEve} tomorrow. Clear {mode} tonight.";
-            else
-            {
-                int days = DailyChallengeManager.DaysUntilNextVoid();
-                string next = days > 1 && days <= 3 ? DailyChallengeManager.NextVoidShortLabel() : null;
-                msg = !string.IsNullOrEmpty(next)
-                    ? $"Streak {streak} still open — {next} in {days}d. Clear {mode} tonight."
-                    : $"Streak {streak} still open — clear {mode} before midnight.";
-            }
+            string msg = !string.IsNullOrEmpty(voidTease)
+                ? $"Streak {streak} still open — {voidTease}. Clear {mode} tonight."
+                : $"Streak {streak} still open — clear {mode} before midnight.";
             PlayFeedbackToast.Ensure()?.Show(msg, 3.6f);
             return;
         }
@@ -113,17 +105,9 @@ public class DailyArchiveNudge : MonoBehaviour
             if (ProgressionManager.Instance.HasSeenTip(tipId)) return;
             ProgressionManager.Instance.MarkTipSeen(tipId);
 
-            string msg;
-            if (!string.IsNullOrEmpty(voidEve))
-                msg = $"Week streak {streak} — clear {mode} today. {voidEve} tomorrow.";
-            else
-            {
-                int days = DailyChallengeManager.DaysUntilNextVoid();
-                string next = days > 1 && days <= 3 ? DailyChallengeManager.NextVoidShortLabel() : null;
-                msg = !string.IsNullOrEmpty(next)
-                    ? $"Week streak {streak} — clear {mode} today. {next} in {days}d."
-                    : $"Week streak {streak} — clear {mode} before midnight.";
-            }
+            string msg = !string.IsNullOrEmpty(voidTease)
+                ? $"Week streak {streak} — clear {mode} today. {voidTease}."
+                : $"Week streak {streak} — clear {mode} before midnight.";
             PlayFeedbackToast.Ensure()?.Show(msg, 3.2f);
         }
     }
