@@ -161,9 +161,10 @@ public class SolitaireWinState : SolitaireStateBase
             CelestialVFXManager.Instance.PlayWinConstellation(cards, manager.activeLevel.constellationShape);
         }
 
-        if (manager.victoryPanel != null && !manager.victoryPanel.activeSelf)
+        if (manager.victoryPanel != null)
         {
-            // Delay the victory panel slightly to allow the sequence to be seen
+            // Always schedule Present — even if the panel was left active, DelayedVictoryPanel
+            // re-runs copy/CTAs after the constellation beat (celebration owns Present timing).
             manager.StartCoroutine(DelayedVictoryPanel());
         }
     }
@@ -218,8 +219,8 @@ public class SolitaireWinState : SolitaireStateBase
 }
 
 /// <summary>
-/// Lose flow: AttachAndShow refreshes guidance every enter. Undo/ability call ResumeFromLoseIfNeeded.
-/// Celebration UX owns copy/CTAs; juice owns panel settle-in.
+/// Lose flow: AttachAndShow activates then refreshes guidance every enter (gate needs active GO).
+/// Undo/ability call ResumeFromLoseIfNeeded. Celebration UX owns copy/CTAs; juice owns panel settle-in.
 /// </summary>
 public class SolitaireGameOverState : SolitaireStateBase
 {
