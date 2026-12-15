@@ -1268,6 +1268,12 @@ foundationCategories[index] = null; // Release the slot
     {
         ShowHint(quiet: true);
         WarnNearCapacityColumns();
+        // Soft pop on the waste tip so the playable card reads without a toast
+        if (wastePile != null)
+        {
+            CardDisplay tip = GetTopCard(wastePile);
+            tip?.GetComponent<CardMotion>()?.PopSnap(0.08f);
+        }
         GameObject hintBtn = GameObject.Find("HintButton");
         if (hintBtn != null)
         {
