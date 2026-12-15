@@ -30,6 +30,17 @@ public class VictoryStarIgnition : MonoBehaviour
         }
         
         StopAllCoroutines();
+        if (AccessibilitySettings.ReducedMotion)
+        {
+            for (int i = 0; i < starIcons.Length; i++)
+            {
+                if (starIcons[i] == null) continue;
+                bool earned = i < starCount;
+                starIcons[i].color = earned ? activeColor : inactiveColor;
+                starIcons[i].transform.localScale = Vector3.one;
+            }
+            return;
+        }
         StartCoroutine(IgniteRoutine(starCount));
     }
 

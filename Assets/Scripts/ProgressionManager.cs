@@ -164,13 +164,20 @@ public class ProgressionManager : MonoBehaviour
         return best;
     }
 
+    /// <summary>Settings wipe: clears stars, unlocks, tips, coins. Keeps volume prefs.</summary>
     public void ResetAllProgress()
     {
+        float music = currentSave != null ? currentSave.musicVolume : 0.75f;
+        float sfx = currentSave != null ? currentSave.sfxVolume : 0.75f;
         SaveSystem.ClearSave();
-        currentSave = new SaveData();
+        currentSave = new SaveData
+        {
+            musicVolume = music,
+            sfxVolume = sfx,
+            astralCoins = 5,
+            seenTipIds = new System.Collections.Generic.List<string>()
+        };
         currentSave.levelProgressList.Add(new LevelProgress { levelIndex = 0, isUnlocked = true });
-        currentSave.astralCoins = 5;
-        currentSave.seenTipIds = new System.Collections.Generic.List<string>();
         SaveProgress();
         ShipLog.Info("<color=orange>Progress reset.</color>");
     }

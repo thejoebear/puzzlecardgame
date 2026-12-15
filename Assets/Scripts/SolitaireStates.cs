@@ -276,7 +276,8 @@ public class SolitaireWinState : SolitaireStateBase
         if (manager.victoryPanel.GetComponent<PanelOpenJuice>() == null)
             manager.victoryPanel.AddComponent<PanelOpenJuice>().sparkle = true;
         manager.victoryPanel.SetActive(true);
-        if (manager.winParticles != null) manager.winParticles.Play();
+        if (manager.winParticles != null && !AccessibilitySettings.ReducedMotion)
+            manager.winParticles.Play();
         CelestialVFXManager.Ensure()?.PlayWinFanfareBurst();
         
         int stars = 0;

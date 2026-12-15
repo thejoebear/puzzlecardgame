@@ -19,6 +19,12 @@ public class MoveCountRoller : MonoBehaviour
         if (moveText == null) return;
 
         StopAllCoroutines();
+        if (AccessibilitySettings.ReducedMotion)
+        {
+            moveText.text = string.Format(labelFormat, targetValue);
+            moveText.transform.localScale = Vector3.one;
+            return;
+        }
         StartCoroutine(RollRoutine(targetValue));
     }
 
@@ -56,6 +62,12 @@ public class MoveCountRoller : MonoBehaviour
 
     private IEnumerator PopRoutine()
     {
+        if (AccessibilitySettings.ReducedMotion)
+        {
+            moveText.transform.localScale = Vector3.one;
+            yield break;
+        }
+
         float elapsed = 0;
         Vector3 originalScale = Vector3.one;
 

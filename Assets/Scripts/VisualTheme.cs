@@ -22,6 +22,8 @@ public class VisualTheme : ScriptableObject
 
     [Header("Cards")]
     public Sprite cardBackSprite;
+    public Sprite cardFrontSprite;
+    public Sprite mysteryIconSprite;
     public Color cardFrontColor = Color.white;
     public Color headerColor = new Color(0.9f, 0.9f, 0.6f);
 

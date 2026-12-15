@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: Supernova
   m_EditorClassIdentifier: Assembly-CSharp::SupernovaAnomaly
   anomalyType: 1
-  themeColor: {r: 1, g: 0.9, b: 0.6, a: 1}
-  effectSprite: {fileID: 0}
+  themeColor: {r: 1, g: 0.95, b: 0.55, a: 1}
+  effectSprite: {fileID: 21300000, guid: c6b89b60b79b4ff79bae5c10611025d5, type: 3}

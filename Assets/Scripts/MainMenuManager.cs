@@ -156,7 +156,11 @@ public class MainMenuManager : MonoBehaviour
     public void OpenMenu()
     {
         FeelFeedback.Ensure()?.UiClick();
-        if (menuPanel != null) menuPanel.SetActive(true);
+        if (menuPanel != null)
+        {
+            PauseMenuBinder.AttachTo(menuPanel, this);
+            menuPanel.SetActive(true);
+        }
         WirePauseMenuControls();
     }
 
