@@ -54,6 +54,14 @@ public static class CelebrationCopy
         label.color = c;
     }
 
+    /// <summary>Title-case an ALL CAPS (or mixed) vocabulary atom for tips/titles.</summary>
+    public static string TitleCaseWord(string word)
+    {
+        if (string.IsNullOrEmpty(word)) return word;
+        if (word.Length == 1) return word.ToUpperInvariant();
+        return char.ToUpperInvariant(word[0]) + word.Substring(1).ToLowerInvariant();
+    }
+
     /// <summary>Find a child by path candidates, then by leaf name (includes inactive).</summary>
     public static Transform FindDeep(Component root, params string[] paths)
     {
@@ -189,11 +197,11 @@ public static class CelebrationCopy
     public static string SummarySeparator => "  ·  ";
 
     public static string DailyWord => "DAILY";
-    public static string DailyTitle => char.ToUpperInvariant(DailyWord[0]) + DailyWord.Substring(1).ToLowerInvariant();
+    public static string DailyTitle => TitleCaseWord(DailyWord);
     public static string ApexWord => "APEX";
-    public static string ApexTitle => char.ToUpperInvariant(ApexWord[0]) + ApexWord.Substring(1).ToLowerInvariant();
+    public static string ApexTitle => TitleCaseWord(ApexWord);
     public static string SagaWord => "SAGA";
-    public static string SagaTitle => char.ToUpperInvariant(SagaWord[0]) + SagaWord.Substring(1).ToLowerInvariant();
+    public static string SagaTitle => TitleCaseWord(SagaWord);
     public static string PerfectWord => "PERFECT";
     public static string ClearedWord => "CLEARED";
     public static string SurvivedWord => "SURVIVED";
@@ -205,7 +213,7 @@ public static class CelebrationCopy
     public static string VoyageWord => "Voyage";
     public static string ConstellationWord => "Constellation";
     /// <summary>Title-case companions for summary grades (pairs with ALL CAPS headline words).</summary>
-    public static string PerfectTitle => char.ToUpperInvariant(PerfectWord[0]) + PerfectWord.Substring(1).ToLowerInvariant();
+    public static string PerfectTitle => TitleCaseWord(PerfectWord);
     /// <summary>Sentence-case tip verbs from headline grade atoms.</summary>
     public static string PerfectTipVerb => PerfectWord.ToLowerInvariant();
     public static string ClearedTipVerb => ClearedWord.ToLowerInvariant();
@@ -243,8 +251,8 @@ public static class CelebrationCopy
     public static string StrongGradeWord => "Strong";
     public static string GradePerfect => PerfectTitle + " " + ClearGradeWord;
     public static string GradeStrong => StrongGradeWord + " " + ClearGradeWord;
-    public static string GradeCleared => char.ToUpperInvariant(ClearGradeWord[0]) + ClearGradeWord.Substring(1);
-    public static string GradeComplete => CompleteWord[0] + CompleteWord.Substring(1).ToLowerInvariant();
+    public static string GradeCleared => TitleCaseWord(ClearGradeWord);
+    public static string GradeComplete => TitleCaseWord(CompleteWord);
     // Grade* stay sentence-case for summary rows; PerfectWord/ClearedWord stay ALL CAPS for headlines.
 
     public static string StarGrade(int stars)
@@ -282,7 +290,7 @@ public static class CelebrationCopy
 
     public static string MovesWord => "MOVES";
     /// <summary>Title-case Moves for threshold tips (pairs with MOVES readout).</summary>
-    public static string MovesTitle => char.ToUpperInvariant(MovesWord[0]) + MovesWord.Substring(1).ToLowerInvariant();
+    public static string MovesTitle => TitleCaseWord(MovesWord);
     public static string MovesTipWord => MovesWord.ToLowerInvariant();
     public static string MoveFormatFallback => MovesWord + ": {0}";
 
@@ -308,7 +316,7 @@ public static class CelebrationCopy
     public static string MatchedBestLine => "Matched your " + BestWord;
     public static string MatchedBestClimbLine => MatchedBestLine + " — " + ChaseTipVerb + " more " + StarFilledGlyph;
 
-    public static string BestTitle => char.ToUpperInvariant(BestWord[0]) + BestWord.Substring(1);
+    public static string BestTitle => TitleCaseWord(BestWord);
     public static string NewBestPrefix => "New " + BestWord + " · was ";
     public static string BestRemainsPrefix => BestTitle + " remains ";
     public static string BestRemainsSuffix => " — " + ChaseTipVerb + " " + StarFilledGlyph;
@@ -432,8 +440,7 @@ public static class CelebrationCopy
     public static string LoseRestartDefault => "RESTART";
     /// <summary>Sentence-case companions for lose guidance tips (buttons stay ALL CAPS).</summary>
     public static string LoseRestartNearMissSentence => "Fresh Deal";
-    public static string LoseRestartDefaultSentence =>
-        char.ToUpperInvariant(LoseRestartDefault[0]) + LoseRestartDefault.Substring(1).ToLowerInvariant();
+    public static string LoseRestartDefaultSentence => TitleCaseWord(LoseRestartDefault);
 
     /// <summary>Lose title: 1 card → ONE CARD LEFT; near-miss → SO CLOSE; else NO MORE MOVES.</summary>
     public static string LoseTitle(bool nearMiss, int remaining = 0)
