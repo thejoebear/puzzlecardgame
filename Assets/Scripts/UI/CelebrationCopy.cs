@@ -73,9 +73,9 @@ public static class CelebrationCopy
     public static string MatchedBestLine => "Matched your best";
     public static string MatchedBestClimbLine => "Matched your best — climb for more ★";
 
-    public static string NewBestPrefix => "New best — was ";
+    public static string NewBestPrefix => "New best · was ";
     public static string BestRemainsPrefix => "Best remains ";
-    public static string BestRemainsSuffix => " — chase it";
+    public static string BestRemainsSuffix => " — chase ★";
 
     public static string BestLine(int stars, int previousBestStars)
     {
@@ -224,15 +224,15 @@ public static class CelebrationCopy
     }
 
     public static string LoseGuidanceUndoNearMiss =>
-        "Hit Undo on the HUD — you can still salvage this clear.";
+        "Hit Undo on the HUD — you can still salvage this.";
     public static string LoseGuidanceUndo =>
-        "Undo to rewind, or spend Astral Coins on an ability — then Restart if needed.";
+        "Undo to rewind, or spend coins on an ability — then Restart if needed.";
     public static string LoseGuidanceAbilityNearMiss =>
         "A well-timed ability might finish it — or take a Fresh Deal.";
     public static string LoseGuidanceAbility =>
-        "Spend Astral Coins on Astral Sight, Gravitational Pull, or Nebula — or Restart for a fresh deal.";
+        "Spend coins on Astral Sight, Gravitational Pull, or Nebula — or Restart.";
     public static string LoseGuidanceDefault =>
-        "Out of moves. Restart for a new solvable deal, or clear a level to earn coins for abilities.";
+        "Out of moves. Restart for a new deal, or clear a level to earn ability coins.";
 
     public static string LoseNearMissLead(int remaining) =>
         $"Only {remaining} card{(remaining == 1 ? "" : "s")} left on the table. ";
