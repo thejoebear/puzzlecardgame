@@ -443,7 +443,9 @@ public static class CelebrationCopy
     public static string ShaveTipVerb => "shave";
     public static string ForTipWord => "for";
     public static string BandTipWord => "band";
-    public static string EdgeTipPhrase => "on the edge of";
+    public static string EdgeTipWord => "edge";
+    public static string OfTipWord => "of";
+    public static string EdgeTipPhrase => OnTipWord + TheTipWord + " " + EdgeTipWord + " " + OfTipWord;
     public static string ThresholdTwoStarBand(int moves) =>
         $"{MovesTitle} {moves}{SummarySeparator}{TwoStarCount}{StarFilledGlyph} {BandTipWord}";
     public static string ThresholdShaveOneForThree(int moves) =>
