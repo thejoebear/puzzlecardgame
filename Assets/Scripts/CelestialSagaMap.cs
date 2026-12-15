@@ -318,10 +318,14 @@ public class CelestialSagaMap : MonoBehaviour
         string nodeLabel = BuildReadableLabel(index, data, isUnlocked, isCurrent, isBoss, stars);
         view.SetState(isUnlocked, isCurrent, stars, nodeLabel, isNebula, isBoss);
 
-        // Hierarchy: current + boss read larger; completed quieter
+        // Hierarchy: current + boss read larger; completed quieter; landscape slightly tighter
         if (view.rectTransform != null)
         {
-            float size = isBoss ? 118f : (isCurrent ? 104f : 88f);
+            bool landscape = lastOrientationSign >= 0;
+            float boss = landscape ? 108f : 118f;
+            float current = landscape ? 96f : 104f;
+            float rest = landscape ? 80f : 88f;
+            float size = isBoss ? boss : (isCurrent ? current : rest);
             view.rectTransform.sizeDelta = new Vector2(size, size);
         }
 
