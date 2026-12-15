@@ -498,14 +498,14 @@ public class VictoryPanelController : MonoBehaviour
             menu.CloseSettings();
             menu.CloseCredits();
             menu.CloseShop();
-            HideNamedPanel("JournalPanel");
+            HideNamedPanel(CelebrationCopy.JournalPanelName);
             menu.OpenLevelSelect();
             return;
         }
 
         // Fallback: hide board panels if menu wiring is missing
-        HideNamedPanel("JournalPanel");
-        GameObject levelSelect = GameObject.Find("LevelSelectPanel");
+        HideNamedPanel(CelebrationCopy.JournalPanelName);
+        GameObject levelSelect = GameObject.Find(CelebrationCopy.LevelSelectPanelName);
         if (levelSelect != null) levelSelect.SetActive(true);
     }
 

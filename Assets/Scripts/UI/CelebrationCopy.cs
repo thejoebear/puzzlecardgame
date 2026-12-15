@@ -126,6 +126,10 @@ public static class CelebrationCopy
     /// <summary>Saga map levels per constellation page (matches CelestialSagaMap).</summary>
     public const int SagaLevelsPerPage = 10;
 
+    /// <summary>Panel names cleared on map egress (celebration flow owns overlay teardown).</summary>
+    public const string JournalPanelName = "JournalPanel";
+    public const string LevelSelectPanelName = "LevelSelectPanel";
+
     /// <summary>Default max length for Next CTA short titles.</summary>
     public const int ShortLevelTitleMaxLen = 22;
 
