@@ -1349,7 +1349,15 @@ public void UpdateMoveCountText()
             : $"{grade} now — stake {fullStake}c";
         // Stake drop is urgent so it isn't buried under move feedback.
         PlayFeedbackToast.Ensure()?.Show(dropMsg, 1.7f, urgent: true);
-        if (AbilitySystem.Instance != null && AbilitySystem.Instance.isNebulaActive)
+        if (currentStars == 1
+            && ProgressionManager.Instance != null
+            && !ProgressionManager.Instance.HasSeenTip(AbilityTips.OneStarFloor))
+        {
+            ProgressionManager.Instance.MarkTipSeen(AbilityTips.OneStarFloor);
+            PlayFeedbackToast.Ensure()?.Show(
+                $"1★ is the stake floor — finish for {fullStake}c", 2.0f);
+        }
+        else if (AbilitySystem.Instance != null && AbilitySystem.Instance.isNebulaActive)
         {
             PlayFeedbackToast.Ensure()?.Show(
                 "Nebula free stacks still skip the move counter", 1.8f);

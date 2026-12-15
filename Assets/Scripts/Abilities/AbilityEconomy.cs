@@ -140,5 +140,6 @@ public static class AbilityTips
     public const string NebulaStockCost = "tip_nebula_stock_cost";
     public const string NebulaRecycleMove = "tip_nebula_recycle_move";
     public const string NebulaDigStake = "tip_nebula_dig_stake";
+    public const string OneStarFloor = "tip_one_star_floor";
     public const string ShopFence = "tip_shop_fence";
 }
