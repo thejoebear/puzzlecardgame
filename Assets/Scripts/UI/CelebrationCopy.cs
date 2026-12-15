@@ -319,16 +319,19 @@ public static class CelebrationCopy
 
     public static string ClaimedWord => "claimed";
     public static string BestWord => "best";
+    public static string MatchedWord => "Matched";
+    public static string RemainsWord => "remains";
+    public static string MoreTipWord => "more";
     public static string FirstClearPrefix => "First " + ClearGradeWord + " — ";
     public static string FirstClearSuffix => " " + ClaimedWord;
-    public static string MatchedBestLine => "Matched your " + BestWord;
-    public static string MatchedBestClimbLine => MatchedBestLine + " — " + ChaseTipVerb + " more " + StarFilledGlyph;
+    public static string MatchedBestLine => MatchedWord + " your " + BestWord;
+    public static string MatchedBestClimbLine => MatchedBestLine + " — " + ChaseTipVerb + " " + MoreTipWord + " " + StarFilledGlyph;
 
     public static string BestTitle => TitleCaseWord(BestWord);
     public static string NewBestPrefix => "New " + BestWord + " · was ";
-    public static string BestRemainsPrefix => BestTitle + " remains ";
+    public static string BestRemainsPrefix => BestTitle + " " + RemainsWord + " ";
     public static string BestRemainsSuffix => " — " + ChaseTipVerb + " " + StarFilledGlyph;
-    public static string NewBestSuffix => " · " + ChaseTipVerb + " more " + StarFilledGlyph;
+    public static string NewBestSuffix => " · " + ChaseTipVerb + " " + MoreTipWord + " " + StarFilledGlyph;
 
     /// <summary>Legacy single-glyph first-clear string; prefer BestLine for star count.</summary>
     public static string FirstClearLine => FirstClearPrefix + StarFilledGlyph + FirstClearSuffix;
