@@ -204,7 +204,7 @@ public class VictoryPanelController : MonoBehaviour
         ApplyContinueCta(manager, isDaily, hasNext, stars);
         ApplyReplayLabel(isDaily, stars, previousBestStars);
         PromoteContinueButton();
-        ApplyCtaEmphasis(stars < CelebrationCopy.MaxStars && !isDaily);
+        ApplyCtaEmphasis(stars < CelebrationCopy.MaxStars);
         GateContinueUntilStarsSettle(stars);
     }
 
