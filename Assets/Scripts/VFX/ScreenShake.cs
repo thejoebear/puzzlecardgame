@@ -1,17 +1,16 @@
 using UnityEngine;
 
-public class ScreenShake : MonoBehaviour
+public class ScreenShake : SceneSingleton<ScreenShake>
 {
-    public static ScreenShake Instance;
-
     private Vector3 originalPos;
     private float currentDuration;
     private float currentAmount;
     private float totalDuration;
 
-    void Awake()
+    protected override void Awake()
     {
-        Instance = this;
+        base.Awake();
+        if (Instance != this) return;
         originalPos = transform.localPosition;
     }
 
@@ -30,19 +29,14 @@ public class ScreenShake : MonoBehaviour
         }
     }
 
-    void Update()
+    private void Update()
     {
-        if (currentDuration > 0)
-        {
-            float falloff = Mathf.Clamp01(currentDuration / totalDuration);
-            transform.localPosition = originalPos + (Vector3)(Random.insideUnitCircle * currentAmount * falloff);
-            currentDuration -= Time.deltaTime;
+        if (currentDuration <= 0) return;
 
-            if (currentDuration <= 0)
-            {
-                transform.localPosition = originalPos;
-                currentAmount = 0f;
-            }
-        }
+        transform.localPosition = originalPos + Random.insideUnitSphere * currentAmount;
+        currentDuration -= Time.deltaTime;
+
+        if (currentDuration <= 0)
+            transform.localPosition = originalPos;
     }
 }

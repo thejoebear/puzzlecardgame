@@ -97,8 +97,8 @@ public class SolitaireLevelManager : MonoBehaviour
                         card.anomaly = (AnomalyType)Random.Range(1, 4); // Supernova, Binary, or Nebula
                     }
                     
-                    if (mapping.factPack != null && mapping.factPack.facts.Count >= r)
-{
+                    if (mapping.factPack != null && mapping.factPack.facts != null && mapping.factPack.facts.Count >= r)
+                    {
                         card.fact = mapping.factPack.facts[r - 1];
                     }
                     else

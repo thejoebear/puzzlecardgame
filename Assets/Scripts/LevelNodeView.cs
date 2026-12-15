@@ -117,6 +117,7 @@ public class LevelNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
             float starScale = Screen.width > Screen.height ? 0.92f : 1.02f;
             for (int i = 0; i < starIndicators.Length; i++)
             {
+                if (starIndicators[i] == null) continue;
                 bool active = i < stars;
                 if (active && !starIndicators[i].activeSelf)
                 {
@@ -175,8 +176,10 @@ public class LevelNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
 
     private System.Collections.IEnumerator PopStar(Transform star, float delay, float endScale = 1f)
     {
+        if (star == null) yield break;
         star.localScale = Vector3.zero;
         yield return new WaitForSeconds(delay);
+        if (star == null) yield break;
         
         float elapsed = 0;
         float duration = 0.26f;

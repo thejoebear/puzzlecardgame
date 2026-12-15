@@ -38,9 +38,11 @@ public class ConstellationLinkManager : MonoBehaviour
             CardDisplay c1 = cards[i];
             CardDisplay c2 = cards[i + 1];
 
+            if (c1.cardData == null || c2.cardData == null) continue;
             if (c1.cardData.category == c2.cardData.category)
             {
-                CreateLink(c1.transform.localPosition, c2.transform.localPosition, c1.categoryText.color);
+                Color linkColor = c1.categoryText != null ? c1.categoryText.color : Color.white;
+                CreateLink(c1.transform.localPosition, c2.transform.localPosition, linkColor);
             }
         }
     }

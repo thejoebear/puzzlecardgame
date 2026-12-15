@@ -62,7 +62,8 @@ public class ProgressionManager : MonoBehaviour
 
     public void AddCoins(int amount)
     {
-        currentSave.astralCoins += amount;
+        if (amount == 0 || currentSave == null) return;
+        currentSave.astralCoins = Mathf.Max(0, currentSave.astralCoins + amount);
         SaveProgress();
         Debug.Log($"<color=yellow>Astral Coins Added:</color> {amount}. Total: {currentSave.astralCoins}");
         FeelFeedback.Ensure()?.CoinsGained(amount, Vector3.zero);
@@ -70,6 +71,7 @@ public class ProgressionManager : MonoBehaviour
 
     public bool SpendCoins(int amount)
     {
+        if (amount <= 0 || currentSave == null) return false;
         if (currentSave.astralCoins >= amount)
         {
             currentSave.astralCoins -= amount;
@@ -79,6 +81,14 @@ public class ProgressionManager : MonoBehaviour
             return true;
         }
         return false;
+    }
+
+    private static void NotifyCoinDisplays()
+    {
+        foreach (var display in Object.FindObjectsByType<CoinDisplayUI>(FindObjectsInactive.Exclude))
+            display.Refresh();
+        if (AbilitySystem.Instance != null)
+            AbilitySystem.Instance.UpdateHUDCoins();
     }
 
     public bool IsLevelUnlocked(int index)

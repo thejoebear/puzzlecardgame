@@ -25,6 +25,8 @@ public class AbilitySystem : MonoBehaviour
     [Header("State")]
     public bool isNebulaActive = false;
     public int nebulaMovesRemaining = 0;
+    /// <summary>When true, MoveCardCommand must not burn Nebula charges or inflate move count (Gravity auto-moves).</summary>
+    public bool suppressMoveAccounting;
 
     private AbilitySlot lastUsedSlot;
 
@@ -49,18 +51,29 @@ public class AbilitySystem : MonoBehaviour
 
     public void Initialize(LevelData level)
     {
+        ClearNebulaPresentation();
         isNebulaActive = false;
         nebulaMovesRemaining = 0;
+        suppressMoveAccounting = false;
+        lastUsedSlot = null;
         UpdateUI();
         UpdateHUDCoins();
     }
 
+    /// <summary>Stops Nebula overlay/audio/juice left running across restart/menu.</summary>
+    public void ClearNebulaPresentation()
+    {
+        if (CelestialVFXManager.Instance != null) CelestialVFXManager.Instance.PlayNebulaEffect(false);
+        if (AudioManager.Instance != null) AudioManager.Instance.TransitionToCosmic(false, 0.25f);
+        if (CelestialJuiceManager.Instance != null) CelestialJuiceManager.Instance.SetNebulaJuice(false, 0.25f);
+    }
+
     public void UseAbility(int index)
     {
-        if (index < 0 || index >= abilities.Count) return;
+        if (abilities == null || index < 0 || index >= abilities.Count) return;
         
         AbilitySlot slot = abilities[index];
-        if (slot.effect == null) return;
+        if (slot == null || slot.effect == null) return;
 
         // If nebula is active, we don't want to spend more coins to "use" it again if it's already running
         // Or if the user wants to overlap? Usually abilities are one-off or toggle.
@@ -77,6 +90,11 @@ public class AbilitySystem : MonoBehaviour
             MobileHaptics.Light();
             return;
         }
+
+        if (manager == null) manager = GetComponent<SolitaireManager>();
+        if (manager == null) return;
+        if (!manager.IsPlayInputAllowed) return;
+        if (CardDraggable.IsAnyDragging) return;
 
         if (ProgressionManager.Instance != null && ProgressionManager.Instance.SpendCoins(chargeCost))
         {

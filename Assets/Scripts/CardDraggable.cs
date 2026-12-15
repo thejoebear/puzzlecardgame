@@ -4,6 +4,9 @@ using System.Collections.Generic;
 
 public class CardDraggable : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler, IPointerClickHandler
 {
+    /// <summary>True while any card stack is mid-drag (data still in source pile).</summary>
+    public static bool IsAnyDragging { get; private set; }
+
     private Transform originalParent;
     private Canvas canvas;
     private RectTransform rectTransform;
@@ -12,11 +15,11 @@ public class CardDraggable : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
     private SolitaireManager cachedManager;
 
     private bool isDragging = false;
+    private bool _hadValidTargets;
     private Vector2 lastMousePos;
     private float velocityX;
     private List<Transform> stackChildren = new List<Transform>();
     private List<Vector3> childrenOriginalLocalPos = new List<Vector3>();
-    private bool _hadValidTargets;
 
     void Awake()
     {
@@ -34,7 +37,12 @@ public class CardDraggable : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
 
     public void OnBeginDrag(PointerEventData eventData)
     {
-        if (motion.IsMoving) return;
+        if (motion != null && motion.IsMoving) return;
+        if (canvas == null) canvas = GetComponentInParent<Canvas>();
+        if (canvas == null) return;
+
+        SolitaireManager playManager = Object.FindAnyObjectByType<SolitaireManager>();
+        if (playManager != null && !playManager.IsPlayInputAllowed) return;
 
         CardDisplay myDisplay = GetComponent<CardDisplay>();
         if (myDisplay == null || !myDisplay.IsFaceUp) return;
@@ -58,7 +66,12 @@ public class CardDraggable : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
                 CardDisplay childDisplay = child.GetComponent<CardDisplay>();
                 if (childDisplay != null)
                 {
-                    if (!childDisplay.IsFaceUp) return;
+                    if (!childDisplay.IsFaceUp)
+                    {
+                        stackChildren.Clear();
+                        childrenOriginalLocalPos.Clear();
+                        return;
+                    }
                     stackChildren.Add(child);
                     childrenOriginalLocalPos.Add(child.localPosition);
                     sequenceData.Add(childDisplay.cardData);
@@ -73,13 +86,14 @@ public class CardDraggable : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
                 return;
             }
         }
-        else if (transform.GetSiblingIndex() < originalParent.childCount - 1)
+        else if (originalParent != null && transform.GetSiblingIndex() < originalParent.childCount - 1)
         {
             // Mid-waste / buried cards aren't grabable — stay quiet (avoid shake spam)
             return;
         }
 
         isDragging = true;
+        IsAnyDragging = true;
         originalLocalPos = transform.localPosition;
         originalScale = transform.localScale;
         
@@ -124,16 +138,12 @@ public class CardDraggable : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
         lastMousePos = eventData.position;
         velocityX = 0;
 
-        // Highlight valid targets
-        SolitaireManager manager = Object.FindAnyObjectByType<SolitaireManager>();
-        _hadValidTargets = false;
+        // Highlight valid targets (capacity + exclude source pile)
+        SolitaireManager manager = GetManager();
         if (manager != null)
         {
-            manager.HighlightValidMoves(myDisplay.cardData);
+            manager.HighlightValidMoves(myDisplay.cardData, sourcePile, 1 + stackChildren.Count);
             _hadValidTargets = manager.HasActiveHighlights();
-        // Highlight valid targets (include dragged stack size for column capacity)
-        SolitaireManager manager = GetManager();
-            manager.HighlightValidMoves(myDisplay.cardData, 1 + stackChildren.Count);
         }
 
         // One clear lift beat — StackLift for multi-card, DragLift for single.
@@ -152,11 +162,12 @@ public class CardDraggable : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
 
     public void OnDrag(PointerEventData eventData)
     {
-        if (!isDragging) return;
+        if (!isDragging || canvas == null || rectTransform == null) return;
         
         Vector2 currentMousePos = eventData.position;
         Vector2 delta = currentMousePos - lastMousePos;
-        rectTransform.anchoredPosition += delta / canvas.scaleFactor;
+        float scale = canvas.scaleFactor != 0f ? canvas.scaleFactor : 1f;
+        rectTransform.anchoredPosition += delta / scale;
         
         // Smoothly update velocity for tilt
         velocityX = Mathf.Lerp(velocityX, delta.x / Time.deltaTime, Time.deltaTime * 10f);
@@ -178,27 +189,13 @@ public class CardDraggable : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
         }
 
         lastMousePos = currentMousePos;
-        if (delta.sqrMagnitude > 0.5f)
-            FeelFeedback.Ensure()?.DragTrail(transform.position);
-        DragTiltWhoosh.MaybePlay(Mathf.Abs(velocityX));
-
-        // Soft spark when hovering near a highlighted valid target.
-        var rayGo = eventData.pointerCurrentRaycast.gameObject;
-        if (rayGo != null)
-        {
-            var pile = rayGo.GetComponentInParent<Pile>();
-            if (pile != null && pile.highlightImage != null && pile.highlightImage.gameObject.activeSelf)
-            {
-                FeelFeedback.Ensure()?.DragNearTarget(pile.transform.position);
-                ValidDropEnterTick.MaybePlay(pile);
-            }
-        }
     }
 
     public void OnEndDrag(PointerEventData eventData)
     {
         if (!isDragging) return;
         isDragging = false;
+        IsAnyDragging = false;
         
         canvasGroup.blocksRaycasts = true;
         canvasGroup.alpha = 1.0f;
@@ -207,8 +204,6 @@ public class CardDraggable : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
         if (shadowObj != null) shadowObj.SetActive(false);
 
         // Clear highlights
-        ValidDropEnterTick.Clear();
-SolitaireManager manager = Object.FindAnyObjectByType<SolitaireManager>();
         SolitaireManager manager = GetManager();
         if (manager != null) manager.ClearHighlights();
 
@@ -238,18 +233,16 @@ SolitaireManager manager = Object.FindAnyObjectByType<SolitaireManager>();
                 
                 // Shake at home to show rejection
                 motion.Shake();
-                motion.PopSnap(0.06f);
             });
             
             // One clear reject beat — NearMiss if almost-valid, else InvalidMove (combo break).
-            // DragCancelThud is for cancel-without-invalid paths; don't stack here.
             if (_hadValidTargets)
                 FeelFeedback.Ensure()?.NearMiss(transform.position);
             else
                 FeelFeedback.Ensure()?.InvalidMove(transform.position);
         }
-else
-{
+        else
+        {
             // Success is handled by SolitaireManager which re-parents properly
             stackChildren.Clear();
         }
@@ -259,12 +252,20 @@ else
     {
         if (!eventData.dragging && eventData.clickCount == 2)
         {
-            FeelFeedback.Ensure()?.DoubleTapCue(transform.position);
-            SolitaireManager manager = Object.FindAnyObjectByType<SolitaireManager>();
+            SolitaireManager manager = GetManager();
             if (manager != null)
             {
                 manager.TryAutoMove(gameObject, transform.parent);
             }
+        }
+    }
+
+    void OnDisable()
+    {
+        if (isDragging)
+        {
+            isDragging = false;
+            IsAnyDragging = false;
         }
     }
 }

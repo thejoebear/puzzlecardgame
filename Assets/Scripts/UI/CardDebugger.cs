@@ -1,6 +1,5 @@
 using UnityEngine;
 using TMPro;
-using System.Collections.Generic;
 using System.Text;
 
 public class CardDebugger : MonoBehaviour
@@ -36,6 +35,7 @@ public class CardDebugger : MonoBehaviour
 
     public void RefreshReport()
     {
+        if (manager == null) manager = Object.FindAnyObjectByType<SolitaireManager>();
         if (manager == null || debugText == null) return;
 
         StringBuilder sb = new StringBuilder();
@@ -44,17 +44,20 @@ public class CardDebugger : MonoBehaviour
         sb.AppendLine($"Completed: {manager.completedCardsCount}");
         sb.AppendLine("--------------------------");
 
-        foreach (var kvp in manager.activeCategorySizes)
+        if (manager.activeCategorySizes != null)
         {
-            CardCategory cat = kvp.Key;
-            int target = kvp.Value;
-            
-            sb.AppendLine($"<b>Category: {cat} ({target} cards)</b>");
-            
-            for (int r = 1; r <= target; r++)
+            foreach (var kvp in manager.activeCategorySizes)
             {
-                string loc = FindCardLocation(cat, r);
-                sb.AppendLine($"  Rank {r}: {loc}");
+                CardCategory cat = kvp.Key;
+                int target = kvp.Value;
+
+                sb.AppendLine($"<b>Category: {cat} ({target} cards)</b>");
+
+                for (int r = 1; r <= target; r++)
+                {
+                    string loc = FindCardLocation(cat, r);
+                    sb.AppendLine($"  Rank {r}: {loc}");
+                }
             }
         }
 
@@ -68,8 +71,9 @@ public class CardDebugger : MonoBehaviour
         {
             for (int i = 0; i < manager.foundations.Length; i++)
             {
+                if (manager.foundations[i] == null) continue;
                 foreach (var c in manager.foundations[i])
-                    if (c.category == cat && c.rank == rank) return $"Foundation {i}";
+                    if (c != null && c.category == cat && c.rank == rank) return $"Foundation {i}";
             }
         }
 
@@ -78,18 +82,25 @@ public class CardDebugger : MonoBehaviour
         {
             for (int i = 0; i < manager.tableaus.Length; i++)
             {
+                if (manager.tableaus[i] == null) continue;
                 foreach (var c in manager.tableaus[i])
-                    if (c.category == cat && c.rank == rank) return $"Tableau {i}";
+                    if (c != null && c.category == cat && c.rank == rank) return $"Tableau {i}";
             }
         }
 
         // 3. Check Stock
-        foreach (var c in manager.stock)
-            if (c.category == cat && c.rank == rank) return "Stock";
+        if (manager.stock != null)
+        {
+            foreach (var c in manager.stock)
+                if (c != null && c.category == cat && c.rank == rank) return "Stock";
+        }
 
         // 4. Check Waste
-        foreach (var c in manager.waste)
-            if (c.category == cat && c.rank == rank) return "Waste";
+        if (manager.waste != null)
+        {
+            foreach (var c in manager.waste)
+                if (c != null && c.category == cat && c.rank == rank) return "Waste";
+        }
 
         // 5. Check Completed
         // We can't check the list, but we can check visual objects in CompletedPile
@@ -101,6 +112,14 @@ public class CardDebugger : MonoBehaviour
                 if (cd != null && cd.cardData != null && cd.cardData.category == cat && cd.cardData.rank == rank)
                     return "Completed Pile (Visual Found)";
             }
+        }
+
+        // 6. Cleanup/win hide via SetActive(false) — still a live visual
+        foreach (CardDisplay cd in Object.FindObjectsByType<CardDisplay>(FindObjectsInactive.Include))
+        {
+            if (cd == null || cd.cardData == null) continue;
+            if (cd.cardData.category == cat && cd.cardData.rank == rank)
+                return cd.gameObject.activeInHierarchy ? "Visual (active, off-list)" : "Completed/Hidden (inactive)";
         }
 
         return "<color=red>NOT FOUND IN ANY LIST</color>";

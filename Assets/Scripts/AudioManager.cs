@@ -79,6 +79,7 @@ public class AudioManager : MonoBehaviour
                 }
             }
 
+            // ProgressionManager may not exist yet in Awake; Start() re-applies from save
             LoadSettings();
             TryAutoWireJuiceClips();
         }
@@ -126,8 +127,11 @@ public class AudioManager : MonoBehaviour
         if (ProgressionManager.Instance != null)
         {
             var data = ProgressionManager.Instance.GetSaveData();
-            musicVol = data.musicVolume;
-            sfxVol = data.sfxVolume;
+            if (data != null)
+            {
+                musicVol = data.musicVolume;
+                sfxVol = data.sfxVolume;
+            }
         }
         else
         {
@@ -141,19 +145,16 @@ public class AudioManager : MonoBehaviour
 
     public void SetMusicVolume(float volume)
     {
-        if (masterMixer != null)
-        {
-            masterMixer.SetFloat("MusicVolume", LinearToDecibel(volume));
-        }
-        else
-        {
-            musicSource.volume = volume;
-        }
+        ApplyMusicVolume(volume);
 
         if (ProgressionManager.Instance != null)
         {
-            ProgressionManager.Instance.GetSaveData().musicVolume = volume;
-            ProgressionManager.Instance.SaveProgress();
+            var data = ProgressionManager.Instance.GetSaveData();
+            if (data != null)
+            {
+                data.musicVolume = volume;
+                ProgressionManager.Instance.SaveProgress();
+            }
         }
         else
         {
@@ -176,8 +177,12 @@ public class AudioManager : MonoBehaviour
 
         if (ProgressionManager.Instance != null)
         {
-            ProgressionManager.Instance.GetSaveData().sfxVolume = volume;
-            ProgressionManager.Instance.SaveProgress();
+            var data = ProgressionManager.Instance.GetSaveData();
+            if (data != null)
+            {
+                data.sfxVolume = volume;
+                ProgressionManager.Instance.SaveProgress();
+            }
         }
         else
         {
@@ -186,15 +191,45 @@ public class AudioManager : MonoBehaviour
         }
     }
 
+    private void ApplyMusicVolume(float volume)
+    {
+        if (masterMixer != null)
+            masterMixer.SetFloat("MusicVolume", LinearToDecibel(volume));
+        else if (musicSource != null)
+            musicSource.volume = volume;
+    }
+
+    private void ApplySFXVolume(float volume)
+    {
+        if (masterMixer != null)
+            masterMixer.SetFloat("SFXVolume", LinearToDecibel(volume));
+        else if (audioSource != null)
+            audioSource.volume = volume;
+    }
+
+    private bool warnedMissingCosmicSnapshots;
+
     public void TransitionToCosmic(bool active, float duration = 1.0f)
     {
-        if (active && cosmicSnapshot != null)
+        if (active)
         {
-            cosmicSnapshot.TransitionTo(duration);
+            if (cosmicSnapshot != null)
+            {
+                cosmicSnapshot.TransitionTo(duration);
+                return;
+            }
         }
-        else if (!active && defaultSnapshot != null)
+        else if (defaultSnapshot != null)
         {
             defaultSnapshot.TransitionTo(duration);
+            return;
+        }
+
+        // Scene ships with null snapshots — fail soft once instead of silent no-op forever
+        if (!warnedMissingCosmicSnapshots)
+        {
+            warnedMissingCosmicSnapshots = true;
+            Debug.LogWarning("[AudioManager] defaultSnapshot/cosmicSnapshot unassigned; Nebula mixer transition skipped.");
         }
     }
 

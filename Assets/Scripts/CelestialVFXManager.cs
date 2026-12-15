@@ -26,6 +26,9 @@ public class CelestialVFXManager : MonoBehaviour
     private List<Vector3> constellationPoints = new List<Vector3>();
 
     private Dictionary<ParticleSystem, List<ParticleSystem>> pools = new Dictionary<ParticleSystem, List<ParticleSystem>>();
+    private Coroutine cleanupCoroutine;
+    private Coroutine fadeHudCoroutine;
+    private Coroutine winConstellationCoroutine;
 
     // Runtime-built bursts (no prefab wiring required)
     private ParticleSystem _dealSparkle;
@@ -369,37 +372,73 @@ public class CelestialVFXManager : MonoBehaviour
 
     public void FadeHUD(float targetAlpha, float duration)
     {
-        if (hudCanvasGroup != null) StartCoroutine(FadeHUDRoutine(targetAlpha, duration));
+        if (hudCanvasGroup == null) return;
+        if (fadeHudCoroutine != null)
+            StopCoroutine(fadeHudCoroutine);
+        fadeHudCoroutine = StartCoroutine(FadeHUDRoutine(targetAlpha, duration));
     }
 
     private IEnumerator FadeHUDRoutine(float target, float duration)
     {
         float start = hudCanvasGroup.alpha;
         float elapsed = 0;
-        while (elapsed < duration)
+        float safeDuration = Mathf.Max(0.0001f, duration);
+        while (elapsed < safeDuration)
         {
             elapsed += Time.deltaTime;
-            hudCanvasGroup.alpha = Mathf.Lerp(start, target, elapsed / duration);
+            hudCanvasGroup.alpha = Mathf.Lerp(start, target, elapsed / safeDuration);
             yield return null;
         }
         hudCanvasGroup.alpha = target;
         hudCanvasGroup.interactable = target > 0.5f;
         hudCanvasGroup.blocksRaycasts = target > 0.5f;
+        fadeHudCoroutine = null;
+    }
+
+    /// <summary>Stops win constellation + overlapping FadeHUD so menu exit cannot leave HUD dead.</summary>
+    public void CancelWinSequence()
+    {
+        if (winConstellationCoroutine != null)
+        {
+            StopCoroutine(winConstellationCoroutine);
+            winConstellationCoroutine = null;
+        }
+        CancelCleanupEffects();
+        ClearWinConstellation();
+        if (fadeHudCoroutine != null)
+        {
+            StopCoroutine(fadeHudCoroutine);
+            fadeHudCoroutine = null;
+        }
+        if (hudCanvasGroup != null)
+        {
+            hudCanvasGroup.alpha = 1f;
+            hudCanvasGroup.interactable = true;
+            hudCanvasGroup.blocksRaycasts = true;
+        }
     }
 
     public void PlayWinConstellation(List<Transform> cards, List<Vector2> shape)
     {
-        ShipLog.Info($"[WinSequence] Starting constellation with {cards.Count} cards and {shape.Count} points.");
-        if (shape == null || shape.Count == 0) 
+        if (cards == null || cards.Count == 0)
+        {
+            ShipLog.Warn("[WinSequence] No cards for constellation.");
+            return;
+        }
+        if (shape == null || shape.Count == 0)
         {
             ShipLog.Warn("[WinSequence] Shape is null or empty!");
             return;
         }
-        
+
+        ShipLog.Info($"[WinSequence] Starting constellation with {cards.Count} cards and {shape.Count} points.");
+
         // Fade HUD out first
         FadeHUD(0, 0.5f);
-        
-        StartCoroutine(WinConstellationRoutine(cards, shape));
+
+        if (winConstellationCoroutine != null)
+            StopCoroutine(winConstellationCoroutine);
+        winConstellationCoroutine = StartCoroutine(WinConstellationRoutine(cards, shape));
     }
 
     private IEnumerator WinConstellationRoutine(List<Transform> cards, List<Vector2> shape)
@@ -488,6 +527,8 @@ lr.SetPosition(0, worldPoints[i]);
                 yield return new WaitForSeconds(0.2f);
             }
         }
+
+        winConstellationCoroutine = null;
     }
 
     public void ClearWinConstellation()
@@ -536,9 +577,22 @@ lr.SetPosition(0, worldPoints[i]);
     }
 
     public void PlayCleanupEffect(List<Transform> cards, Vector3 targetPoint)
-{
+    {
+        if (constellationPoints == null || constellationPoints.Count == 0) return;
+
         Vector3 backgroundTarget = constellationPoints[Random.Range(0, constellationPoints.Count)];
-        StartCoroutine(CleanupRoutine(cards, backgroundTarget));
+        if (cleanupCoroutine != null)
+            StopCoroutine(cleanupCoroutine);
+        cleanupCoroutine = StartCoroutine(CleanupRoutine(cards, backgroundTarget));
+    }
+
+    public void CancelCleanupEffects()
+    {
+        if (cleanupCoroutine != null)
+        {
+            StopCoroutine(cleanupCoroutine);
+            cleanupCoroutine = null;
+        }
     }
 
     private IEnumerator CleanupRoutine(List<Transform> cards, Vector3 backgroundTarget)
@@ -557,9 +611,12 @@ lr.SetPosition(0, worldPoints[i]);
             CardMotion motion = card.GetComponent<CardMotion>();
             if (motion != null)
             {
+                // Capture card for callback; Cancel() stops this motion without invoking onComplete
+                Transform cardCapture = card;
+                Vector3 targetCapture = backgroundTarget;
                 motion.MoveToWorld(backgroundTarget, 0.6f, () => {
-                    card.gameObject.SetActive(false);
-                    EmitSingleBackgroundStar(backgroundTarget);
+                    if (cardCapture != null) cardCapture.gameObject.SetActive(false);
+                    EmitSingleBackgroundStar(targetCapture);
                 }, null, Vector3.zero);
             }
             else
@@ -569,6 +626,8 @@ lr.SetPosition(0, worldPoints[i]);
 
             yield return new WaitForSeconds(0.05f);
         }
+
+        cleanupCoroutine = null;
     }
 
     private void EmitSingleBackgroundStar(Vector3 position)

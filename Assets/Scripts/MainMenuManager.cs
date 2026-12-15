@@ -18,6 +18,8 @@ public class MainMenuManager : MonoBehaviour
     private const string BATTERY_SAVER_KEY = "BatterySaver";
     /// <summary>Unfinished cosmetics shop stays hidden for v1 App Store.</summary>
     public const bool ShopEnabled = false;
+    private bool settingsControlsWired;
+    private bool pauseMenuWired;
 
     void Start()
     {
@@ -155,11 +157,35 @@ public class MainMenuManager : MonoBehaviour
     {
         FeelFeedback.Ensure()?.UiClick();
         if (menuPanel != null) menuPanel.SetActive(true);
+        WirePauseMenuControls();
     }
 
     public void CloseMenu()
     {
         FeelFeedback.Ensure()?.UiClick();
+        if (menuPanel != null) menuPanel.SetActive(false);
+    }
+
+    /// <summary>Pause MenuPanel SettingsButton has empty prefab listeners.</summary>
+    private void WirePauseMenuControls()
+    {
+        if (pauseMenuWired || menuPanel == null) return;
+        pauseMenuWired = true;
+
+        foreach (var button in menuPanel.GetComponentsInChildren<Button>(true))
+        {
+            if (button == null) continue;
+            if (button.name.IndexOf("Settings", System.StringComparison.OrdinalIgnoreCase) < 0) continue;
+            button.onClick.RemoveAllListeners();
+            button.onClick.AddListener(OpenSettings);
+        }
+    }
+
+    private void CloseOverlayPanels()
+    {
+        if (settingsPanel != null) settingsPanel.SetActive(false);
+        if (creditsPanel != null) creditsPanel.SetActive(false);
+        if (shopPanel != null) shopPanel.SetActive(false);
         if (menuPanel != null) menuPanel.SetActive(false);
     }
 
@@ -202,6 +228,49 @@ public class MainMenuManager : MonoBehaviour
         }
     }
 
+    /// <summary>Prefab listeners are empty — bind Music/SFX/Battery at runtime once.</summary>
+    private void WireSettingsControls()
+    {
+        if (settingsControlsWired || settingsPanel == null) return;
+        settingsControlsWired = true;
+
+        foreach (var slider in settingsPanel.GetComponentsInChildren<Slider>(true))
+        {
+            if (slider == null) continue;
+            string n = slider.name;
+            if (n.IndexOf("Music", System.StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                float v = AudioManager.Instance != null ? AudioManager.Instance.GetMusicVolume() : 0.75f;
+                slider.SetValueWithoutNotify(v);
+                slider.onValueChanged.RemoveAllListeners();
+                slider.onValueChanged.AddListener(vol =>
+                {
+                    if (AudioManager.Instance != null) AudioManager.Instance.SetMusicVolume(vol);
+                });
+            }
+            else if (n.IndexOf("SFX", System.StringComparison.OrdinalIgnoreCase) >= 0
+                     || n.IndexOf("Sound", System.StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                float v = AudioManager.Instance != null ? AudioManager.Instance.GetSFXVolume() : 0.75f;
+                slider.SetValueWithoutNotify(v);
+                slider.onValueChanged.RemoveAllListeners();
+                slider.onValueChanged.AddListener(vol =>
+                {
+                    if (AudioManager.Instance != null) AudioManager.Instance.SetSFXVolume(vol);
+                });
+            }
+        }
+
+        foreach (var toggle in settingsPanel.GetComponentsInChildren<Toggle>(true))
+        {
+            if (toggle == null) continue;
+            if (toggle.name.IndexOf("Battery", System.StringComparison.OrdinalIgnoreCase) < 0) continue;
+            toggle.SetIsOnWithoutNotify(PlayerPrefs.GetInt(BATTERY_SAVER_KEY, 0) == 1);
+            toggle.onValueChanged.RemoveAllListeners();
+            toggle.onValueChanged.AddListener(ToggleBatterySaver);
+        }
+    }
+
     public void OpenLevelSelect()
     {
         FeelFeedback.Ensure()?.UiClick();
@@ -240,11 +309,11 @@ public class MainMenuManager : MonoBehaviour
     /// <summary>Alias for PlayCampaign — furthest unlocked level; map via Map button.</summary>
     public void ContinueCampaign() => PlayCampaign();
 
-    public void BackToMainMenu()
+    /// <summary>Stops win/recycle work and hides end panels so menu/level-select cannot race rewards.</summary>
+    private void TeardownBoardSession()
     {
         FeelFeedback.Ensure()?.UiClick();
         if (mainMenuPanel != null) mainMenuPanel.SetActive(true);
-        if (menuPanel != null) menuPanel.SetActive(false);
         if (levelSelectPanel != null) levelSelectPanel.SetActive(false);
         if (boardPanel != null) boardPanel.SetActive(false);
         if (abilityBar != null) abilityBar.SetActive(false);
@@ -279,7 +348,7 @@ public class MainMenuManager : MonoBehaviour
         }
         if (abilityBar != null) abilityBar.SetActive(true);
 
-        if (solitaireManager != null)
+        if (solitaireManager != null && solitaireManager.levelManager != null)
         {
             solitaireManager.levelManager.currentLevelIndex = index;
             solitaireManager.InitializeGame();
@@ -293,6 +362,7 @@ public class MainMenuManager : MonoBehaviour
         if (levelSelectPanel != null) levelSelectPanel.SetActive(false);
         if (menuPanel != null) menuPanel.SetActive(false);
         HideShopUi();
+        if (settingsPanel != null) settingsPanel.SetActive(false);
 
         if (boardPanel != null)
         {
@@ -305,8 +375,13 @@ public class MainMenuManager : MonoBehaviour
         if (DailyChallengeManager.Instance != null && solitaireManager != null)
         {
             // Mark daily so RestartRound keeps this LevelData (index -1).
-            solitaireManager.levelManager.currentLevelIndex = -1;
+            if (solitaireManager.levelManager != null)
+                solitaireManager.levelManager.currentLevelIndex = -1;
+            // GenerateDailyLevel seeds Unity RNG for a shared daily deal (shuffle + mystery).
+            // Restore after deal completes (SolitairePlayState.Enter) so campaign RNG is clean.
+            var previousRng = UnityEngine.Random.state;
             LevelData dailyLevel = DailyChallengeManager.Instance.GenerateDailyLevel();
+            solitaireManager.RequestRngRestoreAfterDeal(previousRng);
             solitaireManager.InitializeGame(dailyLevel);
         }
     }

@@ -82,6 +82,9 @@ public class CelestialSagaMap : MonoBehaviour
             if (cachedProg == null) cachedProg = Object.FindAnyObjectByType<ProgressionManager>();
         }
 
+        if (levelManager == null || levelManager.levels == null || levelsPerPage <= 0) return;
+
+        // Determine current page based on progress
         int lastUnlocked = 0;
         if (cachedProg != null && levelManager != null)
         {
@@ -304,15 +307,21 @@ public class CelestialSagaMap : MonoBehaviour
 
     private void CreateNode(int index, Vector2 anchoredPos, bool isBoss)
     {
+        if (levelNodePrefab == null || content == null) return;
+
         GameObject go = Instantiate(levelNodePrefab, content);
         LevelNodeView view = go.GetComponent<LevelNodeView>();
         if (view == null) view = go.AddComponent<LevelNodeView>();
 
-        view.rectTransform.anchoredPosition = anchoredPos;
+        // Positions already include centerOffset from layout — do not add again
+        if (view.rectTransform != null)
+            view.rectTransform.anchoredPosition = anchoredPos;
 
         bool isUnlocked = cachedProg != null && cachedProg.IsLevelUnlocked(index);
         int stars = cachedProg != null ? cachedProg.GetStars(index) : 0;
-        LevelData data = levelManager.levels[index];
+        LevelData data = (levelManager.levels != null && index >= 0 && index < levelManager.levels.Count)
+            ? levelManager.levels[index]
+            : null;
 
         bool isCurrent = isUnlocked && stars == 0;
         bool isNebula = data != null && data.isNebulaNode;
@@ -334,10 +343,11 @@ public class CelestialSagaMap : MonoBehaviour
         // Soft staggered appear — uses LevelNodeView scale lerp (no fight)
         view.PlayAppear(activeNodes.Count * 0.02f);
 
-        if (view.button != null)
+        if (view.button != null && mainMenuManager != null)
         {
             view.button.onClick.RemoveAllListeners();
-            view.button.onClick.AddListener(() => mainMenuManager.StartLevel(index));
+            int captured = index;
+            view.button.onClick.AddListener(() => mainMenuManager.StartLevel(captured));
         }
 
         activeNodes.Add(view);

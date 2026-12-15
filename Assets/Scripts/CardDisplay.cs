@@ -197,5 +197,7 @@ rankText.text = isHeader ? "TOPIC" : cardData.GetRankString();
         }
 
         UpdateVisuals(); // Re-apply visuals with theme data
+        // Theme colors overwrite anomaly tint — re-apply after theme
+        UpdateAnomalyVisuals();
     }
 }

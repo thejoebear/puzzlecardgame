@@ -46,6 +46,7 @@ public class VictoryAura : MonoBehaviour
 
     private System.Collections.IEnumerator FadeIn()
     {
+        if (auraImage == null) yield break;
         float elapsed = 0;
         Color c = auraImage.color;
         while (elapsed < 1.0f)
