@@ -324,9 +324,9 @@ public class CelestialSagaMap : MonoBehaviour
         if (view.rectTransform != null)
         {
             bool landscape = lastOrientationSign >= 0;
-            float boss = landscape ? 168f : 178f;
-            float current = landscape ? 154f : 164f;
-            float rest = landscape ? 118f : 128f;
+            float boss = landscape ? 170f : 180f;
+            float current = landscape ? 156f : 166f;
+            float rest = landscape ? 120f : 130f;
             float size = isBoss ? boss : (isCurrent ? current : rest);
             view.rectTransform.sizeDelta = new Vector2(size, size);
         }
@@ -357,7 +357,7 @@ public class CelestialSagaMap : MonoBehaviour
 
         // Stop short of node centers so lines don't eat stars
         bool landscape = lastOrientationSign >= 0;
-        float trim = intoBoss ? (landscape ? 50f : 54f) : (landscape ? 42f : 46f);
+        float trim = intoBoss ? (landscape ? 52f : 56f) : (landscape ? 44f : 48f);
         float drawDist = Mathf.Max(12f, dist - trim);
 
         lineView.rectTransform.anchoredPosition = (p1 + p2) * 0.5f;

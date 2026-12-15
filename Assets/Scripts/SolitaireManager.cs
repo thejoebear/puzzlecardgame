@@ -189,7 +189,7 @@ if (motion == null) motion = cardObj.AddComponent<CardMotion>();
                 if (faceUp && cardObj.GetComponent<CardDraggable>() == null)
                     cardObj.AddComponent<CardDraggable>();
                 
-                yield return new WaitForSeconds(firstLevel ? 0.025f : (lateCampaign ? 0.018f : 0.028f));
+                yield return new WaitForSeconds(firstLevel ? 0.022f : (lateCampaign ? 0.016f : 0.024f));
             }
         }
 
@@ -899,7 +899,7 @@ foundationCategories[index] = null; // Release the slot
                     {
                         lockedPile.SetLocked(false);
                         lockedPile.SetHighlight(true, new Color(0.88f, 1f, 0.58f, 0.88f));
-                        FlashPileHighlight(lockedPile, 1.55f);
+                        FlashPileHighlight(lockedPile, 1.7f);
                         var unlockMotion = lockedPile.GetComponent<CardMotion>()
                             ?? lockedPile.gameObject.AddComponent<CardMotion>();
                         unlockMotion.PopSnap(0.32f);
@@ -997,7 +997,7 @@ foundationCategories[index] = null; // Release the slot
                 {
                     lockedPile.SetLocked(false);
                     lockedPile.SetHighlight(true, new Color(0.88f, 1f, 0.58f, 0.88f));
-                    FlashPileHighlight(lockedPile, 1.55f);
+                    FlashPileHighlight(lockedPile, 1.7f);
                     var unlockMotion = lockedPile.GetComponent<CardMotion>()
                         ?? lockedPile.gameObject.AddComponent<CardMotion>();
                     unlockMotion.PopSnap(0.32f);
