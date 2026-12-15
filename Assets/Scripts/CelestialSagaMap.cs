@@ -278,7 +278,7 @@ public class CelestialSagaMap : MonoBehaviour
             // Clockwise from top; slight radial stagger so adjacent labels don't collide
             float t = ringCount <= 1 ? 0f : (float)localIdx / ringCount;
             float angle = (-Mathf.PI * 0.5f) + t * (2f * Mathf.PI);
-            float stagger = 1f + (localIdx % 2 == 0 ? 0.065f : -0.05f);
+            float stagger = 1f + (localIdx % 2 == 0 ? 0.07f : -0.055f);
             Vector2 pos = new Vector2(
                 Mathf.Cos(angle) * radiusX * stagger,
                 Mathf.Sin(angle) * radiusY * stagger

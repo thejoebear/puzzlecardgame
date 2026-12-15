@@ -26,7 +26,7 @@ public class AdaptiveColumnScaler : MonoBehaviour
     public float stockWasteMinSpacing = 22f;
     public float stockWasteMaxSpacing = 70f;
     public float foundationMinSpacing = 38f;
-    public float foundationMaxSpacing = 88f;
+    public float foundationMaxSpacing = 92f;
 
     [Header("Optional Alignment")]
     public RectTransform topPilesContainer;
@@ -272,8 +272,8 @@ public class AdaptiveColumnScaler : MonoBehaviour
                 float room = landscape ? foundationMaxSpacing : (foundationMinSpacing + 24f);
                 spacing = Mathf.Lerp(foundationMinSpacing, room, Mathf.Clamp01(scale));
                 // Fewer slots → open the gaps so two foundations don't look stranded left
-                if (activeFoundations <= 2) spacing = Mathf.Max(spacing, landscape ? 64f : 72f);
-                else if (activeFoundations == 3) spacing = Mathf.Max(spacing, landscape ? 44f : 52f);
+                if (activeFoundations <= 2) spacing = Mathf.Max(spacing, landscape ? 68f : 76f);
+                else if (activeFoundations == 3) spacing = Mathf.Max(spacing, landscape ? 46f : 54f);
                 fg.spacing = spacing;
             }
             else spacing = foundationMinSpacing;

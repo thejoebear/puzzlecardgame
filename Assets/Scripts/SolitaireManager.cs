@@ -1372,7 +1372,7 @@ foundationCategories[index] = null; // Release the slot
 
     public void RestartRound()
     {
-        PlayFeedbackToast.Ensure()?.Show("Fresh deal — same stars", 1.35f);
+        PlayFeedbackToast.Ensure()?.Show("Fresh deal — same stars", 1.5f);
         lastStarCount = 3;
         // Daily/custom levels use index -1; keep the same LevelData instead of falling into Free Play
         if (levelManager != null && levelManager.currentLevelIndex < 0 && activeLevel != null)
