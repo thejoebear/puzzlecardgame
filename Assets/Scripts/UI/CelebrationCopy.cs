@@ -318,14 +318,15 @@ public static class CelebrationCopy
 
     public static string ThresholdTwoStarBand(int moves) =>
         $"{MovesTitle} {moves}{SummarySeparator}{TwoStarCount}{StarFilledGlyph} band";
+    public static string MoveTipWord => "move";
     public static string ThresholdShaveOneForThree(int moves) =>
-        $"{MovesTitle} {moves}{SummarySeparator}shave 1 move for {StarGlyphs(MaxStars)}";
+        $"{MovesTitle} {moves}{SummarySeparator}shave 1 {MoveTipWord} for {StarGlyphs(MaxStars)}";
     public static string ThresholdShaveForThree(int moves, int shave, int threeStarMoves) =>
         $"{MovesTitle} {moves}{SummarySeparator}shave {shave} {MovesTipWord} for {StarGlyphs(MaxStars)} (≤ {threeStarMoves})";
     public static string ThresholdEdgeOfTwo(int moves, int twoStarMoves) =>
         $"{MovesTitle} {moves}{SummarySeparator}on the edge of {TwoStarCount}{StarFilledGlyph} (≤ {twoStarMoves})";
     public static string ThresholdShaveOneForTwo(int moves) =>
-        $"{MovesTitle} {moves}{SummarySeparator}shave 1 move for {StarGlyphs(TwoStarCount)}";
+        $"{MovesTitle} {moves}{SummarySeparator}shave 1 {MoveTipWord} for {StarGlyphs(TwoStarCount)}";
     public static string ThresholdShaveForTwo(int moves, int shave, int twoStarMoves) =>
         $"{MovesTitle} {moves}{SummarySeparator}shave {shave} {MovesTipWord} for {StarGlyphs(TwoStarCount)} (≤ {twoStarMoves})";
 
@@ -356,7 +357,7 @@ public static class CelebrationCopy
 
     public static string LoseTitleOneCard => "ONE CARD LEFT";
     public static string LoseTitleNearMiss => "SO CLOSE";
-    public static string LoseTitleDefault => "NO MORE MOVES";
+    public static string LoseTitleDefault => "NO MORE " + MovesWord;
     // Lose titles stay ALL CAPS like victory headlines for panel hierarchy.
     public static string LoseRestartNearMiss => "FRESH DEAL";
     public static string LoseRestartDefault => "RESTART";
