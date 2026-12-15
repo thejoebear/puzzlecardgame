@@ -637,7 +637,9 @@ public class AbilitySystem : MonoBehaviour
 
         ProgressionManager.Instance.MarkTipSeen(AbilityTips.EconomyIntro);
         PlayFeedbackToast.Ensure()?.Show(
-            $"Astral Coins fuel abilities — {AbilityEconomy.TierCostsLine()} · hold a button for details · clears pay +{AbilityEconomy.CategoryClearDrip}", 3.6f);
+            $"Astral Coins fuel abilities — {AbilityEconomy.TierCostsLine()}", 3.2f);
+        StartCoroutine(DeferredToast(
+            $"Hold a button for details · category clears pay +{AbilityEconomy.CategoryClearDrip} mid-hand", 2.6f, 3.4f));
     }
 
     private void TryShowSightAffordableTip(int previousCoins, int coins)
