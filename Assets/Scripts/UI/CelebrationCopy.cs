@@ -956,9 +956,10 @@ public static class CelebrationCopy
 
     public static string OnlyWord => "Only";
     public static string OnlyTipWord => OnlyWord;
-    /// <summary>Near-miss lead; empty at 1 card so LoseTitleOneCard owns that beat.</summary>
+    /// <summary>Multi-card near-miss lead; empty at 1 card so LoseTitleOneCard owns that beat.</summary>
+    public static bool ShowsNearMissCardLead(int remaining) => remaining > 1;
     public static string LoseNearMissLead(int remaining) =>
-        remaining <= 1 ? "" : OnlyTipWord + " " + remaining + " " + CardsTipWord + " " + LeftTipWord + SentencePeriod + " ";
+        !ShowsNearMissCardLead(remaining) ? "" : OnlyTipWord + " " + remaining + " " + CardsTipWord + " " + LeftTipWord + SentencePeriod + " ";
 
     public static string EndedWord => "Ended";
     public static string EndedTipWord => EndedWord;
