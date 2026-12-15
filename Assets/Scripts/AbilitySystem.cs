@@ -230,6 +230,19 @@ public class AbilitySystem : MonoBehaviour
             // Refunds jump the queue so failed casts feel instant.
             PlayFeedbackToast.Ensure()?.Show(msg, 1.6f, urgent: true);
             UpdateUI();
+
+            // Soft: refund may exactly re-open a useful cast.
+            int wallet = ProgressionManager.Instance != null ? ProgressionManager.Instance.GetCoins() : 0;
+            if (lastUsedSlot != null && lastUsedSlot.effect != null)
+            {
+                int cost = GetCost(lastUsedSlot.effect);
+                if (wallet == cost)
+                {
+                    string name = lastUsedSlot.effect.DisplayName;
+                    StartCoroutine(DeferredToast($"{name} ready again — wallet {wallet}", 1.8f, 1.4f));
+                }
+            }
+
             lastUsedSlot = null;
             lastSpentCost = 0;
         }
@@ -274,7 +287,16 @@ public class AbilitySystem : MonoBehaviour
             // Soft follow-up if Pull can finish the cleanup.
             int wallet = ProgressionManager.Instance != null ? ProgressionManager.Instance.GetCoins() : 0;
             if (wallet >= AbilityEconomy.PullCostDefault && BoardHasLegalPull())
-                StartCoroutine(DeferredToast("Pull can tidy legal tops now", 2.0f, 1.5f));
+            {
+                StartCoroutine(DeferredToast(
+                    $"Pull ({AbilityEconomy.PullCostDefault}) can tidy tops · wallet {wallet}", 2.0f, 1.5f));
+            }
+            else if (wallet > 0 && wallet < AbilityEconomy.PullCostDefault && BoardHasLegalPull())
+            {
+                int shortfall = AbilityEconomy.PullCostDefault - wallet;
+                StartCoroutine(DeferredToast(
+                    $"Tops ready — {shortfall} more for Pull", 2.0f, 1.5f));
+            }
         }
 
         UpdateUI();
@@ -614,8 +636,18 @@ public class AbilitySystem : MonoBehaviour
     private void TryShowStakeHudTip()
     {
         if (ProgressionManager.Instance == null || manager == null) return;
-        if (ProgressionManager.Instance.HasSeenTip("tip_stake_hud")) return;
         if (manager.activeLevel == null) return;
+
+        int levelIndex = manager.levelManager != null ? manager.levelManager.currentLevelIndex : -2;
+        bool boss = AbilityEconomy.IsBossLevel(manager.activeLevel.levelName, levelIndex);
+        if (boss && !ProgressionManager.Instance.HasSeenTip("tip_boss_stake"))
+        {
+            ProgressionManager.Instance.MarkTipSeen("tip_boss_stake");
+            StartCoroutine(DeferredToast(
+                $"Boss clear pays +{AbilityEconomy.BossBonus} Astral Coins on top of stars", 2.8f, 2.2f));
+        }
+
+        if (ProgressionManager.Instance.HasSeenTip("tip_stake_hud")) return;
 
         int stake = manager.GetCurrentWinStake(out _);
         if (stake <= 0) return;

@@ -289,8 +289,9 @@ public class SolitaireGameOverState : SolitaireStateBase
             int grant = AbilityEconomy.SightCostDefault - coins;
             ProgressionManager.Instance.AddCoins(grant);
             AbilitySystem.Instance.UpdateHUDCoins();
+            int wallet = ProgressionManager.Instance.GetCoins();
             PlayFeedbackToast.Ensure()?.Show(
-                $"+{grant} Astral Coins — enough for Sight on the retry", 2.8f);
+                $"+{grant} {AbilityEconomy.CoinWord(grant)} — Sight ready · wallet {wallet}", 2.8f);
             yield break;
         }
 

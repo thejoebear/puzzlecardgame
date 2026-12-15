@@ -960,17 +960,18 @@ foundationCategories[index] = null; // Release the slot
         }
 
         string coinWord = AbilityEconomy.CoinWord(drip);
+        int wallet = ProgressionManager.Instance != null ? ProgressionManager.Instance.GetCoins() : drip;
         bool firstDrip = ProgressionManager.Instance != null
             && !ProgressionManager.Instance.HasSeenTip("tip_category_drip");
         if (firstDrip && ProgressionManager.Instance != null)
         {
             ProgressionManager.Instance.MarkTipSeen("tip_category_drip");
             PlayFeedbackToast.Ensure()?.Show(
-                $"+{drip} {coinWord} · clears fund abilities mid-hand", 2.2f);
+                $"+{drip} {coinWord} · clears fund abilities mid-hand · wallet {wallet}", 2.2f);
         }
         else
         {
-            PlayFeedbackToast.Ensure()?.Show($"+{drip} {coinWord} · category cleared", 1.1f);
+            PlayFeedbackToast.Ensure()?.Show($"+{drip} {coinWord} · wallet {wallet}", 1.2f);
         }
     }
 
@@ -1295,6 +1296,7 @@ public void UpdateMoveCountText()
             shownStakeWarnThisDeal = true;
             int nextStars = currentStars - 1;
             int nextStake = AbilityEconomy.WinPayout(nextStars, prevBest, isCampaign, bossNode, out _);
+            if (moveCountText != null) StartCoroutine(FlashMoveCountAmber());
             PlayFeedbackToast.Ensure()?.Show(
                 $"2 moves to keep {currentStars}★ — next stake {nextStake}c", 1.8f);
         }
@@ -1409,15 +1411,22 @@ public bool CheckForPossibleMoves()
 
 private IEnumerator FlashMoveCountRed()
 {
+    yield return FlashMoveCountColor(new Color(1f, 0.35f, 0.35f, 1f), 1.2f);
+}
+
+private IEnumerator FlashMoveCountAmber()
+{
+    yield return FlashMoveCountColor(new Color(1f, 0.78f, 0.35f, 1f), 1.12f);
+}
+
+private IEnumerator FlashMoveCountColor(Color flash, float scale)
+{
     if (moveCountText == null) yield break;
     Color originalColor = moveCountText.color;
-    moveCountText.color = Color.red;
-    // Simple scale pop
     Vector3 originalScale = moveCountText.transform.localScale;
-    moveCountText.transform.localScale = originalScale * 1.2f;
-    
-    yield return new WaitForSeconds(0.3f);
-    
+    moveCountText.color = flash;
+    moveCountText.transform.localScale = originalScale * scale;
+    yield return new WaitForSecondsRealtime(0.32f);
     moveCountText.color = originalColor;
     moveCountText.transform.localScale = originalScale;
 }
