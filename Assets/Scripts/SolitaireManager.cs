@@ -1595,12 +1595,12 @@ private IEnumerator PopVictoryCoin(Transform coin)
     Vector3 baseScale = Vector3.one;
     coin.localScale = Vector3.zero;
     float elapsed = 0f;
-    while (elapsed < 0.45f)
+    while (elapsed < 0.34f)
     {
         elapsed += Time.unscaledDeltaTime;
-        float t = Mathf.Clamp01(elapsed / 0.45f);
+        float t = Mathf.Clamp01(elapsed / 0.34f);
         // Overshoot pop
-        float s = t < 0.65f ? Mathf.Lerp(0f, 1.25f, t / 0.65f) : Mathf.Lerp(1.25f, 1f, (t - 0.65f) / 0.35f);
+        float s = t < 0.6f ? Mathf.Lerp(0f, 1.3f, t / 0.6f) : Mathf.Lerp(1.3f, 1f, (t - 0.6f) / 0.4f);
         coin.localScale = baseScale * s;
         yield return null;
     }
@@ -1609,12 +1609,12 @@ private IEnumerator PopVictoryCoin(Transform coin)
 
 private IEnumerator FlashMoveCountRed()
 {
-    yield return FlashMoveCountColor(new Color(1f, 0.35f, 0.35f, 1f), 0.45f, 0.18f);
+    yield return FlashMoveCountColor(new Color(1f, 0.35f, 0.35f, 1f), 0.36f, 0.2f);
 }
 
 private IEnumerator FlashMoveCountAmber()
 {
-    yield return FlashMoveCountColor(new Color(1f, 0.78f, 0.35f, 1f), 0.38f, 0.12f);
+    yield return FlashMoveCountColor(new Color(1f, 0.78f, 0.35f, 1f), 0.3f, 0.14f);
 }
 
 private IEnumerator FlashMoveCountColor(Color flash, float duration, float scaleAmp)
