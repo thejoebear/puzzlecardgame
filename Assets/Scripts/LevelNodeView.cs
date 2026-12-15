@@ -203,7 +203,7 @@ public class LevelNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
             pulseTime += Time.deltaTime * 3.6f;
             if (glowImage != null)
             {
-                float alpha = 0.48f + Mathf.PingPong(pulseTime, 0.52f);
+                float alpha = 0.5f + Mathf.PingPong(pulseTime, 0.5f);
                 Color c = glowImage.color;
                 c.a = alpha;
                 glowImage.color = c;

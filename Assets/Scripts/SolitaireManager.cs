@@ -1310,7 +1310,7 @@ foundationCategories[index] = null; // Release the slot
             Pile pile = foundationPiles[i].GetComponent<Pile>();
             if (pile == null) continue;
             pile.SetHighlight(true, new Color(1f, 0.85f, 0.35f, 0.7f));
-            FlashPileHighlight(pile, 0.85f);
+            FlashPileHighlight(pile, 0.95f);
             break;
         }
     }
@@ -1657,7 +1657,7 @@ public void Undo()
     if (wastePile != null)
     {
         CardDisplay top = GetTopCard(wastePile);
-        top?.GetComponent<CardMotion>()?.PopSnap(0.13f);
+        top?.GetComponent<CardMotion>()?.PopSnap(0.15f);
     }
     PlayFeedbackToast.Ensure()?.Show("Undone", 0.65f);
 }
