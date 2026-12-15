@@ -31,7 +31,7 @@ Solo project: systems design, content design, Unity implementation, and UI.
 | Campaign | 15 authored levels with star move targets, foundation slots, optional locks and column caps |
 | Daily challenge | Date-seeded puzzle for everyone that day; optional Void variant with zero foundations |
 | Eternal Atlas | 9 categories × 13 facts = **117** collectible facts; restoration progress per category |
-| Economy | Astral Coins: 5 per star, +5 first clear, +10 bosses; spent on abilities (in-game only) |
+| Economy | Astral Coins: +2 per category clear, 5 per star, +5 first clear, +10 bosses; spent on abilities |
 | Mobile shell | Landscape, safe-area controller, touch drag, undo, hints, battery-saver frame-rate toggle |
 
 ---
@@ -69,7 +69,7 @@ Costs are tiered so info stays cheap and Nebula stays a deliberate spend. Failed
 | **Gravitational Pull** | 5 | Auto-moves every currently legal top card from waste and tableaus into foundations, looping until nothing else fits |
 | **Nebula** | 8 | For 5 card reorganizations, stacking/drag ignore category and skip the move counter (stock draws do not burn the window) |
 
-New saves start with **5** Astral Coins. Wins pay **5 per star**, plus **+5** on a campaign level's first clear and **+10** on boss nodes.
+New saves start with **5** Astral Coins. Clearing a category mid-hand pays **+2** (once per category per deal). Wins pay **5 per star**, plus **+5** on a campaign level's first clear and **+10** on boss nodes.
 
 ---
 

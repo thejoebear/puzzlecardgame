@@ -46,6 +46,8 @@ public Deck deck;
     public int totalCardsInCurrentGame = 0;
     public int completedCardsCount = 0;
     public int moveCount = 0;
+    /// <summary>Categories already paid mid-hand coin drip this deal (survives undo so clears can't be farmed).</summary>
+    internal HashSet<CardCategory> rewardedCategoryClears = new HashSet<CardCategory>();
 
     public List<CardData> stock = new List<CardData>();
     public List<CardData> waste = new List<CardData>();
@@ -200,6 +202,7 @@ if (motion == null) motion = cardObj.AddComponent<CardMotion>();
         
         completedCardsCount = 0;
         moveCount = 0;
+        rewardedCategoryClears.Clear();
     }
 
     public void SetupPileComponents(int slotLimit)
@@ -716,6 +719,7 @@ Debug.Log($"[Completion] Foundation {index} completed category {cat.Value} ({fou
                     foreach (var card in foundation) CollectionManager.Instance.DiscoverFact(card.fact);
                 }
 
+                GrantCategoryClearCoins(cat.Value);
                 completedCardsCount += foundation.Count;
                 
                 bool isFinalPile = completedCardsCount >= totalCardsInCurrentGame;
@@ -802,6 +806,7 @@ foundationCategories[index] = null; // Release the slot
                 foreach (var card in tableau) CollectionManager.Instance.DiscoverFact(card.fact);
             }
 
+            GrantCategoryClearCoins(cat);
             completedCardsCount += requiredSize;
             bool isFinal = completedCardsCount >= totalCardsInCurrentGame;
             
@@ -888,6 +893,26 @@ foundationCategories[index] = null; // Release the slot
     }
 
     internal int lastStarCount = 3;
+
+    /// <summary>
+    /// Mid-hand drip so abilities stay fundable during a level, not only at victory.
+    /// Once per category per deal (undo-safe against farming).
+    /// </summary>
+    private void GrantCategoryClearCoins(CardCategory category)
+    {
+        if (rewardedCategoryClears.Contains(category)) return;
+        rewardedCategoryClears.Add(category);
+
+        const int drip = 2;
+        if (ProgressionManager.Instance != null)
+        {
+            ProgressionManager.Instance.AddCoins(drip);
+            if (AbilitySystem.Instance != null)
+                AbilitySystem.Instance.UpdateHUDCoins();
+        }
+
+        PlayFeedbackToast.Ensure()?.Show($"+{drip} Astral Coins · category cleared", 1.1f);
+    }
 
     public void ShowVictoryUI(int stars, int coinsEarned)
     {
