@@ -1946,8 +1946,12 @@ MonoBehaviour:
   - The Celestial Forge
   - Obsidian Expanse
   - Nebula's Whisper
-  nodeSpacing: 200
-  centerOffset: {x: 0, y: 0}
+  nodeSpacing: 240
+  centerOffset: {x: 0, y: -20}
+  minNodeClearance: 0.42
+  landscapeWiden: 1.35
+  portraitWiden: 1
+  edgeMargin: 90
 --- !u!1 &5260725410627172929
 GameObject:
   m_ObjectHideFlags: 0
@@ -2194,8 +2198,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: 0, y: -50}
-  m_SizeDelta: {x: 600, y: 100}
+  m_AnchoredPosition: {x: 0, y: -28}
+  m_SizeDelta: {x: 720, y: 72}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!222 &4716846988745953362
 CanvasRenderer:

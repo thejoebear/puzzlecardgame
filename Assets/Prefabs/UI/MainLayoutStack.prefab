@@ -1463,7 +1463,7 @@ MonoBehaviour:
     m_Top: 0
     m_Bottom: 0
   m_ChildAlignment: 4
-  m_Spacing: 20
+  m_Spacing: 28
   m_ChildForceExpandWidth: 0
   m_ChildForceExpandHeight: 0
   m_ChildControlWidth: 1
@@ -2154,12 +2154,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.VerticalLayoutGroup
   m_Padding:
-    m_Left: 60
-    m_Right: 60
-    m_Top: 40
-    m_Bottom: 40
+    m_Left: 48
+    m_Right: 48
+    m_Top: 28
+    m_Bottom: 24
   m_ChildAlignment: 0
-  m_Spacing: 20
+  m_Spacing: 14
   m_ChildForceExpandWidth: 1
   m_ChildForceExpandHeight: 0
   m_ChildControlWidth: 1
@@ -2180,13 +2180,23 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AdaptiveColumnScaler
   tableausContainer: {fileID: 7064480680781740474}
-  targetColumnWidth: 150
-  minSpacing: 30
-  maxSpacing: 150
-  horizontalPadding: 120
+  targetColumnWidth: 160
+  minSpacing: 24
+  maxSpacing: 90
+  horizontalPadding: 80
   useDynamicSpacing: 1
   maxScale: 1
-  minScale: 0.4
+  minScale: 0.45
+  landscapeMinScale: 0.52
+  landscapeMaxSpacing: 70
+  portraitSidePadding: 60
+  landscapeSidePadding: 36
+  portraitVerticalPadding: 36
+  landscapeVerticalPadding: 16
+  stockWasteMinSpacing: 16
+  stockWasteMaxSpacing: 48
+  foundationMinSpacing: 28
+  foundationMaxSpacing: 72
   topPilesContainer: {fileID: 8772504446766450329}
 --- !u!222 &6026988026191692863
 CanvasRenderer:

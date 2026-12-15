@@ -21,8 +21,13 @@ public class CelestialSagaMap : MonoBehaviour
     private int currentPage = 0;
 
     [Header("Layout Settings")]
-public float nodeSpacing = 150f;
-    public Vector2 centerOffset = new Vector2(0, 0);
+    public float nodeSpacing = 220f;
+    public Vector2 centerOffset = new Vector2(0, -20f);
+    [Tooltip("Minimum gap between node centers as a fraction of the shorter ellipse radius.")]
+    public float minNodeClearance = 0.42f;
+    public float landscapeWiden = 1.35f;
+    public float portraitWiden = 1.0f;
+    public float edgeMargin = 90f;
 
     private SolitaireLevelManager levelManager;
     private MainMenuManager mainMenuManager;
@@ -30,6 +35,8 @@ public float nodeSpacing = 150f;
 
     private List<LevelNodeView> activeNodes = new List<LevelNodeView>();
     private List<LineView> activeLines = new List<LineView>();
+    private Vector2 lastLayoutSize;
+    private int lastOrientationSign;
 
     private void Awake()
     {
@@ -41,20 +48,36 @@ public float nodeSpacing = 150f;
         if (prevButton != null) prevButton.onClick.AddListener(PreviousPage);
     }
 
+    private void OnEnable()
+    {
+        lastLayoutSize = Vector2.zero;
+        lastOrientationSign = 0;
+    }
+
+    private void Update()
+    {
+        if (!isActiveAndEnabled || content == null) return;
+        if (activeNodes.Count == 0) return;
+
+        Vector2 size = GetViewportSize();
+        int orient = size.x >= size.y ? 1 : -1;
+        if (Vector2.Distance(size, lastLayoutSize) > 8f || orient != lastOrientationSign)
+            UpdatePage();
+    }
+
     public void InitializeSagaMap()
     {
         if (levelManager == null) levelManager = Object.FindAnyObjectByType<SolitaireLevelManager>();
         if (mainMenuManager == null) mainMenuManager = Object.FindAnyObjectByType<MainMenuManager>();
-        
+
         if (cachedProg == null)
         {
             cachedProg = ProgressionManager.Instance;
             if (cachedProg == null) cachedProg = Object.FindAnyObjectByType<ProgressionManager>();
         }
 
-        // Determine current page based on progress
         int lastUnlocked = 0;
-        if (cachedProg != null)
+        if (cachedProg != null && levelManager != null)
         {
             for (int i = 0; i < levelManager.levels.Count; i++)
             {
@@ -98,6 +121,12 @@ public float nodeSpacing = 150f;
     {
         ClearMap();
 
+        if (levelManager == null || levelManager.levels == null) return;
+
+        Vector2 viewport = GetViewportSize();
+        lastLayoutSize = viewport;
+        lastOrientationSign = viewport.x >= viewport.y ? 1 : -1;
+
         if (constellationTitle != null)
         {
             string cName = (currentPage < constellationNames.Length) ? constellationNames[currentPage] : $"Constellation {currentPage + 1}";
@@ -106,34 +135,22 @@ public float nodeSpacing = 150f;
 
         int startIdx = currentPage * levelsPerPage;
         int endIdx = Mathf.Min(startIdx + levelsPerPage, levelManager.levels.Count);
+        int count = endIdx - startIdx;
+        if (count <= 0) return;
 
-        List<Vector2> positions = new List<Vector2>();
+        List<Vector2> positions = BuildConstellationPositions(count, viewport);
 
-        for (int i = startIdx; i < endIdx; i++)
+        for (int i = 0; i < count; i++)
         {
-            int localIdx = i - startIdx;
-            // Distribute 9 levels in a circle, 10th (Boss) in the center
-            float angle = localIdx * (2f * Mathf.PI / (levelsPerPage - 1)) + (Mathf.PI / 2f);
-            float radius = (localIdx == 9) ? 0 : nodeSpacing * (1 + (localIdx * 0.05f));
-            
-            Vector2 pos = new Vector2(
-                Mathf.Cos(angle) * radius,
-                Mathf.Sin(angle) * radius
-            );
-
-            if (localIdx == 9) pos = Vector2.zero; 
-
-            positions.Add(pos);
-            CreateNode(i, pos, localIdx == 9);
+            bool isBoss = (i == count - 1) && count == levelsPerPage;
+            CreateNode(startIdx + i, positions[i], isBoss);
         }
 
-        // Connect sequence
-        for (int i = 0; i < positions.Count - 1; i++)
+        // Path: sequential ring, then last ring node into boss
+        for (int i = 0; i < count - 1; i++)
         {
-            if (i < 8)
-                CreateLine(positions[i], positions[i+1], startIdx + i, startIdx + i + 1);
-            else if (i == 8 && positions.Count > 9)
-                CreateLine(positions[8], positions[9], startIdx + 8, startIdx + 9);
+            bool intoBoss = (i == count - 2) && count == levelsPerPage;
+            CreateLine(positions[i], positions[i + 1], startIdx + i, startIdx + i + 1, intoBoss);
         }
 
         if (nextButton != null)
@@ -145,13 +162,75 @@ public float nodeSpacing = 150f;
         if (prevButton != null) prevButton.interactable = currentPage > 0;
     }
 
+    private List<Vector2> BuildConstellationPositions(int count, Vector2 viewport)
+    {
+        var positions = new List<Vector2>(count);
+        bool landscape = viewport.x >= viewport.y;
+
+        float usableW = Mathf.Max(280f, viewport.x - edgeMargin * 2f);
+        float usableH = Mathf.Max(240f, viewport.y - edgeMargin * 2f - 70f); // leave room for title/chrome
+
+        float widen = landscape ? landscapeWiden : portraitWiden;
+        float radiusX = Mathf.Min(nodeSpacing * widen, usableW * 0.42f);
+        float radiusY = Mathf.Min(nodeSpacing * (landscape ? 0.72f : 0.95f), usableH * 0.38f);
+
+        // Keep nodes from stacking when the ellipse is tight
+        float minGap = Mathf.Min(radiusX, radiusY) * minNodeClearance;
+        if (count > 2)
+        {
+            float chord = 2f * Mathf.PI * ((radiusX + radiusY) * 0.5f) / Mathf.Max(1, count - 1);
+            if (chord < minGap && minGap > 1f)
+            {
+                float grow = minGap / chord;
+                radiusX = Mathf.Min(radiusX * grow, usableW * 0.46f);
+                radiusY = Mathf.Min(radiusY * grow, usableH * 0.42f);
+            }
+        }
+
+        int ringCount = (count == levelsPerPage) ? count - 1 : count;
+        for (int localIdx = 0; localIdx < count; localIdx++)
+        {
+            bool isBoss = (localIdx == count - 1) && count == levelsPerPage;
+            if (isBoss)
+            {
+                positions.Add(centerOffset);
+                continue;
+            }
+
+            // Clockwise from top; slight radial stagger so adjacent labels don't collide
+            float t = ringCount <= 1 ? 0f : (float)localIdx / ringCount;
+            float angle = (-Mathf.PI * 0.5f) + t * (2f * Mathf.PI);
+            float stagger = 1f + (localIdx % 2 == 0 ? 0.04f : -0.03f);
+            Vector2 pos = new Vector2(
+                Mathf.Cos(angle) * radiusX * stagger,
+                Mathf.Sin(angle) * radiusY * stagger
+            ) + centerOffset;
+            positions.Add(pos);
+        }
+
+        return positions;
+    }
+
+    private Vector2 GetViewportSize()
+    {
+        RectTransform host = content != null && content.parent is RectTransform parentRt
+            ? parentRt
+            : content;
+        if (host == null) return new Vector2(Screen.width, Screen.height);
+
+        Vector2 size = host.rect.size;
+        if (size.x < 8f || size.y < 8f)
+            size = new Vector2(Screen.width, Screen.height);
+        return size;
+    }
+
     private void CreateNode(int index, Vector2 anchoredPos, bool isBoss)
     {
         GameObject go = Instantiate(levelNodePrefab, content);
         LevelNodeView view = go.GetComponent<LevelNodeView>();
         if (view == null) view = go.AddComponent<LevelNodeView>();
 
-        view.rectTransform.anchoredPosition = anchoredPos + centerOffset;
+        view.rectTransform.anchoredPosition = anchoredPos;
 
         bool isUnlocked = cachedProg != null && cachedProg.IsLevelUnlocked(index);
         int stars = cachedProg != null ? cachedProg.GetStars(index) : 0;
@@ -160,15 +239,15 @@ public float nodeSpacing = 150f;
         bool isCurrent = isUnlocked && stars == 0;
         bool isNebula = data != null && data.isNebulaNode;
 
-        string nodeLabel = data != null ? data.levelName : $"Level {index + 1}";
-        if (isUnlocked && data != null)
-        {
-            string mods = BuildModifierSuffix(data);
-            if (!string.IsNullOrEmpty(mods))
-                nodeLabel = $"{ShortLevelName(data.levelName)}\n{mods}";
-        }
-
+        string nodeLabel = BuildReadableLabel(index, data, isUnlocked, isCurrent, isBoss, stars);
         view.SetState(isUnlocked, isCurrent, stars, nodeLabel, isNebula, isBoss);
+
+        // Hierarchy: current + boss read larger; completed quieter
+        if (view.rectTransform != null)
+        {
+            float size = isBoss ? 118f : (isCurrent ? 104f : 88f);
+            view.rectTransform.sizeDelta = new Vector2(size, size);
+        }
 
         if (view.button != null)
         {
@@ -179,7 +258,7 @@ public float nodeSpacing = 150f;
         activeNodes.Add(view);
     }
 
-    private void CreateLine(Vector2 p1, Vector2 p2, int fromIndex, int toIndex)
+    private void CreateLine(Vector2 p1, Vector2 p2, int fromIndex, int toIndex, bool intoBoss)
     {
         GameObject lineGo = Instantiate(linePrefab, content);
         LineView lineView = lineGo.GetComponent<LineView>();
@@ -191,14 +270,25 @@ public float nodeSpacing = 150f;
         float dist = dir.magnitude;
         float angle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
 
-        lineView.rectTransform.anchoredPosition = (p1 + p2) * 0.5f + centerOffset;
-        lineView.rectTransform.sizeDelta = new Vector2(dist, 10f);
+        // Stop short of node centers so lines don't eat stars
+        float trim = intoBoss ? 52f : 44f;
+        float drawDist = Mathf.Max(12f, dist - trim);
+
+        lineView.rectTransform.anchoredPosition = (p1 + p2) * 0.5f;
+        float thickness = intoBoss ? 7f : 5f;
+        lineView.rectTransform.sizeDelta = new Vector2(drawDist, thickness);
         lineView.rectTransform.localRotation = Quaternion.Euler(0, 0, angle);
 
         if (lineView.image != null)
         {
             bool isRevealed = cachedProg != null && cachedProg.IsLevelUnlocked(fromIndex) && cachedProg.IsLevelUnlocked(toIndex);
-            lineView.image.color = isRevealed ? new Color(1, 1, 1, 0.6f) : new Color(1, 1, 1, 0.1f);
+            bool leadsToCurrent = cachedProg != null && cachedProg.IsLevelUnlocked(toIndex) && cachedProg.GetStars(toIndex) == 0;
+            if (isRevealed && leadsToCurrent)
+                lineView.image.color = new Color(0.75f, 0.95f, 1f, 0.85f);
+            else if (isRevealed)
+                lineView.image.color = new Color(0.7f, 0.85f, 1f, 0.45f);
+            else
+                lineView.image.color = new Color(1f, 1f, 1f, 0.08f);
         }
 
         activeLines.Add(lineView);
@@ -219,6 +309,28 @@ public float nodeSpacing = 150f;
         activeLines.Clear();
     }
 
+    private static string BuildReadableLabel(int index, LevelData data, bool isUnlocked, bool isCurrent, bool isBoss, int stars)
+    {
+        if (!isUnlocked) return "???";
+
+        string shortName = ShortLevelName(data != null ? data.levelName : $"Level {index + 1}");
+        if (isBoss) return string.IsNullOrEmpty(shortName) ? "Boss" : shortName;
+
+        // Declutter: completed nodes show number + optional short name; current gets modifier hint
+        if (isCurrent)
+        {
+            string mods = BuildModifierSuffix(data);
+            if (!string.IsNullOrEmpty(mods))
+                return $"{shortName}\n{mods}";
+            return shortName;
+        }
+
+        if (stars > 0)
+            return $"{index + 1}";
+
+        return shortName;
+    }
+
     private static string ShortLevelName(string name)
     {
         if (string.IsNullOrEmpty(name)) return "Level";
@@ -237,6 +349,8 @@ public float nodeSpacing = 150f;
         if (data.useMysteryCards) bits.Add("mystery");
         if (data.useAnomalies) bits.Add("anomaly");
         if (data.foundationSlots == 0) bits.Add("void");
+        // Cap clutter: at most two hints on the node
+        if (bits.Count > 2) bits.RemoveRange(2, bits.Count - 2);
         return bits.Count == 0 ? "" : string.Join(" · ", bits);
     }
 }

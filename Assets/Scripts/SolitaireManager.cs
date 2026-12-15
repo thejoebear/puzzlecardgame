@@ -30,9 +30,10 @@ public Deck deck;
     public StarProgressBar starProgressBar;
 
     [Header("Dynamic Spacing")]
-    public float baseCardSpacing = 45f;
-    public float minCardSpacing = 2f;
-    public float bottomPadding = 20f;
+    public float baseCardSpacing = 42f;
+    public float minCardSpacing = 14f;
+    public float bottomPadding = 28f;
+    public float wasteFanSpacing = 28f;
 
     public Transform completedPile;
 
@@ -1410,14 +1411,42 @@ public List<CardData> GetPileList(PileType type, int index)
 internal float GetVerticalSpacing(int cardCount, float containerHeight)
 {
     if (cardCount <= 1) return baseCardSpacing;
-float cardHeight = 210f; 
-    if (cardPrefab != null) {
+
+    float cardHeight = 210f;
+    if (cardPrefab != null)
+    {
         RectTransform rt = cardPrefab.GetComponent<RectTransform>();
         if (rt != null) cardHeight = rt.rect.height;
     }
-    float availableHeight = containerHeight - cardHeight - bottomPadding;
+
+    // Prefer readable stagger; only compress toward min when the stack is tall vs available height.
+    float height = containerHeight > 1f ? containerHeight : 500f;
+    float pad = bottomPadding;
+    if (Screen.width > Screen.height) pad = Mathf.Max(12f, bottomPadding * 0.55f);
+
+    float availableHeight = Mathf.Max(cardHeight * 0.35f, height - cardHeight - pad);
     float spacing = availableHeight / (cardCount - 1);
-    return Mathf.Clamp(spacing, minCardSpacing, baseCardSpacing);
+
+    float floor = minCardSpacing;
+    // Landscape phones: keep a slightly higher floor so ranks stay glanceable
+    if (Screen.width > Screen.height)
+        floor = Mathf.Max(floor, 12f);
+
+    return Mathf.Clamp(spacing, floor, baseCardSpacing);
+}
+
+internal float GetWasteFanSpacing()
+{
+    float fan = wasteFanSpacing;
+    if (cardPrefab != null)
+    {
+        RectTransform rt = cardPrefab.GetComponent<RectTransform>();
+        if (rt != null && rt.rect.width > 1f)
+            fan = Mathf.Clamp(rt.rect.width * 0.18f, 22f, 40f);
+    }
+    if (Screen.width > Screen.height)
+        fan = Mathf.Max(fan, 26f);
+    return fan;
 }
 
 public void FlashPileHighlight(Pile pile, float seconds)
@@ -1459,7 +1488,7 @@ public void RefreshPileVisuals(PileType type, int index)
             {
                 int fanStartIndex = Mathf.Max(0, totalCards - 3);
                 int fanRelativeIndex = Mathf.Max(0, cardIndex - fanStartIndex);
-                child.localPosition = new Vector3(fanRelativeIndex * 20f, 0, 0);
+                child.localPosition = new Vector3(fanRelativeIndex * GetWasteFanSpacing(), 0, 0);
             }
             else
             {

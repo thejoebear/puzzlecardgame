@@ -34,16 +34,17 @@ public class LevelNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
 
     private bool isPulsing = false;
     private float pulseTime = 0;
+    private Vector3 baseScale = Vector3.one;
 
     public void SetState(bool isUnlocked, bool isCurrent, int stars, string levelName, bool isNebula, bool isBoss = false)
     {
         if (button != null) button.interactable = isUnlocked;
 
         isPulsing = isCurrent;
-        
-        // Scale boss nodes slightly larger
-        targetScale = isBoss ? Vector3.one * 1.5f : Vector3.one;
-        float currentHoverScale = isBoss ? hoverScale * 1.3f : hoverScale;
+
+        // Scale boss / current nodes for hierarchy; keep base for hover restore
+        baseScale = isBoss ? Vector3.one * 1.35f : (isCurrent ? Vector3.one * 1.12f : Vector3.one);
+        targetScale = baseScale;
 
         if (!isUnlocked)
         {
@@ -165,24 +166,24 @@ public class LevelNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     public void OnPointerEnter(PointerEventData eventData)
     {
         if (button != null && button.interactable)
-            targetScale = Vector3.one * hoverScale;
+            targetScale = baseScale * hoverScale;
     }
 
     public void OnPointerExit(PointerEventData eventData)
     {
-        targetScale = Vector3.one;
+        targetScale = baseScale;
     }
 
     public void OnPointerDown(PointerEventData eventData)
     {
         if (button != null && button.interactable)
-            targetScale = Vector3.one * pressScale;
+            targetScale = baseScale * pressScale;
     }
 
     public void OnPointerUp(PointerEventData eventData)
     {
         if (button != null && button.interactable)
-            targetScale = eventData.hovered.Contains(gameObject) ? Vector3.one * hoverScale : Vector3.one;
+            targetScale = eventData.hovered.Contains(gameObject) ? baseScale * hoverScale : baseScale;
     }
 
     private void Awake()
