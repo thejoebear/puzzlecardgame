@@ -204,7 +204,7 @@ public static class CelebrationCopy
     public static string NewBestPrefix => "New best · was ";
     public static string BestRemainsPrefix => "Best remains ";
     public static string BestRemainsSuffix => " — chase " + StarFilledGlyph;
-    public static string NewBestSuffix => " · chase more";
+    public static string NewBestSuffix => " · chase more " + StarFilledGlyph;
 
     /// <summary>Legacy single-glyph first-clear string; prefer BestLine for star count.</summary>
     public static string FirstClearLine => FirstClearPrefix + StarFilledGlyph + FirstClearSuffix;
