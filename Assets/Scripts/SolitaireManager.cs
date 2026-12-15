@@ -485,7 +485,7 @@ UnityEngine.UI.Button btn = stockPile.GetComponent<UnityEngine.UI.Button>();
                 {
                     Pile targetPile = foundationPiles[i].GetComponent<Pile>();
                     // Double-tap auto-foundation should feel intentional
-                    cardObj.GetComponent<CardMotion>()?.PopSnap(0.16f);
+                    cardObj.GetComponent<CardMotion>()?.PopSnap(0.18f);
                     solitaireHistory.PushAndExecute(new MoveCardCommand(this, stackData, sourcePile, targetPile));
                     return;
                 }
@@ -645,7 +645,7 @@ UnityEngine.UI.Button btn = stockPile.GetComponent<UnityEngine.UI.Button>();
         {
             recycled++;
             card.SetParent(stockPile, true);
-            card.GetComponent<CardMotion>()?.MoveTo(Vector3.zero, 0.16f, () => {
+            card.GetComponent<CardMotion>()?.MoveTo(Vector3.zero, 0.14f, () => {
                 if (CardPool.Instance != null)
                 {
                     CardPool.Instance.ReturnCard(card.gameObject);
