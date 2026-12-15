@@ -20,7 +20,7 @@ public class Pile : MonoBehaviour
     [Header("Refinement")]
     public float pulseSpeed = 2.0f;
     public float minHighlightAlpha = 0.3f;
-    public float maxHighlightAlpha = 0.85f;
+    public float maxHighlightAlpha = 0.92f;
     public float silhouetteAlpha = 0.32f;
     public GameObject deckThicknessVisual; // New: Container for "fake" card layers to show depth
     public Sprite recycleSprite; // New: Icon for when stock is empty
