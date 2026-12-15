@@ -78,7 +78,7 @@ public class AbilityHoldTip : MonoBehaviour, IPointerDownHandler, IPointerUpHand
                 else if (effect is NebulaAbility)
                     afford = "ready · dig window";
             }
-            else if (wallet > 0 && shortfall <= 2)
+            else if (AbilityEconomy.IsNearMiss(wallet, cost))
                 afford = $"{shortfall} short · clear a category";
             else if (wallet > 0)
                 afford = $"{shortfall} short";

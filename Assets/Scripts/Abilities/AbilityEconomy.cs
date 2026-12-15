@@ -40,12 +40,18 @@ public static class AbilityEconomy
 
     public static string CoinWord(int amount) => amount == 1 ? "Astral Coin" : "Astral Coins";
 
+    /// <summary>True when wallet is 1–2 coins short of a cost (category-clear range).</summary>
+    public static bool IsNearMiss(int wallet, int cost)
+    {
+        int shortfall = cost - wallet;
+        return wallet > 0 && shortfall > 0 && shortfall <= 2;
+    }
+
     /// <summary>Compact cost glyph for ability bar labels (·N ready, ~N short).</summary>
     public static string CostGlyph(int cost, int wallet)
     {
-        int shortfall = cost - wallet;
-        if (wallet > 0 && shortfall > 0 && shortfall <= 2)
-            return $"~{shortfall}";
+        if (IsNearMiss(wallet, cost))
+            return $"~{cost - wallet}";
         return $"·{cost}";
     }
 

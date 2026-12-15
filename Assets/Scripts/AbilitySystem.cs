@@ -223,7 +223,7 @@ public class AbilitySystem : MonoBehaviour
                 string waiting = RefuseBoardCue(slot.effect);
                 if (!string.IsNullOrEmpty(waiting))
                     msg += $" · {waiting}";
-                if (shortfall <= 2)
+                if (AbilityEconomy.IsNearMiss(wallet, cost))
                     msg += " · clear a category";
                 else if (!string.IsNullOrEmpty(cheaper))
                     msg += $" · {cheaper}";
@@ -438,8 +438,7 @@ public class AbilitySystem : MonoBehaviour
                 }
                 else
                 {
-                    int shortfall = cost - wallet;
-                    bool nearMissCost = wallet > 0 && shortfall > 0 && shortfall <= 2;
+                    bool nearMissCost = AbilityEconomy.IsNearMiss(wallet, cost);
                     slot.chargeText.text = AbilityEconomy.CostGlyph(cost, wallet);
                     if (canAfford && useful)
                         slot.chargeText.color = new Color(1f, 0.92f, 0.55f, 1f);
@@ -455,7 +454,7 @@ public class AbilitySystem : MonoBehaviour
 
             if (slot.buttonJuice != null)
             {
-                bool nearMiss = !canAfford && useful && wallet > 0 && (cost - wallet) <= 2;
+                bool nearMiss = !canAfford && useful && AbilityEconomy.IsNearMiss(wallet, cost);
                 bool shouldPulse = nebulaRunning || (canCast && useful) || nearMiss;
                 slot.buttonJuice.SetAffordable(canCast || nebulaRunning);
                 // SetPulse after SetAffordable — unaffordable path clears pulse first.

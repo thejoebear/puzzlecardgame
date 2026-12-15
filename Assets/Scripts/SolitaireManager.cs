@@ -1169,8 +1169,7 @@ foundationCategories[index] = null; // Release the slot
         }
 
         // Near-miss: useful spend is one category clear away.
-        if (hasMystery && coins > 0 && coins < AbilityEconomy.SightCostDefault
-            && AbilityEconomy.SightCostDefault - coins <= 2)
+        if (hasMystery && AbilityEconomy.IsNearMiss(coins, AbilityEconomy.SightCostDefault))
         {
             int need = AbilityEconomy.SightCostDefault - coins;
             PlayFeedbackToast.Ensure()?.Show(
@@ -1178,8 +1177,7 @@ foundationCategories[index] = null; // Release the slot
             return;
         }
 
-        if (hasPull && coins > 0 && coins < AbilityEconomy.PullCostDefault
-            && AbilityEconomy.PullCostDefault - coins <= 2)
+        if (hasPull && AbilityEconomy.IsNearMiss(coins, AbilityEconomy.PullCostDefault))
         {
             int need = AbilityEconomy.PullCostDefault - coins;
             PlayFeedbackToast.Ensure()?.Show(
