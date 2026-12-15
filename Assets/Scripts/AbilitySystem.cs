@@ -50,6 +50,7 @@ public class AbilitySystem : MonoBehaviour
     private int coinsSpentThisDeal;
     private int lastDisplayedCoins = -1;
     private Coroutine coinPopRoutine;
+    private Coroutine costFlashRoutine;
     private TextMeshProUGUI spendFlashLabel;
     private CoinDisplayUI cachedCoinDisplay;
 
@@ -174,7 +175,10 @@ public class AbilitySystem : MonoBehaviour
             lastSpentCost = cost;
             coinsSpentThisDeal += cost;
             if (slot.chargeText != null)
-                StartCoroutine(FlashSpendCost(slot.chargeText, cost));
+            {
+                if (costFlashRoutine != null) StopCoroutine(costFlashRoutine);
+                costFlashRoutine = StartCoroutine(FlashSpendCost(slot.chargeText, cost));
+            }
             slot.effect.Execute(manager, this);
 
             if (slot.effect is NebulaAbility)
@@ -273,7 +277,10 @@ public class AbilitySystem : MonoBehaviour
                 ProgressionManager.Instance.AddCoins(refund);
                 coinsSpentThisDeal = Mathf.Max(0, coinsSpentThisDeal - refund);
                 if (lastUsedSlot.chargeText != null)
-                    StartCoroutine(FlashRefundCost(lastUsedSlot.chargeText, refund));
+                {
+                    if (costFlashRoutine != null) StopCoroutine(costFlashRoutine);
+                    costFlashRoutine = StartCoroutine(FlashRefundCost(lastUsedSlot.chargeText, refund));
+                }
                 UpdateHUDCoins();
             }
             string abilityName = AbilityEconomy.ShortName(lastUsedSlot.effect);
@@ -849,6 +856,7 @@ public class AbilitySystem : MonoBehaviour
         // Brief wallet beat so the spend lands as a balance change, not only −cost.
         int wallet = ProgressionManager.Instance != null ? ProgressionManager.Instance.GetCoins() : 0;
         yield return FlashCostLabel(label, wallet.ToString(), new Color(1f, 0.92f, 0.55f, 1f), 0.32f);
+        costFlashRoutine = null;
     }
 
     private IEnumerator FlashRefundCost(TextMeshProUGUI label, int cost)
@@ -856,6 +864,7 @@ public class AbilitySystem : MonoBehaviour
         yield return FlashCostLabel(label, $"+{cost}", new Color(0.45f, 1f, 0.55f, 1f), 0.55f);
         int wallet = ProgressionManager.Instance != null ? ProgressionManager.Instance.GetCoins() : 0;
         yield return FlashCostLabel(label, wallet.ToString(), new Color(0.55f, 1f, 0.7f, 1f), 0.32f);
+        costFlashRoutine = null;
     }
 
     /// <summary>Once: after a stake slip, point at Nebula as a move-counter pause if affordable.</summary>
