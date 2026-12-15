@@ -11,7 +11,6 @@ public class AbilityHoldTip : MonoBehaviour, IPointerDownHandler, IPointerUpHand
     public AbilitySystem system;
 
     private Coroutine holdRoutine;
-    private bool tipShown;
 
     public static void EnsureOn(AbilitySlot slot, AbilitySystem system)
     {
@@ -24,7 +23,6 @@ public class AbilityHoldTip : MonoBehaviour, IPointerDownHandler, IPointerUpHand
 
     public void OnPointerDown(PointerEventData eventData)
     {
-        tipShown = false;
         if (holdRoutine != null) StopCoroutine(holdRoutine);
         holdRoutine = StartCoroutine(HoldRoutine());
     }
@@ -44,7 +42,6 @@ public class AbilityHoldTip : MonoBehaviour, IPointerDownHandler, IPointerUpHand
     private IEnumerator HoldRoutine()
     {
         yield return new WaitForSecondsRealtime(0.45f);
-        tipShown = true;
         if (effect == null) yield break;
 
         int cost = system != null ? system.GetCost(effect) : effect.GetCoinCost();
