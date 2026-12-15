@@ -254,7 +254,8 @@ public class SolitaireWinState : SolitaireStateBase
             ProgressionManager.Instance.MarkTipSeen(AbilityTips.NebulaWin);
             PlayFeedbackToast.Ensure()?.Show("Nebula still running at the win — free stacks paid off", 2.2f);
         }
-        else if (spent <= 0 && coinsEarned > 0)
+
+        if (spent <= 0 && coinsEarned > 0)
         {
             PlayFeedbackToast.Ensure()?.Show("Coins banked — abilities ready next deal", 2.0f);
         }
