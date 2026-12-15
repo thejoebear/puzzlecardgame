@@ -37,12 +37,25 @@ public static class DailyRetentionCopy
 
     public static string LastChanceToast(int streak, string mode)
     {
-        string clock = DailyChallengeManager.StreakClockLabel();
         string eve = VoidEveOrNull();
         if (DailyChallengeManager.DaysUntilNextVoid() == 0)
             return $"Last chance — {DiesInClock(streak)}. Survive {mode} tonight.";
         if (!string.IsNullOrEmpty(eve))
             return $"Last chance — {DiesInClock(streak)}. Clear {mode}; {eve} lands tomorrow.";
         return $"Last chance — {DiesInClock(streak)}. Clear {mode} before midnight.";
+    }
+
+    /// <summary>Short "Tight Void tomorrow" / "Fog Void in 2d" / null.</summary>
+    public static string UpcomingVoidTease()
+    {
+        string eve = VoidEveOrNull();
+        if (!string.IsNullOrEmpty(eve)) return $"{eve} tomorrow";
+        int days = DailyChallengeManager.DaysUntilNextVoid();
+        if (days > 1 && days <= 3)
+        {
+            string next = DailyChallengeManager.NextVoidShortLabel();
+            if (!string.IsNullOrEmpty(next)) return $"{next} in {days}d";
+        }
+        return null;
     }
 }

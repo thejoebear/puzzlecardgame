@@ -27,20 +27,14 @@ public class DailyMenuBinder : MonoBehaviour
             {
                 ProgressionManager.Instance.MarkTipSeen(tipId);
                 int best = ProgressionManager.Instance.GetBestDailyStreak();
-                string eve = DailyChallengeManager.TomorrowVoidShortLabel();
-                int days = DailyChallengeManager.DaysUntilNextVoid();
-                string soon = days > 1 && days <= 3 ? DailyChallengeManager.NextVoidShortLabel() : null;
+                string voidTease = DailyRetentionCopy.UpcomingVoidTease();
                 string msg;
-                if (best > 1 && !string.IsNullOrEmpty(eve))
-                    msg = $"Streak broken (best {best}). Clear today — {eve} is tomorrow.";
-                else if (best > 1 && !string.IsNullOrEmpty(soon))
-                    msg = $"Streak broken (best {best}). Clear today — {soon} in {days}d.";
+                if (best > 1 && !string.IsNullOrEmpty(voidTease))
+                    msg = $"Streak broken (best {best}). Clear today — {voidTease}.";
                 else if (best > 1)
                     msg = $"Streak broken — best was {best}. Clear today to start again.";
-                else if (!string.IsNullOrEmpty(eve))
-                    msg = $"Streak broken. Clear today — {eve} lands tomorrow.";
-                else if (!string.IsNullOrEmpty(soon))
-                    msg = $"Streak broken. Clear today — {soon} in {days}d.";
+                else if (!string.IsNullOrEmpty(voidTease))
+                    msg = $"Streak broken. Clear today — {voidTease}.";
                 else
                     msg = "Streak broken — clear today to start again.";
                 PlayFeedbackToast.Ensure()?.Show(msg, 3.6f);
