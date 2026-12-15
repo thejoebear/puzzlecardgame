@@ -240,6 +240,8 @@ public class SolitaireWinState : SolitaireStateBase
         if (firstClear && levelIndex >= 0) extras += $" · first clear +{AbilityEconomy.FirstClearBonus}";
         else if (starImprove > 0) extras += $" · star improve +{starImprove * AbilityEconomy.CoinsPerStar}";
         else if (!firstClear && levelIndex >= 0) extras += $" · revisit +{AbilityEconomy.RevisitConsolation}";
+        int dripPaid = manager.rewardedCategoryClears.Count * AbilityEconomy.CategoryClearDrip;
+        if (dripPaid > 0) extras += $" · mid-hand clears +{dripPaid}";
         PlayFeedbackToast.Ensure()?.Show($"{payout} · +{coinsEarned} Astral Coins{extras}", 2.8f);
     }
 }

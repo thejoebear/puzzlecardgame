@@ -1,9 +1,11 @@
 using UnityEngine;
 using TMPro;
 using System.Collections;
+using System.Collections.Generic;
 
 /// <summary>
 /// Lightweight toast for ability casts, coin gates, and soft guidance. No prefab required.
+/// Queues brief follow-ups so economy tips aren't stomped mid-hand.
 /// </summary>
 public class PlayFeedbackToast : MonoBehaviour
 {
@@ -12,6 +14,8 @@ public class PlayFeedbackToast : MonoBehaviour
     private TextMeshProUGUI label;
     private CanvasGroup canvasGroup;
     private Coroutine hideRoutine;
+    private readonly Queue<(string message, float seconds)> queue = new Queue<(string, float)>();
+    private const int MaxQueued = 3;
 
     public static PlayFeedbackToast Ensure()
     {
@@ -68,6 +72,26 @@ public class PlayFeedbackToast : MonoBehaviour
     public void Show(string message, float seconds = 3.2f)
     {
         if (string.IsNullOrEmpty(message) || label == null) return;
+
+        // If a toast is already up, queue so mid-hand economy beats aren't lost.
+        if (gameObject.activeSelf && hideRoutine != null)
+        {
+            if (queue.Count >= MaxQueued) return;
+            // Skip exact duplicates already waiting / showing.
+            if (label.text == message) return;
+            foreach (var item in queue)
+            {
+                if (item.message == message) return;
+            }
+            queue.Enqueue((message, seconds));
+            return;
+        }
+
+        ShowImmediate(message, seconds);
+    }
+
+    private void ShowImmediate(string message, float seconds)
+    {
         label.text = message;
 
         RectTransform rt = transform as RectTransform;
@@ -98,7 +122,16 @@ public class PlayFeedbackToast : MonoBehaviour
             canvasGroup.alpha = Mathf.Lerp(1f, 0f, t / 0.35f);
             yield return null;
         }
-        gameObject.SetActive(false);
+
         hideRoutine = null;
+        if (queue.Count > 0)
+        {
+            var next = queue.Dequeue();
+            ShowImmediate(next.message, next.seconds);
+        }
+        else
+        {
+            gameObject.SetActive(false);
+        }
     }
 }

@@ -45,6 +45,7 @@ public class AbilityHoldTip : MonoBehaviour, IPointerDownHandler, IPointerUpHand
         if (effect == null) yield break;
 
         int cost = system != null ? system.GetCost(effect) : effect.GetCoinCost();
+        int wallet = ProgressionManager.Instance != null ? ProgressionManager.Instance.GetCoins() : 0;
         string name = effect.DisplayName;
         string body = !string.IsNullOrEmpty(effect.description)
             ? effect.description
@@ -57,7 +58,10 @@ public class AbilityHoldTip : MonoBehaviour, IPointerDownHandler, IPointerUpHand
         if (body != null && body.Length > 90)
             body = body.Substring(0, 87) + "…";
 
-        PlayFeedbackToast.Ensure()?.Show($"{name} · {cost} coins — {body}", 3.2f);
+        string afford = wallet >= cost
+            ? "ready"
+            : (wallet > 0 ? $"{cost - wallet} short" : "need coins");
+        PlayFeedbackToast.Ensure()?.Show($"{name} · {cost} ({afford}) — {body}", 3.2f);
         // Swallow the click that fires when the finger lifts after a long-press.
         if (system != null)
         {

@@ -86,13 +86,14 @@ public class AbilitySystem : MonoBehaviour
         // Keep any satellite coin labels in sync after spends / refunds / wins.
         if (cachedCoinDisplay == null)
             cachedCoinDisplay = FindAnyObjectByType<CoinDisplayUI>();
-        if (cachedCoinDisplay != null) cachedCoinDisplay.Refresh(animate: changed);
+        if (cachedCoinDisplay != null) cachedCoinDisplay.Refresh(animate: changed, gained: gained);
 
         UpdateUI();
         TryShowSightAffordableTip(previousCoins, coins);
         TryShowPullAffordableTip(previousCoins, coins);
         TryShowNebulaAffordableTip(coins);
         TryShowBrokeTip(previousCoins, coins);
+        TryShowNearMissTip(previousCoins, coins);
         lastDisplayedCoins = coins;
     }
 
@@ -160,7 +161,7 @@ public class AbilitySystem : MonoBehaviour
             {
                 warnedNebulaLastMove = false;
                 if (AudioManager.Instance != null) AudioManager.Instance.TransitionToCosmic(true, 1.5f);
-                int moves = nebulaMovesRemaining > 0 ? nebulaMovesRemaining : 5;
+                int moves = nebulaMovesRemaining > 0 ? nebulaMovesRemaining : AbilityEconomy.NebulaMovesDefault;
                 string nebulaMsg = $"Nebula — free stacks for {moves} moves (no move cost)";
                 if (manager != null && manager.lastStarCount >= 2)
                     nebulaMsg += $" · guards {manager.lastStarCount}★ stake";
@@ -184,7 +185,12 @@ public class AbilitySystem : MonoBehaviour
 
             int shortfall = Mathf.Max(0, cost - wallet);
             if (wallet > 0)
-                PlayFeedbackToast.Ensure()?.Show($"Need {cost} — have {wallet} ({shortfall} short)", 1.6f);
+            {
+                string msg = $"Need {cost} — have {wallet} ({shortfall} short)";
+                if (shortfall <= 2)
+                    msg += " · clear a category";
+                PlayFeedbackToast.Ensure()?.Show(msg, 1.8f);
+            }
             else
                 PlayFeedbackToast.Ensure()?.Show($"Need {cost} Astral Coins", 1.4f);
         }
@@ -305,10 +311,14 @@ public class AbilitySystem : MonoBehaviour
                 {
                     // Leading · keeps the numeral from reading as a star rating.
                     slot.chargeText.text = $"·{cost}";
+                    int shortfall = cost - wallet;
                     if (canAfford && useful)
                         slot.chargeText.color = new Color(1f, 0.92f, 0.55f, 1f);
                     else if (canAfford)
                         slot.chargeText.color = new Color(0.85f, 0.85f, 0.7f, 0.9f);
+                    else if (wallet > 0 && shortfall > 0 && shortfall <= 2)
+                        // Warm near-miss: one category clear away.
+                        slot.chargeText.color = new Color(1f, 0.72f, 0.42f, 0.95f);
                     else
                         slot.chargeText.color = new Color(0.65f, 0.65f, 0.7f, 0.85f);
                 }
@@ -501,6 +511,35 @@ public class AbilitySystem : MonoBehaviour
         shownBrokeTipThisDeal = true;
         StartCoroutine(DeferredToast(
             "Out of Astral Coins — clear a category or win to refill", 2.6f, 0.9f));
+    }
+
+    /// <summary>Tease the next ability when a drip leaves the player 1–2 coins short.</summary>
+    private void TryShowNearMissTip(int previousCoins, int coins)
+    {
+        if (coins <= previousCoins || previousCoins < 0) return;
+        if (ProgressionManager.Instance == null) return;
+
+        if (coins < AbilityEconomy.PullCostDefault
+            && AbilityEconomy.PullCostDefault - coins <= 2
+            && !ProgressionManager.Instance.HasSeenTip("tip_near_pull"))
+        {
+            int need = AbilityEconomy.PullCostDefault - coins;
+            ProgressionManager.Instance.MarkTipSeen("tip_near_pull");
+            StartCoroutine(DeferredToast(
+                $"Almost — {need} more for Pull", 2.0f, 1.6f));
+            return;
+        }
+
+        if (coins < AbilityEconomy.NebulaCostDefault
+            && coins >= AbilityEconomy.PullCostDefault
+            && AbilityEconomy.NebulaCostDefault - coins <= 2
+            && !ProgressionManager.Instance.HasSeenTip("tip_near_nebula"))
+        {
+            int need = AbilityEconomy.NebulaCostDefault - coins;
+            ProgressionManager.Instance.MarkTipSeen("tip_near_nebula");
+            StartCoroutine(DeferredToast(
+                $"Almost — {need} more for Nebula", 2.2f, 1.6f));
+        }
     }
 
     private IEnumerator DeferredToast(string message, float seconds, float delay)

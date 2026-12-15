@@ -19,7 +19,7 @@ public class CoinDisplayUI : MonoBehaviour
         Refresh();
     }
 
-    public void Refresh(bool animate = false)
+    public void Refresh(bool animate = false, bool gained = true)
     {
         if (coinText == null || ProgressionManager.Instance == null) return;
 
@@ -27,15 +27,18 @@ public class CoinDisplayUI : MonoBehaviour
         if (animate)
         {
             if (popRoutine != null) StopCoroutine(popRoutine);
-            popRoutine = StartCoroutine(PopRoutine());
+            popRoutine = StartCoroutine(PopRoutine(gained));
         }
     }
 
-    private IEnumerator PopRoutine()
+    private IEnumerator PopRoutine(bool gained)
     {
         Transform t = coinText.transform;
         Vector3 baseScale = Vector3.one;
-        Color flash = new Color(1f, 0.95f, 0.45f, 1f);
+        // Gold on earn, coral on spend — matches ability-bar coin HUD.
+        Color flash = gained
+            ? new Color(1f, 0.95f, 0.45f, 1f)
+            : new Color(1f, 0.55f, 0.45f, 1f);
         float dur = 0.28f;
         float elapsed = 0f;
         while (elapsed < dur)

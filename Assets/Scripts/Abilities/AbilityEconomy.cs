@@ -15,6 +15,7 @@ public static class AbilityEconomy
     public const int SightCostDefault = 3;
     public const int PullCostDefault = 5;
     public const int NebulaCostDefault = 8;
+    public const int NebulaMovesDefault = 5;
 
     public static int StarPayout(int stars, int previousBestStars, bool isCampaignLevel)
     {

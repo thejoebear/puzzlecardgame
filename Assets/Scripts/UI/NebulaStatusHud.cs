@@ -105,6 +105,17 @@ public class NebulaStatusHud : MonoBehaviour
         if (label != null)
             label.text = $"Nebula · {movesRemaining} {moveWord} · stacks ignore topic";
 
+        // Accent width tracks remaining window so the countdown reads at a glance.
+        if (accent != null)
+        {
+            RectTransform accentRt = accent.rectTransform;
+            float frac = Mathf.Clamp01(movesRemaining / (float)AbilityEconomy.NebulaMovesDefault);
+            accentRt.sizeDelta = new Vector2(6f + 40f * frac, 0f);
+            accent.color = movesRemaining <= 1
+                ? new Color(1f, 0.55f, 0.75f, 1f)
+                : new Color(0.72f, 0.45f, 1f, 1f);
+        }
+
         // Punch the strip when the countdown ticks down.
         if (lastMoves > 0 && movesRemaining < lastMoves && label != null)
             StartCoroutine(TickPunch());
