@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using TMPro;
 
 /// <summary>
 /// Keeps in-run chrome (ability bar, header action cluster) from eating tableau height on landscape phones/iPads.
@@ -18,9 +19,13 @@ public class LandscapePlayChrome : MonoBehaviour
     public float portraitAbilityHeight = 60f;
     public float portraitAbilityY = 20f;
     public float portraitHeaderHeight = 90f;
+    public float landscapeMoveFont = 18f;
+    public float portraitMoveFont = 22f;
 
     private Vector2Int lastSize;
     private bool wired;
+    private TextMeshProUGUI moveCountLabel;
+    private float cachedMoveFont = -1f;
 
     void OnEnable()
     {
@@ -86,7 +91,49 @@ public class LandscapePlayChrome : MonoBehaviour
                 HorizontalLayoutGroup hlg = action.GetComponent<HorizontalLayoutGroup>();
                 if (hlg != null) hlg.spacing = landscape ? 12f : 25f;
             }
+
+            // Shrink move-count type so the header band can stay shorter
+            if (moveCountLabel == null)
+            {
+                Transform move = headerBar.Find("MoveCount")
+                    ?? FindDeepChild(headerBar, "MoveCount");
+                if (move != null) moveCountLabel = move.GetComponent<TextMeshProUGUI>();
+            }
+            if (moveCountLabel != null)
+            {
+                if (cachedMoveFont < 0f) cachedMoveFont = moveCountLabel.fontSize;
+                moveCountLabel.fontSize = landscape
+                    ? Mathf.Min(cachedMoveFont, landscapeMoveFont)
+                    : Mathf.Max(cachedMoveFont, portraitMoveFont);
+            }
+
+            Transform starBar = headerBar.Find("StarProgressBar");
+            if (starBar != null)
+            {
+                LayoutElement starLe = starBar.GetComponent<LayoutElement>();
+                if (starLe != null && starLe.preferredHeight > 0f)
+                    starLe.preferredHeight = landscape ? 28f : 36f;
+                RectTransform starRt = starBar as RectTransform;
+                if (starRt != null)
+                {
+                    Vector2 size = starRt.sizeDelta;
+                    size.y = landscape ? 28f : 40f;
+                    starRt.sizeDelta = size;
+                }
+            }
         }
+    }
+
+    private static Transform FindDeepChild(Transform root, string name)
+    {
+        if (root == null) return null;
+        if (root.name == name) return root;
+        for (int i = 0; i < root.childCount; i++)
+        {
+            Transform found = FindDeepChild(root.GetChild(i), name);
+            if (found != null) return found;
+        }
+        return null;
     }
 
     /// <summary>Attach under the board root so chrome follows orientation without scene wiring.</summary>

@@ -114,10 +114,11 @@ public TextMeshProUGUI categoryText;
         {
             rankText.text = "?";
             categoryText.text = "???";
-            factText.text = "This celestial archive is hidden in shadow. Sort it to reveal its truth.";
+            factText.text = "Hidden archive — sort to reveal.";
             if (iconImage != null) iconImage.gameObject.SetActive(false);
-            if (borderImage != null) borderImage.color = Color.gray;
-            categoryText.color = Color.gray;
+            // Cool violet border so mystery cards read as a modifier, not damaged art
+            if (borderImage != null) borderImage.color = new Color(0.55f, 0.45f, 0.85f, 1f);
+            categoryText.color = new Color(0.75f, 0.7f, 0.95f, 1f);
             return;
         }
 
