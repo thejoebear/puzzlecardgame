@@ -760,9 +760,12 @@ foundationCategories[index] = null; // Release the slot
                     categoryParticles.Play();
                 }
 
-                // Professional Polish: Subtle camera shake on completion
-                if (ScreenShake.Instance != null) ScreenShake.Instance.Shake(0.15f, 0.1f); 
-                
+                // Clear juice: punchier than a normal move — this is the mid-run dopamine beat
+                if (ScreenShake.Instance != null) ScreenShake.Instance.Shake(0.18f, 0.14f);
+                if (CelestialJuiceManager.Instance != null) CelestialJuiceManager.Instance.PulseBloom(2.4f, 0.45f);
+                if (!isFinalPile)
+                    PlayFeedbackToast.Ensure()?.Show($"{cat.Value} cleared — constellation grows!", 2.4f);
+
                 CheckWinCondition();
 
                 // Unlock the next locked slot
@@ -772,6 +775,7 @@ foundationCategories[index] = null; // Release the slot
                     if (lockedPile != null && lockedPile.isLocked)
                     {
                         lockedPile.SetLocked(false);
+                        PlayFeedbackToast.Ensure()?.Show("Foundation unlocked!", 2.0f);
                         ShipLog.Info($"[Unlocking] Foundation Slot {i} has been unlocked by celestial progress!");
                         break;
                     }
@@ -844,7 +848,23 @@ foundationCategories[index] = null; // Release the slot
                 categoryParticles.Play();
             }
 
+            if (ScreenShake.Instance != null) ScreenShake.Instance.Shake(0.18f, 0.14f);
+            if (CelestialJuiceManager.Instance != null) CelestialJuiceManager.Instance.PulseBloom(2.4f, 0.45f);
+            if (!isFinal)
+                PlayFeedbackToast.Ensure()?.Show($"{cat} cleared in the columns!", 2.4f);
+
             CheckWinCondition();
+
+            for (int i = 0; i < foundationPiles.Length; i++)
+            {
+                Pile lockedPile = foundationPiles[i].GetComponent<Pile>();
+                if (lockedPile != null && lockedPile.isLocked)
+                {
+                    lockedPile.SetLocked(false);
+                    PlayFeedbackToast.Ensure()?.Show("Foundation unlocked!", 2.0f);
+                    break;
+                }
+            }
         }
     }
 
@@ -922,6 +942,26 @@ foundationCategories[index] = null; // Release the slot
         if (ignition != null)
         {
             ignition.IgniteStars(stars);
+        }
+
+        // One-more-level hook: label Next with the upcoming node when campaign continues
+        Transform nlBtn = victoryPanel.transform.Find("NextLevelButton");
+        if (nlBtn != null && levelManager != null && levelManager.currentLevelIndex >= 0)
+        {
+            int nextIdx = levelManager.currentLevelIndex + 1;
+            var label = nlBtn.GetComponentInChildren<TMPro.TextMeshProUGUI>(true);
+            if (label != null)
+            {
+                if (nextIdx < levelManager.levels.Count && levelManager.levels[nextIdx] != null)
+                {
+                    string name = levelManager.levels[nextIdx].levelName;
+                    if (!string.IsNullOrEmpty(name) && name.Contains(":"))
+                        name = name.Substring(name.IndexOf(':') + 1).Trim();
+                    label.text = $"NEXT: {name}";
+                }
+                else
+                    label.text = "NEXT LEVEL";
+            }
         }
     }
 
@@ -1355,6 +1395,18 @@ float cardHeight = 210f;
     float spacing = availableHeight / (cardCount - 1);
     return Mathf.Clamp(spacing, minCardSpacing, baseCardSpacing);
 }
+
+public void FlashPileHighlight(Pile pile, float seconds)
+    {
+        if (pile == null) return;
+        StartCoroutine(FlashPileHighlightRoutine(pile, seconds));
+    }
+
+    private System.Collections.IEnumerator FlashPileHighlightRoutine(Pile pile, float seconds)
+    {
+        yield return new WaitForSeconds(seconds);
+        if (pile != null) pile.SetHighlight(false);
+    }
 
 public void RefreshPileVisuals(PileType type, int index)
     {

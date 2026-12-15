@@ -92,12 +92,15 @@ public class MoveCardCommand : ISolitaireCommand
                 CardMotion motion = display.GetComponent<CardMotion>();
                 if (motion == null) motion = display.gameObject.AddComponent<CardMotion>();
 
-                motion.MoveTo(targetLocalPos, 0.25f, () =>
+                bool toFoundation = targetPile.type == PileType.Foundation;
+                motion.MoveTo(targetLocalPos, toFoundation ? 0.22f : 0.25f, () =>
                 {
                     if (display != null)
                     {
                         display.transform.SetParent(targetPile.transform, true);
                         display.transform.localPosition = targetLocalPos;
+                        // Land juice: foundation snaps feel punchier than tableau parks
+                        display.GetComponent<CardMotion>()?.PopSnap(toFoundation ? 0.16f : 0.1f);
                     }
                     if (AudioManager.Instance != null) AudioManager.Instance.PlayCardSnap();
                 }, Quaternion.identity, Vector3.one);
@@ -133,6 +136,12 @@ public class MoveCardCommand : ISolitaireCommand
                 JuiceManager.Instance.PulseBloom(2.0f, 0.3f);
                 JuiceManager.Instance.FlashColor(Color.white, 0.3f);
             }
+            if (CelestialJuiceManager.Instance != null)
+                CelestialJuiceManager.Instance.PulseBloom(1.2f, 0.25f);
+
+            // Brief gold flash on the foundation slot so the goal feels tangible
+            targetPile.SetHighlight(true, new Color(1f, 0.85f, 0.35f, 0.55f));
+            manager.FlashPileHighlight(targetPile, 0.35f);
         }
 
         manager.CheckAllCompletions();
@@ -151,6 +160,7 @@ public class MoveCardCommand : ISolitaireCommand
                     revealedCard = true;
                     revealedCardData = nextDisplay.cardData;
                     nextDisplay.Flip(true);
+                    nextDisplay.GetComponent<CardMotion>()?.RevealPop();
                     if (lastChild.GetComponent<CardDraggable>() == null)
                         lastChild.gameObject.AddComponent<CardDraggable>();
                 }
