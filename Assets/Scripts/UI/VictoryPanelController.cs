@@ -126,9 +126,9 @@ public class VictoryPanelController : MonoBehaviour
         if (manager != null && manager.gameOverPanel != null)
             manager.gameOverPanel.SetActive(false);
         gameObject.SetActive(true);
-        stars = Mathf.Clamp(stars, 0, CelebrationCopy.MaxStars);
+        stars = CelebrationCopy.ClampStars(stars);
         coinsEarned = Mathf.Max(0, coinsEarned);
-        previousBestStars = Mathf.Clamp(previousBestStars, 0, CelebrationCopy.MaxStars);
+        previousBestStars = CelebrationCopy.ClampStars(previousBestStars);
 
         bool isDaily = manager?.levelManager != null
             && CelebrationCopy.IsDailyLevel(manager.levelManager.currentLevelIndex);
