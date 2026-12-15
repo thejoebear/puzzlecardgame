@@ -43,6 +43,8 @@ public class Pile : MonoBehaviour
     }
 
     private float baseAuraScale = 1.0f;
+    private bool nearCompleteAura;
+    private Color auraBaseColor = Color.white;
 
     private void Update()
     {
@@ -56,11 +58,20 @@ public class Pile : MonoBehaviour
             highlightImage.color = c;
         }
 
-        // Aura pulse logic
+        // Aura pulse — amp when one card from clear so the finish reads
         if (auraImage != null && auraImage.gameObject.activeSelf)
         {
-            float pulse = Mathf.PingPong(Time.time * auraPulseSpeed, 0.05f); // Very gentle pulse
+            float speed = nearCompleteAura ? auraPulseSpeed * 3.2f : auraPulseSpeed;
+            float amp = nearCompleteAura ? 0.12f : 0.05f;
+            float pulse = Mathf.PingPong(Time.time * speed, amp);
             auraImage.transform.localScale = Vector3.one * (baseAuraScale + pulse);
+
+            if (nearCompleteAura)
+            {
+                Color c = auraBaseColor;
+                c.a = Mathf.Lerp(0.28f, 0.48f, Mathf.PingPong(Time.time * 2.4f, 1f));
+                auraImage.color = c;
+            }
         }
 
         UpdateStockVisuals();
@@ -71,19 +82,22 @@ public class Pile : MonoBehaviour
     {
         if (auraImage == null) return;
         
-        if (currentCount == 0)
+        if (currentCount == 0 || targetCount <= 0)
         {
             auraImage.gameObject.SetActive(false);
+            nearCompleteAura = false;
             return;
         }
 
         auraImage.gameObject.SetActive(true);
+        nearCompleteAura = currentCount >= targetCount - 1 && currentCount < targetCount;
+        auraBaseColor = color;
         Color auraColor = color;
-        auraColor.a = 0.2f; 
+        auraColor.a = nearCompleteAura ? 0.38f : 0.2f;
         auraImage.color = auraColor;
         
         float progress = (float)currentCount / targetCount;
-        baseAuraScale = 1.0f + (progress * 0.1f); 
+        baseAuraScale = 1.0f + (progress * (nearCompleteAura ? 0.18f : 0.1f));
         auraImage.transform.localScale = Vector3.one * baseAuraScale;
     }
 
@@ -194,7 +208,21 @@ public class Pile : MonoBehaviour
         countText.gameObject.SetActive(hasCards || canReshuffle);
         if (hasCards || canReshuffle)
         {
-            countText.text = cardCount.ToString();
+            // Landscape: slightly smaller so the stock badge doesn't dominate the top band
+            bool landscape = Screen.width > Screen.height;
+            countText.fontSize = landscape ? 26f : 32f;
+            countText.text = hasCards ? cardCount.ToString() : "↻";
+            if (!hasCards && canReshuffle)
+            {
+                float pulse = 1f + Mathf.PingPong(Time.time * 1.6f, 0.12f);
+                countText.transform.localScale = Vector3.one * pulse;
+                countText.color = new Color(0.85f, 1f, 0.95f, 0.95f);
+            }
+            else
+            {
+                countText.transform.localScale = Vector3.one;
+                countText.color = Color.white;
+            }
         }
     }
 

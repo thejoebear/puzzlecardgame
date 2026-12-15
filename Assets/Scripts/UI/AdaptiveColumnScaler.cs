@@ -219,10 +219,10 @@ public class AdaptiveColumnScaler : MonoBehaviour
         topHLG.padding.left = tableauHLG.padding.left;
         topHLG.padding.right = tableauHLG.padding.right;
 
-        // Slightly shorter top band in landscape to free tableau height
+        // Shorter top band in landscape to free tableau height
         LayoutElement topLe = topPilesContainer.GetComponent<LayoutElement>();
         if (topLe != null)
-            topLe.preferredHeight = landscape ? 180f : 220f;
+            topLe.preferredHeight = landscape ? 168f : 220f;
     }
 
     private void SyncStockWasteAndFoundations(bool landscape, float scale)
@@ -242,14 +242,14 @@ public class AdaptiveColumnScaler : MonoBehaviour
 
             LayoutElement swLe = stockGroup.GetComponent<LayoutElement>();
             if (swLe != null)
-                swLe.preferredWidth = landscape ? 340f : 360f;
+                swLe.preferredWidth = landscape ? 360f : 360f;
 
             // Give waste room for a 3-card fan without clipping into stock
             if (stockGroup.childCount >= 2)
             {
                 LayoutElement wasteLe = stockGroup.GetChild(1).GetComponent<LayoutElement>();
                 if (wasteLe != null)
-                    wasteLe.preferredWidth = landscape ? 190f : 210f;
+                    wasteLe.preferredWidth = landscape ? 210f : 220f;
             }
         }
 

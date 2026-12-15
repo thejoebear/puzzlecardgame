@@ -22,7 +22,7 @@ public class CelestialSagaMap : MonoBehaviour
 
     [Header("Layout Settings")]
     public float nodeSpacing = 220f;
-    public Vector2 centerOffset = new Vector2(0, -20f);
+    public Vector2 centerOffset = new Vector2(0, -12f);
     [Tooltip("Minimum gap between node centers as a fraction of the shorter ellipse radius.")]
     public float minNodeClearance = 0.42f;
     public float landscapeWiden = 1.35f;
@@ -203,12 +203,14 @@ public class CelestialSagaMap : MonoBehaviour
         var positions = new List<Vector2>(count);
         bool landscape = viewport.x >= viewport.y;
 
+        // Landscape phones: less vertical chrome tax so the ellipse doesn't squash into the boss
+        float titleTax = landscape ? 52f : 70f;
         float usableW = Mathf.Max(280f, viewport.x - edgeMargin * 2f);
-        float usableH = Mathf.Max(240f, viewport.y - edgeMargin * 2f - 70f); // leave room for title/chrome
+        float usableH = Mathf.Max(240f, viewport.y - edgeMargin * 2f - titleTax);
 
         float widen = landscape ? landscapeWiden : portraitWiden;
         float radiusX = Mathf.Min(nodeSpacing * widen, usableW * 0.42f);
-        float radiusY = Mathf.Min(nodeSpacing * (landscape ? 0.72f : 0.95f), usableH * 0.38f);
+        float radiusY = Mathf.Min(nodeSpacing * (landscape ? 0.78f : 0.95f), usableH * (landscape ? 0.40f : 0.38f));
 
         // Keep nodes from stacking when the ellipse is tight
         float minGap = Mathf.Min(radiusX, radiusY) * minNodeClearance;
@@ -404,9 +406,13 @@ public class CelestialSagaMap : MonoBehaviour
         if (!isUnlocked) return "???";
 
         string shortName = ShortLevelName(data != null ? data.levelName : $"Level {index + 1}");
-        if (isBoss) return string.IsNullOrEmpty(shortName) ? "Boss" : shortName;
+        if (isBoss)
+        {
+            if (string.IsNullOrEmpty(shortName) || shortName == "Boss") return "Boss";
+            return $"Boss\n{shortName}";
+        }
 
-        // Declutter: completed nodes show number + optional short name; current gets modifier hint
+        // Declutter: completed nodes show number; current gets modifier hint
         if (isCurrent)
         {
             string mods = BuildModifierSuffix(data);

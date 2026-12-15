@@ -154,15 +154,17 @@ public class LevelNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
         if (labelRt != null)
         {
             // Sit closer under the star so landscape ellipses stay readable
-            labelRt.anchoredPosition = new Vector2(0f, compact ? -18f : -24f);
+            bool multiLine = label.text != null && label.text.IndexOf('\n') >= 0;
+            labelRt.anchoredPosition = new Vector2(0f, compact ? -16f : (multiLine ? -28f : -22f));
             labelRt.sizeDelta = emphasized
-                ? new Vector2(160f, 56f)
-                : (compact ? new Vector2(72f, 28f) : new Vector2(140f, 40f));
+                ? new Vector2(168f, multiLine ? 64f : 52f)
+                : (compact ? new Vector2(64f, 26f) : new Vector2(140f, 40f));
         }
 
         label.enableAutoSizing = false;
-        label.fontSize = emphasized ? 17f : (compact ? 14f : 15f);
+        label.fontSize = emphasized ? 16f : (compact ? 13f : 14f);
         label.characterSpacing = compact ? -2f : 0f;
+        label.alignment = TextAlignmentOptions.Center;
         label.raycastTarget = false;
     }
 

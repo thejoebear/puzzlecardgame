@@ -142,6 +142,18 @@ public class MoveCardCommand : ISolitaireCommand
             // Brief gold flash on the foundation slot so the goal feels tangible
             targetPile.SetHighlight(true, new Color(1f, 0.85f, 0.35f, 0.55f));
             manager.FlashPileHighlight(targetPile, 0.45f);
+
+            // One-away punch: louder land + toast so the clear is telegraphed
+            CardCategory? cat = manager.foundationCategories[targetPile.index];
+            if (cat.HasValue
+                && manager.activeCategorySizes != null
+                && manager.activeCategorySizes.TryGetValue(cat.Value, out int need)
+                && manager.foundations[targetPile.index].Count == need - 1)
+            {
+                CardDisplay top = manager.FindCardDisplay(cards[cards.Count - 1]);
+                top?.GetComponent<CardMotion>()?.PopSnap(0.22f);
+                PlayFeedbackToast.Ensure()?.Show("One more to clear!", 1.35f);
+            }
         }
 
         manager.CheckAllCompletions();

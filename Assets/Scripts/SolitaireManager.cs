@@ -854,6 +854,8 @@ foundationCategories[index] = null; // Release the slot
                     if (lockedPile != null && lockedPile.isLocked)
                     {
                         lockedPile.SetLocked(false);
+                        lockedPile.SetHighlight(true, new Color(0.85f, 1f, 0.55f, 0.7f));
+                        FlashPileHighlight(lockedPile, 1.4f);
                         PlayFeedbackToast.Ensure()?.Show("Foundation unlocked!", 2.0f);
                         ShipLog.Info($"[Unlocking] Foundation Slot {i} has been unlocked by celestial progress!");
                         break;
@@ -1617,7 +1619,19 @@ public void RefreshPileVisuals(PileType type, int index)
             {
                 int fanStartIndex = Mathf.Max(0, totalCards - 3);
                 int fanRelativeIndex = Mathf.Max(0, cardIndex - fanStartIndex);
-                child.localPosition = new Vector3(fanRelativeIndex * GetWasteFanSpacing(), 0, 0);
+                Vector3 fanPos = new Vector3(fanRelativeIndex * GetWasteFanSpacing(), 0, 0);
+                // Older fan cards slide into place; newest stays instant so DrawStock can read its target
+                CardMotion wasteMotion = child.GetComponent<CardMotion>();
+                bool isNewest = cardIndex == totalCards - 1;
+                if (!isNewest && Application.isPlaying && wasteMotion != null && !wasteMotion.IsMoving
+                    && (child.localPosition - fanPos).sqrMagnitude > 0.25f)
+                {
+                    wasteMotion.MoveTo(fanPos, 0.14f, null, Quaternion.identity, Vector3.one);
+                }
+                else if (wasteMotion == null || !wasteMotion.IsMoving || isNewest)
+                {
+                    child.localPosition = fanPos;
+                }
             }
             else
             {
