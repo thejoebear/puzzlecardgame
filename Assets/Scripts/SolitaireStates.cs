@@ -159,13 +159,15 @@ public class SolitairePlayState : SolitaireStateBase
         string name = level.levelName ?? "";
         bool boss = idx >= 0 && ((idx % 10) == 9
             || name.IndexOf("Boss", System.StringComparison.OrdinalIgnoreCase) >= 0);
+        bool apex = idx == 14
+            || name.IndexOf("Apex", System.StringComparison.OrdinalIgnoreCase) >= 0;
         bool pageStart = idx == 0 || idx == 10;
         bool firstMystery = idx == 1 && level.useMysteryCards;
         bool firstLock = level.lockedFoundationSlots > 0 && idx == 3;
         bool vaultLesson = idx == 6 && level.lockedFoundationSlots >= 2;
         bool firstCap = idx == 2 && level.tableauCapacity > 0;
         bool nebula = level.isNebulaNode;
-        if (!boss && !pageStart && !firstMystery && !firstLock && !vaultLesson && !firstCap && !nebula) yield break;
+        if (!boss && !apex && !pageStart && !firstMystery && !firstLock && !vaultLesson && !firstCap && !nebula) yield break;
         int colon = name.IndexOf(':');
         if (colon > 0 && colon < name.Length - 1)
             name = name.Substring(colon + 1).Trim();
@@ -173,6 +175,7 @@ public class SolitairePlayState : SolitaireStateBase
 
         string msg;
         if (boss) msg = $"Boss — {name}";
+        else if (apex) msg = $"Apex — {name}";
         else if (firstMystery) msg = "Mystery cards — peek with a flip";
         else if (firstCap) msg = $"Column cap {level.tableauCapacity} — plan ahead";
         else if (firstLock) msg = "Locked foundations — clear to unlock";
