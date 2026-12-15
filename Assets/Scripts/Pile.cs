@@ -94,7 +94,7 @@ public class Pile : MonoBehaviour
             if (nearCompleteAura)
             {
                 Color c = auraBaseColor;
-                c.a = Mathf.Lerp(0.28f, 0.48f, Mathf.PingPong(Time.time * 2.4f, 1f));
+                c.a = Mathf.Lerp(0.3f, 0.52f, Mathf.PingPong(Time.time * 2.6f, 1f));
                 auraImage.color = c;
             }
         }

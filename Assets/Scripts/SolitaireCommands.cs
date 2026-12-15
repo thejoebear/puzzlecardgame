@@ -162,8 +162,8 @@ public class MoveCardCommand : ISolitaireCommand
                 if (have == need - 1)
                 {
                     CardDisplay top = manager.FindCardDisplay(cards[cards.Count - 1]);
-                    top?.GetComponent<CardMotion>()?.PopSnap(0.24f);
-                    PlayFeedbackToast.Ensure()?.Show("One more to clear!", 1.45f);
+                    top?.GetComponent<CardMotion>()?.PopSnap(0.26f);
+                    PlayFeedbackToast.Ensure()?.Show("One more to clear!", 1.3f);
                 }
                 else if (openedSlot)
                 {
