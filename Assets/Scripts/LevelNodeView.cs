@@ -44,7 +44,7 @@ public class LevelNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
         isPulsing = isCurrent;
 
         // Scale boss / current nodes for hierarchy; keep base for hover restore
-        baseScale = isBoss ? Vector3.one * 2.02f : (isCurrent ? Vector3.one * 1.74f : Vector3.one);
+        baseScale = isBoss ? Vector3.one * 2.04f : (isCurrent ? Vector3.one * 1.76f : Vector3.one);
         targetScale = baseScale;
 
         if (!isUnlocked)
