@@ -203,6 +203,7 @@ if (motion == null) motion = cardObj.AddComponent<CardMotion>();
         completedCardsCount = 0;
         moveCount = 0;
         lastStarCount = 3;
+        shownStakeWarnThisDeal = false;
         rewardedCategoryClears.Clear();
     }
 
@@ -897,6 +898,28 @@ foundationCategories[index] = null; // Release the slot
     }
 
     internal int lastStarCount = 3;
+    internal bool shownStakeWarnThisDeal;
+
+    /// <summary>Current win Astral Coin stake (stars + first-clear/boss), matching the move HUD.</summary>
+    public int GetCurrentWinStake(out int currentStars)
+    {
+        currentStars = 3;
+        if (activeLevel != null)
+        {
+            if (moveCount <= activeLevel.threeStarMoves) currentStars = 3;
+            else if (moveCount <= activeLevel.twoStarMoves) currentStars = 2;
+            else currentStars = 1;
+        }
+
+        int levelIndex = levelManager != null ? levelManager.currentLevelIndex : -2;
+        bool isCampaign = levelIndex >= 0;
+        int prevBest = (isCampaign && ProgressionManager.Instance != null)
+            ? ProgressionManager.Instance.GetStars(levelIndex)
+            : 0;
+        string levelName = activeLevel != null ? activeLevel.levelName : null;
+        bool bossNode = AbilityEconomy.IsBossLevel(levelName, levelIndex);
+        return AbilityEconomy.WinPayout(currentStars, prevBest, isCampaign, bossNode, out _);
+    }
 
     /// <summary>Compact live stake for the move HUD — honest on revisits.</summary>
     private static string FormatStakeLabel(int currentStars, int prevBest, bool isCampaign, int stake, bool bossNode, bool firstClear)
@@ -1242,14 +1265,6 @@ public void UpdateMoveCountText()
         totalCardsText.text = $"Cards: {remaining} / {totalCardsInCurrentGame} (Stock: {inStock})";
     }
 
-    int currentStars = 3;
-    if (activeLevel != null)
-    {
-        if (moveCount <= activeLevel.threeStarMoves) currentStars = 3;
-        else if (moveCount <= activeLevel.twoStarMoves) currentStars = 2;
-        else currentStars = 1;
-    }
-
     int levelIndex = levelManager != null ? levelManager.currentLevelIndex : -2;
     bool isCampaign = levelIndex >= 0;
     int prevBest = (isCampaign && ProgressionManager.Instance != null)
@@ -1258,9 +1273,8 @@ public void UpdateMoveCountText()
     bool firstClear = !isCampaign || prevBest <= 0;
     string levelName = activeLevel != null ? activeLevel.levelName : null;
     bool bossNode = AbilityEconomy.IsBossLevel(levelName, levelIndex);
-    // Live stake matches win pacing (revisit / improve / first-clear / boss).
+    int fullStake = GetCurrentWinStake(out int currentStars);
     int stake = AbilityEconomy.StarPayout(currentStars, prevBest, isCampaign);
-    int fullStake = AbilityEconomy.WinPayout(currentStars, prevBest, isCampaign, bossNode, out _);
     string stakeLabel = FormatStakeLabel(currentStars, prevBest, isCampaign, stake, bossNode, firstClear);
 
     if (currentStars < lastStarCount)
@@ -1270,6 +1284,20 @@ public void UpdateMoveCountText()
         // Stake drop is urgent so it isn't buried under move feedback.
         PlayFeedbackToast.Ensure()?.Show(
             $"{grade} now — stake {fullStake}c", 1.6f, urgent: true);
+    }
+    else if (!shownStakeWarnThisDeal && activeLevel != null && currentStars >= 2)
+    {
+        // Soft warning two moves before the next star tier (and coin stake) drops.
+        int ceiling = currentStars >= 3 ? activeLevel.threeStarMoves : activeLevel.twoStarMoves;
+        int untilDrop = ceiling - moveCount;
+        if (untilDrop == 2)
+        {
+            shownStakeWarnThisDeal = true;
+            int nextStars = currentStars - 1;
+            int nextStake = AbilityEconomy.WinPayout(nextStars, prevBest, isCampaign, bossNode, out _);
+            PlayFeedbackToast.Ensure()?.Show(
+                $"2 moves to keep {currentStars}★ — next stake {nextStake}c", 1.8f);
+        }
     }
     lastStarCount = currentStars;
 

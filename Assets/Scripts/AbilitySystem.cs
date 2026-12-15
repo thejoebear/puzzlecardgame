@@ -166,8 +166,12 @@ public class AbilitySystem : MonoBehaviour
                 if (AudioManager.Instance != null) AudioManager.Instance.TransitionToCosmic(true, 1.5f);
                 int moves = nebulaMovesRemaining > 0 ? nebulaMovesRemaining : AbilityEconomy.NebulaMovesDefault;
                 string nebulaMsg = $"Nebula (−{cost}) — free stacks for {moves} moves";
-                if (manager != null && manager.lastStarCount >= 2)
-                    nebulaMsg += $" · protects {manager.lastStarCount}★";
+                if (manager != null)
+                {
+                    int stakeNow = manager.GetCurrentWinStake(out int starsNow);
+                    if (starsNow >= 2 && stakeNow > 0)
+                        nebulaMsg += $" · protects {stakeNow}c @{starsNow}★";
+                }
                 PlayFeedbackToast.Ensure()?.Show(nebulaMsg, 2.2f);
                 TryMarkFirstCastTip("tip_cast_nebula");
                 StartCoroutine(FlashNebulaBoardHint());
