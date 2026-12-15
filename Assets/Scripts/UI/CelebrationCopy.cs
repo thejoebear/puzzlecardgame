@@ -135,7 +135,10 @@ public static class CelebrationCopy
     public static string CompleteWord => "COMPLETE";
     public static string VoyageWord => "Voyage";
     public static string ConstellationWord => "Constellation";
+    /// <summary>Title-case companions for summary grades (pairs with ALL CAPS headline words).</summary>
+    public static string PerfectTitle => char.ToUpperInvariant(PerfectWord[0]) + PerfectWord.Substring(1).ToLowerInvariant();
     /// <summary>Sentence-case tip verbs from headline grade atoms.</summary>
+    public static string PerfectTipVerb => PerfectWord.ToLowerInvariant();
     public static string ClearedTipVerb => ClearedWord.ToLowerInvariant();
     public static string MasteredTipVerb => MasteredWord.ToLowerInvariant();
     public static string ChartedTipVerb => ChartedWord.ToLowerInvariant();
@@ -167,10 +170,10 @@ public static class CelebrationCopy
             : (stars == TwoStarCount ? HeadlineConstellationCleared : HeadlineVoyageComplete);
     }
 
-    public static string GradePerfect => "Perfect clear";
+    public static string GradePerfect => PerfectTitle + " clear";
     public static string GradeStrong => "Strong clear";
     public static string GradeCleared => "Clear";
-    public static string GradeComplete => "Complete";
+    public static string GradeComplete => CompleteWord[0] + CompleteWord.Substring(1).ToLowerInvariant();
     // Grade* stay sentence-case for summary rows; PerfectWord/ClearedWord stay ALL CAPS for headlines.
 
     public static string StarGrade(int stars)
@@ -391,7 +394,7 @@ public static class CelebrationCopy
 
     public static string NextVoyageLabel => NextPrefix + VoyageWord;
 
-    public static string DailyStampPerfectPrefix => DailyTitle + " archive stamped — perfect ";
+    public static string DailyStampPerfectPrefix => DailyTitle + " archive stamped — " + PerfectTipVerb + " ";
     public static string DailyStampDefault => DailyTitle + " archive stamped — " + ChaseDailyLabel + " today or return tomorrow";
     public static string UnlockVoyageLine => "New " + VoyageWord.ToLowerInvariant() + " unlocked — head to the " + MapLabel.ToLowerInvariant();
     public static string FinalePerfectLine => SagaTitle + " " + MasteredTipVerb + " — every " + StarFilledGlyph + " claimed (" + SagaChartedMapLabel + ")";
