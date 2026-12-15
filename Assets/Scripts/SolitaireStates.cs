@@ -291,6 +291,8 @@ public class SolitaireGameOverState : SolitaireStateBase
         {
             int grant = AbilityEconomy.SightCostDefault - coins;
             ProgressionManager.Instance.AddCoins(grant);
+            // Own the Sight-ready beat so the affordable-cross tip doesn't double.
+            ProgressionManager.Instance.MarkTipSeen("tip_sight_affordable");
             AbilitySystem.Instance.UpdateHUDCoins();
             int wallet = ProgressionManager.Instance.GetCoins();
             PlayFeedbackToast.Ensure()?.Show(
