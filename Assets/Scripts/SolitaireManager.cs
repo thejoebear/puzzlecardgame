@@ -927,7 +927,7 @@ foundationCategories[index] = null; // Release the slot
                 AbilitySystem.Instance.UpdateHUDCoins();
         }
 
-        string coinWord = drip == 1 ? "Astral Coin" : "Astral Coins";
+        string coinWord = AbilityEconomy.CoinWord(drip);
         bool firstDrip = ProgressionManager.Instance != null
             && !ProgressionManager.Instance.HasSeenTip("tip_category_drip");
         if (firstDrip && ProgressionManager.Instance != null)

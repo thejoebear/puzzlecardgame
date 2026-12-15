@@ -289,14 +289,22 @@ public class SolitaireGameOverState : SolitaireStateBase
         }
 
         string tip = null;
+        bool hasMystery = AbilitySystem.Instance.HasMysteriesOnBoard();
+        bool hasPull = AbilitySystem.Instance.HasLegalPullTargets();
 
-        // Point at the strongest spend they can still afford.
-        if (coins >= AbilityEconomy.NebulaCostDefault)
+        // Prefer a spend that can still help this board before the premium dig.
+        if (hasMystery && coins >= AbilityEconomy.SightCostDefault)
+            tip = $"Stuck? Astral Sight ({AbilityEconomy.SightCostDefault}) can reveal mysteries";
+        else if (hasPull && coins >= AbilityEconomy.PullCostDefault)
+            tip = $"Stuck? Gravitational Pull ({AbilityEconomy.PullCostDefault}) may clear a path";
+        else if (coins >= AbilityEconomy.NebulaCostDefault)
             tip = $"Stuck? Nebula ({AbilityEconomy.NebulaCostDefault}) buys free stacks to dig out";
         else if (coins >= AbilityEconomy.PullCostDefault)
             tip = $"Stuck? Gravitational Pull ({AbilityEconomy.PullCostDefault}) may clear a path";
         else if (coins >= AbilityEconomy.SightCostDefault)
             tip = $"Stuck? Astral Sight ({AbilityEconomy.SightCostDefault}) can reveal mysteries";
+        else
+            tip = "Stuck? clear a category next deal for +1 toward abilities";
 
         if (tip != null)
             PlayFeedbackToast.Ensure()?.Show(tip, 3.0f);

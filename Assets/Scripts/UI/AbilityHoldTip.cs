@@ -58,10 +58,18 @@ public class AbilityHoldTip : MonoBehaviour, IPointerDownHandler, IPointerUpHand
         if (body != null && body.Length > 90)
             body = body.Substring(0, 87) + "…";
 
-        string afford = wallet >= cost
-            ? "ready"
-            : (wallet > 0 ? $"{cost - wallet} short" : "need coins");
-        PlayFeedbackToast.Ensure()?.Show($"{name} · {cost} ({afford}) — {body}", 3.2f);
+        if (effect is NebulaAbility && system != null && system.isNebulaActive)
+        {
+            PlayFeedbackToast.Ensure()?.Show(
+                $"Nebula active — {system.nebulaMovesRemaining} free move{(system.nebulaMovesRemaining == 1 ? "" : "s")} left", 2.4f);
+        }
+        else
+        {
+            string afford = wallet >= cost
+                ? "ready"
+                : (wallet > 0 ? $"{cost - wallet} short" : "need coins");
+            PlayFeedbackToast.Ensure()?.Show($"{name} · {cost} ({afford}) — {body}", 3.2f);
+        }
         // Swallow the click that fires when the finger lifts after a long-press.
         if (system != null)
         {

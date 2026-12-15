@@ -37,4 +37,6 @@ public static class AbilityEconomy
         if (firstClear && isCampaignLevel) total += FirstClearBonus;
         return total;
     }
+
+    public static string CoinWord(int amount) => amount == 1 ? "Astral Coin" : "Astral Coins";
 }
