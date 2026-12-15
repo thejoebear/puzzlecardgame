@@ -58,7 +58,8 @@ public class LevelNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
             {
                 label.gameObject.SetActive(true);
                 label.text = "???";
-                label.color = new Color(1, 1, 1, 0.5f); // Dimmed but visible
+                label.color = new Color(1, 1, 1, 0.45f);
+                ApplyLabelLayout(compact: true, emphasized: false);
             }
         }
         else if (isCurrent)
@@ -74,6 +75,7 @@ public class LevelNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
                 label.gameObject.SetActive(true);
                 label.text = levelName;
                 label.color = currentLabel;
+                ApplyLabelLayout(compact: false, emphasized: true);
             }
         }
         else // Completed (Unlocked but not current)
@@ -83,7 +85,9 @@ public class LevelNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
             {
                 label.gameObject.SetActive(true);
                 label.text = levelName;
-                label.color = Color.white;
+                label.color = new Color(1f, 1f, 1f, 0.85f);
+                bool numericOnly = levelName != null && levelName.Length <= 2;
+                ApplyLabelLayout(compact: numericOnly, emphasized: isBoss);
             }
 
             if (glowImage != null)
@@ -124,6 +128,25 @@ public class LevelNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
                 }
             }
         }
+    }
+
+    private void ApplyLabelLayout(bool compact, bool emphasized)
+    {
+        if (label == null) return;
+        RectTransform labelRt = label.rectTransform;
+        if (labelRt != null)
+        {
+            // Sit closer under the star so landscape ellipses stay readable
+            labelRt.anchoredPosition = new Vector2(0f, compact ? -18f : -24f);
+            labelRt.sizeDelta = emphasized
+                ? new Vector2(160f, 56f)
+                : (compact ? new Vector2(72f, 28f) : new Vector2(140f, 40f));
+        }
+
+        label.enableAutoSizing = false;
+        label.fontSize = emphasized ? 17f : (compact ? 14f : 15f);
+        label.characterSpacing = compact ? -2f : 0f;
+        label.raycastTarget = false;
     }
 
     private System.Collections.IEnumerator PopStar(Transform star, float delay)

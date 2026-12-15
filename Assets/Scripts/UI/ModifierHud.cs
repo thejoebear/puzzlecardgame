@@ -94,7 +94,12 @@ public class ModifierHud : MonoBehaviour
         {
             RectTransform rt = transform as RectTransform;
             if (rt != null)
-                rt.sizeDelta = new Vector2(420f, Mathf.Max(40f, 18f + lines.Count * 22f));
+            {
+                bool landscape = Screen.width > Screen.height;
+                rt.anchoredPosition = landscape ? new Vector2(18f, -64f) : new Vector2(24f, -96f);
+                rt.sizeDelta = new Vector2(landscape ? 360f : 420f, Mathf.Max(36f, 16f + lines.Count * (landscape ? 18f : 22f)));
+                if (label != null) label.fontSize = landscape ? 17f : 20f;
+            }
         }
     }
 

@@ -76,6 +76,7 @@ public class AdaptiveColumnScaler : MonoBehaviour
         float scaleFloor = landscape ? landscapeMinScale : minScale;
 
         ApplyStackPadding(sidePad, vertPad, landscape);
+        CompressHeaderChrome(landscape);
 
         HorizontalLayoutGroup tableauHLG = tableausContainer.GetComponent<HorizontalLayoutGroup>();
         float hlgPad = 0f;
@@ -146,6 +147,22 @@ public class AdaptiveColumnScaler : MonoBehaviour
         stackVlg.padding.top = vert;
         stackVlg.padding.bottom = Mathf.Max(vert, landscape ? 10 : 20);
         stackVlg.spacing = landscape ? 10f : 16f;
+    }
+
+    private void CompressHeaderChrome(bool landscape)
+    {
+        // First layout child is typically the in-board header (moves / stars).
+        if (rectTransform == null || rectTransform.childCount == 0) return;
+        Transform header = rectTransform.GetChild(0);
+        if (header == null || header == tableausContainer || header == topPilesContainer) return;
+
+        LayoutElement le = header.GetComponent<LayoutElement>();
+        if (le == null) return;
+
+        if (le.preferredHeight > 0f)
+            le.preferredHeight = landscape ? Mathf.Min(le.preferredHeight, 88f) : Mathf.Max(le.preferredHeight, 110f);
+        else if (landscape)
+            le.preferredHeight = 88f;
     }
 
     private float EstimateTopPilesHeight()
