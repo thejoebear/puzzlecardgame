@@ -5,7 +5,6 @@ using UnityEditor.Build.Reporting;
 using UnityEditor.U2D;
 using UnityEngine;
 using UnityEngine.U2D;
-using System.IO;
 
 public class SpriteAtlasPrebuildGenerator : IPreprocessBuildWithReport
 {

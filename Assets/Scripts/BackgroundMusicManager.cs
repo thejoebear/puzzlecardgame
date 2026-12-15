@@ -9,10 +9,10 @@ public class BackgroundMusicManager : MonoBehaviour
     [Header("Playlist Settings")]
     [Tooltip("The list of background music tracks to play.")]
     public List<AudioClip> playlist = new List<AudioClip>();
-    
+
     [Tooltip("Whether the playlist should play in shuffle mode.")]
     [SerializeField] private bool shuffle = false;
-    
+
     [Tooltip("Whether to automatically start playing when the game begins.")]
     [SerializeField] private bool autoPlay = true;
 
@@ -23,25 +23,11 @@ public class BackgroundMusicManager : MonoBehaviour
     private AudioSource sourceA;
     private AudioSource sourceB;
     private bool isSourceAActive = true;
-    
+
     private List<int> playOrder = new List<int>();
     private int playOrderIndex = -1;
     private int currentTrackIndex = -1;
     private Coroutine crossfadeCoroutine;
-    private bool isPaused = false;
-
-    public bool Shuffle
-    {
-        get => shuffle;
-        set
-        {
-            if (shuffle != value)
-            {
-                shuffle = value;
-                RebuildPlayOrder();
-            }
-        }
-    }
 
     private void Awake()
     {
@@ -63,16 +49,13 @@ public class BackgroundMusicManager : MonoBehaviour
         RebuildPlayOrder();
 
         if (autoPlay && playlist.Count > 0)
-        {
             PlayNext();
-        }
     }
 
     private void InitializeAudioSources()
     {
         sourceA = gameObject.AddComponent<AudioSource>();
         sourceB = gameObject.AddComponent<AudioSource>();
-
         ConfigureAudioSource(sourceA);
         ConfigureAudioSource(sourceB);
     }
@@ -86,14 +69,14 @@ public class BackgroundMusicManager : MonoBehaviour
 
     private void ConfigureMixerGroup()
     {
-        if (AudioManager.Instance != null && AudioManager.Instance.masterMixer != null)
+        if (AudioManager.Instance == null || AudioManager.Instance.masterMixer == null)
+            return;
+
+        AudioMixerGroup[] musicGroups = AudioManager.Instance.masterMixer.FindMatchingGroups("Music");
+        if (musicGroups.Length > 0)
         {
-            AudioMixerGroup[] musicGroups = AudioManager.Instance.masterMixer.FindMatchingGroups("Music");
-            if (musicGroups.Length > 0)
-            {
-                sourceA.outputAudioMixerGroup = musicGroups[0];
-                sourceB.outputAudioMixerGroup = musicGroups[0];
-            }
+            sourceA.outputAudioMixerGroup = musicGroups[0];
+            sourceB.outputAudioMixerGroup = musicGroups[0];
         }
     }
 
@@ -103,9 +86,7 @@ public class BackgroundMusicManager : MonoBehaviour
 
         playOrder.Clear();
         for (int i = 0; i < playlist.Count; i++)
-        {
             playOrder.Add(i);
-        }
 
         if (shuffle)
         {
@@ -118,29 +99,21 @@ public class BackgroundMusicManager : MonoBehaviour
             }
         }
 
-        if (currentTrackIndex != -1)
-        {
-            playOrderIndex = playOrder.IndexOf(currentTrackIndex);
-        }
-        else
-        {
-            playOrderIndex = -1;
-        }
+        playOrderIndex = currentTrackIndex != -1
+            ? playOrder.IndexOf(currentTrackIndex)
+            : -1;
     }
 
     private void Update()
     {
-        if (playlist == null || playlist.Count == 0 || isPaused) return;
+        if (playlist == null || playlist.Count == 0) return;
 
         AudioSource activeSource = isSourceAActive ? sourceA : sourceB;
-
         if (!activeSource.isPlaying && crossfadeCoroutine == null)
-        {
             PlayNext();
-        }
     }
 
-    public void PlayNext()
+    private void PlayNext()
     {
         if (playlist == null || playlist.Count == 0) return;
         if (playOrder.Count == 0) RebuildPlayOrder();
@@ -157,8 +130,7 @@ public class BackgroundMusicManager : MonoBehaviour
             }
         }
 
-        int nextTrackIndex = playOrder[playOrderIndex];
-        PlayTrack(nextTrackIndex);
+        PlayTrack(playOrder[playOrderIndex]);
     }
 
     public void PlayPrevious()
@@ -182,16 +154,10 @@ public class BackgroundMusicManager : MonoBehaviour
         if (playlist == null || index < 0 || index >= playlist.Count) return;
 
         currentTrackIndex = index;
-        isPaused = false;
-
-        AudioClip newClip = playlist[currentTrackIndex];
-
         if (crossfadeCoroutine != null)
-        {
             StopCoroutine(crossfadeCoroutine);
-        }
 
-        crossfadeCoroutine = StartCoroutine(Crossfade(newClip, crossfadeDuration));
+        crossfadeCoroutine = StartCoroutine(Crossfade(playlist[currentTrackIndex], crossfadeDuration));
     }
 
     public void PlayMusicDirectly(AudioClip clip)
@@ -209,12 +175,8 @@ public class BackgroundMusicManager : MonoBehaviour
             currentTrackIndex = -1;
         }
 
-        isPaused = false;
-
         if (crossfadeCoroutine != null)
-        {
             StopCoroutine(crossfadeCoroutine);
-        }
 
         crossfadeCoroutine = StartCoroutine(Crossfade(clip, crossfadeDuration));
     }
@@ -229,9 +191,7 @@ public class BackgroundMusicManager : MonoBehaviour
         inactiveSource.time = 0f;
 
         if (newClip != null)
-        {
             inactiveSource.Play();
-        }
 
         float elapsed = 0f;
         float startVolume = activeSource.volume;
@@ -243,42 +203,18 @@ public class BackgroundMusicManager : MonoBehaviour
             float t = elapsed / duration;
 
             if (activeSource.isPlaying)
-            {
                 activeSource.volume = Mathf.Lerp(startVolume, 0f, t);
-            }
-
             if (inactiveSource.isPlaying)
-            {
                 inactiveSource.volume = Mathf.Lerp(0f, targetVolume, t);
-            }
 
             yield return null;
         }
 
         activeSource.volume = 0f;
         activeSource.Stop();
-
         inactiveSource.volume = targetVolume;
 
         isSourceAActive = !isSourceAActive;
         crossfadeCoroutine = null;
-    }
-
-    public void Pause()
-    {
-        if (isPaused) return;
-
-        isPaused = true;
-        sourceA.Pause();
-        sourceB.Pause();
-    }
-
-    public void Resume()
-    {
-        if (!isPaused) return;
-
-        isPaused = false;
-        sourceA.UnPause();
-        sourceB.UnPause();
     }
 }

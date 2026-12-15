@@ -1,36 +1,19 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public class CardPool : MonoBehaviour
+public class CardPool : SceneSingleton<CardPool>
 {
-    public static CardPool Instance { get; private set; }
-
     public GameObject cardPrefab;
     public int initialPoolSize = 60;
 
     private readonly Stack<GameObject> pool = new Stack<GameObject>();
 
-    private void Awake()
-    {
-        if (Instance == null)
-        {
-            Instance = this;
-        }
-        else
-        {
-            Destroy(gameObject);
-        }
-    }
-
     private void Start()
     {
-        if (cardPrefab != null)
-        {
-            for (int i = 0; i < initialPoolSize; i++)
-            {
-                CreateNewCard();
-            }
-        }
+        if (cardPrefab == null) return;
+
+        for (int i = 0; i < initialPoolSize; i++)
+            CreateNewCard();
     }
 
     private GameObject CreateNewCard()

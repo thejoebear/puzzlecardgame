@@ -3,22 +3,16 @@ using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using System.Collections;
 
-public class JuiceManager : MonoBehaviour
+public class JuiceManager : SceneSingleton<JuiceManager>
 {
-    public static JuiceManager Instance { get; private set; }
-
     public Volume postProcessVolume;
     private Bloom bloom;
     private ColorAdjustments colorAdjustments;
 
-    private void Awake()
+    protected override void Awake()
     {
-        if (Instance != null && Instance != this)
-        {
-            Destroy(gameObject);
-            return;
-        }
-        Instance = this;
+        base.Awake();
+        if (Instance != this) return;
 
         if (postProcessVolume != null && postProcessVolume.profile != null)
         {

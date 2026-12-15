@@ -1,23 +1,8 @@
 using System.Collections.Generic;
-using UnityEngine;
 
-public class CardRegistry : MonoBehaviour
+public class CardRegistry : SceneSingleton<CardRegistry>
 {
-    public static CardRegistry Instance { get; private set; }
-
     private readonly List<CardDisplay> activeCards = new List<CardDisplay>();
-
-    private void Awake()
-    {
-        if (Instance == null)
-        {
-            Instance = this;
-        }
-        else
-        {
-            Destroy(gameObject);
-        }
-    }
 
     public void Register(CardDisplay card)
     {
