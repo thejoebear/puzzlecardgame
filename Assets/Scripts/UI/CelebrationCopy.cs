@@ -100,9 +100,14 @@ public static class CelebrationCopy
         return $"Moves {moves}  ·  shave {shaveTwo} moves for ★★☆ (≤{twoStarMoves})";
     }
 
-    public static string LoseTitle(bool nearMiss) => nearMiss ? "SO CLOSE" : "NO MORE MOVES";
+    public static string LoseTitleNearMiss => "SO CLOSE";
+    public static string LoseTitleDefault => "NO MORE MOVES";
+    public static string LoseRestartNearMiss => "FRESH DEAL";
+    public static string LoseRestartDefault => "RESTART";
 
-    public static string LoseRestartLabel(bool nearMiss) => nearMiss ? "FRESH DEAL" : "RESTART";
+    public static string LoseTitle(bool nearMiss) => nearMiss ? LoseTitleNearMiss : LoseTitleDefault;
+
+    public static string LoseRestartLabel(bool nearMiss) => nearMiss ? LoseRestartNearMiss : LoseRestartDefault;
 
     public static string MapLabel => "MAP";
 
