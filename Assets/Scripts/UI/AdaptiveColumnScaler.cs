@@ -90,7 +90,7 @@ public class AdaptiveColumnScaler : MonoBehaviour
             hlgPad = tableauHLG.padding.left + tableauHLG.padding.right;
         }
 
-        float colWidth = landscape ? Mathf.Min(targetColumnWidth, 150f) : targetColumnWidth;
+        float colWidth = landscape ? Mathf.Min(targetColumnWidth, 152f) : targetColumnWidth;
         float baseNeededWidth = (columnCount * colWidth) + ((columnCount - 1) * minSpacing) + horizontalPadding + hlgPad;
 
         // Height budget: top piles + tableau flexible area. Prefer shrinking scale over crushing cards.
@@ -249,7 +249,7 @@ public class AdaptiveColumnScaler : MonoBehaviour
             {
                 LayoutElement wasteLe = stockGroup.GetChild(1).GetComponent<LayoutElement>();
                 if (wasteLe != null)
-                    wasteLe.preferredWidth = landscape ? 296f : 300f;
+                    wasteLe.preferredWidth = landscape ? 304f : 308f;
             }
         }
 

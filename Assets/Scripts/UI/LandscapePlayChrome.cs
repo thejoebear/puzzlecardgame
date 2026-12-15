@@ -15,7 +15,7 @@ public class LandscapePlayChrome : MonoBehaviour
     [Header("Landscape")]
     public float landscapeAbilityHeight = 5f;
     public float landscapeAbilityY = 0f;
-    public float landscapeHeaderHeight = 20f;
+    public float landscapeHeaderHeight = 18f;
     public float portraitAbilityHeight = 60f;
     public float portraitAbilityY = 20f;
     public float portraitHeaderHeight = 86f;
@@ -75,7 +75,7 @@ public class LandscapePlayChrome : MonoBehaviour
             // Slightly tighter ability button cluster in landscape
             HorizontalLayoutGroup hlg = abilityBar.GetComponent<HorizontalLayoutGroup>();
             if (hlg == null) hlg = abilityBar.GetComponentInChildren<HorizontalLayoutGroup>();
-            if (hlg != null) hlg.spacing = landscape ? 5f : 16f;
+            if (hlg != null) hlg.spacing = landscape ? 4f : 14f;
         }
 
         if (headerBar != null)
@@ -89,7 +89,7 @@ public class LandscapePlayChrome : MonoBehaviour
             if (action != null)
             {
                 HorizontalLayoutGroup hlg = action.GetComponent<HorizontalLayoutGroup>();
-                if (hlg != null) hlg.spacing = landscape ? 8f : 22f;
+                if (hlg != null) hlg.spacing = landscape ? 6f : 20f;
             }
 
             // Shrink move-count type so the header band can stay shorter
