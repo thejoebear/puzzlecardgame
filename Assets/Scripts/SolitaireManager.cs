@@ -1754,7 +1754,7 @@ internal float GetVerticalSpacing(int cardCount, float containerHeight)
     float floor = minCardSpacing;
     // Landscape phones: keep a higher floor so ranks stay glanceable under chrome
     if (Screen.width > Screen.height)
-        floor = Mathf.Max(floor, 22f);
+        floor = Mathf.Max(floor, 24f);
     // Short stacks: don't crush the only cards you can see
     if (cardCount <= 3)
         floor = Mathf.Max(floor, baseCardSpacing * 0.6f);

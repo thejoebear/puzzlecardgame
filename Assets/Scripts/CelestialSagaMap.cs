@@ -178,7 +178,7 @@ public class CelestialSagaMap : MonoBehaviour
                 string toastName = (currentPage < constellationNames.Length)
                     ? constellationNames[currentPage]
                     : $"Constellation {currentPage + 1}";
-                PlayFeedbackToast.Ensure()?.Show(toastName, 1.7f);
+                PlayFeedbackToast.Ensure()?.Show(toastName, 1.85f);
             }
         }
 
