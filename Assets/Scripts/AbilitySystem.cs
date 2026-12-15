@@ -620,6 +620,18 @@ public class AbilitySystem : MonoBehaviour
 
     private void TryShowBrokeTip(int previousCoins, int coins)
     {
+        // Soft recovery beat when a drip/refund brings the wallet back after going broke.
+        if (shownBrokeTipThisDeal
+            && previousCoins == 0
+            && coins > 0
+            && ProgressionManager.Instance != null
+            && !ProgressionManager.Instance.HasSeenTip("tip_back_in_coins"))
+        {
+            ProgressionManager.Instance.MarkTipSeen("tip_back_in_coins");
+            StartCoroutine(DeferredToast(
+                $"Back in coins — {AbilityEconomy.WalletCue(coins)}", 1.8f, 0.7f));
+        }
+
         if (shownBrokeTipThisDeal) return;
         if (previousCoins < AbilityEconomy.SightCostDefault) return;
         if (coins > 0) return;

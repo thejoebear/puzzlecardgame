@@ -338,14 +338,15 @@ public class DrawStockCommand : ISolitaireCommand
         if (cardObj.GetComponent<CardDraggable>() == null)
             cardObj.AddComponent<CardDraggable>();
 
-        // Stock draws never burn Nebula's free-stack window.
+        // Stock draws never burn Nebula's free-stack window — but they still cost a star-move.
         SolitaireMoveAccounting.RecordExecute(manager, out countedMove, out nebulaWasActive, out nebulaMovesBefore, out burnedNebula, consumesNebula: false);
         if (nebulaWasActive
             && ProgressionManager.Instance != null
             && !ProgressionManager.Instance.HasSeenTip("tip_nebula_stock_safe"))
         {
             ProgressionManager.Instance.MarkTipSeen("tip_nebula_stock_safe");
-            PlayFeedbackToast.Ensure()?.Show("Stock draws keep your Nebula window", 1.8f);
+            PlayFeedbackToast.Ensure()?.Show(
+                "Stock keeps the Nebula window — but still costs a star-move", 2.2f);
         }
     }
 
@@ -394,6 +395,14 @@ public class ResetStockCommand : ISolitaireCommand
 
         // Recycle is not a Nebula reorganization — keep the free-stack window intact.
         SolitaireMoveAccounting.RecordExecute(manager, out countedMove, out nebulaWasActive, out nebulaMovesBefore, out burnedNebula, consumesNebula: false);
+        if (nebulaWasActive
+            && ProgressionManager.Instance != null
+            && !ProgressionManager.Instance.HasSeenTip("tip_nebula_recycle_move"))
+        {
+            ProgressionManager.Instance.MarkTipSeen("tip_nebula_recycle_move");
+            PlayFeedbackToast.Ensure()?.Show(
+                "Recycle keeps the Nebula window — but still costs a star-move", 2.2f);
+        }
     }
 
     public void Undo()

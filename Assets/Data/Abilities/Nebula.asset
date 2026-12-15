@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Nebula
   m_EditorClassIdentifier: Assembly-CSharp::NebulaAbility
   abilityName: Nebula
-  description: "Premium dig — 5 free-stack moves (ignore topic, skip move cost). Stock and Pull keep the window."
+  description: "Premium dig — 5 free-stack moves (ignore topic, skip move cost). Pull keeps the window; stock keeps it too but still costs a star-move."
   icon: {fileID: 0}
   coinCost: 8
-  castHint: Nebula — free stacks, no move cost
+  castHint: Nebula — free stacks pause the star counter
   movesCount: 5

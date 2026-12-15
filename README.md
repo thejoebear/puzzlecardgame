@@ -67,7 +67,7 @@ Costs are tiered so info stays cheap and Nebula stays a deliberate spend. Failed
 | --- | --- | --- |
 | **Astral Sight** | 3 | Reveals every mystery card still hidden on the board |
 | **Gravitational Pull** | 5 | Auto-moves every currently legal top card from waste and tableaus into foundations, looping until nothing else fits |
-| **Nebula** | 8 | For 5 card reorganizations, stacking/drag ignore category and skip the move counter (stock draws and Pull auto-sorts do not burn the window) |
+| **Nebula** | 8 | For 5 card reorganizations, stacking/drag ignore category and skip the move counter (Pull auto-sorts keep the window; stock draws keep the window but still cost a star-move) |
 
 New saves start with **5** Astral Coins. Clearing a category mid-hand pays **+1** (once per category per deal) and celebrates when that drip unlocks Sight / Pull / Nebula. First clears pay **5 per star** (+5 first-clear, +10 bosses). Revisits pay only newly earned star tiers (or +2 consolation). The move HUD shows live coin stake (including first-clear/boss) and warns two moves and one move before a star tier slips. Casts and refunds cite wallet; near-miss tips tease the next ability when you're 1–2 coins short. Game-over after spending can top you up to Sight cost for the retry.
 
