@@ -58,6 +58,7 @@ public class VictoryPanelController : MonoBehaviour
     private static readonly Color CtaPrimaryColor = new Color(1f, 0.95f, 0.75f, 1f);
     private static readonly Color CtaSecondaryColor = new Color(0.78f, 0.82f, 0.9f, 0.92f);
     private static readonly Color CtaChaseColor = new Color(1f, 0.88f, 0.55f, 1f);
+    private static readonly Color TitleDefaultColor = Color.white;
 
     void Awake()
     {
@@ -273,7 +274,7 @@ public class VictoryPanelController : MonoBehaviour
         else if (isBoss || (stars < CelebrationCopy.MaxStars && !isDaily))
             titleText.color = CtaChaseColor;
         else
-            titleText.color = Color.white;
+            titleText.color = TitleDefaultColor;
     }
 
     private void ApplyStarSummary(int stars, int coinsEarned, SolitaireManager manager, int previousBestStars, bool hasNext)
