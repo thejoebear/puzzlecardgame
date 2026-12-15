@@ -46,7 +46,7 @@ public class AbilityHoldTip : MonoBehaviour, IPointerDownHandler, IPointerUpHand
 
         int cost = system != null ? system.GetCost(effect) : effect.GetCoinCost();
         int wallet = ProgressionManager.Instance != null ? ProgressionManager.Instance.GetCoins() : 0;
-        string name = effect.DisplayName;
+        string name = AbilityEconomy.ShortName(effect);
         string body = !string.IsNullOrEmpty(effect.description)
             ? effect.description
             : effect.GetCastMessage();

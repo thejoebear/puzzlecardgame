@@ -306,15 +306,15 @@ public class SolitaireGameOverState : SolitaireStateBase
 
         // Prefer a spend that can still help this board before the premium dig.
         if (hasMystery && coins >= AbilityEconomy.SightCostDefault)
-            tip = $"Stuck? Astral Sight ({AbilityEconomy.SightCostDefault}) can reveal mysteries";
+            tip = $"Stuck? Sight ({AbilityEconomy.SightCostDefault}) can reveal mysteries";
         else if (hasPull && coins >= AbilityEconomy.PullCostDefault)
-            tip = $"Stuck? Gravitational Pull ({AbilityEconomy.PullCostDefault}) may clear a path";
+            tip = $"Stuck? Pull ({AbilityEconomy.PullCostDefault}) may clear a path";
         else if (coins >= AbilityEconomy.NebulaCostDefault)
             tip = $"Stuck? Nebula ({AbilityEconomy.NebulaCostDefault}) buys free stacks to dig out";
         else if (coins >= AbilityEconomy.PullCostDefault)
-            tip = $"Stuck? Gravitational Pull ({AbilityEconomy.PullCostDefault}) may clear a path";
+            tip = $"Stuck? Pull ({AbilityEconomy.PullCostDefault}) may clear a path";
         else if (coins >= AbilityEconomy.SightCostDefault)
-            tip = $"Stuck? Astral Sight ({AbilityEconomy.SightCostDefault}) can reveal mysteries";
+            tip = $"Stuck? Sight ({AbilityEconomy.SightCostDefault}) can reveal mysteries";
         else if (hasMystery && coins > 0 && AbilityEconomy.SightCostDefault - coins <= 2)
             tip = $"Stuck? {AbilityEconomy.SightCostDefault - coins} more for Sight — clear a category next deal";
         else if (hasPull && coins > 0 && AbilityEconomy.PullCostDefault - coins <= 2)

@@ -204,7 +204,7 @@ public class AbilitySystem : MonoBehaviour
             if (AudioManager.Instance != null) AudioManager.Instance.PlayError();
 
             int shortfall = Mathf.Max(0, cost - wallet);
-            string abilityName = slot.effect.DisplayName;
+            string abilityName = AbilityEconomy.ShortName(slot.effect);
             string glyph = AbilityEconomy.CostGlyph(cost, wallet);
             string cheaper = FindCheaperAffordableTip(wallet, cost);
             if (wallet > 0)
@@ -250,7 +250,7 @@ public class AbilitySystem : MonoBehaviour
                     StartCoroutine(FlashRefundCost(lastUsedSlot.chargeText, refund));
                 UpdateHUDCoins();
             }
-            string abilityName = lastUsedSlot.effect != null ? lastUsedSlot.effect.DisplayName : "Ability";
+            string abilityName = AbilityEconomy.ShortName(lastUsedSlot.effect);
             int wallet = ProgressionManager.Instance != null ? ProgressionManager.Instance.GetCoins() : 0;
             string walletCue = AbilityEconomy.WalletCue(wallet);
             string msg;
@@ -755,7 +755,7 @@ public class AbilitySystem : MonoBehaviour
             if (slot.effect is AstralSightAbility && !BoardHasMysteries()) continue;
             if (slot.effect is GravitationalPullAbility && !BoardHasLegalPull()) continue;
             bestCost = c;
-            best = $"try {slot.effect.DisplayName} {AbilityEconomy.CostGlyph(c, wallet)}";
+            best = $"try {AbilityEconomy.ShortName(slot.effect)} {AbilityEconomy.CostGlyph(c, wallet)}";
         }
         return best;
     }

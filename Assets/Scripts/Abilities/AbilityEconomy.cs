@@ -75,6 +75,16 @@ public static class AbilityEconomy
     /// <summary>Compact wallet readout for cast / drip / victory toasts.</summary>
     public static string WalletCue(int wallet) => $"wallet {wallet}";
 
+    /// <summary>Short bar name for toast strips (Sight / Pull / Nebula).</summary>
+    public static string ShortName(AbilityEffect effect)
+    {
+        if (effect is AstralSightAbility) return "Sight";
+        if (effect is GravitationalPullAbility) return "Pull";
+        if (effect is NebulaAbility) return "Nebula";
+        if (effect == null) return "Ability";
+        return effect.DisplayName;
+    }
+
     public static bool IsBossLevel(string levelName, int levelIndex)
     {
         if (levelIndex >= 0 && (levelIndex % 10) == 9) return true;

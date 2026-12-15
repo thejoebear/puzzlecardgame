@@ -1155,13 +1155,13 @@ foundationCategories[index] = null; // Release the slot
         // Prefer a spend that can actually help right now.
         if (hasMystery && coins >= AbilityEconomy.SightCostDefault)
         {
-            PlayFeedbackToast.Ensure()?.Show($"Hint: Astral Sight ({AbilityEconomy.SightCostDefault}) can reveal mysteries", 2.0f);
+            PlayFeedbackToast.Ensure()?.Show($"Hint: Sight ({AbilityEconomy.SightCostDefault}) can reveal mysteries", 2.0f);
             return;
         }
 
         if (hasPull && coins >= AbilityEconomy.PullCostDefault)
         {
-            PlayFeedbackToast.Ensure()?.Show($"Hint: Gravitational Pull ({AbilityEconomy.PullCostDefault}) can tidy legal tops", 2.0f);
+            PlayFeedbackToast.Ensure()?.Show($"Hint: Pull ({AbilityEconomy.PullCostDefault}) can tidy legal tops", 2.0f);
             return;
         }
 
