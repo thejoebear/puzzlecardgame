@@ -624,11 +624,11 @@ public static class CelebrationCopy
     public static string LoseGuidanceUndoNearMiss =>
         HitTipVerb + " " + UndoWord + " on the " + HudWord + EmDashSeparator + YouCanStillPhrase + SalvageTipVerb + " " + ThisTipWord + ".";
     public static string IfNeededPhrase => "if needed";
+    public static string AbilityWord => "ability";
     public static string OrSpendCoinsOnAbilityPhrase => "or spend coins on an " + AbilityWord;
     public static string ThenPhrase => "then ";
     public static string LoseGuidanceUndo =>
         UndoWord + " to " + RewindTipVerb + ", " + OrSpendCoinsOnAbilityPhrase + EmDashSeparator + ThenPhrase + LoseRestartDefaultSentence + " or " + MapLabel + " " + IfNeededPhrase + ".";
-    public static string AbilityWord => "ability";
     public static string WellTimedAbilityMightPhrase => "A well-timed " + AbilityWord + " might ";
     public static string FinishItPhrase => "finish it";
     public static string WellTimedAbilityLead => WellTimedAbilityMightPhrase + FinishItPhrase;
