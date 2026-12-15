@@ -79,7 +79,7 @@ public static class CelebrationCopy
         return new string(StarFilledGlyph, stars) + new string(StarEmptyGlyph, MaxStars - stars);
     }
 
-    public static string FirstClearLine => "First clear — node claimed";
+    public static string FirstClearLine => "First clear — ★ claimed";
     public static string MatchedBestLine => "Matched your best";
     public static string MatchedBestClimbLine => "Matched your best — chase more ★";
 
