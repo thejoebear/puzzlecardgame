@@ -193,6 +193,7 @@ cardObj.transform.localScale = Vector3.zero; // Start small
                 }
                 
                 // Reparent to Tableau but keep visual position
+                if (tableauPiles == null || i >= tableauPiles.Length || tableauPiles[i] == null) continue;
                 cardObj.transform.SetParent(tableauPiles[i], true);
                 Vector3 targetLocalPos = new Vector3(0, -j * spacing, 0);
                 
@@ -471,6 +472,7 @@ if (motion == null) motion = cardObj.AddComponent<CardMotion>();
         {
             if (sourcePile != null && sourcePile.type == PileType.Tableau && sourcePile.index == i)
                 continue;
+            if (tableauPiles[i] == null) continue;
             if (MoveToTableauCheck(cardData, i, cardsToPlace))
                 tableauPiles[i].GetComponent<Pile>()?.SetHighlight(true, tableauColor);
         }
@@ -479,10 +481,10 @@ if (motion == null) motion = cardObj.AddComponent<CardMotion>();
     public void ClearHighlights()
     {
         List<Transform> allPiles = new List<Transform>();
-        allPiles.Add(stockPile);
-        allPiles.Add(wastePile);
-        allPiles.AddRange(foundationPiles);
-        allPiles.AddRange(tableauPiles);
+        if (stockPile != null) allPiles.Add(stockPile);
+        if (wastePile != null) allPiles.Add(wastePile);
+        if (foundationPiles != null) allPiles.AddRange(foundationPiles);
+        if (tableauPiles != null) allPiles.AddRange(tableauPiles);
 
         foreach (Transform p in allPiles)
         {
@@ -520,13 +522,15 @@ if (motion == null) motion = cardObj.AddComponent<CardMotion>();
         if (!SolitaireRules.IsValidSequence(stackData)) return;
 
         // 1. Try Foundation slots (Only for single top cards)
-        if (stackData.Count == 1)
+        if (stackData.Count == 1 && foundationPiles != null)
         {
             for (int i = 0; i < foundationPiles.Length; i++)
             {
-                if (foundationPiles[i].gameObject.activeSelf && CanMoveToFoundation(cardData, i))
+                if (foundationPiles[i] == null || !foundationPiles[i].gameObject.activeSelf) continue;
+                if (CanMoveToFoundation(cardData, i))
                 {
                     Pile targetPile = foundationPiles[i].GetComponent<Pile>();
+                    if (targetPile == null) continue;
                     // Double-tap auto-foundation should feel intentional
                     cardObj.GetComponent<CardMotion>()?.PopSnap(0.28f);
                     solitaireHistory.PushAndExecute(new MoveCardCommand(this, stackData, sourcePile, targetPile));
@@ -536,16 +540,19 @@ if (motion == null) motion = cardObj.AddComponent<CardMotion>();
         }
 
         // 2. Prefer tableau moves that reveal a buried card, then any legal park
+        if (tableauPiles == null) return;
         int revealTarget = -1;
         int anyTarget = -1;
         for (int i = 0; i < tableauPiles.Length; i++)
         {
+            if (tableauPiles[i] == null) continue;
             if (sourcePile.type == PileType.Tableau && sourcePile.index == i) continue;
             if (!MoveToTableauCheck(cardData, i, stackData.Count)) continue;
             anyTarget = i;
-            if (sourcePile.type == PileType.Tableau && sourcePile.index >= 0 && sourcePile.index < tableaus.Length)
+            if (sourcePile.type == PileType.Tableau && sourcePile.index >= 0 && tableaus != null && sourcePile.index < tableaus.Length)
             {
                 var col = tableaus[sourcePile.index];
+                if (col == null) continue;
                 int moved = stackData.Count;
                 int remain = col.Count - moved;
                 if (remain > 0)
@@ -559,9 +566,10 @@ if (motion == null) motion = cardObj.AddComponent<CardMotion>();
         }
 
         int pick = revealTarget >= 0 ? revealTarget : anyTarget;
-        if (pick >= 0)
+        if (pick >= 0 && tableauPiles[pick] != null)
         {
             Pile targetPile = tableauPiles[pick].GetComponent<Pile>();
+            if (targetPile == null) return;
             cardObj.GetComponent<CardMotion>()?.PopSnap(0.18f);
             solitaireHistory.PushAndExecute(new MoveCardCommand(this, stackData, sourcePile, targetPile, true));
             return;
