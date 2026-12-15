@@ -292,6 +292,9 @@ public static class CelebrationCopy
 
     public static Color LoseRestartCtaColor(bool nearMiss) =>
         nearMiss ? CtaChaseColor : LoseCtaPrimaryColor;
+
+    public static Color LoseTitleColor(bool nearMiss) =>
+        nearMiss ? CtaChaseColor : TitleDefaultColor;
     /// <summary>HUD flash when move count drops a star band (pairs with chase CTA gold).</summary>
     public static readonly Color StarBandDropFlashColor = CtaChaseColor;
     public const float StarBandDropFlashSeconds = 0.3f;
