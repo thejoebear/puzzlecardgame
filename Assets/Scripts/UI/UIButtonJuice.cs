@@ -123,6 +123,7 @@ public class UIButtonJuice : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
 
     public void Shake()
     {
+        if (AccessibilitySettings.ReducedMotion) return;
         if (shakeCoroutine != null) StopCoroutine(shakeCoroutine);
         shakeCoroutine = StartCoroutine(ShakeRoutine());
     }

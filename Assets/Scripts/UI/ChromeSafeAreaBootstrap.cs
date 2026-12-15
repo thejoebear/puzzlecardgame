@@ -19,7 +19,10 @@ public class ChromeSafeAreaBootstrap : MonoBehaviour
         "HowToPlayOverlay",
         "HUDCoinDisplay",
         "VictoryPanel",
-        "GameOverPanel"
+        "GameOverPanel",
+        "ModifierHud",
+        "PlayFeedbackToast",
+        "ToastRoot"
     };
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]

@@ -60,6 +60,7 @@ public class SettingsPanelBinder : MonoBehaviour
             gameObject.AddComponent<SettingsFocusOrder>();
         GetComponent<SettingsFocusOrder>()?.Apply();
         SettingsScrollEnabler.Ensure(gameObject);
+        HighContrastToggleVisual.AttachUnder(transform);
         bound = true;
     }
 
