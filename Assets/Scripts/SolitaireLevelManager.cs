@@ -248,10 +248,10 @@ ShipLog.Info($"[PrepareCardPool] Total cards successfully created: {currentDeckP
 
         if (victoryPanel != null)
         {
-            Transform paBtn = victoryPanel.transform.Find("PlayAgainButton");
+            Transform paBtn = victoryPanel.transform.Find(CelebrationCopy.PlayAgainButtonName);
             if (paBtn != null) ThemeUIButton(paBtn.gameObject, theme);
             
-            Transform nlBtn = victoryPanel.transform.Find("NextLevelButton");
+            Transform nlBtn = victoryPanel.transform.Find(CelebrationCopy.NextLevelButtonName);
             if (nlBtn != null) ThemeUIButton(nlBtn.gameObject, theme);
         }
     }
