@@ -1057,10 +1057,20 @@ foundationCategories[index] = null; // Release the slot
             {
                 if (nextIdx < levelManager.levels.Count && levelManager.levels[nextIdx] != null)
                 {
-                    string name = levelManager.levels[nextIdx].levelName;
+                    LevelData next = levelManager.levels[nextIdx];
+                    string name = next.levelName;
                     if (!string.IsNullOrEmpty(name) && name.Contains(":"))
                         name = name.Substring(name.IndexOf(':') + 1).Trim();
-                    label.text = $"NEXT: {name}";
+                    bool nextIsBoss = nextIdx % 10 == 9
+                        || (!string.IsNullOrEmpty(next.levelName)
+                            && next.levelName.IndexOf("Boss", System.StringComparison.OrdinalIgnoreCase) >= 0);
+                    bool opensNewPage = nextIdx > 0 && nextIdx % 10 == 0;
+                    if (opensNewPage)
+                        label.text = $"NEXT PAGE: {name}";
+                    else if (nextIsBoss)
+                        label.text = $"BOSS: {name}";
+                    else
+                        label.text = $"NEXT: {name}";
                 }
                 else
                     label.text = "MAP";

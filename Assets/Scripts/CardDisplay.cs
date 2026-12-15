@@ -91,7 +91,24 @@ public TextMeshProUGUI categoryText;
             isMystery = false;
             UpdateVisuals();
             GetComponent<CardMotion>()?.RevealPop();
+            if (borderImage != null)
+                StartCoroutine(FlashRevealBorder());
         }
+    }
+
+    private System.Collections.IEnumerator FlashRevealBorder()
+    {
+        if (borderImage == null) yield break;
+        Color from = borderImage.color;
+        Color flash = new Color(1f, 0.95f, 0.7f, 1f);
+        float elapsed = 0f;
+        while (elapsed < 0.28f)
+        {
+            elapsed += Time.deltaTime;
+            borderImage.color = Color.Lerp(flash, from, elapsed / 0.28f);
+            yield return null;
+        }
+        borderImage.color = from;
     }
 
     public void Flip(bool faceUp, bool animate = false)
