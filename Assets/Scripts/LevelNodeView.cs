@@ -35,6 +35,7 @@ public class LevelNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     private bool isPulsing = false;
     private float pulseTime = 0;
     private Vector3 baseScale = Vector3.one;
+    private Coroutine appearRoutine;
 
     public void SetState(bool isUnlocked, bool isCurrent, int stars, string levelName, bool isNebula, bool isBoss = false)
     {
@@ -133,8 +134,8 @@ public class LevelNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     /// <summary>Staggered constellation assemble — hold at zero, then ease to baseScale.</summary>
     public void PlayAppear(float delay)
     {
-        StopCoroutine(nameof(AppearRoutine));
-        StartCoroutine(AppearRoutine(delay));
+        if (appearRoutine != null) StopCoroutine(appearRoutine);
+        appearRoutine = StartCoroutine(AppearRoutine(delay));
     }
 
     private System.Collections.IEnumerator AppearRoutine(float delay)
