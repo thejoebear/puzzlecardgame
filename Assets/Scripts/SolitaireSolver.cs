@@ -66,10 +66,14 @@ public static class SolitaireSolver
                 if (simTableaus[i].Count > 0)
                 {
                     CardCategory cat = simTableaus[i][0].category;
-                    if (simTableaus[i].Count == categorySizes[cat])
+                    if (categorySizes != null && categorySizes.TryGetValue(cat, out int needed)
+                        && simTableaus[i].Count == needed)
                     {
                         bool pure = true;
-                        foreach(var card in simTableaus[i]) if(card.category != cat) { pure = false; break; }
+                        foreach (var card in simTableaus[i])
+                        {
+                            if (card.category != cat) { pure = false; break; }
+                        }
                         if (pure)
                         {
                             finishedCards += simTableaus[i].Count;
@@ -194,9 +198,11 @@ public static class SolitaireSolver
 
     public static bool SimCheckComplete(int slot, List<CardData>[] foundations, CardCategory?[] slots, Dictionary<CardCategory, int> activeCategorySizes, ref int count)
     {
-        if (slot == -1) return false;
+        if (slot == -1 || foundations == null || slots == null) return false;
         CardCategory? cat = slots[slot];
-        if (cat.HasValue && foundations[slot].Count == activeCategorySizes[cat.Value])
+        if (!cat.HasValue || activeCategorySizes == null) return false;
+        if (!activeCategorySizes.TryGetValue(cat.Value, out int needed)) return false;
+        if (foundations[slot].Count == needed)
         {
             count += foundations[slot].Count;
             foundations[slot].Clear();

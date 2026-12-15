@@ -18,6 +18,8 @@ public class VictoryStarIgnition : MonoBehaviour
 
     public void IgniteStars(int starCount)
     {
+        if (starIcons == null || starIcons.Length == 0) return;
+
         // Reset state
         for (int i = 0; i < starIcons.Length; i++)
         {
@@ -38,6 +40,12 @@ public class VictoryStarIgnition : MonoBehaviour
 
         for (int i = 0; i < starIcons.Length; i++)
         {
+            if (starIcons[i] == null)
+            {
+                yield return new WaitForSeconds(delayBetweenStars);
+                continue;
+            }
+
             if (i < starCount)
             {
                 // Star is earned
@@ -45,12 +53,6 @@ public class VictoryStarIgnition : MonoBehaviour
                 
                 // Play pop sound
                 if (AudioManager.Instance != null) AudioManager.Instance.PlayCardFlick(); // Use flick as a temp pop sound
-                
-                // Optional: Spawn stardust/sparkle at star position
-                if (CelestialVFXManager.Instance != null)
-                {
-                    // If there's a sparkle prefab we can use
-                }
             }
             else
             {

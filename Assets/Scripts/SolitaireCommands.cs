@@ -5,6 +5,15 @@ internal static class SolitaireMoveAccounting
 {
     public static void RecordExecute(SolitaireManager manager, out bool countedMove, out bool nebulaWasActive, out int nebulaMovesBefore)
     {
+        // Gravity (and similar) auto-moves must not burn Nebula charges or inflate star move count
+        if (AbilitySystem.Instance != null && AbilitySystem.Instance.suppressMoveAccounting)
+        {
+            countedMove = false;
+            nebulaWasActive = false;
+            nebulaMovesBefore = 0;
+            return;
+        }
+
         nebulaWasActive = AbilitySystem.Instance != null && AbilitySystem.Instance.isNebulaActive;
         nebulaMovesBefore = AbilitySystem.Instance != null ? AbilitySystem.Instance.nebulaMovesRemaining : 0;
         countedMove = !nebulaWasActive;
@@ -48,6 +57,8 @@ public class MoveCardCommand : ISolitaireCommand
     private bool nebulaWasActive;
     private int nebulaMovesBefore;
     private List<CardData> pileCardsSnapshot;
+    private bool executed;
+    public bool WasExecuted => executed;
 
     public MoveCardCommand(SolitaireManager manager, List<CardData> cards, Pile source, Pile target, bool offset = false)
     {
@@ -60,6 +71,19 @@ public class MoveCardCommand : ISolitaireCommand
 
     public void Execute()
     {
+        if (cards == null || cards.Count == 0 || manager == null || sourcePile == null || targetPile == null)
+            return;
+
+        List<CardData> targetList = manager.GetPileList(targetPile.type, targetPile.index);
+        List<CardData> sourceList = manager.GetPileList(sourcePile.type, sourcePile.index);
+        if (targetList == null || sourceList == null)
+        {
+            Debug.LogError("[MoveCardCommand] Invalid pile index; move aborted.");
+            return;
+        }
+
+        executed = true;
+
         prevTargetFoundationCategory = targetPile.type == PileType.Foundation
             ? manager.foundationCategories[targetPile.index]
             : null;
@@ -72,13 +96,14 @@ public class MoveCardCommand : ISolitaireCommand
         float spacing = 30f;
         if (targetPile.type == PileType.Tableau)
         {
-            int finalCount = manager.GetPileList(targetPile.type, targetPile.index).Count + cards.Count;
-            spacing = manager.GetVerticalSpacing(finalCount, manager.tableausContainer.rect.height);
+            int finalCount = targetList.Count + cards.Count;
+            float height = manager.tableausContainer != null ? manager.tableausContainer.rect.height : 800f;
+            spacing = manager.GetVerticalSpacing(finalCount, height);
         }
 
         foreach (var card in cards)
         {
-            manager.GetPileList(targetPile.type, targetPile.index).Add(card);
+            targetList.Add(card);
 
             CardDisplay display = manager.FindCardDisplay(card);
             if (display != null)
@@ -120,20 +145,20 @@ public class MoveCardCommand : ISolitaireCommand
 
         foreach (var card in cards)
         {
-            manager.GetPileList(sourcePile.type, sourcePile.index).Remove(card);
+            sourceList.Remove(card);
         }
 
         manager.RefreshPileVisuals(sourcePile.type, sourcePile.index);
         if (targetPile.type == PileType.Foundation)
             manager.RefreshPileVisuals(targetPile.type, targetPile.index);
 
-        if (sourcePile.type == PileType.Foundation && manager.GetPileList(sourcePile.type, sourcePile.index).Count == 0)
+        if (sourcePile.type == PileType.Foundation && sourceList.Count == 0)
         {
             manager.foundationCategories[sourcePile.index] = null;
         }
 
         int countBefore = manager.completedCardsCount;
-        pileCardsSnapshot = new List<CardData>(manager.GetPileList(targetPile.type, targetPile.index));
+        pileCardsSnapshot = new List<CardData>(targetList);
 
         if (targetPile.type == PileType.Foundation)
         {
@@ -208,14 +233,24 @@ public class MoveCardCommand : ISolitaireCommand
 
     public void Undo()
     {
+        // Skip no-op executes that were still pushed onto history
+        if (!executed) return;
+
+        List<CardData> targetList = manager.GetPileList(targetPile.type, targetPile.index);
+        List<CardData> sourceList = manager.GetPileList(sourcePile.type, sourcePile.index);
+        if (targetList == null || sourceList == null) return;
+
         if (pileCardsSnapshot != null)
         {
-            manager.GetPileList(targetPile.type, targetPile.index).AddRange(pileCardsSnapshot);
+            targetList.AddRange(pileCardsSnapshot);
             foreach (var cData in pileCardsSnapshot)
             {
                 CardDisplay cd = manager.FindCardDisplay(cData);
                 if (cd != null)
                 {
+                    // Cancel in-flight cleanup tweens so their hide callbacks cannot fire after restore
+                    CardMotion motion = cd.GetComponent<CardMotion>();
+                    if (motion != null) motion.Cancel();
                     cd.gameObject.SetActive(true);
                     cd.transform.SetParent(targetPile.transform, true);
                 }
@@ -245,8 +280,8 @@ public class MoveCardCommand : ISolitaireCommand
         {
             CardData card = cards[i];
             CardDisplay display = manager.FindCardDisplay(card);
-            manager.GetPileList(targetPile.type, targetPile.index).Remove(card);
-            manager.GetPileList(sourcePile.type, sourcePile.index).Add(card);
+            targetList.Remove(card);
+            sourceList.Add(card);
 
             if (display != null)
                 display.transform.SetParent(sourcePile.transform, true);
@@ -276,9 +311,16 @@ public class MoveCardCommand : ISolitaireCommand
 
     private bool[] SnapshotFoundationLocks()
     {
+        if (manager.foundationPiles == null) return null;
+
         bool[] locks = new bool[manager.foundationPiles.Length];
         for (int i = 0; i < manager.foundationPiles.Length; i++)
         {
+            if (manager.foundationPiles[i] == null)
+            {
+                locks[i] = false;
+                continue;
+            }
             Pile pile = manager.foundationPiles[i].GetComponent<Pile>();
             locks[i] = pile != null && pile.isLocked;
         }
@@ -287,10 +329,11 @@ public class MoveCardCommand : ISolitaireCommand
 
     private void RestoreFoundationLocks()
     {
-        if (prevFoundationLocked == null) return;
+        if (prevFoundationLocked == null || manager.foundationPiles == null) return;
 
         for (int i = 0; i < prevFoundationLocked.Length && i < manager.foundationPiles.Length; i++)
         {
+            if (manager.foundationPiles[i] == null) continue;
             Pile pile = manager.foundationPiles[i].GetComponent<Pile>();
             if (pile != null)
                 pile.SetLocked(prevFoundationLocked[i]);
@@ -305,6 +348,8 @@ public class DrawStockCommand : ISolitaireCommand
     private bool countedMove;
     private bool nebulaWasActive;
     private int nebulaMovesBefore;
+    private bool executed;
+    public bool WasExecuted => executed;
 
     public DrawStockCommand(SolitaireManager manager, CardData card)
     {
@@ -314,22 +359,35 @@ public class DrawStockCommand : ISolitaireCommand
 
     public void Execute()
     {
-        manager.stock.Remove(card);
-        manager.waste.Add(card);
-
         GameObject cardObj = manager.FindCardDisplay(card)?.gameObject;
         if (cardObj == null)
         {
             if (CardPool.Instance != null)
                 cardObj = CardPool.Instance.GetCard(manager.wastePile);
-            else
+            else if (manager.cardPrefab != null)
                 cardObj = Object.Instantiate(manager.cardPrefab, manager.wastePile);
 
-            cardObj.GetComponent<CardDisplay>().SetCard(card);
+            if (cardObj == null)
+            {
+                Debug.LogError("[DrawStockCommand] Could not create card visual; draw aborted.");
+                return;
+            }
+            cardObj.GetComponent<CardDisplay>()?.SetCard(card);
         }
 
-        cardObj.transform.SetParent(manager.wastePile, true);
         CardDisplay display = cardObj.GetComponent<CardDisplay>();
+        if (display == null)
+        {
+            Debug.LogError("[DrawStockCommand] Card visual missing CardDisplay; draw aborted.");
+            return;
+        }
+
+        // Mutate lists only after a visual exists so a failed spawn cannot desync data
+        manager.stock.Remove(card);
+        manager.waste.Add(card);
+        executed = true;
+
+        cardObj.transform.SetParent(manager.wastePile, true);
         display.Flip(true, animate: true);
 
         VisualTheme theme = manager.currentLevelTheme;
@@ -365,11 +423,23 @@ public class DrawStockCommand : ISolitaireCommand
         // Soft telegraph: if the drawn card can foundation, gold-flash the slot
         manager.FlashFoundationOpportunity(card);
 
-        SolitaireMoveAccounting.RecordExecute(manager, out countedMove, out nebulaWasActive, out nebulaMovesBefore);
+        // Drawing under Nebula should not burn free moves (looking at stock ≠ a placement)
+        if (AbilitySystem.Instance != null && AbilitySystem.Instance.isNebulaActive)
+        {
+            countedMove = false;
+            nebulaWasActive = false;
+            nebulaMovesBefore = 0;
+        }
+        else
+        {
+            SolitaireMoveAccounting.RecordExecute(manager, out countedMove, out nebulaWasActive, out nebulaMovesBefore);
+        }
     }
 
     public void Undo()
     {
+        if (!executed) return;
+
         manager.waste.Remove(card);
         manager.stock.Insert(0, card);
 
@@ -394,27 +464,31 @@ public class ResetStockCommand : ISolitaireCommand
     private SolitaireManager manager;
     private List<CardData> wasteSnapshot;
     private List<CardData> stockSnapshot;
-    private bool countedMove;
-    private bool nebulaWasActive;
-    private int nebulaMovesBefore;
+    private bool executed;
+    public bool WasExecuted => executed;
 
     public ResetStockCommand(SolitaireManager manager)
     {
         this.manager = manager;
-        this.wasteSnapshot = new List<CardData>(manager.waste);
-        this.stockSnapshot = new List<CardData>(manager.stock);
+        this.wasteSnapshot = manager.waste != null ? new List<CardData>(manager.waste) : new List<CardData>();
+        this.stockSnapshot = manager.stock != null ? new List<CardData>(manager.stock) : new List<CardData>();
     }
 
     public void Execute()
     {
+        if (manager.stock == null || manager.waste == null) return;
+
         manager.stock.AddRange(manager.waste);
         manager.waste.Clear();
+        executed = true;
 
-        SolitaireMoveAccounting.RecordExecute(manager, out countedMove, out nebulaWasActive, out nebulaMovesBefore);
+        // Recycle is not a board move — do not burn Nebula charges or inflate star move count
     }
 
     public void Undo()
     {
+        if (!executed) return;
+
         manager.CancelStockReset();
 
         manager.stock.Clear();
@@ -423,6 +497,5 @@ public class ResetStockCommand : ISolitaireCommand
         manager.waste.AddRange(wasteSnapshot);
 
         manager.RebuildWasteVisuals(wasteSnapshot);
-        SolitaireMoveAccounting.RecordUndo(manager, countedMove, nebulaWasActive, nebulaMovesBefore);
     }
 }

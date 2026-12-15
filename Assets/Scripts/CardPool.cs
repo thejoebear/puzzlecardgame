@@ -43,13 +43,17 @@ public class CardPool : MonoBehaviour
 
     public GameObject GetCard(Transform parent)
     {
-        GameObject card;
-        if (pool.Count > 0)
-        {
+        GameObject card = null;
+        while (pool.Count > 0 && card == null)
             card = pool.Pop();
-        }
-        else
+
+        if (card == null)
         {
+            if (cardPrefab == null)
+            {
+                Debug.LogError("[CardPool] cardPrefab is not assigned.");
+                return null;
+            }
             card = Instantiate(cardPrefab);
         }
 
@@ -80,6 +84,17 @@ public class CardPool : MonoBehaviour
         CardMotion motion = card.GetComponent<CardMotion>();
         if (motion != null)
             motion.Cancel();
+
+        // Drag creates a runtime DragShadow child; strip so pooled redeals don't accumulate shadows
+        for (int i = card.transform.childCount - 1; i >= 0; i--)
+        {
+            Transform child = card.transform.GetChild(i);
+            if (child != null && child.name == "DragShadow")
+            {
+                if (Application.isPlaying) Object.Destroy(child.gameObject);
+                else Object.DestroyImmediate(child.gameObject);
+            }
+        }
 
         card.transform.localScale = Vector3.one;
         card.transform.localRotation = Quaternion.identity;

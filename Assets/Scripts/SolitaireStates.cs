@@ -35,12 +35,18 @@ public class SolitaireInitState : SolitaireStateBase
         }
 
         manager.StopAllCoroutines();
-manager.ClearBoard();
-manager.solitaireHistory.Clear();
+        manager.ClearBoard();
+        manager.solitaireHistory.Clear();
         if (manager.victoryPanel != null) manager.victoryPanel.SetActive(false);
         if (manager.gameOverPanel != null) manager.gameOverPanel.SetActive(false);
 
-        int activeSlotLimit;
+        int activeSlotLimit = 2;
+
+        if (manager.levelManager == null)
+        {
+            Debug.LogError("[SolitaireInit] Missing SolitaireLevelManager; cannot deal.");
+            return;
+        }
 
         if (customLevel != null)
         {
@@ -67,6 +73,11 @@ manager.solitaireHistory.Clear();
 
         if (manager.moveCountText != null) manager.moveCountText.text = "Moves: 0";
 
+        if (manager.currentDeckPool == null) manager.currentDeckPool = new List<CardData>();
+        if (manager.stock == null) manager.stock = new List<CardData>();
+
+        int foundationSlotCount = manager.foundationPiles != null ? manager.foundationPiles.Length : 4;
+
         List<CardData> solveDeck = new List<CardData>(manager.currentDeckPool);
         int attempts = 0;
         bool solvable = false;
@@ -76,7 +87,15 @@ manager.solitaireHistory.Clear();
         {
             attempts++;
             manager.ShuffleList(solveDeck);
-            solvable = SolitaireSolver.FastSimulation(solveDeck, activeSlotLimit, manager.foundationPiles.Length, manager.currentDeckPool.Count, manager.activeCategorySizes, manager.currentDeckPool, manager.activeTableauCapacity, manager.activeLockedSlots);
+            solvable = SolitaireSolver.FastSimulation(
+                solveDeck,
+                activeSlotLimit,
+                foundationSlotCount,
+                manager.currentDeckPool.Count,
+                manager.activeCategorySizes,
+                manager.currentDeckPool,
+                manager.activeTableauCapacity,
+                manager.activeLockedSlots);
         }
         sw.Stop();
         ShipLog.Info($"Level initialization: Solvable={solvable} in {attempts} attempts ({sw.ElapsedMilliseconds}ms).");
@@ -85,11 +104,11 @@ manager.solitaireHistory.Clear();
         manager.moveCount = 0;
         manager.lastStarCount = 3;
         manager.totalCardsInCurrentGame = manager.currentDeckPool.Count;
-        manager.foundationCategories = new CardCategory?[manager.foundationPiles.Length];
+        manager.foundationCategories = new CardCategory?[foundationSlotCount];
         manager.stock.Clear();
         manager.stock.AddRange(solveDeck);
 
-        manager.foundations = new List<CardData>[manager.foundationPiles.Length];
+        manager.foundations = new List<CardData>[foundationSlotCount];
         for (int i = 0; i < manager.foundations.Length; i++) manager.foundations[i] = new List<CardData>();
         manager.tableaus = new List<CardData>[7];
         for (int i = 0; i < 7; i++) manager.tableaus[i] = new List<CardData>();
@@ -140,6 +159,11 @@ public class SolitairePlayState : SolitaireStateBase
 
     public override void Enter()
     {
+        // Daily deal consumes the date-seeded stream through shuffle + mystery rolls; restore now
+        manager.ApplyPendingRngRestore();
+        // Tiny/Void deals can be stuck immediately after the deal animation
+        manager.CheckGameOver();
+
         idleTimer = 0f;
         hintedThisIdle = false;
         lastMoveCount = manager.moveCount;
@@ -227,7 +251,9 @@ public class SolitaireWinState : SolitaireStateBase
         if (CelestialVFXManager.Instance != null && manager.activeLevel != null)
         {
             List<Transform> cards = manager.GetAllCardTransforms();
-            CelestialVFXManager.Instance.PlayWinConstellation(cards, manager.activeLevel.constellationShape);
+            var shape = manager.activeLevel.constellationShape;
+            if (cards != null && cards.Count > 0 && shape != null && shape.Count > 0)
+                CelestialVFXManager.Instance.PlayWinConstellation(cards, shape);
         }
 
         if (manager.victoryPanel != null && !manager.victoryPanel.activeSelf)
@@ -243,9 +269,17 @@ public class SolitaireWinState : SolitaireStateBase
         if (CelestialVFXManager.Instance != null) delay = CelestialVFXManager.Instance.winSequenceDelay;
         yield return new WaitForSeconds(delay);
 
+        // Restart/menu StopAllCoroutines usually cancels this; still guard leave-to-menu / new deal
+        if (manager == null || manager.victoryPanel == null) yield break;
+        if (!manager.IsInWinState) yield break;
+
+        // Win sequence fades the HUD; restore so victory CTAs / later menus stay usable
+        if (CelestialVFXManager.Instance != null)
+            CelestialVFXManager.Instance.FadeHUD(1f, 0.25f);
+
         manager.victoryPanel.SetActive(true);
         if (manager.winParticles != null) manager.winParticles.Play();
-        
+
         int stars = 0;
         if (manager.activeLevel != null)
         {
@@ -266,7 +300,7 @@ public class SolitaireWinState : SolitaireStateBase
         {
             rewardsGranted = true;
 
-            if (manager.levelManager.currentLevelIndex >= 0)
+            if (manager.levelManager != null && manager.levelManager.currentLevelIndex >= 0)
             {
                 ProgressionManager.Instance.UnlockNextLevel(manager.levelManager.currentLevelIndex);
                 ProgressionManager.Instance.SaveStars(manager.levelManager.currentLevelIndex, stars);
@@ -274,9 +308,11 @@ public class SolitaireWinState : SolitaireStateBase
 
             // Grant coins for campaign and daily wins (daily previously showed coins without awarding them)
             ProgressionManager.Instance.AddCoins(coinsEarned);
+            if (AbilitySystem.Instance != null)
+                AbilitySystem.Instance.UpdateHUDCoins();
         }
 
-        if (manager.levelManager.currentLevelIndex == -1)
+        if (manager.levelManager != null && manager.levelManager.currentLevelIndex == -1)
         {
             PlayerPrefs.SetInt("DailyArchive_" + DateTime.Today.ToString("yyyyMMdd"), 1);
             PlayerPrefs.Save();
@@ -320,6 +356,9 @@ public class SolitaireGameOverState : SolitaireStateBase
     {
         if (ScreenShake.Instance != null) ScreenShake.Instance.Shake(0.16f, 0.12f);
         PlayFeedbackToast.Ensure()?.Show("No legal moves — recover or restart", 2.0f);
+        if (CelestialVFXManager.Instance != null)
+            CelestialVFXManager.Instance.FadeHUD(1f, 0.2f);
+
         if (manager.gameOverPanel != null && !manager.gameOverPanel.activeSelf)
         {
             manager.gameOverPanel.SetActive(true);

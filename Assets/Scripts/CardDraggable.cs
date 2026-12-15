@@ -4,6 +4,9 @@ using System.Collections.Generic;
 
 public class CardDraggable : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler, IPointerClickHandler
 {
+    /// <summary>True while any card stack is mid-drag (data still in source pile).</summary>
+    public static bool IsAnyDragging { get; private set; }
+
     private Transform originalParent;
     private Canvas canvas;
     private RectTransform rectTransform;
@@ -33,7 +36,12 @@ public class CardDraggable : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
 
     public void OnBeginDrag(PointerEventData eventData)
     {
-        if (motion.IsMoving) return;
+        if (motion != null && motion.IsMoving) return;
+        if (canvas == null) canvas = GetComponentInParent<Canvas>();
+        if (canvas == null) return;
+
+        SolitaireManager playManager = Object.FindAnyObjectByType<SolitaireManager>();
+        if (playManager != null && !playManager.IsPlayInputAllowed) return;
 
         CardDisplay myDisplay = GetComponent<CardDisplay>();
         if (myDisplay == null || !myDisplay.IsFaceUp) return;
@@ -57,7 +65,12 @@ public class CardDraggable : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
                 CardDisplay childDisplay = child.GetComponent<CardDisplay>();
                 if (childDisplay != null)
                 {
-                    if (!childDisplay.IsFaceUp) return;
+                    if (!childDisplay.IsFaceUp)
+                    {
+                        stackChildren.Clear();
+                        childrenOriginalLocalPos.Clear();
+                        return;
+                    }
                     stackChildren.Add(child);
                     childrenOriginalLocalPos.Add(child.localPosition);
                     sequenceData.Add(childDisplay.cardData);
@@ -72,13 +85,14 @@ public class CardDraggable : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
                 return;
             }
         }
-        else if (transform.GetSiblingIndex() < originalParent.childCount - 1)
+        else if (originalParent != null && transform.GetSiblingIndex() < originalParent.childCount - 1)
         {
             // Mid-waste / buried cards aren't grabable — stay quiet (avoid shake spam)
             return;
         }
 
         isDragging = true;
+        IsAnyDragging = true;
         originalLocalPos = transform.localPosition;
         originalScale = transform.localScale;
         
@@ -123,12 +137,10 @@ public class CardDraggable : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
         lastMousePos = eventData.position;
         velocityX = 0;
 
-        // Highlight valid targets (include dragged stack size for column capacity)
+        // Highlight valid targets (capacity + exclude source pile)
         SolitaireManager manager = GetManager();
         if (manager != null)
-        {
-            manager.HighlightValidMoves(myDisplay.cardData, 1 + stackChildren.Count);
-        }
+            manager.HighlightValidMoves(myDisplay.cardData, sourcePile, 1 + stackChildren.Count);
     }
 
     private SolitaireManager GetManager()
@@ -140,11 +152,12 @@ public class CardDraggable : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
 
     public void OnDrag(PointerEventData eventData)
     {
-        if (!isDragging) return;
+        if (!isDragging || canvas == null || rectTransform == null) return;
         
         Vector2 currentMousePos = eventData.position;
         Vector2 delta = currentMousePos - lastMousePos;
-        rectTransform.anchoredPosition += delta / canvas.scaleFactor;
+        float scale = canvas.scaleFactor != 0f ? canvas.scaleFactor : 1f;
+        rectTransform.anchoredPosition += delta / scale;
         
         // Smoothly update velocity for tilt
         velocityX = Mathf.Lerp(velocityX, delta.x / Time.deltaTime, Time.deltaTime * 10f);
@@ -172,6 +185,7 @@ public class CardDraggable : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
     {
         if (!isDragging) return;
         isDragging = false;
+        IsAnyDragging = false;
         
         canvasGroup.blocksRaycasts = true;
         canvasGroup.alpha = 1.0f;
@@ -229,6 +243,15 @@ else
             {
                 manager.TryAutoMove(gameObject, transform.parent);
             }
+        }
+    }
+
+    void OnDisable()
+    {
+        if (isDragging)
+        {
+            isDragging = false;
+            IsAnyDragging = false;
         }
     }
 }

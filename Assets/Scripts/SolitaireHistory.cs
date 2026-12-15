@@ -5,6 +5,8 @@ public interface ISolitaireCommand
 {
     void Execute();
     void Undo();
+    /// <summary>False when Execute aborted (no board change) — history must not push these.</summary>
+    bool WasExecuted { get; }
 }
 
 public class SolitaireHistory
@@ -18,7 +20,10 @@ public class SolitaireHistory
 
     public void PushAndExecute(ISolitaireCommand command)
     {
+        if (command == null) return;
         command.Execute();
+        // Skip no-op executes so Undo does not burn a real prior move
+        if (!command.WasExecuted) return;
         history.Push(command);
     }
 

@@ -19,6 +19,7 @@ public class PulsatingLight2D : MonoBehaviour
 
     void Update()
     {
+        if (light2D == null) return;
         float t = Mathf.PingPong(Time.time * speed + offset, 1f);
         light2D.intensity = Mathf.Lerp(minIntensity, maxIntensity, t);
     }

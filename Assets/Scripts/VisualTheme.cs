@@ -36,6 +36,7 @@ public class VisualTheme : ScriptableObject
 
     public CategoryVisuals GetVisuals(CardCategory category)
     {
-        return categoryVisuals.Find(v => v.category == category);
+        if (categoryVisuals == null) return null;
+        return categoryVisuals.Find(v => v != null && v.category == category);
     }
 }

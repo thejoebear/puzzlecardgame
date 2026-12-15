@@ -30,6 +30,9 @@ public class SafeAreaController : MonoBehaviour
 
     private void ApplySafeArea(bool force)
     {
+        if (rectTransform == null) return;
+        if (Screen.width <= 0 || Screen.height <= 0) return;
+
         Rect safeArea = Screen.safeArea;
         if (!force && lastSafeArea == safeArea && lastScreenSize.x == Screen.width && lastScreenSize.y == Screen.height)
             return;

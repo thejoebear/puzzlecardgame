@@ -34,6 +34,7 @@ public class JuiceManager : MonoBehaviour
 
     private IEnumerator BloomPulseRoutine(float target, float duration)
     {
+        if (bloom == null || duration <= 0f) yield break;
         float start = bloom.intensity.value;
         float elapsed = 0;
         while (elapsed < duration)
@@ -53,6 +54,7 @@ public class JuiceManager : MonoBehaviour
 
     private IEnumerator SaturationFlashRoutine(float duration)
     {
+        if (colorAdjustments == null || duration <= 0f) yield break;
         float start = colorAdjustments.saturation.value;
         float elapsed = 0;
         while (elapsed < duration)
