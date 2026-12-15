@@ -1062,9 +1062,12 @@ public static class CelebrationCopy
                  name.Equals(BossName, System.StringComparison.OrdinalIgnoreCase))
             name = ConstellationApexShort;
 
-        if (name.Length > maxLen)
+        if (NeedsTitleTruncation(name, maxLen))
             name = name.Substring(0, maxLen - TruncationEllipsis.Length).TrimEnd() + TruncationEllipsis;
         return string.IsNullOrEmpty(name) ? null : name;
     }
+
+    public static bool NeedsTitleTruncation(string name, int maxLen) =>
+        !string.IsNullOrEmpty(name) && name.Length > maxLen;
     #endregion
 }
