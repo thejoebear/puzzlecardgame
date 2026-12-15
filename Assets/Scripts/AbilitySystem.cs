@@ -176,7 +176,12 @@ public class AbilitySystem : MonoBehaviour
             coinsSpentThisDeal += cost;
             if (slot.chargeText != null)
             {
-                if (costFlashRoutine != null) StopCoroutine(costFlashRoutine);
+                if (costFlashRoutine != null)
+                {
+                    StopCoroutine(costFlashRoutine);
+                    costFlashRoutine = null;
+                    spendFlashLabel = null;
+                }
                 costFlashRoutine = StartCoroutine(FlashSpendCost(slot.chargeText, cost));
             }
             slot.effect.Execute(manager, this);
@@ -278,7 +283,12 @@ public class AbilitySystem : MonoBehaviour
                 coinsSpentThisDeal = Mathf.Max(0, coinsSpentThisDeal - refund);
                 if (lastUsedSlot.chargeText != null)
                 {
-                    if (costFlashRoutine != null) StopCoroutine(costFlashRoutine);
+                    if (costFlashRoutine != null)
+                    {
+                        StopCoroutine(costFlashRoutine);
+                        costFlashRoutine = null;
+                        spendFlashLabel = null;
+                    }
                     costFlashRoutine = StartCoroutine(FlashRefundCost(lastUsedSlot.chargeText, refund));
                 }
                 UpdateHUDCoins();
