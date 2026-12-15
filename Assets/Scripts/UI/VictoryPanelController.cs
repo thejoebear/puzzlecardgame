@@ -372,6 +372,8 @@ public class VictoryPanelController : MonoBehaviour
             manager.victoryPanel.SetActive(false);
         if (manager != null && manager.gameOverPanel != null)
             manager.gameOverPanel.SetActive(false);
+        if (manager != null && manager.winParticles != null)
+            manager.winParticles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
 
         MainMenuManager menu = Object.FindAnyObjectByType<MainMenuManager>(FindObjectsInactive.Include);
         if (menu != null)
