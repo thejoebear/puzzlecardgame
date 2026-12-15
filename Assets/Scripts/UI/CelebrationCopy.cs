@@ -155,6 +155,7 @@ public static class CelebrationCopy
     public static string GradeStrong => "Strong clear";
     public static string GradeCleared => "Clear";
     public static string GradeComplete => "Complete";
+    // Grade* stay sentence-case for summary rows; PerfectWord/ClearedWord stay ALL CAPS for headlines.
 
     public static string StarGrade(int stars)
     {
