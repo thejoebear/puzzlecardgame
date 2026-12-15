@@ -343,10 +343,10 @@ public class DrawStockCommand : ISolitaireCommand
         {
             Vector3 targetPos = cardObj.transform.localPosition;
             cardObj.transform.localPosition = Vector3.zero;
-            motion.MoveTo(targetPos, 0.22f, () =>
+            motion.MoveTo(targetPos, 0.18f, () =>
             {
                 // Draw should feel like a fresh opportunity, not a dead flick
-                motion.PopSnap(0.14f);
+                motion.PopSnap(0.16f);
             }, Quaternion.identity, Vector3.one);
         }
 

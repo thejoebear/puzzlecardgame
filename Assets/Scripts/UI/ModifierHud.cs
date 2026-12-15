@@ -89,11 +89,11 @@ public class ModifierHud : MonoBehaviour
             {
                 bool landscape = Screen.width > Screen.height;
                 // Single compact strip — stay out of the tableau
-                rt.anchoredPosition = landscape ? new Vector2(16f, -58f) : new Vector2(20f, -88f);
-                rt.sizeDelta = new Vector2(landscape ? 520f : 460f, landscape ? 28f : 36f);
+                rt.anchoredPosition = landscape ? new Vector2(14f, -52f) : new Vector2(18f, -84f);
+                rt.sizeDelta = new Vector2(landscape ? 540f : 460f, landscape ? 26f : 34f);
                 if (label != null)
                 {
-                    label.fontSize = landscape ? 15f : 17f;
+                    label.fontSize = landscape ? 14f : 16f;
                     label.enableWordWrapping = false;
                     label.overflowMode = TextOverflowModes.Ellipsis;
                 }
