@@ -189,7 +189,7 @@ if (motion == null) motion = cardObj.AddComponent<CardMotion>();
                 if (faceUp && cardObj.GetComponent<CardDraggable>() == null)
                     cardObj.AddComponent<CardDraggable>();
                 
-                yield return new WaitForSeconds(firstLevel ? 0.04f : (lateCampaign ? 0.03f : 0.05f));
+                yield return new WaitForSeconds(firstLevel ? 0.035f : (lateCampaign ? 0.025f : 0.04f));
             }
         }
 
