@@ -151,6 +151,8 @@ public class BackgroundMusicManager : MonoBehaviour
     public void PlayNext()
     {
         if (playlist == null || playlist.Count == 0) return;
+        if (playOrder.Count == 0) RebuildPlayOrder();
+        if (playOrder.Count == 0) return;
 
         playOrderIndex++;
         if (playOrderIndex >= playOrder.Count)
@@ -171,6 +173,8 @@ public class BackgroundMusicManager : MonoBehaviour
     public void PlayPrevious()
     {
         if (playlist == null || playlist.Count == 0) return;
+        if (playOrder.Count == 0) RebuildPlayOrder();
+        if (playOrder.Count == 0) return;
 
         playOrderIndex--;
         if (playOrderIndex < 0)
