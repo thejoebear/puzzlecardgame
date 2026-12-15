@@ -330,14 +330,6 @@ public static class CelebrationCopy
 
     public static string MapLabel => "MAP";
 
-    public static string NextApexLabel => "NEXT · Apex";
-
-    public static string NextApexPrefix => "NEXT · Apex · ";
-
-    public static string NextConstellationLabel => "NEXT CONSTELLATION";
-
-    public static string NextConstellationPrefix => "NEXT CONSTELLATION · ";
-
     public static string ToTheMapLabel => "TO THE MAP";
 
     /// <summary>Finale CTA when saga is mastered (pairs with HeadlineSagaMastered).</summary>
@@ -346,15 +338,27 @@ public static class CelebrationCopy
     /// <summary>Finale CTA when stars remain (pairs with HeadlineSagaComplete / leftover beat).</summary>
     public static string ChaseMapLabel => "CHASE ON MAP";
 
-    public static string NextVoyageLabel => "NEXT · Voyage";
-
     public static string KeepGoingLabel => "KEEP GOING";
 
     public static string KeepGoingPrefix => KeepGoingLabel + " · ";
 
-    public static string OnwardPrefix => "ONWARD · ";
+    public static string OnwardLabel => "ONWARD";
 
-    public static string NextPrefix => "NEXT · ";
+    public static string OnwardPrefix => OnwardLabel + " · ";
+
+    public static string NextLabel => "NEXT";
+
+    public static string NextPrefix => NextLabel + " · ";
+
+    public static string NextApexLabel => NextPrefix + "Apex";
+
+    public static string NextApexPrefix => NextApexLabel + " · ";
+
+    public static string NextConstellationLabel => "NEXT CONSTELLATION";
+
+    public static string NextConstellationPrefix => NextConstellationLabel + " · ";
+
+    public static string NextVoyageLabel => NextPrefix + "Voyage";
 
     public static string DailyStampPerfectPrefix => "Daily archive stamped — perfect ";
     public static string DailyStampDefault => "Daily archive stamped — " + ChaseDailyLabel + " today or return tomorrow";
