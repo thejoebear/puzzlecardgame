@@ -48,6 +48,7 @@ public class MoveCardCommand : ISolitaireCommand
     private bool nebulaWasActive;
     private int nebulaMovesBefore;
     private List<CardData> pileCardsSnapshot;
+    private bool executed;
 
     public MoveCardCommand(SolitaireManager manager, List<CardData> cards, Pile source, Pile target, bool offset = false)
     {
@@ -62,6 +63,8 @@ public class MoveCardCommand : ISolitaireCommand
     {
         if (cards == null || cards.Count == 0 || manager == null || sourcePile == null || targetPile == null)
             return;
+
+        executed = true;
 
         prevTargetFoundationCategory = targetPile.type == PileType.Foundation
             ? manager.foundationCategories[targetPile.index]
@@ -211,6 +214,9 @@ public class MoveCardCommand : ISolitaireCommand
 
     public void Undo()
     {
+        // Skip no-op executes that were still pushed onto history
+        if (!executed) return;
+
         if (pileCardsSnapshot != null)
         {
             manager.GetPileList(targetPile.type, targetPile.index).AddRange(pileCardsSnapshot);

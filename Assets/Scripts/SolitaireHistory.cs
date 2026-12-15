@@ -18,7 +18,9 @@ public class SolitaireHistory
 
     public void PushAndExecute(ISolitaireCommand command)
     {
+        if (command == null) return;
         command.Execute();
+        // Commands that refuse to run (empty move, null piles) must no-op Undo via their own guards
         history.Push(command);
     }
 
