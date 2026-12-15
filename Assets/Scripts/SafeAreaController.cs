@@ -48,8 +48,13 @@ public class SafeAreaController : MonoBehaviour
         anchorMax.y /= Screen.height;
 
         bool landscape = Screen.width > Screen.height;
-        float padX = landscape ? Mathf.Max(extraNormalizedPadding.x, 0.012f) : extraNormalizedPadding.x;
-        float padY = landscape ? Mathf.Max(extraNormalizedPadding.y, 0.01f) : extraNormalizedPadding.y;
+        // Desktop / editor often reports full-screen safe areas — skip extra pad there
+        bool hasNotchLikeInsets = safeArea.xMin > 1f || safeArea.yMin > 1f
+            || (Screen.width - safeArea.xMax) > 1f || (Screen.height - safeArea.yMax) > 1f;
+        float padX = (landscape && hasNotchLikeInsets) ? Mathf.Max(extraNormalizedPadding.x, 0.012f)
+            : (hasNotchLikeInsets ? extraNormalizedPadding.x : 0f);
+        float padY = (landscape && hasNotchLikeInsets) ? Mathf.Max(extraNormalizedPadding.y, 0.01f)
+            : (hasNotchLikeInsets ? extraNormalizedPadding.y : 0f);
 
         anchorMin.x = Mathf.Clamp01(anchorMin.x + padX);
         anchorMin.y = Mathf.Clamp01(anchorMin.y + padY);
