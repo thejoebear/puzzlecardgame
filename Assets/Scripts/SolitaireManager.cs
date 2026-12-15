@@ -1027,6 +1027,9 @@ foundationCategories[index] = null; // Release the slot
             ignition.IgniteStars(stars);
         }
 
+        string starLine = stars >= 3 ? "Perfect clear — 3★!" : (stars == 2 ? "Solid clear — 2★" : "Cleared — 1★");
+        PlayFeedbackToast.Ensure()?.Show($"{starLine}  ·  +{coinsEarned} coins", 2.8f);
+
         // One-more-level hook: label Next with the upcoming node when campaign continues
         Transform nlBtn = victoryPanel.transform.Find("NextLevelButton");
         if (nlBtn != null && levelManager != null && levelManager.currentLevelIndex >= 0)
