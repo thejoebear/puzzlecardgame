@@ -607,8 +607,9 @@ public static class CelebrationCopy
     public static string LoseGuidanceUndoNearMiss =>
         HitTipVerb + " " + UndoWord + " on the " + HudWord + " — " + YouCanStillPhrase + SalvageTipVerb + " this.";
     public static string IfNeededPhrase => "if needed";
+    public static string OrSpendCoinsOnAbilityPhrase => "or spend coins on an ability";
     public static string LoseGuidanceUndo =>
-        UndoWord + " to " + RewindTipVerb + ", or spend coins on an ability — then " + LoseRestartDefaultSentence + " or " + MapLabel + " " + IfNeededPhrase + ".";
+        UndoWord + " to " + RewindTipVerb + ", " + OrSpendCoinsOnAbilityPhrase + " — then " + LoseRestartDefaultSentence + " or " + MapLabel + " " + IfNeededPhrase + ".";
     public static string WellTimedAbilityLead => "A well-timed ability might finish it";
     public static string TakeAPhrase => "take a";
     public static string LoseGuidanceAbilityNearMiss =>
