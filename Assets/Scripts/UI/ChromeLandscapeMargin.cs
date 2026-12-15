@@ -2,6 +2,7 @@ using UnityEngine;
 
 /// <summary>
 /// Extra landscape padding for chrome UI that already sits inside SafeAreaContainer.
+/// Uses asymmetric cutout leftovers so notch-side chrome clears the bezel.
 /// Leaves board/tableau layout alone — only nudges this panel's rect offsets.
 /// </summary>
 [RequireComponent(typeof(RectTransform))]
@@ -9,6 +10,7 @@ public class ChromeLandscapeMargin : MonoBehaviour
 {
     public float landscapePadPx = 12f;
     public float portraitPadPx = 4f;
+    public float notchBiasPx = 8f;
 
     private RectTransform rect;
     private Vector2 baseMin;
@@ -16,6 +18,7 @@ public class ChromeLandscapeMargin : MonoBehaviour
     private bool captured;
     private bool lastLandscape;
     private Vector2Int lastSize;
+    private Rect lastSafeArea;
 
     void Awake()
     {
@@ -33,7 +36,10 @@ public class ChromeLandscapeMargin : MonoBehaviour
     void Update()
     {
         bool landscape = Screen.width > Screen.height;
-        if (landscape != lastLandscape || lastSize.x != Screen.width || lastSize.y != Screen.height)
+        if (landscape != lastLandscape
+            || lastSize.x != Screen.width
+            || lastSize.y != Screen.height
+            || lastSafeArea != Screen.safeArea)
             Apply();
     }
 
@@ -54,8 +60,37 @@ public class ChromeLandscapeMargin : MonoBehaviour
         if (rect == null) return;
         lastLandscape = Screen.width > Screen.height;
         lastSize = new Vector2Int(Screen.width, Screen.height);
-        float pad = lastLandscape ? landscapePadPx : portraitPadPx;
-        rect.offsetMin = baseMin + new Vector2(pad, pad);
-        rect.offsetMax = baseMax - new Vector2(pad, pad);
+        lastSafeArea = Screen.safeArea;
+
+        float basePad = lastLandscape ? landscapePadPx : portraitPadPx;
+        float left = basePad;
+        float right = basePad;
+        float bottom = basePad;
+        float top = basePad;
+
+        if (Screen.width > 0 && Screen.height > 0)
+        {
+            Rect sa = Screen.safeArea;
+            float leftInset = sa.xMin;
+            float rightInset = Screen.width - sa.xMax;
+            float bottomInset = sa.yMin;
+            float topInset = Screen.height - sa.yMax;
+
+            // Bias toward the heavier cutout so nested chrome clears the notch.
+            if (leftInset >= rightInset) left += notchBiasPx;
+            else right += notchBiasPx;
+            if (topInset >= bottomInset) top += notchBiasPx * 0.5f;
+            else bottom += notchBiasPx * 0.5f;
+
+            // If the parent SafeArea already ate most of the inset, keep a minimum bezel breath.
+            if (lastLandscape)
+            {
+                left = Mathf.Max(left, 10f);
+                right = Mathf.Max(right, 10f);
+            }
+        }
+
+        rect.offsetMin = baseMin + new Vector2(left, bottom);
+        rect.offsetMax = baseMax - new Vector2(right, top);
     }
 }

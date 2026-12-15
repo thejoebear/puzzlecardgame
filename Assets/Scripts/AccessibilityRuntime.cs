@@ -11,12 +11,29 @@ public class AccessibilityRuntime : MonoBehaviour
 {
     public static AccessibilityRuntime Instance { get; private set; }
 
+    private static readonly string[] ChromePanelNames =
+    {
+        "SettingsPanel",
+        "MenuPanel",
+        "MainMenuPanel",
+        "CreditsPanel",
+        "HowToPlayOverlay",
+        "LevelSelectPanel",
+        "JournalPanel",
+        "AbilityBar"
+    };
+
     private readonly Dictionary<int, float> _baseFontSizes = new Dictionary<int, float>();
     private readonly Dictionary<int, Color> _baseTmpColors = new Dictionary<int, Color>();
     private readonly Dictionary<int, Color> _baseImageColors = new Dictionary<int, Color>();
+    private readonly Dictionary<int, float> _baseOutlineWidths = new Dictionary<int, float>();
+    private readonly Dictionary<int, Color> _baseOutlineColors = new Dictionary<int, Color>();
+    private readonly Dictionary<int, bool> _animatorWasEnabled = new Dictionary<int, bool>();
+    private readonly Dictionary<int, ColorBlock> _baseSelectableColors = new Dictionary<int, ColorBlock>();
     private Image _contrastVeil;
     private float _lastAppliedScale = -1f;
     private bool _lastContrast;
+    private bool _lastReduced;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Bootstrap()
@@ -61,7 +78,8 @@ public class AccessibilityRuntime : MonoBehaviour
         if (Time.frameCount % 30 != 0) return;
         float scale = AccessibilitySettings.TextScale;
         bool contrast = AccessibilitySettings.HighContrast;
-        if (Mathf.Abs(scale - _lastAppliedScale) > 0.001f || contrast != _lastContrast)
+        bool reduced = AccessibilitySettings.ReducedMotion;
+        if (Mathf.Abs(scale - _lastAppliedScale) > 0.001f || contrast != _lastContrast || reduced != _lastReduced)
             ApplyAll();
         else if (scale > 1.001f || contrast)
             ApplyTextScale(scale);
@@ -74,6 +92,7 @@ public class AccessibilityRuntime : MonoBehaviour
         ApplyReducedMotionChrome(AccessibilitySettings.ReducedMotion);
         _lastAppliedScale = AccessibilitySettings.TextScale;
         _lastContrast = AccessibilitySettings.HighContrast;
+        _lastReduced = AccessibilitySettings.ReducedMotion;
     }
 
     private void ApplyReducedMotionChrome(bool reduced)
@@ -93,6 +112,26 @@ public class AccessibilityRuntime : MonoBehaviour
         foreach (var parallax in FindObjectsByType<ParallaxLayer>(FindObjectsInactive.Include, FindObjectsSortMode.None))
         {
             if (parallax != null) parallax.enabled = !reduced;
+        }
+
+        // Freeze chrome Animators (menu pulses, etc.) without touching card Animators under CardDisplay.
+        foreach (var anim in FindObjectsByType<Animator>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            if (anim == null || ShouldSkipText(anim.transform)) continue;
+            int id = anim.GetInstanceID();
+            if (!_animatorWasEnabled.ContainsKey(id))
+                _animatorWasEnabled[id] = anim.enabled;
+
+            if (reduced)
+            {
+                anim.enabled = false;
+                anim.speed = 0f;
+            }
+            else
+            {
+                anim.enabled = _animatorWasEnabled[id];
+                anim.speed = 1f;
+            }
         }
     }
 
@@ -118,34 +157,42 @@ public class AccessibilityRuntime : MonoBehaviour
             int id = tmp.GetInstanceID();
             if (!_baseTmpColors.ContainsKey(id))
                 _baseTmpColors[id] = tmp.color;
+            if (!_baseOutlineWidths.ContainsKey(id))
+                _baseOutlineWidths[id] = tmp.outlineWidth;
+            if (!_baseOutlineColors.ContainsKey(id))
+                _baseOutlineColors[id] = tmp.outlineColor;
 
             if (enabled)
             {
                 Color c = _baseTmpColors[id];
-                // Push toward high-luminance readable white while keeping a hint of hue.
                 float lum = 0.2126f * c.r + 0.7152f * c.g + 0.0722f * c.b;
-                Color boosted = Color.Lerp(c, Color.white, lum < 0.65f ? 0.85f : 0.35f);
-                boosted.a = Mathf.Max(c.a, 0.95f);
+                // Stronger lift than batch 1 so dim navy labels clear WCAG-ish contrast on dark panels.
+                Color boosted = Color.Lerp(c, Color.white, lum < 0.7f ? 0.92f : 0.45f);
+                boosted.a = Mathf.Max(c.a, 0.98f);
                 tmp.color = boosted;
+                tmp.outlineWidth = Mathf.Max(_baseOutlineWidths[id], 0.22f);
+                tmp.outlineColor = new Color(0f, 0f, 0f, 0.85f);
             }
             else
             {
                 tmp.color = _baseTmpColors[id];
+                tmp.outlineWidth = _baseOutlineWidths[id];
+                tmp.outlineColor = _baseOutlineColors[id];
             }
         }
 
-        // Dim translucent chrome panels so white text pops (menus / settings only).
-        string[] chrome = { "SettingsPanel", "MenuPanel", "MainMenuPanel", "CreditsPanel", "HowToPlayOverlay" };
-        foreach (string name in chrome)
+        foreach (GameObject go in EnumerateChromePanels())
         {
-            var go = GameObject.Find(name);
             if (go == null) continue;
             foreach (var img in go.GetComponentsInChildren<Image>(true))
             {
-                if (img == null || img.sprite != null && img.type == Image.Type.Simple && img.color.a < 0.15f)
+                if (img == null) continue;
+                if (img.color.a < 0.35f) continue;
+                // Skip tiny icons / checkmarks.
+                RectTransform rt = img.rectTransform;
+                if (rt != null && rt.rect.width > 0f && rt.rect.width < 40f && rt.rect.height < 40f)
                     continue;
-                // Only darken large panel backgrounds (near-full alpha dark blues).
-                if (img.color.a < 0.5f) continue;
+
                 int id = img.GetInstanceID();
                 if (!_baseImageColors.ContainsKey(id))
                     _baseImageColors[id] = img.color;
@@ -154,14 +201,59 @@ public class AccessibilityRuntime : MonoBehaviour
                 {
                     Color baseC = _baseImageColors[id];
                     img.color = new Color(
-                        Mathf.Min(baseC.r, 0.06f),
-                        Mathf.Min(baseC.g, 0.08f),
-                        Mathf.Min(baseC.b, 0.12f),
-                        Mathf.Max(baseC.a, 0.96f));
+                        Mathf.Min(baseC.r, 0.04f),
+                        Mathf.Min(baseC.g, 0.05f),
+                        Mathf.Min(baseC.b, 0.09f),
+                        Mathf.Max(baseC.a, 0.97f));
                 }
                 else
                 {
                     img.color = _baseImageColors[id];
+                }
+            }
+
+            // Selectable contrast: force readable button colors when high contrast is on.
+            foreach (var selectable in go.GetComponentsInChildren<Selectable>(true))
+            {
+                if (selectable == null) continue;
+                int sid = selectable.GetInstanceID();
+                if (!_baseSelectableColors.ContainsKey(sid))
+                    _baseSelectableColors[sid] = selectable.colors;
+
+                if (enabled)
+                {
+                    var colors = _baseSelectableColors[sid];
+                    colors.normalColor = Color.Lerp(colors.normalColor, Color.white, 0.65f);
+                    colors.highlightedColor = Color.white;
+                    colors.pressedColor = new Color(0.85f, 0.9f, 1f, 1f);
+                    colors.selectedColor = Color.white;
+                    colors.disabledColor = new Color(0.55f, 0.55f, 0.55f, 0.7f);
+                    colors.colorMultiplier = Mathf.Max(colors.colorMultiplier, 1f);
+                    selectable.colors = colors;
+                }
+                else
+                {
+                    selectable.colors = _baseSelectableColors[sid];
+                }
+            }
+        }
+    }
+
+    private static IEnumerable<GameObject> EnumerateChromePanels()
+    {
+        var seen = new HashSet<int>();
+        foreach (var canvas in Object.FindObjectsByType<Canvas>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            if (canvas == null) continue;
+            foreach (Transform t in canvas.GetComponentsInChildren<Transform>(true))
+            {
+                if (t == null) continue;
+                foreach (string name in ChromePanelNames)
+                {
+                    if (t.name != name) continue;
+                    int id = t.GetInstanceID();
+                    if (!seen.Add(id)) continue;
+                    yield return t.gameObject;
                 }
             }
         }
@@ -189,7 +281,7 @@ public class AccessibilityRuntime : MonoBehaviour
             rt.offsetMax = Vector2.zero;
             _contrastVeil = go.GetComponent<Image>();
             _contrastVeil.raycastTarget = false;
-            _contrastVeil.color = new Color(0f, 0f, 0f, 0.22f);
+            _contrastVeil.color = new Color(0f, 0f, 0f, 0.28f);
         }
 
         _contrastVeil.gameObject.SetActive(true);
@@ -201,7 +293,6 @@ public class AccessibilityRuntime : MonoBehaviour
         while (t != null)
         {
             if (t.GetComponent<CardDisplay>() != null) return true;
-            // Card prefab roots often named Card_* / CardDisplay
             string n = t.name;
             if (n.StartsWith("Card") && (n.Contains("Display") || n.Contains("(") || n == "Card"))
                 return true;

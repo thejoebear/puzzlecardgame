@@ -216,7 +216,7 @@ public class StarProgressBar : MonoBehaviour
         float elapsed = 0;
         while (elapsed < starLossAnimationDuration)
         {
-            elapsed += Time.deltaTime;
+            elapsed += Time.unscaledDeltaTime;
             float t = elapsed / starLossAnimationDuration;
 
             // Flash color: Red -> Gray

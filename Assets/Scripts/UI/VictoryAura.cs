@@ -31,7 +31,15 @@ public class VictoryAura : MonoBehaviour
     void OnEnable()
     {
         transform.localScale = Vector3.one * baseScale;
-        if (auraImage != null) StartCoroutine(FadeIn());
+        if (auraImage == null) return;
+        if (AccessibilitySettings.ReducedMotion)
+        {
+            Color c = auraImage.color;
+            c.a = targetAlpha;
+            auraImage.color = c;
+            return;
+        }
+        StartCoroutine(FadeIn());
     }
 
     void Update()
@@ -55,9 +63,10 @@ public class VictoryAura : MonoBehaviour
         if (auraImage == null) yield break;
         float elapsed = 0;
         Color c = auraImage.color;
+        // Fade uses unscaled time so pause menus don't stall the aura.
         while (elapsed < 1.0f)
         {
-            elapsed += Time.deltaTime * fadeSpeed;
+            elapsed += Time.unscaledDeltaTime * fadeSpeed;
             c.a = Mathf.Lerp(0, targetAlpha, elapsed);
             auraImage.color = c;
             yield return null;

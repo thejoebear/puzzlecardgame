@@ -16,13 +16,35 @@ public class ChromeSafeAreaBootstrap : MonoBehaviour
         "AbilityBar",
         "JournalPanel",
         "ShopPanel",
-        "HowToPlayOverlay"
+        "HowToPlayOverlay",
+        "HUDCoinDisplay",
+        "VictoryPanel",
+        "GameOverPanel"
     };
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Bootstrap()
     {
         EnsureChromeSafeAreas();
+        // Keep chrome insets fresh across landscape flips / multitasking resizes.
+        var watcher = new GameObject("ChromeSafeAreaWatcher");
+        DontDestroyOnLoad(watcher);
+        watcher.AddComponent<ChromeSafeAreaWatcher>();
+    }
+
+    private sealed class ChromeSafeAreaWatcher : MonoBehaviour
+    {
+        private Vector2Int lastSize;
+        private Rect lastSafe;
+
+        void Update()
+        {
+            if (lastSize.x == Screen.width && lastSize.y == Screen.height && lastSafe == Screen.safeArea)
+                return;
+            lastSize = new Vector2Int(Screen.width, Screen.height);
+            lastSafe = Screen.safeArea;
+            EnsureChromeSafeAreas();
+        }
     }
 
     public static void EnsureChromeSafeAreas()

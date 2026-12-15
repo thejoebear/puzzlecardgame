@@ -86,6 +86,12 @@ public static class AccessibilitySettings
         return "TEXT SIZE · STANDARD";
     }
 
+    /// <summary>0 when Reduced Motion is on, else 1 — for chrome animation durations.</summary>
+    public static float MotionScale => ReducedMotion ? 0f : 1f;
+
+    /// <summary>Snap duration helper for UI tweens (keeps SFX callers untouched).</summary>
+    public static float MotionDuration(float seconds) => ReducedMotion ? 0f : seconds;
+
     private static void Notify()
     {
         Changed?.Invoke();
