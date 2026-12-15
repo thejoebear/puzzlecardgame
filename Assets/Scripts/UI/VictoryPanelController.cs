@@ -58,10 +58,24 @@ public class VictoryPanelController : MonoBehaviour
 
         nextButton = transform.Find("NextLevelButton");
         if (nextButton == null) nextButton = transform.Find("ButtonContainer/NextLevelButton");
+        if (nextButton == null)
+        {
+            foreach (var t in GetComponentsInChildren<Transform>(true))
+            {
+                if (t.name == "NextLevelButton") { nextButton = t; break; }
+            }
+        }
         if (nextButton != null) nextLabel = nextButton.GetComponentInChildren<TextMeshProUGUI>(true);
 
         replayButton = transform.Find("PlayAgainButton");
         if (replayButton == null) replayButton = transform.Find("ButtonContainer/PlayAgainButton");
+        if (replayButton == null)
+        {
+            foreach (var t in GetComponentsInChildren<Transform>(true))
+            {
+                if (t.name == "PlayAgainButton") { replayButton = t; break; }
+            }
+        }
         if (replayButton != null) replayLabel = replayButton.GetComponentInChildren<TextMeshProUGUI>(true);
     }
 

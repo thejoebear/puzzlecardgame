@@ -90,6 +90,9 @@ public class GameOverPanelController : MonoBehaviour
         Color secondary = new Color(0.75f, 0.8f, 0.9f, 0.9f);
         if (restartLabel != null) restartLabel.color = primary;
         if (menuLabel != null) menuLabel.color = secondary;
+
+        if (restartButton != null)
+            restartButton.transform.SetAsLastSibling();
     }
 
     private void WireButtons()

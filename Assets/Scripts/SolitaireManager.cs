@@ -69,6 +69,7 @@ public Deck deck;
     {
         levelManager = GetComponent<SolitaireLevelManager>();
         if (victoryPanel != null) victoryPanel.SetActive(false);
+        if (gameOverPanel != null) gameOverPanel.SetActive(false);
     }
 
     void Update()
