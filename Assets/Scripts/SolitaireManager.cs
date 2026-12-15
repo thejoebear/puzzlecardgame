@@ -1274,7 +1274,7 @@ foundationCategories[index] = null; // Release the slot
         if (wastePile != null)
         {
             CardDisplay tip = GetTopCard(wastePile);
-            tip?.GetComponent<CardMotion>()?.PopSnap(0.08f);
+            tip?.GetComponent<CardMotion>()?.PopSnap(0.1f);
         }
         GameObject hintBtn = GameObject.Find("HintButton");
         if (hintBtn != null)
