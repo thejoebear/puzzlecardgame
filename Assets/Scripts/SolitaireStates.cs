@@ -352,7 +352,22 @@ public class SolitaireWinState : SolitaireStateBase
                 if (dailyResult.firstClearToday && manager.activeLevel != null)
                 {
                     string label = DailyChallengeManager.DisplayNameForArchetypeId(manager.activeLevel.dailyArchetypeId);
-                    if (!string.IsNullOrEmpty(label))
+                    string aid = manager.activeLevel.dailyArchetypeId ?? "";
+                    if (isVoid && !string.IsNullOrEmpty(label))
+                        dailySummary = $"{label} cleared · {dailySummary}";
+                    else if (aid == "CapSqueeze")
+                        dailySummary = $"Cap Squeeze cleared · {dailySummary}";
+                    else if (aid == "LockArchive")
+                        dailySummary = $"Lock Archive cracked · {dailySummary}";
+                    else if (aid == "MysteryForge")
+                        dailySummary = $"Forge cleared · {dailySummary}";
+                    else if (aid == "TwinBeams")
+                        dailySummary = $"Twin Beams cleared · {dailySummary}";
+                    else if (aid == "TripleVeil")
+                        dailySummary = $"Veil lifted · {dailySummary}";
+                    else if (aid == "WideSky")
+                        dailySummary = $"Wide Sky cleared · {dailySummary}";
+                    else if (!string.IsNullOrEmpty(label))
                         dailySummary = $"{label} cleared · {dailySummary}";
                 }
                 int bonus = dailyResult.streakBonusCoins + dailyResult.milestoneBonusCoins

@@ -95,11 +95,13 @@ public class DailyMenuBinder : MonoBehaviour
                     : (hoursLeft <= 6 ? $"{hoursLeft}h to midnight" : null);
 
                 if (brief.IsVoid && !string.IsNullOrEmpty(clock))
-                    subtitle = $"{mode} · streak {streak} · {clock}";
+                    subtitle = $"{mode} · streak {streak} · {clock} — pure runs";
                 else if (brief.IsVoid)
                     subtitle = $"{mode} · streak {streak} at risk — pure runs only";
                 else if (!string.IsNullOrEmpty(milestone) && !string.IsNullOrEmpty(clock))
                     subtitle = $"Streak {streak} · {milestone} · {clock}";
+                else if (!string.IsNullOrEmpty(milestone) && !string.IsNullOrEmpty(voidTease))
+                    subtitle = $"Streak {streak} at risk · {milestone} · {voidTease}";
                 else if (!string.IsNullOrEmpty(milestone))
                     subtitle = $"Streak {streak} at risk · {milestone}";
                 else if (!string.IsNullOrEmpty(voidTease) && !string.IsNullOrEmpty(clock))

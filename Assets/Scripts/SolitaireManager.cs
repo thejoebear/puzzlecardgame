@@ -1461,14 +1461,25 @@ foundationCategories[index] = null; // Release the slot
                 MobileHaptics.Light();
             }
             else if (nearCap > 0 && activeTableauCapacity > 1 && streak > 0)
+                {
+                    // Cap-pressure archive days: remind the streak while flashing columns.
+                    string arch = DailyChallengeManager.DisplayNameForArchetypeId(
+                        activeLevel.dailyArchetypeId);
+                    string head = string.IsNullOrEmpty(arch) ? "Column" : arch;
+                    PlayFeedbackToast.Ensure()?.Show(
+                        $"{head} nearly full · {DailyRetentionCopy.AtRiskClock(streak)}", 1.5f);
+                    MobileHaptics.Light();
+                }
+            else if (streak > 0 && hours <= 6 && hours > 3)
             {
-                // Cap-pressure archive days: remind the streak while flashing columns.
-                string arch = DailyChallengeManager.DisplayNameForArchetypeId(
-                    activeLevel.dailyArchetypeId);
-                string head = string.IsNullOrEmpty(arch) ? "Column" : arch;
-                PlayFeedbackToast.Ensure()?.Show(
-                    $"{head} nearly full · {DailyRetentionCopy.AtRiskClock(streak)}", 1.5f);
-                MobileHaptics.Light();
+                // Soft mid-evening whisper — Void-eve / in-Nd without spamming near-cap.
+                string voidTease = DailyRetentionCopy.UpcomingVoidTease();
+                if (!string.IsNullOrEmpty(voidTease))
+                {
+                    PlayFeedbackToast.Ensure()?.Show(
+                        $"Streak {streak} · {hours}h to midnight · {voidTease}", 1.55f);
+                    MobileHaptics.Light();
+                }
             }
         }
         // Soft pop on the waste tip so the playable card reads without a toast
