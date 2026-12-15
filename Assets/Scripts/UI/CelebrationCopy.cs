@@ -452,10 +452,12 @@ public static class CelebrationCopy
 
     public static string MoveTipWord => MoveWord.ToLowerInvariant();
     public static string ShaveTipVerb => "shave";
-    public static string ForTipWord => "for";
+    public static string ForWord => "for";
+    public static string ForTipWord => ForWord;
     public static string BandTipWord => "band";
     public static string EdgeTipWord => "edge";
-    public static string OfTipWord => "of";
+    public static string OfWord => "of";
+    public static string OfTipWord => OfWord;
     public static string EdgeTipPhrase => OnTipWord + TheTipWord + " " + EdgeTipWord + " " + OfTipWord;
     public static string ThresholdTwoStarBand(int moves) =>
         $"{MovesTitle} {moves}{SummarySeparator}{TwoStarCount}{StarFilledGlyph} {BandTipWord}";
@@ -760,7 +762,8 @@ public static class CelebrationCopy
     public static string StarTitleWord => "Star";
     public static string LevelNamePrefix => LevelTitleWord + " ";
     public static string StarNamePrefix => StarTitleWord + " ";
-    public static string TitleDashSeparator => " - ";
+    public static string TitleDashGlyph => "-";
+    public static string TitleDashSeparator => " " + TitleDashGlyph + " ";
     public static string FinalTipWord => "Final";
     public static string FinalStarOfConstellationPrefix =>
         FinalTipWord + " " + StarTitleWord + " " + OfTipWord + " " + ConstellationWord;
