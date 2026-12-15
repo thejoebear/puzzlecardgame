@@ -618,8 +618,9 @@ public static class CelebrationCopy
     public static string SalvageTipVerb => "salvage";
     public static string RewindTipVerb => "rewind";
     public static string YouCanStillPhrase => "you can still ";
+    public static string ThisTipWord => "this";
     public static string LoseGuidanceUndoNearMiss =>
-        HitTipVerb + " " + UndoWord + " on the " + HudWord + EmDashSeparator + YouCanStillPhrase + SalvageTipVerb + " this.";
+        HitTipVerb + " " + UndoWord + " on the " + HudWord + EmDashSeparator + YouCanStillPhrase + SalvageTipVerb + " " + ThisTipWord + ".";
     public static string IfNeededPhrase => "if needed";
     public static string OrSpendCoinsOnAbilityPhrase => "or spend coins on an ability";
     public static string ThenPhrase => "then ";
