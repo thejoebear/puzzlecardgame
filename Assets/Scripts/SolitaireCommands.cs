@@ -91,7 +91,7 @@ public class MoveCardCommand : ISolitaireCommand
                     targetLocalPos = new Vector3(0, -(pileCount - 1) * spacing, 0);
                 else if (targetPile.type == PileType.Foundation)
                 {
-                    float depth = Mathf.Min(pileCount - 1, 8) * 3.15f;
+                    float depth = Mathf.Min(pileCount - 1, 8) * 3.25f;
                     targetLocalPos = new Vector3(depth * 0.48f, depth * 0.38f, 0f);
                 }
 
@@ -162,7 +162,7 @@ public class MoveCardCommand : ISolitaireCommand
                 if (have == need - 1)
                 {
                     CardDisplay top = manager.FindCardDisplay(cards[cards.Count - 1]);
-                    top?.GetComponent<CardMotion>()?.PopSnap(0.28f);
+                    top?.GetComponent<CardMotion>()?.PopSnap(0.3f);
                     PlayFeedbackToast.Ensure()?.Show("One more to clear!", 1.45f);
                 }
                 else if (openedSlot)
