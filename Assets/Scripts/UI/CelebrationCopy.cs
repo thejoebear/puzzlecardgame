@@ -35,13 +35,13 @@ public static class CelebrationCopy
     /// <summary>Max lines in the victory star summary block (grade + context).</summary>
     public const int SummaryMaxLines = 4;
 
-    /// <summary>0-based level indices that use KEEP GOING CTAs (L1–L4).</summary>
+    /// <summary>0-based level indices that use KEEP GOING CTAs (L1–L4). Aligns with first-session energy without owning onboarding tips.</summary>
     public const int EarlyCampaignKeepGoingCount = 4;
 
     /// <summary>Remaining cards at or below this count read as SO CLOSE near-miss.</summary>
     public const int NearMissRemainingCards = 8;
 
-    /// <summary>Coins needed before lose guidance mentions ability spend.</summary>
+    /// <summary>Fallback coins needed before lose guidance mentions ability spend (overridden by AbilitySystem.chargeCost when present).</summary>
     public const int AbilityAffordCoinThreshold = 5;
 
     /// <summary>Saga map levels per constellation page (matches CelestialSagaMap).</summary>
