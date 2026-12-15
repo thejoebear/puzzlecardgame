@@ -44,17 +44,20 @@ public class CardDebugger : MonoBehaviour
         sb.AppendLine($"Completed: {manager.completedCardsCount}");
         sb.AppendLine("--------------------------");
 
-        foreach (var kvp in manager.activeCategorySizes)
+        if (manager.activeCategorySizes != null)
         {
-            CardCategory cat = kvp.Key;
-            int target = kvp.Value;
-            
-            sb.AppendLine($"<b>Category: {cat} ({target} cards)</b>");
-            
-            for (int r = 1; r <= target; r++)
+            foreach (var kvp in manager.activeCategorySizes)
             {
-                string loc = FindCardLocation(cat, r);
-                sb.AppendLine($"  Rank {r}: {loc}");
+                CardCategory cat = kvp.Key;
+                int target = kvp.Value;
+
+                sb.AppendLine($"<b>Category: {cat} ({target} cards)</b>");
+
+                for (int r = 1; r <= target; r++)
+                {
+                    string loc = FindCardLocation(cat, r);
+                    sb.AppendLine($"  Rank {r}: {loc}");
+                }
             }
         }
 
@@ -68,8 +71,9 @@ public class CardDebugger : MonoBehaviour
         {
             for (int i = 0; i < manager.foundations.Length; i++)
             {
+                if (manager.foundations[i] == null) continue;
                 foreach (var c in manager.foundations[i])
-                    if (c.category == cat && c.rank == rank) return $"Foundation {i}";
+                    if (c != null && c.category == cat && c.rank == rank) return $"Foundation {i}";
             }
         }
 
@@ -78,18 +82,25 @@ public class CardDebugger : MonoBehaviour
         {
             for (int i = 0; i < manager.tableaus.Length; i++)
             {
+                if (manager.tableaus[i] == null) continue;
                 foreach (var c in manager.tableaus[i])
-                    if (c.category == cat && c.rank == rank) return $"Tableau {i}";
+                    if (c != null && c.category == cat && c.rank == rank) return $"Tableau {i}";
             }
         }
 
         // 3. Check Stock
-        foreach (var c in manager.stock)
-            if (c.category == cat && c.rank == rank) return "Stock";
+        if (manager.stock != null)
+        {
+            foreach (var c in manager.stock)
+                if (c != null && c.category == cat && c.rank == rank) return "Stock";
+        }
 
         // 4. Check Waste
-        foreach (var c in manager.waste)
-            if (c.category == cat && c.rank == rank) return "Waste";
+        if (manager.waste != null)
+        {
+            foreach (var c in manager.waste)
+                if (c != null && c.category == cat && c.rank == rank) return "Waste";
+        }
 
         // 5. Check Completed
         // We can't check the list, but we can check visual objects in CompletedPile
