@@ -12,7 +12,7 @@ public class VictoryStarIgnition : MonoBehaviour
     public Color inactiveColor = new Color(0.2f, 0.2f, 0.2f, 0.6f);
     public Color activeColor = new Color(1.0f, 0.9f, 0.4f, 1.0f); // Celestial Gold
     public float initialDelay = 0f;
-    public float delayBetweenStars = 0.15f;
+    public float delayBetweenStars = 0.13f;
     public float scalePopAmount = 2.85f;
     public float popDuration = 0.3f;
 

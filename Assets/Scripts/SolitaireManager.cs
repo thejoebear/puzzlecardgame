@@ -485,7 +485,7 @@ UnityEngine.UI.Button btn = stockPile.GetComponent<UnityEngine.UI.Button>();
                 {
                     Pile targetPile = foundationPiles[i].GetComponent<Pile>();
                     // Double-tap auto-foundation should feel intentional
-                    cardObj.GetComponent<CardMotion>()?.PopSnap(0.18f);
+                    cardObj.GetComponent<CardMotion>()?.PopSnap(0.2f);
                     solitaireHistory.PushAndExecute(new MoveCardCommand(this, stackData, sourcePile, targetPile));
                     return;
                 }
@@ -1305,8 +1305,8 @@ foundationCategories[index] = null; // Release the slot
         {
             var juice = hintBtn.GetComponent<UIButtonJuice>();
             if (juice == null) juice = hintBtn.AddComponent<UIButtonJuice>();
-            juice.pulseScaleAmount = 0.1f;
-            juice.pulseSpeed = 2.8f;
+            juice.pulseScaleAmount = 0.12f;
+            juice.pulseSpeed = 3.0f;
             juice.SetPulse(true);
         }
     }

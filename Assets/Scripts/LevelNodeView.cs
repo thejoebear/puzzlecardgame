@@ -20,7 +20,7 @@ public class LevelNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     private Vector3 targetScale = Vector3.one;
 
     [Header("State Colors")]
-    public float glowIntensity = 1.7f;
+    public float glowIntensity = 1.75f;
     public Color lockedColor = new Color(0.3f, 0.3f, 0.3f, 0.5f);
     public Color lockedGlow = new Color(0.0f, 1.0f, 1.0f, 0.15f);
     
@@ -203,7 +203,7 @@ public class LevelNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
             pulseTime += Time.deltaTime * 4.2f;
             if (glowImage != null)
             {
-                float alpha = 0.46f + Mathf.PingPong(pulseTime, 0.54f);
+                float alpha = 0.48f + Mathf.PingPong(pulseTime, 0.52f);
                 Color c = glowImage.color;
                 c.a = alpha;
                 glowImage.color = c;

@@ -58,7 +58,7 @@ public class SafeAreaController : MonoBehaviour
 
         anchorMin.x = Mathf.Clamp01(anchorMin.x + padX);
         // Landscape home-indicator: a touch more bottom inset so ability chrome isn't clipped
-        float bottomExtra = (landscape && hasNotchLikeInsets) ? 0.015f : 0f;
+        float bottomExtra = (landscape && hasNotchLikeInsets) ? 0.012f : 0f;
         anchorMin.y = Mathf.Clamp01(anchorMin.y + padY + bottomExtra);
         anchorMax.x = Mathf.Clamp01(anchorMax.x - padX);
         anchorMax.y = Mathf.Clamp01(anchorMax.y - padY);
