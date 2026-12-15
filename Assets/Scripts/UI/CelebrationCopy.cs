@@ -617,8 +617,11 @@ public static class CelebrationCopy
     public static string SpendCoinsOnPhrase => "Spend coins on ";
     public static string LoseGuidanceAbility =>
         SpendCoinsOnPhrase + AbilityAstralSight + ", " + AbilityGravitationalPull + ", or " + AbilityNebula + " — or " + LoseRestartDefaultSentence + " / " + MapLabel + ".";
+    public static string ForANewPhrase => "for a new ";
+    public static string ToLeavePhrase => "to leave";
+    public static string EarnAbilityCoinsPhrase => "a level to earn ability coins";
     public static string LoseGuidanceDefault =>
-        "Out of " + MovesTipWord + ". " + LoseRestartDefaultSentence + " for a new " + DealWord.ToLowerInvariant() + ", open " + MapLabel + " to leave, or " + ClearGradeWord + " a level to earn ability coins.";
+        "Out of " + MovesTipWord + ". " + LoseRestartDefaultSentence + " " + ForANewPhrase + DealWord.ToLowerInvariant() + ", open " + MapLabel + " " + ToLeavePhrase + ", or " + ClearGradeWord + " " + EarnAbilityCoinsPhrase + ".";
 
     /// <summary>Near-miss lead; empty at 1 card so LoseTitleOneCard owns that beat.</summary>
     public static string LoseNearMissLead(int remaining) =>
