@@ -83,16 +83,24 @@ public class PlayFeedbackToast : MonoBehaviour
         }
 
         gameObject.SetActive(true);
-        canvasGroup.alpha = 1f;
+        canvasGroup.alpha = 0f;
 
         if (hideRoutine != null) StopCoroutine(hideRoutine);
-        hideRoutine = StartCoroutine(HideAfter(seconds));
+        hideRoutine = StartCoroutine(ShowThenHide(seconds));
     }
 
-    private IEnumerator HideAfter(float seconds)
+    private IEnumerator ShowThenHide(float seconds)
     {
-        yield return new WaitForSecondsRealtime(seconds);
         float t = 0f;
+        while (t < 0.18f)
+        {
+            t += Time.unscaledDeltaTime;
+            canvasGroup.alpha = Mathf.Clamp01(t / 0.18f);
+            yield return null;
+        }
+        canvasGroup.alpha = 1f;
+        yield return new WaitForSecondsRealtime(seconds);
+        t = 0f;
         while (t < 0.35f)
         {
             t += Time.unscaledDeltaTime;
