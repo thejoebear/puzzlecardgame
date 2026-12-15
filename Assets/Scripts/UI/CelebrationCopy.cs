@@ -440,7 +440,7 @@ public static class CelebrationCopy
         return ThresholdShaveForTwo(moves, shaveTwo, twoStarMoves);
     }
 
-    public static string LoseTitleOneCard => "ONE CARD LEFT";
+    public static string LoseTitleOneCard => "ONE " + CardTipWord.ToUpperInvariant() + " LEFT";
     public static string LoseTitleNearMiss => "SO CLOSE";
     public static string LoseTitleDefault => "NO MORE " + MovesWord;
     // Lose titles stay ALL CAPS like victory headlines for panel hierarchy.
@@ -563,7 +563,8 @@ public static class CelebrationCopy
     public static string LoseGuidanceDefault =>
         "Out of moves. " + LoseRestartDefaultSentence + " for a new deal, open " + MapLabel + " to leave, or " + ClearGradeWord + " a level to earn ability coins.";
 
-    public static string CardsTipWord => "cards";
+    public static string CardTipWord => "card";
+    public static string CardsTipWord => CardTipWord + "s";
     /// <summary>Near-miss lead; empty at 1 card so LoseTitleOneCard owns that beat.</summary>
     public static string LoseNearMissLead(int remaining) =>
         remaining <= 1 ? "" : $"Only {remaining} {CardsTipWord} left. ";
