@@ -234,6 +234,10 @@ public class AbilitySystem : MonoBehaviour
             if (AudioManager.Instance != null) AudioManager.Instance.TransitionToCosmic(false, 2.0f);
             if (CelestialJuiceManager.Instance != null) CelestialJuiceManager.Instance.SetNebulaJuice(false, 2.0f);
             PlayFeedbackToast.Ensure()?.Show("Nebula fades — category rules return", 1.8f);
+            // Soft follow-up if Pull can finish the cleanup.
+            int wallet = ProgressionManager.Instance != null ? ProgressionManager.Instance.GetCoins() : 0;
+            if (wallet >= AbilityEconomy.PullCostDefault && BoardHasLegalPull())
+                StartCoroutine(DeferredToast("Pull can tidy legal tops now", 2.0f, 1.5f));
         }
 
         UpdateUI();
