@@ -220,7 +220,7 @@ public class GameOverPanelController : MonoBehaviour
             restartButton.transform.SetAsLastSibling();
             CelebrationCopy.ApplyCtaLayoutElement(
                 restartButton.gameObject,
-                CelebrationCopy.RestartCtaWidth(nearMiss),
+                CelebrationCopy.RestartCtaWidth(nearMiss, isDaily),
                 CelebrationCopy.RestartCtaFlexibleWidth);
         }
 

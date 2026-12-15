@@ -299,6 +299,8 @@ public static class CelebrationCopy
     public const float CtaMinWidthFactor = 0.75f;
     public const float ChaseCtaWidthBump = 24f;
     public const float NearMissRestartWidthBump = 28f;
+    /// <summary>FRESH DAILY is longer than FRESH DEAL — extra primary width on Daily near-miss.</summary>
+    public const float DailyNearMissRestartWidthBump = 40f;
 
     public const float NextCtaPreferredWidth = 220f;
     public const float ReplayCtaPreferredWidth = 160f;
@@ -313,8 +315,11 @@ public static class CelebrationCopy
     public static float ReplayCtaWidth(bool chaseInvite) =>
         ReplayCtaPreferredWidth + (chaseInvite ? ChaseCtaWidthBump : 0f);
 
-    public static float RestartCtaWidth(bool nearMiss) =>
-        RestartCtaPreferredWidth + (nearMiss ? NearMissRestartWidthBump : 0f);
+    public static float RestartCtaWidth(bool nearMiss, bool isDaily = false) =>
+        RestartCtaPreferredWidth
+        + (nearMiss
+            ? (isDaily ? DailyNearMissRestartWidthBump : NearMissRestartWidthBump)
+            : 0f);
     public const float NextCtaFlexibleWidth = 1.15f;
     public const float ReplayCtaFlexibleWidth = 1f;
     public const float RestartCtaFlexibleWidth = 1.15f;
