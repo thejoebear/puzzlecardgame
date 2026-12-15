@@ -107,17 +107,13 @@ public class AdaptiveColumnScaler : MonoBehaviour
 
         // Avoid thrashing from tiny rect changes
         Vector2 sizeKey = new Vector2(availableWidth, availableHeight);
-        if (Vector2.Distance(sizeKey, lastAppliedSize) < 1.5f && Mathf.Abs(scale - lastAppliedScale) < 0.005f)
-        {
-            // Still refresh spacing so dynamic layout stays current after column toggles
-        }
-        else
+        bool scaleChanged = lastAppliedScale < 0f || Mathf.Abs(scale - lastAppliedScale) > 0.02f;
+        if (Vector2.Distance(sizeKey, lastAppliedSize) >= 1.5f || scaleChanged)
         {
             lastAppliedSize = sizeKey;
             lastAppliedScale = scale;
         }
 
-        bool scaleChanged = Mathf.Abs(scale - lastAppliedScale) > 0.02f;
         transform.localScale = new Vector3(scale, scale, 1f);
 
         if (tableauHLG != null)
