@@ -27,8 +27,8 @@ public class Pile : MonoBehaviour
 
     [Header("Foundation Milestones")]
     public Image auraImage;
-    public float maxAuraScale = 1.28f;
-    public float auraPulseSpeed = 0.3f;
+    public float maxAuraScale = 1.32f;
+    public float auraPulseSpeed = 0.34f;
 
     public bool isLocked = false;
     private GameObject lockOverlay;
@@ -53,7 +53,7 @@ public class Pile : MonoBehaviour
         // Foundations need a stronger empty-slot cue in landscape; stock recycle uses its own tint
         float a = silhouetteAlpha;
         if (type == PileType.Foundation)
-            a = Screen.width > Screen.height ? 0.6f : 0.46f;
+            a = Screen.width > Screen.height ? 0.64f : 0.48f;
         else if (type == PileType.Tableau)
             a = Screen.width > Screen.height ? 0.36f : 0.32f;
         c.a = a;

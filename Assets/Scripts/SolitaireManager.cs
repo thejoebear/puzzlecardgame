@@ -33,7 +33,7 @@ public Deck deck;
     public float baseCardSpacing = 86f;
     public float minCardSpacing = 17f;
     public float bottomPadding = 20f;
-    public float wasteFanSpacing = 76f;
+    public float wasteFanSpacing = 80f;
     [Tooltip("Extra bottom pad in portrait so long stacks clear the home indicator.")]
     public float portraitBottomPadding = 24f;
 
@@ -195,7 +195,7 @@ if (motion == null) motion = cardObj.AddComponent<CardMotion>();
 
         // Let the last glide land before reflow so columns don't snap mid-flight
         int settleIdx = levelManager != null ? levelManager.currentLevelIndex : 0;
-        float settleWait = settleIdx == 0 ? 0.16f : (settleIdx >= 10 ? 0.1f : 0.2f);
+        float settleWait = settleIdx == 0 ? 0.14f : (settleIdx >= 10 ? 0.08f : 0.16f);
         yield return new WaitForSeconds(settleWait);
         RefreshAllPileLayouts();
 
@@ -205,8 +205,8 @@ if (motion == null) motion = cardObj.AddComponent<CardMotion>();
             if (tableauPiles[i] == null || tableaus[i] == null || tableaus[i].Count == 0) continue;
             CardDisplay top = FindCardDisplay(tableaus[i][tableaus[i].Count - 1]);
             if (top != null && top.IsFaceUp)
-                top.GetComponent<CardMotion>()?.PopSnap(0.18f);
-            yield return new WaitForSecondsRealtime(0.015f);
+                top.GetComponent<CardMotion>()?.PopSnap(0.2f);
+            yield return new WaitForSecondsRealtime(0.012f);
         }
 
         ChangeState(new SolitairePlayState(this));
@@ -1280,7 +1280,7 @@ foundationCategories[index] = null; // Release the slot
         if (wastePile != null)
         {
             CardDisplay tip = GetTopCard(wastePile);
-            tip?.GetComponent<CardMotion>()?.PopSnap(0.28f);
+            tip?.GetComponent<CardMotion>()?.PopSnap(0.3f);
         }
         // Also nudge a foundation-ready tableau top so goals stay visible when waste is stuck
         if (tableauPiles != null && foundationPiles != null)
@@ -1294,7 +1294,7 @@ foundationCategories[index] = null; // Release the slot
                 {
                     if (!foundationPiles[f].gameObject.activeSelf) continue;
                     if (!CanMoveToFoundation(top.cardData, f)) continue;
-                    top.GetComponent<CardMotion>()?.PopSnap(0.17f);
+                    top.GetComponent<CardMotion>()?.PopSnap(0.2f);
                     nudged = true;
                     break;
                 }
@@ -1776,7 +1776,7 @@ internal float GetWasteFanSpacing()
             fan = Mathf.Max(fan * 0.55f, Mathf.Clamp(rt.rect.width * 0.22f, 28f, 52f));
     }
     if (Screen.width > Screen.height)
-        fan = Mathf.Clamp(Mathf.Max(fan, 40f), 40f, 64f);
+        fan = Mathf.Clamp(Mathf.Max(fan, 44f), 44f, 68f);
     else
         fan = Mathf.Clamp(fan, 36f, 66f);
     return fan;
