@@ -898,6 +898,18 @@ foundationCategories[index] = null; // Release the slot
 
     internal int lastStarCount = 3;
 
+    /// <summary>Compact live stake for the move HUD — honest on revisits.</summary>
+    private static string FormatStakeLabel(int currentStars, int prevBest, bool isCampaign, int stake)
+    {
+        if (!isCampaign || prevBest <= 0)
+            return $"{stake}c @{currentStars}★";
+
+        int gained = Mathf.Max(0, currentStars - prevBest);
+        if (gained > 0)
+            return $"{stake}c improve";
+        return $"{stake}c revisit";
+    }
+
     /// <summary>
     /// Mid-hand drip so abilities stay fundable during a level, not only at victory.
     /// Once per category per deal (undo-safe against farming).
@@ -1232,13 +1244,20 @@ public void UpdateMoveCountText()
         else currentStars = 1;
     }
 
+    int levelIndex = levelManager != null ? levelManager.currentLevelIndex : -2;
+    bool isCampaign = levelIndex >= 0;
+    int prevBest = (isCampaign && ProgressionManager.Instance != null)
+        ? ProgressionManager.Instance.GetStars(levelIndex)
+        : 0;
+    // Live stake matches StarPayout (revisit consolation / improve), not raw 5×stars.
+    int stake = AbilityEconomy.StarPayout(currentStars, prevBest, isCampaign);
+    string stakeLabel = FormatStakeLabel(currentStars, prevBest, isCampaign, stake);
+
     if (currentStars < lastStarCount)
     {
         if (moveCountText != null) StartCoroutine(FlashMoveCountRed());
-        // Tie star loss to Astral Coin payout so mastery feels economically meaningful.
-        int coinNow = currentStars * AbilityEconomy.CoinsPerStar;
         string grade = currentStars == 2 ? "2★" : "1★";
-        PlayFeedbackToast.Ensure()?.Show($"{grade} now — win pays {coinNow} coins", 1.6f);
+        PlayFeedbackToast.Ensure()?.Show($"{grade} now — win pays {stake} coins", 1.6f);
     }
     lastStarCount = currentStars;
 
@@ -1246,13 +1265,12 @@ public void UpdateMoveCountText()
     {
         if (activeLevel != null)
         {
-            int stake = currentStars * AbilityEconomy.CoinsPerStar;
             if (currentStars >= 3)
-                moveCountText.text = $"Moves: {moveCount}/{activeLevel.threeStarMoves} · {stake}c @3★";
+                moveCountText.text = $"Moves: {moveCount}/{activeLevel.threeStarMoves} · {stakeLabel}";
             else if (currentStars == 2)
-                moveCountText.text = $"Moves: {moveCount}/{activeLevel.twoStarMoves} · {stake}c @2★";
+                moveCountText.text = $"Moves: {moveCount}/{activeLevel.twoStarMoves} · {stakeLabel}";
             else
-                moveCountText.text = $"Moves: {moveCount} · {stake}c @1★";
+                moveCountText.text = $"Moves: {moveCount} · {stakeLabel}";
         }
         else
         {
