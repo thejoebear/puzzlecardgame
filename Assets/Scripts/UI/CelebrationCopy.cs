@@ -158,6 +158,8 @@ public static class CelebrationCopy
     public const float ContinueGateMaxSeconds = 2.5f;
     public const float ContinueGateFallbackSeconds = 0.35f;
     public const float IgnitionPopSettleFactor = 0.5f;
+    /// <summary>Fallback delay before Present when CelestialVFXManager has no winSequenceDelay.</summary>
+    public const float VictoryPresentDelayFallbackSeconds = 2.0f;
 
     /// <summary>Minimum spacing between celebration CTA buttons.</summary>
     public const float CtaRowMinSpacing = 24f;

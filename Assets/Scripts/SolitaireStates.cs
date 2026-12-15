@@ -173,7 +173,7 @@ public class SolitaireWinState : SolitaireStateBase
 
     private IEnumerator DelayedVictoryPanel()
     {
-        float delay = 2.0f;
+        float delay = CelebrationCopy.VictoryPresentDelayFallbackSeconds;
         if (CelestialVFXManager.Instance != null) delay = CelestialVFXManager.Instance.winSequenceDelay;
         yield return new WaitForSeconds(delay);
 
