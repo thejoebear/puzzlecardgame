@@ -162,7 +162,7 @@ public class CelestialSagaMap : MonoBehaviour
             // Hierarchy: constellation name + quiet level span (less chrome clutter than separate HUD)
             constellationTitle.text = $"{cName}\n<size=70%>Levels {startIdx + 1}–{endIdx}</size>";
             bool landscape = viewport.x >= viewport.y;
-            constellationTitle.fontSize = landscape ? 34f : 40f;
+            constellationTitle.fontSize = landscape ? 32f : 40f;
             constellationTitle.enableWordWrapping = true;
             constellationTitle.overflowMode = TextOverflowModes.Overflow;
             RectTransform titleRt = constellationTitle.rectTransform;
