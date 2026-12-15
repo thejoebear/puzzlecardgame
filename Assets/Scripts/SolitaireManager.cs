@@ -934,7 +934,7 @@ foundationCategories[index] = null; // Release the slot
         else
         {
             int gained = Mathf.Max(0, currentStars - prevBest);
-            core = gained > 0 ? $"{shown}c improve" : $"{shown}c revisit";
+            core = gained > 0 ? $"{shown}c +{gained}★" : $"{shown}c revisit";
         }
 
         if (firstClear && isCampaign) core += " · first";
@@ -1285,9 +1285,10 @@ public void UpdateMoveCountText()
     {
         if (moveCountText != null) StartCoroutine(FlashMoveCountRed());
         string grade = currentStars == 2 ? "2★" : "1★";
+        int prevStake = AbilityEconomy.WinPayout(lastStarCount, prevBest, isCampaign, bossNode, out _);
         // Stake drop is urgent so it isn't buried under move feedback.
         PlayFeedbackToast.Ensure()?.Show(
-            $"{grade} now — stake {fullStake}c", 1.6f, urgent: true);
+            $"{grade} now — stake {fullStake}c (was {prevStake}c)", 1.7f, urgent: true);
     }
     else if (!shownStakeWarnThisDeal && activeLevel != null && currentStars >= 2)
     {
