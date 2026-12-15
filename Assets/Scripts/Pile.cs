@@ -32,8 +32,10 @@ public class Pile : MonoBehaviour
 
     public bool isLocked = false;
     private GameObject lockOverlay;
+    private GameObject emptyCue;
     private Sprite originalSilhouette;
     private SolitaireManager cachedManager;
+    private bool lastEmptyCueVisible;
 
     private void Start()
     {
@@ -55,7 +57,7 @@ public class Pile : MonoBehaviour
         if (type == PileType.Foundation)
             a = Screen.width > Screen.height ? 0.72f : 0.52f;
         else if (type == PileType.Tableau)
-            a = Screen.width > Screen.height ? 0.36f : 0.32f;
+            a = Screen.width > Screen.height ? 0.48f : 0.40f;
         c.a = a;
         silhouetteImage.color = c;
     }
@@ -101,6 +103,7 @@ public class Pile : MonoBehaviour
 
         UpdateStockVisuals();
         UpdateWasteVisuals();
+        UpdateEmptyColumnCue();
     }
 
     public void UpdateFoundationAura(int currentCount, int targetCount, Color color)
@@ -284,7 +287,7 @@ public class Pile : MonoBehaviour
     }
 
     public void SetLocked(bool locked)
-{
+    {
         isLocked = locked;
         if (isLocked)
         {
@@ -296,26 +299,151 @@ public class Pile : MonoBehaviour
                 RectTransform rt = lockOverlay.GetComponent<RectTransform>();
                 rt.anchorMin = Vector2.zero;
                 rt.anchorMax = Vector2.one;
-                rt.sizeDelta = Vector2.zero;
+                rt.offsetMin = Vector2.zero;
+                rt.offsetMax = Vector2.zero;
                 Image img = lockOverlay.GetComponent<Image>();
-                img.color = new Color(0.04f, 0.04f, 0.14f, 0.92f); // Celestial Navy
-                
-                // Add a text icon
+                img.color = new Color(0.04f, 0.04f, 0.14f, 0.88f);
+                img.raycastTarget = true;
+
+                // One centered label — avoid a second floating "LOCKED" fighting the playfield.
                 GameObject lockIcon = new GameObject("Icon", typeof(RectTransform), typeof(TMPro.TextMeshProUGUI));
                 lockIcon.transform.SetParent(lockOverlay.transform, false);
+                RectTransform iconRt = lockIcon.GetComponent<RectTransform>();
+                iconRt.anchorMin = Vector2.zero;
+                iconRt.anchorMax = Vector2.one;
+                iconRt.offsetMin = Vector2.zero;
+                iconRt.offsetMax = Vector2.zero;
                 TMPro.TextMeshProUGUI tmp = lockIcon.GetComponent<TMPro.TextMeshProUGUI>();
-                tmp.text = "LOCK";
-                tmp.fontSize = Screen.width > Screen.height ? 13f : 15f;
+                tmp.text = "LOCKED";
+                tmp.fontSize = Screen.width > Screen.height ? 18f : 22f;
                 tmp.fontStyle = TMPro.FontStyles.Bold;
                 tmp.alignment = TMPro.TextAlignmentOptions.Center;
-                tmp.color = new Color(1f, 0.84f, 0f); // Gold
-}
+                tmp.color = new Color(1f, 0.84f, 0.28f, 1f);
+                tmp.raycastTarget = false;
+            }
+            else
+            {
+                var tmp = lockOverlay.GetComponentInChildren<TMPro.TextMeshProUGUI>(true);
+                if (tmp != null)
+                {
+                    tmp.text = "LOCKED";
+                    tmp.fontSize = Screen.width > Screen.height ? 18f : 22f;
+                }
+            }
             lockOverlay.SetActive(true);
+            // Silhouette under the overlay reads as a second badge — hide while locked.
+            if (silhouetteImage != null) silhouetteImage.gameObject.SetActive(false);
         }
         else if (lockOverlay != null)
         {
             lockOverlay.SetActive(false);
+            if (silhouetteImage != null && type == PileType.Foundation)
+                silhouetteImage.gameObject.SetActive(true);
         }
+    }
+
+    private void UpdateEmptyColumnCue()
+    {
+        if (type != PileType.Tableau) return;
+
+        int cardCount = 0;
+        foreach (Transform t in transform)
+        {
+            if (t.name == "Highlight" || t.name == "LockOverlay" || t.name == "Silhouette"
+                || t.name == "EmptyCue" || t.name == "Aura" || t.name == "CountText")
+                continue;
+            if (t.GetComponent<CardDisplay>() != null && t.gameObject.activeSelf)
+                cardCount++;
+        }
+
+        bool show = cardCount == 0 && !isLocked;
+        if (!show)
+        {
+            if (emptyCue != null && emptyCue.activeSelf) emptyCue.SetActive(false);
+            lastEmptyCueVisible = false;
+            return;
+        }
+
+        EnsureEmptyCue();
+        if (emptyCue == null) return;
+
+        bool landscape = Screen.width > Screen.height;
+        emptyCue.SetActive(true);
+        if (!lastEmptyCueVisible)
+        {
+            // Soft pop when a column first empties mid-hand.
+            emptyCue.transform.localScale = Vector3.one * 0.92f;
+            lastEmptyCueVisible = true;
+        }
+        else
+        {
+            emptyCue.transform.localScale = Vector3.Lerp(
+                emptyCue.transform.localScale, Vector3.one, Time.unscaledDeltaTime * 8f);
+        }
+
+        var tmp = emptyCue.GetComponentInChildren<TMPro.TextMeshProUGUI>(true);
+        if (tmp != null)
+        {
+            tmp.text = "Empty · any card";
+            tmp.fontSize = landscape ? 15f : 17f;
+            tmp.color = new Color(1f, 0.92f, 0.55f, 0.96f);
+        }
+    }
+
+    private void EnsureEmptyCue()
+    {
+        if (emptyCue != null) return;
+
+        Transform existing = transform.Find("EmptyCue");
+        if (existing != null)
+        {
+            emptyCue = existing.gameObject;
+            return;
+        }
+
+        float cardWidth = 150f;
+        float cardHeight = 210f;
+        // Match silhouette card footprint when possible.
+        if (silhouetteImage != null)
+        {
+            RectTransform silRt = silhouetteImage.rectTransform;
+            if (silRt != null && silRt.sizeDelta.x > 1f)
+            {
+                cardWidth = silRt.sizeDelta.x;
+                cardHeight = silRt.sizeDelta.y;
+            }
+        }
+
+        emptyCue = new GameObject("EmptyCue", typeof(RectTransform), typeof(Image));
+        emptyCue.transform.SetParent(transform, false);
+        emptyCue.transform.SetAsLastSibling();
+        RectTransform rt = emptyCue.GetComponent<RectTransform>();
+        rt.anchorMin = new Vector2(0.5f, 1f);
+        rt.anchorMax = new Vector2(0.5f, 1f);
+        rt.pivot = new Vector2(0.5f, 0.5f);
+        rt.anchoredPosition = Vector2.zero;
+        rt.sizeDelta = new Vector2(cardWidth, cardHeight);
+
+        Image plate = emptyCue.GetComponent<Image>();
+        plate.color = new Color(0.05f, 0.06f, 0.14f, 0.55f);
+        plate.raycastTarget = false;
+
+        GameObject labelGo = new GameObject("Label", typeof(RectTransform), typeof(TMPro.TextMeshProUGUI));
+        labelGo.transform.SetParent(emptyCue.transform, false);
+        RectTransform labelRt = labelGo.GetComponent<RectTransform>();
+        labelRt.anchorMin = new Vector2(0.06f, 0.38f);
+        labelRt.anchorMax = new Vector2(0.94f, 0.62f);
+        labelRt.offsetMin = Vector2.zero;
+        labelRt.offsetMax = Vector2.zero;
+
+        TMPro.TextMeshProUGUI tmp = labelGo.GetComponent<TMPro.TextMeshProUGUI>();
+        tmp.text = "Empty · any card";
+        tmp.fontSize = 15f;
+        tmp.fontStyle = TMPro.FontStyles.Bold;
+        tmp.alignment = TMPro.TextAlignmentOptions.Center;
+        tmp.enableWordWrapping = true;
+        tmp.color = new Color(1f, 0.92f, 0.55f, 0.96f);
+        tmp.raycastTarget = false;
     }
 
     public void SetHighlight(bool active, Color? color = null)

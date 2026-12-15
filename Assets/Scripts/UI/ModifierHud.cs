@@ -117,12 +117,12 @@ public class ModifierHud : MonoBehaviour
             if (rt != null)
             {
                 bool landscape = Screen.width > Screen.height;
-                // Single compact strip — stay out of the tableau
-                rt.anchoredPosition = landscape ? new Vector2(4f, -28f) : new Vector2(8f, -60f);
-                rt.sizeDelta = new Vector2(landscape ? 660f : 580f, landscape ? 20f : 28f);
+                // Sit under the taller readable header band — stay out of the tableau
+                rt.anchoredPosition = landscape ? new Vector2(8f, -64f) : new Vector2(8f, -72f);
+                rt.sizeDelta = new Vector2(landscape ? 620f : 580f, landscape ? 22f : 28f);
                 if (label != null)
                 {
-                    label.fontSize = landscape ? 12.5f : 15f;
+                    label.fontSize = landscape ? 13.5f : 15f;
                     label.enableWordWrapping = false;
                     label.overflowMode = TextOverflowModes.Ellipsis;
                     bool hotClock = label.text.IndexOf("streak", System.StringComparison.OrdinalIgnoreCase) >= 0
