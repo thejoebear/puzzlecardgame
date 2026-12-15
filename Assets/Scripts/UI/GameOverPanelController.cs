@@ -160,7 +160,7 @@ public class GameOverPanelController : MonoBehaviour
 
         // Restart / FRESH DEAL reads as primary recovery; MAP is secondary egress
         if (restartLabel != null)
-            restartLabel.color = nearMiss ? CelebrationCopy.CtaChaseColor : CelebrationCopy.LoseCtaPrimaryColor;
+            restartLabel.color = CelebrationCopy.LoseRestartCtaColor(nearMiss);
         if (menuLabel != null) menuLabel.color = CelebrationCopy.LoseCtaSecondaryColor;
 
         Transform rowParent = restartButton != null ? restartButton.transform.parent

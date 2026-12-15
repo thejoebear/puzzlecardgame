@@ -283,6 +283,15 @@ public static class CelebrationCopy
     public static readonly Color LoseCtaPrimaryColor = new Color(1f, 0.92f, 0.78f, 1f);
     public static readonly Color LoseCtaSecondaryColor = new Color(0.75f, 0.8f, 0.9f, 0.9f);
     public static readonly Color TitleDefaultColor = Color.white;
+
+    public static Color ContinueCtaColor(bool finaleChaseMap, bool dailyChasePrimary) =>
+        finaleChaseMap ? CtaChaseColor : (dailyChasePrimary ? CtaSecondaryColor : CtaPrimaryColor);
+
+    public static Color ReplayCtaColor(bool inviteStarChase, bool dailyChasePrimary) =>
+        (dailyChasePrimary || inviteStarChase) ? CtaChaseColor : CtaSecondaryColor;
+
+    public static Color LoseRestartCtaColor(bool nearMiss) =>
+        nearMiss ? CtaChaseColor : LoseCtaPrimaryColor;
     /// <summary>HUD flash when move count drops a star band (pairs with chase CTA gold).</summary>
     public static readonly Color StarBandDropFlashColor = CtaChaseColor;
     public const float StarBandDropFlashSeconds = 0.3f;

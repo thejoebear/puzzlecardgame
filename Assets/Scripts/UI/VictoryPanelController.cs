@@ -416,21 +416,9 @@ public class VictoryPanelController : MonoBehaviour
     private void ApplyCtaEmphasis(bool inviteStarChase, bool finaleChaseMap = false, bool dailyChasePrimary = false)
     {
         if (nextLabel != null)
-        {
-            if (finaleChaseMap)
-                nextLabel.color = CelebrationCopy.CtaChaseColor;
-            else if (dailyChasePrimary)
-                nextLabel.color = CelebrationCopy.CtaSecondaryColor;
-            else
-                nextLabel.color = CelebrationCopy.CtaPrimaryColor;
-        }
+            nextLabel.color = CelebrationCopy.ContinueCtaColor(finaleChaseMap, dailyChasePrimary);
         if (replayLabel != null)
-        {
-            if (dailyChasePrimary)
-                replayLabel.color = CelebrationCopy.CtaChaseColor;
-            else
-                replayLabel.color = inviteStarChase ? CelebrationCopy.CtaChaseColor : CelebrationCopy.CtaSecondaryColor;
-        }
+            replayLabel.color = CelebrationCopy.ReplayCtaColor(inviteStarChase, dailyChasePrimary);
 
         // Chase invitation: slight preferred-width bump so CHASE STARS / CHASE ON MAP / CHASE DAILY read as real choices
         if (replayButton != null)
