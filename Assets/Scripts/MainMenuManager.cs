@@ -441,7 +441,7 @@ public class MainMenuManager : MonoBehaviour
                     {
                         int hours = DailyChallengeManager.HoursUntilLocalMidnight();
                         toast += hours <= 3
-                            ? $" · Streak {streak} dies in {DailyChallengeManager.StreakClockLabel()}"
+                            ? $" · {DailyRetentionCopy.DiesInClock(streak)}"
                             : $" · Streak {streak} on the line";
                     }
                     // Void-eve is already baked into brief.OneLiner when tomorrow is Void.
