@@ -28,7 +28,21 @@ public class GameOverPanelController : MonoBehaviour
         if (title != null) titleText = title.GetComponent<TextMeshProUGUI>();
 
         Transform sub = transform.Find("Subtext");
-        if (sub != null) subText = sub.GetComponent<TextMeshProUGUI>();
+        if (sub != null)
+        {
+            subText = sub.GetComponent<TextMeshProUGUI>();
+            RectTransform rt = sub as RectTransform;
+            if (rt != null)
+                rt.sizeDelta = new Vector2(Mathf.Max(rt.sizeDelta.x, 560f), Mathf.Max(rt.sizeDelta.y, 90f));
+            if (subText != null)
+            {
+                subText.enableAutoSizing = true;
+                subText.fontSizeMin = 16f;
+                subText.fontSizeMax = 28f;
+                subText.alignment = TextAlignmentOptions.Center;
+                subText.enableWordWrapping = true;
+            }
+        }
 
         Transform restart = transform.Find("RestartButton");
         if (restart == null) restart = transform.Find("ButtonContainer/RestartButton");

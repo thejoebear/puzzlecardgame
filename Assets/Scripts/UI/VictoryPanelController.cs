@@ -41,16 +41,17 @@ public class VictoryPanelController : MonoBehaviour
             RectTransform rt = stars as RectTransform;
             if (rt != null)
             {
-                rt.sizeDelta = new Vector2(Mathf.Max(rt.sizeDelta.x, 520f), Mathf.Max(rt.sizeDelta.y, 72f));
+                rt.sizeDelta = new Vector2(Mathf.Max(rt.sizeDelta.x, 560f), Mathf.Max(rt.sizeDelta.y, 110f));
                 // Sit just under the title / above buttons without fighting aura art
                 if (rt.anchoredPosition == Vector2.zero)
-                    rt.anchoredPosition = new Vector2(0f, -48f);
+                    rt.anchoredPosition = new Vector2(0f, -56f);
             }
             if (starRatingText != null)
             {
                 starRatingText.enableAutoSizing = true;
                 starRatingText.fontSizeMin = 18f;
-                starRatingText.fontSizeMax = 36f;
+                starRatingText.fontSizeMax = 32f;
+                starRatingText.enableWordWrapping = true;
                 starRatingText.alignment = TextAlignmentOptions.Center;
             }
         }
@@ -73,7 +74,7 @@ public class VictoryPanelController : MonoBehaviour
         bool hasNext = HasNextCampaignLevel(manager);
 
         ApplyHeadline(stars, isDaily, isBoss, hasNext);
-        ApplyStarSummary(stars, coinsEarned, manager, previousBestStars);
+        ApplyStarSummary(stars, coinsEarned, manager, previousBestStars, hasNext);
         ApplyContinueCta(manager, isDaily, hasNext);
         ApplyReplayLabel(isDaily, stars, previousBestStars);
         PromoteContinueButton();
@@ -107,7 +108,7 @@ public class VictoryPanelController : MonoBehaviour
             : (stars == 2 ? "CONSTELLATION CLEARED" : "VOYAGE COMPLETE");
     }
 
-    private void ApplyStarSummary(int stars, int coinsEarned, SolitaireManager manager, int previousBestStars)
+    private void ApplyStarSummary(int stars, int coinsEarned, SolitaireManager manager, int previousBestStars, bool hasNext)
     {
         if (starRatingText == null) return;
 
@@ -129,12 +130,16 @@ public class VictoryPanelController : MonoBehaviour
 
         string bestLine = BuildBestLine(stars, previousBestStars);
         string thresholdHint = BuildThresholdHint(stars, manager);
+        string unlockLine = null;
+        if (hasNext && previousBestStars <= 0)
+            unlockLine = "New voyage unlocked on the map";
 
         var lines = new System.Collections.Generic.List<string>
         {
             $"{glyphs}  {grade}  ·  +{coinsEarned} coins"
         };
         if (!string.IsNullOrEmpty(bestLine)) lines.Add(bestLine);
+        if (!string.IsNullOrEmpty(unlockLine)) lines.Add(unlockLine);
         if (!string.IsNullOrEmpty(thresholdHint)) lines.Add(thresholdHint);
         starRatingText.text = string.Join("\n", lines);
     }
@@ -177,8 +182,8 @@ public class VictoryPanelController : MonoBehaviour
 
         int overTwo = moves - level.twoStarMoves;
         if (overTwo > 0)
-            return $"Moves {moves}  ·  {overTwo} over 2★ ({level.twoStarMoves}) — chase a tighter clear";
-        return $"Moves {moves}";
+            return $"Moves {moves}  ·  {overTwo} over 2★ ({level.twoStarMoves}) — one tighter clear unlocks ★★☆";
+        return $"Moves {moves}  ·  shave a few for 2★ ({level.twoStarMoves})";
     }
 
     private void ApplyContinueCta(SolitaireManager manager, bool isDaily, bool hasNext)
