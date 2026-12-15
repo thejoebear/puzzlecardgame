@@ -217,6 +217,9 @@ public static class CelebrationCopy
     public static string CtaDotSeparator => " · ";
     /// <summary>Em dash beat separator for summary tips (best remains, finale, matched climb).</summary>
     public static string EmDashSeparator => " — ";
+    /// <summary>Slash separator for lose guidance CTA pairs (Fresh Deal / MAP).</summary>
+    public static string SlashSeparator => " / ";
+    public static string OrTipWord => "or ";
 
     public static string DailyWord => "DAILY";
     public static string DailyTitle => TitleCaseWord(DailyWord);
@@ -619,18 +622,18 @@ public static class CelebrationCopy
     public static string WellTimedAbilityLead => "A well-timed ability might finish it";
     public static string TakeAPhrase => "take a";
     public static string LoseGuidanceAbilityNearMiss =>
-        WellTimedAbilityLead + EmDashSeparator + "or " + TakeAPhrase + " " + LoseRestartNearMissSentence + " / " + MapLabel + ".";
+        WellTimedAbilityLead + EmDashSeparator + OrTipWord + TakeAPhrase + " " + LoseRestartNearMissSentence + SlashSeparator + MapLabel + ".";
     public static string AbilityAstralSight => "Astral Sight";
     public static string AbilityGravitationalPull => "Gravitational Pull";
     public static string AbilityNebula => "Nebula";
     public static string SpendCoinsOnPhrase => "Spend coins on ";
     public static string LoseGuidanceAbility =>
-        SpendCoinsOnPhrase + AbilityAstralSight + ", " + AbilityGravitationalPull + ", or " + AbilityNebula + EmDashSeparator + "or " + LoseRestartDefaultSentence + " / " + MapLabel + ".";
+        SpendCoinsOnPhrase + AbilityAstralSight + ", " + AbilityGravitationalPull + ", " + OrTipWord + AbilityNebula + EmDashSeparator + OrTipWord + LoseRestartDefaultSentence + SlashSeparator + MapLabel + ".";
     public static string ForANewPhrase => "for a new ";
     public static string ToLeavePhrase => "to leave";
     public static string EarnAbilityCoinsPhrase => "a level to earn ability coins";
     public static string LoseGuidanceDefault =>
-        "Out of " + MovesTipWord + ". " + LoseRestartDefaultSentence + " " + ForANewPhrase + DealWord.ToLowerInvariant() + ", open " + MapLabel + " " + ToLeavePhrase + ", or " + ClearGradeWord + " " + EarnAbilityCoinsPhrase + ".";
+        "Out of " + MovesTipWord + ". " + LoseRestartDefaultSentence + " " + ForANewPhrase + DealWord.ToLowerInvariant() + ", open " + MapLabel + " " + ToLeavePhrase + ", " + OrTipWord + ClearGradeWord + " " + EarnAbilityCoinsPhrase + ".";
 
     public static string OnlyTipWord => "Only";
     public static string LeftTipWord => LeftWord.ToLowerInvariant();
