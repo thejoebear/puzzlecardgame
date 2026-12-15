@@ -333,7 +333,7 @@ public class VictoryPanelController : MonoBehaviour
         string thresholdHint = BuildThresholdHint(stars, manager);
         bool isBoss = IsBossNode(manager);
         string unlockLine = CelebrationCopy.ResolveUnlockLine(hasNext, previousBestStars, stars);
-        string dailyLine = isDaily ? CelebrationCopy.DailyStampLine(stars) : null;
+        string dailyLine = CelebrationCopy.ResolveDailyLine(isDaily, stars);
         string finaleLine = CelebrationCopy.FinaleLine(hasNext, isDaily, stars);
         string bossLine = CelebrationCopy.ResolveBossLine(isBoss, stars, finaleLine);
 

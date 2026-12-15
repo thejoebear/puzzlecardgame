@@ -745,6 +745,9 @@ public static class CelebrationCopy
     public static string DailyStampLine(int stars) =>
         InvitesStarChase(stars) ? DailyStampDefault : DailyStampPerfectPrefix + StarGlyphs(MaxStars);
 
+    public static string ResolveDailyLine(bool isDaily, int stars) =>
+        isDaily ? DailyStampLine(stars) : null;
+
     public static string UnlockLine(bool hasNext, int previousBestStars) =>
         hasNext && previousBestStars <= 0 ? UnlockVoyageLine : null;
 
