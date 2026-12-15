@@ -44,7 +44,8 @@ public class GameOverPanelController : MonoBehaviour
     /// <summary>Resume-from-lose helper: dismiss via controller when present.</summary>
     public static void DismissIfShowing(GameObject panel)
     {
-        if (panel == null || !panel.activeInHierarchy) return;
+        // activeSelf: panel may be on while a parent canvas is mid-toggle
+        if (panel == null || !panel.activeSelf) return;
         GameOverPanelController ctrl = panel.GetComponent<GameOverPanelController>();
         if (ctrl != null)
             ctrl.DismissForResume();

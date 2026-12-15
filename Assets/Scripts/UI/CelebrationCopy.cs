@@ -1002,10 +1002,11 @@ public static class CelebrationCopy
     public static string ThisWord => "this";
     public static string ThisTipWord => ThisWord;
     public static string DealLowerTipWord => DealTipWord;
-    /// <summary>Near-miss undo: action-first — salvage this deal before Fresh Deal.</summary>
+    /// <summary>Near-miss undo: action-first salvage, with Fresh Deal as the clear fallback.</summary>
     public static string LoseGuidanceUndoNearMiss =>
         TapTipVerb + " " + UndoWord + " " + OnTipWord + TheTipWord + " " + HudWord + EmDashSeparator
-        + YouCanStillPhrase + SalvageTipVerb + " " + ThisTipWord + " " + DealLowerTipWord + SentencePeriod;
+        + YouCanStillPhrase + SalvageTipVerb + " " + ThisTipWord + " " + DealLowerTipWord
+        + EmDashSeparator + OrTipWord + TakeAPhrase + " " + LoseRestartNearMissSentence + SentencePeriod;
     public static string IfWord => "if";
     public static string IfTipWord => IfWord;
     public static string NeededWord => "needed";
