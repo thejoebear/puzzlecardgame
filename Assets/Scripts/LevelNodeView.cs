@@ -13,9 +13,9 @@ public class LevelNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     public GameObject[] starIndicators;
 
     [Header("Interaction Settings")]
-    public float hoverScale = 1.12f;
-    public float pressScale = 0.86f;
-    public float transitionSpeed = 16f;
+    public float hoverScale = 1.14f;
+    public float pressScale = 0.84f;
+    public float transitionSpeed = 17f;
 
     private Vector3 targetScale = Vector3.one;
 
@@ -200,17 +200,17 @@ public class LevelNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
         Vector3 desired = targetScale;
         if (isPulsing)
         {
-            pulseTime += Time.deltaTime * 3.8f;
+            pulseTime += Time.deltaTime * 4.0f;
             if (glowImage != null)
             {
-                float alpha = 0.5f + Mathf.PingPong(pulseTime, 0.5f);
+                float alpha = 0.48f + Mathf.PingPong(pulseTime, 0.52f);
                 Color c = glowImage.color;
                 c.a = alpha;
                 glowImage.color = c;
             }
             // Soft breathe on idle current node (skip while hovered/pressed)
             if (targetScale == baseScale)
-                desired = baseScale * (1f + Mathf.Sin(pulseTime * 1.2f) * 0.075f);
+                desired = baseScale * (1f + Mathf.Sin(pulseTime * 1.25f) * 0.085f);
         }
 
         transform.localScale = Vector3.Lerp(transform.localScale, desired, Time.deltaTime * transitionSpeed);
