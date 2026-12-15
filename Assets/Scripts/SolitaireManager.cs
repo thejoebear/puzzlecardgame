@@ -32,10 +32,10 @@ public Deck deck;
     [Header("Dynamic Spacing")]
     public float baseCardSpacing = 60f;
     public float minCardSpacing = 17f;
-    public float bottomPadding = 24f;
-    public float wasteFanSpacing = 64f;
+    public float bottomPadding = 22f;
+    public float wasteFanSpacing = 66f;
     [Tooltip("Extra bottom pad in portrait so long stacks clear the home indicator.")]
-    public float portraitBottomPadding = 28f;
+    public float portraitBottomPadding = 26f;
 
     public Transform completedPile;
 

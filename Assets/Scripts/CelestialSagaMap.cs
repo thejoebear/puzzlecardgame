@@ -242,14 +242,14 @@ public class CelestialSagaMap : MonoBehaviour
         bool landscape = viewport.x >= viewport.y;
 
         // Landscape phones: less chrome tax so the ellipse doesn't squash into the boss
-        float titleTax = landscape ? 34f : 60f;
+        float titleTax = landscape ? 32f : 58f;
         float margin = landscape ? Mathf.Max(48f, edgeMargin * 0.64f) : edgeMargin;
         float usableW = Mathf.Max(280f, viewport.x - margin * 2f);
         float usableH = Mathf.Max(240f, viewport.y - margin * 2f - titleTax);
 
         float widen = landscape ? landscapeWiden : portraitWiden;
         float radiusX = Mathf.Min(nodeSpacing * widen, usableW * 0.45f);
-        float radiusY = Mathf.Min(nodeSpacing * (landscape ? 0.82f : 0.97f), usableH * (landscape ? 0.43f : 0.4f));
+        float radiusY = Mathf.Min(nodeSpacing * (landscape ? 0.84f : 0.98f), usableH * (landscape ? 0.44f : 0.41f));
 
         // Keep nodes from stacking when the ellipse is tight
         float clearance = landscape ? Mathf.Max(minNodeClearance, 0.49f) : minNodeClearance;
@@ -261,7 +261,7 @@ public class CelestialSagaMap : MonoBehaviour
             {
                 float grow = minGap / chord;
                 radiusX = Mathf.Min(radiusX * grow, usableW * 0.48f);
-                radiusY = Mathf.Min(radiusY * grow, usableH * (landscape ? 0.44f : 0.42f));
+                radiusY = Mathf.Min(radiusY * grow, usableH * (landscape ? 0.45f : 0.43f));
             }
         }
 

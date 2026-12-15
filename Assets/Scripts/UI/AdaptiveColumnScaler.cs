@@ -95,8 +95,8 @@ public class AdaptiveColumnScaler : MonoBehaviour
 
         // Height budget: top piles + tableau flexible area. Prefer shrinking scale over crushing cards.
         float topHeight = EstimateTopPilesHeight();
-        float heightBudget = Mathf.Max(180f, availableHeight - topHeight - vertPad * 2f - 20f);
-        float heightScale = Mathf.Clamp(heightBudget / 500f, scaleFloor, maxScale);
+        float heightBudget = Mathf.Max(180f, availableHeight - topHeight - vertPad * 2f - 16f);
+        float heightScale = Mathf.Clamp(heightBudget / 490f, scaleFloor, maxScale);
 
         float widthScale = 1f;
         if (baseNeededWidth > availableWidth)
@@ -151,8 +151,8 @@ public class AdaptiveColumnScaler : MonoBehaviour
         stackVlg.padding.left = side;
         stackVlg.padding.right = side;
         stackVlg.padding.top = vert;
-        stackVlg.padding.bottom = Mathf.Max(vert, landscape ? 6 : 16);
-        stackVlg.spacing = landscape ? 6f : 12f;
+        stackVlg.padding.bottom = Mathf.Max(vert, landscape ? 4 : 14);
+        stackVlg.spacing = landscape ? 5f : 11f;
     }
 
     private void CompressHeaderChrome(bool landscape)
@@ -166,9 +166,9 @@ public class AdaptiveColumnScaler : MonoBehaviour
         if (le == null) return;
 
         if (le.preferredHeight > 0f)
-            le.preferredHeight = landscape ? Mathf.Min(le.preferredHeight, 34f) : Mathf.Max(le.preferredHeight, 110f);
+            le.preferredHeight = landscape ? Mathf.Min(le.preferredHeight, 32f) : Mathf.Max(le.preferredHeight, 108f);
         else if (landscape)
-            le.preferredHeight = 34f;
+            le.preferredHeight = 32f;
     }
 
     private float EstimateTopPilesHeight()
