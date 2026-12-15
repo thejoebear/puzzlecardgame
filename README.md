@@ -61,7 +61,7 @@ Stars: 3 / 2 / 1 from finishing under the level's three-star and two-star move t
 
 ## Abilities (Astral Coins)
 
-Costs are tiered so info stays cheap and Nebula stays a deliberate spend. Failed casts refund.
+Costs are tiered so info stays cheap and Nebula stays a deliberate spend. Failed casts refund. Hold an ability button to read its cost and effect.
 
 | Ability | Cost | What it does |
 | --- | --- | --- |
