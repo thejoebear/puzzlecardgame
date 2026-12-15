@@ -49,11 +49,8 @@ public class DailyArchiveNudge : MonoBehaviour
         if (ProgressionManager.Instance.HasClearedDailyToday()) return;
 
         int hour = System.DateTime.Now.Hour;
-        string mode = ResolveModeLabel();
-        int hoursLeft = DailyChallengeManager.HoursUntilLocalMidnight();
-        string voidEve = DailyChallengeManager.DaysUntilNextVoid() == 1
-            ? DailyChallengeManager.TomorrowVoidShortLabel()
-            : null;
+        string mode = DailyRetentionCopy.ModeLabelToday();
+        string voidEve = DailyRetentionCopy.VoidEveOrNull();
 
         // Evening last-chance (streak ≥ 3).
         if (hour >= EveningHourLocal)
@@ -62,15 +59,7 @@ public class DailyArchiveNudge : MonoBehaviour
             if (ProgressionManager.Instance.HasSeenTip(tipId)) return;
             ProgressionManager.Instance.MarkTipSeen(tipId);
 
-            string msg;
-            string clock = DailyChallengeManager.StreakClockLabel();
-            if (DailyChallengeManager.DaysUntilNextVoid() == 0)
-                msg = $"Last chance — streak {streak} dies in {clock}. Survive {mode} tonight.";
-            else if (!string.IsNullOrEmpty(voidEve))
-                msg = $"Last chance — streak {streak} dies in {clock}. Clear {mode}; {voidEve} lands tomorrow.";
-            else
-                msg = $"Last chance — streak {streak} dies in {clock}. Clear {mode} before midnight.";
-            PlayFeedbackToast.Ensure()?.Show(msg, 4.2f);
+            PlayFeedbackToast.Ensure()?.Show(DailyRetentionCopy.LastChanceToast(streak, mode), 4.2f);
             MobileHaptics.Light();
             return;
         }
@@ -101,14 +90,5 @@ public class DailyArchiveNudge : MonoBehaviour
                 : $"Week streak {streak} — clear {mode} before midnight.";
             PlayFeedbackToast.Ensure()?.Show(msg, 3.2f);
         }
-    }
-
-    private static string ResolveModeLabel()
-    {
-        if (DailyChallengeManager.Instance == null) return "today's Archive";
-        var brief = DailyChallengeManager.Instance.GetTodayBrief();
-        return brief.IsVoid
-            ? DailyChallengeManager.DisplayNameForArchetypeId($"TheVoid.{brief.VoidFlavor}")
-            : DailyChallengeManager.DisplayNameForArchetypeId(brief.Archetype.ToString());
     }
 }
