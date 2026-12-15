@@ -1131,16 +1131,17 @@ foundationCategories[index] = null; // Release the slot
 
     public void ShowHint(bool quiet = false)
     {
+        float hold = quiet ? 1.55f : 1.1f;
         // 1. Foundation: waste first (recent draw), then tableau tops
-        if (TryHintFoundation(GetTopCard(wastePile))) return;
+        if (TryHintFoundation(GetTopCard(wastePile), hold)) return;
 
         for (int i = 0; i < tableauPiles.Length; i++)
         {
-            if (TryHintFoundation(GetTopCard(tableauPiles[i]))) return;
+            if (TryHintFoundation(GetTopCard(tableauPiles[i]), hold)) return;
         }
 
         // 2. Prefer tableau moves that reveal a face-down card
-        if (TryHintTableau(preferReveal: true)) return;
+        if (TryHintTableau(preferReveal: true, hold)) return;
 
         // 3. Waste → tableau
         CardDisplay wasteDisplay = GetTopCard(wastePile);
@@ -1150,14 +1151,14 @@ foundationCategories[index] = null; // Release the slot
             {
                 if (MoveToTableauCheck(wasteDisplay.cardData, k, 1))
                 {
-                    FlashHint(wasteDisplay.gameObject, tableauPiles[k]);
+                    FlashHint(wasteDisplay.gameObject, tableauPiles[k], hold);
                     return;
                 }
             }
         }
 
         // 4. Any other consolidating tableau move
-        if (TryHintTableau(preferReveal: false)) return;
+        if (TryHintTableau(preferReveal: false, hold)) return;
 
         // 5. Draw / recycle stock
         if (stockPile != null)
@@ -1166,7 +1167,7 @@ foundationCategories[index] = null; // Release the slot
             if (stockVisual != null)
             {
                 stockVisual.SetHighlight(true, new Color(1f, 0.9f, 0.4f, 0.55f));
-                FlashPileHighlight(stockVisual, quiet ? 1.4f : 1.1f);
+                FlashPileHighlight(stockVisual, hold);
             }
             stockPile.GetComponent<CardMotion>()?.Shake();
             if (!quiet)
@@ -1178,21 +1179,21 @@ foundationCategories[index] = null; // Release the slot
         }
     }
 
-    private bool TryHintFoundation(CardDisplay display)
+    private bool TryHintFoundation(CardDisplay display, float holdSeconds = 1.1f)
     {
         if (display == null) return false;
         for (int f = 0; f < foundationPiles.Length; f++)
         {
             if (foundationPiles[f].gameObject.activeSelf && CanMoveToFoundation(display.cardData, f))
             {
-                FlashHint(display.gameObject, foundationPiles[f]);
+                FlashHint(display.gameObject, foundationPiles[f], holdSeconds);
                 return true;
             }
         }
         return false;
     }
 
-    private bool TryHintTableau(bool preferReveal)
+    private bool TryHintTableau(bool preferReveal, float holdSeconds = 1.1f)
     {
         for (int i = 0; i < tableauPiles.Length; i++)
         {
@@ -1226,14 +1227,14 @@ foundationCategories[index] = null; // Release the slot
                 if (!MoveToTableauCheck(bottomFaceUp.cardData, k, stack.Count)) continue;
                 if (tableaus[k].Count == 0 && !reveals) continue; // empty parking without reveal is weak
 
-                FlashHint(bottomFaceUp.gameObject, tableauPiles[k]);
+                FlashHint(bottomFaceUp.gameObject, tableauPiles[k], holdSeconds);
                 return true;
             }
         }
         return false;
     }
 
-    private void FlashHint(GameObject cardObj, Transform target)
+    private void FlashHint(GameObject cardObj, Transform target, float holdSeconds = 1.1f)
     {
         if (cardObj == null || target == null) return;
         cardObj.GetComponent<CardMotion>()?.Shake();
@@ -1241,7 +1242,7 @@ foundationCategories[index] = null; // Release the slot
         if (pile != null)
         {
             pile.SetHighlight(true, new Color(1f, 0.9f, 0.4f, 0.55f));
-            FlashPileHighlight(pile, 1.1f);
+            FlashPileHighlight(pile, holdSeconds);
         }
         if (CelestialVFXManager.Instance != null)
             CelestialVFXManager.Instance.ShowStarlightPath(cardObj.transform.position, target.position);
