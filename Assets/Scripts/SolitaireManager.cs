@@ -1646,6 +1646,15 @@ public void RefreshPileVisuals(PileType type, int index)
                     child.localPosition = fanPos;
                 }
             }
+            else if (type == PileType.Foundation)
+            {
+                // Micro stack depth so foundation progress reads without covering ranks
+                float depth = Mathf.Min(cardIndex, 8) * 2.2f;
+                Vector3 depthPos = new Vector3(depth * 0.4f, depth * 0.3f, 0f);
+                CardMotion foundationMotion = child.GetComponent<CardMotion>();
+                if (foundationMotion == null || !foundationMotion.IsMoving)
+                    child.localPosition = depthPos;
+            }
             else
             {
                 child.localPosition = Vector3.zero;

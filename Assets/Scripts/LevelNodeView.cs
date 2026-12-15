@@ -191,10 +191,8 @@ public class LevelNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     }
 
     private void Update()
-{
-        // Smooth scaling
-        transform.localScale = Vector3.Lerp(transform.localScale, targetScale, Time.deltaTime * transitionSpeed);
-
+    {
+        Vector3 desired = targetScale;
         if (isPulsing)
         {
             pulseTime += Time.deltaTime * 3f;
@@ -205,14 +203,12 @@ public class LevelNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
                 c.a = alpha;
                 glowImage.color = c;
             }
-            // Soft breathe so the "play here" node stays findable without fighting hover
-            if (targetScale == baseScale || targetScale == baseScale * hoverScale)
-            {
-                float breathe = 1f + Mathf.Sin(pulseTime * 0.85f) * 0.035f;
-                if (targetScale == baseScale)
-                    transform.localScale = Vector3.Lerp(transform.localScale, baseScale * breathe, Time.deltaTime * transitionSpeed);
-            }
+            // Soft breathe on idle current node (skip while hovered/pressed)
+            if (targetScale == baseScale)
+                desired = baseScale * (1f + Mathf.Sin(pulseTime * 0.85f) * 0.035f);
         }
+
+        transform.localScale = Vector3.Lerp(transform.localScale, desired, Time.deltaTime * transitionSpeed);
     }
 
     public void OnPointerEnter(PointerEventData eventData)

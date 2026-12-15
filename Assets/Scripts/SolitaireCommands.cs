@@ -86,8 +86,14 @@ public class MoveCardCommand : ISolitaireCommand
                 display.transform.SetParent(targetPile.transform, true);
 
                 Vector3 targetLocalPos = Vector3.zero;
+                int pileCount = manager.GetPileList(targetPile.type, targetPile.index).Count;
                 if (offset)
-                    targetLocalPos = new Vector3(0, -(manager.GetPileList(targetPile.type, targetPile.index).Count - 1) * spacing, 0);
+                    targetLocalPos = new Vector3(0, -(pileCount - 1) * spacing, 0);
+                else if (targetPile.type == PileType.Foundation)
+                {
+                    float depth = Mathf.Min(pileCount - 1, 8) * 2.2f;
+                    targetLocalPos = new Vector3(depth * 0.4f, depth * 0.3f, 0f);
+                }
 
                 CardMotion motion = display.GetComponent<CardMotion>();
                 if (motion == null) motion = display.gameObject.AddComponent<CardMotion>();
@@ -117,6 +123,8 @@ public class MoveCardCommand : ISolitaireCommand
         }
 
         manager.RefreshPileVisuals(sourcePile.type, sourcePile.index);
+        if (targetPile.type == PileType.Foundation)
+            manager.RefreshPileVisuals(targetPile.type, targetPile.index);
 
         if (sourcePile.type == PileType.Foundation && manager.GetPileList(sourcePile.type, sourcePile.index).Count == 0)
         {
@@ -236,6 +244,13 @@ public class MoveCardCommand : ISolitaireCommand
 
         manager.RefreshPileVisuals(sourcePile.type, sourcePile.index);
         manager.RefreshPileVisuals(targetPile.type, targetPile.index);
+
+        // Soft rewind cue so Undo feels intentional, not a teleport
+        if (cards.Count > 0)
+        {
+            CardDisplay rewind = manager.FindCardDisplay(cards[cards.Count - 1]);
+            rewind?.GetComponent<CardMotion>()?.PopSnap(0.09f);
+        }
 
         if (targetPile.type == PileType.Foundation)
             manager.foundationCategories[targetPile.index] = prevTargetFoundationCategory;
