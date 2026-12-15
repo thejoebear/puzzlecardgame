@@ -33,7 +33,7 @@ public TextMeshProUGUI categoryText;
     public void SetLift(float lift)
     {
         float baseDistance = 2f;
-        float maxDistance = Screen.width > Screen.height ? 18f : 15f;
+        float maxDistance = Screen.width > Screen.height ? 22f : 16f;
         float currentDistance = Mathf.Lerp(baseDistance, maxDistance, lift);
 
         if (shadows != null)
@@ -46,7 +46,7 @@ public TextMeshProUGUI categoryText;
                 }
             }
         }
-        float scaleAmp = Screen.width > Screen.height ? 0.06f : 0.05f;
+        float scaleAmp = Screen.width > Screen.height ? 0.075f : 0.055f;
         transform.localScale = Vector3.one * (1f + (lift * scaleAmp));
     }
 

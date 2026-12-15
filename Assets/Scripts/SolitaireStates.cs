@@ -290,12 +290,12 @@ public class SolitaireWinState : SolitaireStateBase
 
     private IEnumerator DeferredContinueNudge()
     {
-        yield return new WaitForSecondsRealtime(2.4f);
+        yield return new WaitForSecondsRealtime(2.1f);
         int idx = manager.levelManager != null ? manager.levelManager.currentLevelIndex : -1;
         if (idx == 0)
-            PlayFeedbackToast.Ensure()?.Show("Nice clear — Play continues into Level 2!", 3.0f);
+            PlayFeedbackToast.Ensure()?.Show("Nice clear — Play continues into Level 2!", 2.8f);
         else if (idx > 0 && idx < 9)
-            PlayFeedbackToast.Ensure()?.Show("Constellation grows. One more level?", 2.6f);
+            PlayFeedbackToast.Ensure()?.Show("Constellation grows. One more level?", 2.4f);
         else if (idx == 9)
             PlayFeedbackToast.Ensure()?.Show("Boss down — the next map page awaits!", 3.0f);
         else if (idx == 10)
