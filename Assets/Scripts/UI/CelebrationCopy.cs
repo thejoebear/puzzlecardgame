@@ -411,8 +411,9 @@ public static class CelebrationCopy
     public static string NextVoyageLabel => NextPrefix + VoyageWord;
 
     public static string DailyArchiveStampLead => DailyTitle + " archive stamped — ";
+    public static string DailyStampReturnTomorrow => "today or return tomorrow";
     public static string DailyStampPerfectPrefix => DailyArchiveStampLead + PerfectTipVerb + " ";
-    public static string DailyStampDefault => DailyArchiveStampLead + ChaseDailyLabel + " today or return tomorrow";
+    public static string DailyStampDefault => DailyArchiveStampLead + ChaseDailyLabel + " " + DailyStampReturnTomorrow;
     public static string UnlockVoyageLine =>
         "New " + VoyageWord.ToLowerInvariant() + " unlocked — head " + ToThePrefix.TrimEnd().ToLowerInvariant() + " " + MapLabel.ToLowerInvariant();
     /// <summary>Shared leftover-star chase tip for finale map + apex CHASE STARS beats.</summary>
@@ -469,9 +470,10 @@ public static class CelebrationCopy
     public static string LoseGuidanceDefault =>
         "Out of moves. " + LoseRestartDefaultSentence + " for a new deal, open " + MapLabel + " to leave, or " + ClearGradeWord + " a level to earn ability coins.";
 
+    public static string CardsTipWord => "cards";
     /// <summary>Near-miss lead; empty at 1 card so LoseTitleOneCard owns that beat.</summary>
     public static string LoseNearMissLead(int remaining) =>
-        remaining <= 1 ? "" : $"Only {remaining} cards left. ";
+        remaining <= 1 ? "" : $"Only {remaining} {CardsTipWord} left. ";
 
     public static string LoseMovesTrail(int moveCount) =>
         moveCount > 0 ? $" Ended at {moveCount} {MovesTipWord}." : "";
