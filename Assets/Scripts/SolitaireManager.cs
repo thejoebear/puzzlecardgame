@@ -1337,6 +1337,11 @@ public void UpdateMoveCountText()
     bool bossNode = AbilityEconomy.IsBossLevel(levelName, levelIndex);
     int fullStake = GetCurrentWinStake(out int currentStars);
     string stakeLabel = FormatStakeLabel(currentStars, prevBest, isCampaign, fullStake, bossNode, firstClear);
+    int untilStarDrop = MovesUntilStarDrop();
+    if (untilStarDrop == 1)
+        stakeLabel += " · !!";
+    else if (untilStarDrop == 2)
+        stakeLabel += " · !";
 
     if (currentStars < lastStarCount)
     {
