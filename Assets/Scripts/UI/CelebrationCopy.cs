@@ -531,7 +531,7 @@ public static class CelebrationCopy
     public static string ThresholdHint(int stars, int moves, int threeStarMoves, int twoStarMoves)
     {
         // Perfect clears: omit threshold so unlock/boss/finale beats can show in the cap
-        if (stars >= MaxStars)
+        if (!InvitesStarChase(stars))
             return null;
 
         NormalizeStarBands(ref threeStarMoves, ref twoStarMoves);
