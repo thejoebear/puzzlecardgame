@@ -126,6 +126,8 @@ public class AbilitySystem : MonoBehaviour
         {
             lastUsedSlot = slot;
             lastSpentCost = cost;
+            if (slot.chargeText != null)
+                StartCoroutine(FlashSpendCost(slot.chargeText, cost));
             slot.effect.Execute(manager, this);
 
             if (slot.effect is NebulaAbility)
@@ -449,6 +451,30 @@ public class AbilitySystem : MonoBehaviour
     {
         yield return new WaitForSecondsRealtime(delay);
         PlayFeedbackToast.Ensure()?.Show(message, seconds);
+    }
+
+    private IEnumerator FlashSpendCost(TextMeshProUGUI label, int cost)
+    {
+        if (label == null) yield break;
+        Color baseColor = label.color;
+        string baseText = label.text;
+        label.text = $"-{cost}";
+        label.color = new Color(1f, 0.45f, 0.4f, 1f);
+        float dur = 0.35f;
+        float elapsed = 0f;
+        Vector3 baseScale = label.transform.localScale;
+        while (elapsed < dur)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            float u = Mathf.Clamp01(elapsed / dur);
+            label.transform.localScale = baseScale * (1f + 0.15f * Mathf.Sin(u * Mathf.PI));
+            yield return null;
+        }
+        label.transform.localScale = baseScale;
+        label.color = baseColor;
+        // UpdateUI will restore the proper cost / Nebula countdown next refresh.
+        if (label.text.StartsWith("-"))
+            label.text = baseText;
     }
 
     private void TryMarkFirstCastTip(string tipId)
