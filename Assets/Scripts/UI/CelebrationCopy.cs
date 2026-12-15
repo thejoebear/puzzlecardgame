@@ -288,7 +288,8 @@ public static class CelebrationCopy
     public static float ContinueGateDelayFromIgnition(float initialDelay, float delayBetweenStars, float popDuration, int stars) =>
         ClampContinueGateSeconds(
             initialDelay + delayBetweenStars * Mathf.Max(1, stars) + popDuration * IgnitionPopSettleFactor);
-    public const float IgnitionPopSettleFactor = 0.5f;
+    /// <summary>Extra settle after last star pop before continue undims; tips add SummaryTipRevealBufferSeconds on top.</summary>
+    public const float IgnitionPopSettleFactor = 0.65f;
     /// <summary>Fallback delay before Present when CelestialVFXManager has no winSequenceDelay.</summary>
     public const float VictoryPresentDelayFallbackSeconds = 2.0f;
 

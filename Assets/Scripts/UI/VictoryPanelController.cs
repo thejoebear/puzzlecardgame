@@ -25,6 +25,7 @@ public class VictoryPanelController : MonoBehaviour
     private ContinueMode continueMode = ContinueMode.NextLevel;
     private Coroutine continueGateRoutine;
     private Coroutine summaryTipRevealRoutine;
+    private string pendingFullSummary;
     private SolitaireManager boundManager;
     private bool buttonsWired;
 
@@ -347,8 +348,12 @@ public class VictoryPanelController : MonoBehaviour
         starRatingText.text = immediate;
 
         if (string.IsNullOrEmpty(full) || string.Equals(immediate, full, System.StringComparison.Ordinal))
+        {
+            pendingFullSummary = null;
             return;
+        }
 
+        pendingFullSummary = full;
         VictoryStarIgnition ignition = GetComponentInChildren<VictoryStarIgnition>(true);
         float delay = CelebrationCopy.ContinueGateFallbackSeconds;
         if (ignition != null)
@@ -357,12 +362,17 @@ public class VictoryPanelController : MonoBehaviour
         summaryTipRevealRoutine = StartCoroutine(RevealSummaryTipsAfterBeat(immediate, full, delay));
     }
 
-    /// <summary>Stop mid-reveal so the next Present starts with a clean grade-only block.</summary>
+    /// <summary>Stop mid-reveal; snap to full summary if a stagger was in flight.</summary>
     private void EnsureSummaryTipsReady()
     {
-        if (summaryTipRevealRoutine == null) return;
-        StopCoroutine(summaryTipRevealRoutine);
-        summaryTipRevealRoutine = null;
+        if (summaryTipRevealRoutine != null)
+        {
+            StopCoroutine(summaryTipRevealRoutine);
+            summaryTipRevealRoutine = null;
+            if (starRatingText != null && !string.IsNullOrEmpty(pendingFullSummary))
+                starRatingText.text = pendingFullSummary;
+        }
+        pendingFullSummary = null;
     }
 
     /// <summary>
@@ -396,6 +406,7 @@ public class VictoryPanelController : MonoBehaviour
         }
 
         summaryTipRevealRoutine = null;
+        pendingFullSummary = null;
     }
 
     private static string BuildThresholdHint(int stars, SolitaireManager manager)
