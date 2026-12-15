@@ -352,7 +352,7 @@ UnityEngine.UI.Button btn = stockPile.GetComponent<UnityEngine.UI.Button>();
                 rt.sizeDelta = Vector2.zero;
 
                 UnityEngine.UI.Image img = sil.GetComponent<UnityEngine.UI.Image>();
-                float silA = p.type == PileType.Foundation ? 0.36f : 0.28f;
+                float silA = p.type == PileType.Foundation ? 0.4f : 0.3f;
                 img.color = new Color(1, 1, 1, silA);
                 img.raycastTarget = false;
                 
@@ -409,7 +409,7 @@ UnityEngine.UI.Button btn = stockPile.GetComponent<UnityEngine.UI.Button>();
         if (cardData == null) return;
 
         bool landscape = Screen.width > Screen.height;
-        Color foundationColor = new Color(1f, 0.85f, 0.35f, landscape ? 0.82f : 0.6f);
+        Color foundationColor = new Color(1f, 0.88f, 0.38f, landscape ? 0.86f : 0.64f);
         Color tableauColor = Color.yellow;
         if (currentLevelTheme != null) tableauColor = currentLevelTheme.primaryUIColor;
         tableauColor.a = landscape ? 0.75f : 0.55f;
@@ -670,8 +670,8 @@ UnityEngine.UI.Button btn = stockPile.GetComponent<UnityEngine.UI.Button>();
             Pile stock = stockPile.GetComponent<Pile>();
             if (stock != null)
             {
-                stock.SetHighlight(true, new Color(0.7f, 0.9f, 1f, 0.4f));
-                FlashPileHighlight(stock, 0.35f);
+                stock.SetHighlight(true, new Color(0.72f, 0.92f, 1f, 0.48f));
+                FlashPileHighlight(stock, 0.4f);
             }
         }
         if (recycled > 0)
@@ -861,7 +861,7 @@ ShipLog.Info($"[Completion] Foundation {index} completed category {cat.Value} ({
                             card.SetParent(completedPile, true);
                             CardMotion cm = card.GetComponent<CardMotion>();
                             if (cm == null) cm = card.gameObject.AddComponent<CardMotion>();
-                            StartCoroutine(DelayedMoveToCompleted(cm, i * 0.035f));
+                            StartCoroutine(DelayedMoveToCompleted(cm, i * 0.032f));
                         }
                     }
                 }
@@ -1124,8 +1124,8 @@ foundationCategories[index] = null; // Release the slot
             // Soft pulse so the continue CTA reads as the victory climax
             var juice = nlBtn.GetComponent<UIButtonJuice>();
             if (juice == null) juice = nlBtn.gameObject.AddComponent<UIButtonJuice>();
-            juice.pulseScaleAmount = 0.12f;
-            juice.pulseSpeed = 3.1f;
+            juice.pulseScaleAmount = 0.13f;
+            juice.pulseSpeed = 3.25f;
             juice.SetPulse(true);
         }
     }

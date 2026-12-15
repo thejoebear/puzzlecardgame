@@ -166,8 +166,8 @@ public class LevelNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
         label.enableAutoSizing = false;
         bool landscape = Screen.width > Screen.height;
         label.fontSize = emphasized
-            ? (landscape ? 15f : 16f)
-            : (compact ? (landscape ? 12f : 13f) : (landscape ? 13f : 14f));
+            ? (landscape ? 16f : 17f)
+            : (compact ? (landscape ? 12f : 13f) : (landscape ? 13.5f : 14.5f));
         label.characterSpacing = compact ? -2f : 0f;
         label.alignment = TextAlignmentOptions.Center;
         label.raycastTarget = false;
@@ -179,15 +179,15 @@ public class LevelNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
         yield return new WaitForSeconds(delay);
         
         float elapsed = 0;
-        float duration = 0.24f;
+        float duration = 0.26f;
         while (elapsed < duration)
         {
             elapsed += Time.deltaTime;
             float t = elapsed / duration;
-            // Overshoot curve: 0 -> 1.25 -> 1.0
+            // Overshoot curve: 0 -> 1.35 -> 1.0
             float s = 0;
-            if (t < 0.65f) s = Mathf.Lerp(0, 1.3f * endScale, t / 0.65f);
-            else s = Mathf.Lerp(1.3f * endScale, endScale, (t - 0.65f) / 0.35f);
+            if (t < 0.65f) s = Mathf.Lerp(0, 1.35f * endScale, t / 0.65f);
+            else s = Mathf.Lerp(1.35f * endScale, endScale, (t - 0.65f) / 0.35f);
             
             star.localScale = Vector3.one * s;
             yield return null;
