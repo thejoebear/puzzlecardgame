@@ -123,11 +123,11 @@ public class VictoryPanelController : MonoBehaviour
         bool hasNext = HasNextCampaignLevel(manager);
 
         ApplyMoveReadout(manager);
-        ApplyCoinReadout(coinsEarned);
+        bool coinReadoutActive = ApplyCoinReadout(coinsEarned);
         ApplyStarIgnition(stars);
 
         ApplyHeadline(stars, isDaily, isBoss, hasNext);
-        ApplyStarSummary(stars, coinsEarned, manager, previousBestStars, hasNext);
+        ApplyStarSummary(stars, coinsEarned, manager, previousBestStars, hasNext, coinReadoutActive);
         boundManager = manager;
         // Clear any prior settle gate before rewiring CTAs (re-Present while still active)
         EnsureContinueReady();
@@ -250,18 +250,21 @@ public class VictoryPanelController : MonoBehaviour
         }
     }
 
-    private void ApplyCoinReadout(int coinsEarned)
+    /// <returns>True when CoinsEarnedText is showing the award (summary should omit coins).</returns>
+    private bool ApplyCoinReadout(int coinsEarned)
     {
         Transform coinGroup = FindDeep("CoinsEarnedText");
-        if (coinGroup == null) return;
-        coinGroup.gameObject.SetActive(coinsEarned > 0);
-        if (coinsEarned <= 0) return;
+        if (coinGroup == null) return false;
+        bool show = coinsEarned > 0;
+        coinGroup.gameObject.SetActive(show);
+        if (!show) return false;
         TextMeshProUGUI coinText = coinGroup.GetComponentInChildren<TextMeshProUGUI>(true);
         if (coinText != null)
         {
             coinText.raycastTarget = false;
             coinText.text = CelebrationCopy.CoinsLine(coinsEarned);
         }
+        return true;
     }
 
     private void ApplyStarIgnition(int stars)
@@ -280,7 +283,7 @@ public class VictoryPanelController : MonoBehaviour
         titleText.color = stars >= CelebrationCopy.MaxStars ? CelebrationCopy.CtaPrimaryColor : CelebrationCopy.CtaChaseColor;
     }
 
-    private void ApplyStarSummary(int stars, int coinsEarned, SolitaireManager manager, int previousBestStars, bool hasNext)
+    private void ApplyStarSummary(int stars, int coinsEarned, SolitaireManager manager, int previousBestStars, bool hasNext, bool coinReadoutOwnsAward = false)
     {
         if (starRatingText == null) return;
 
@@ -304,7 +307,6 @@ public class VictoryPanelController : MonoBehaviour
         // Cap density: grade + up to 3 context lines.
         // Order: best → threshold → boss → daily → unlock → finale (threshold preferred over flavor).
         // Skip coins in the grade row when CoinsEarnedText owns the award (avoid double coin copy).
-        bool coinReadoutOwnsAward = FindDeep("CoinsEarnedText") != null && coinsEarned > 0;
         var lines = new System.Collections.Generic.List<string>
         {
             CelebrationCopy.GradeSummaryLine(stars, coinsEarned, includeCoins: !coinReadoutOwnsAward)
