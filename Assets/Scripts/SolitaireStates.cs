@@ -167,9 +167,6 @@ public class SolitaireWinState : SolitaireStateBase
         if (CelestialVFXManager.Instance != null) delay = CelestialVFXManager.Instance.winSequenceDelay;
         yield return new WaitForSeconds(delay);
 
-        manager.victoryPanel.SetActive(true);
-        if (manager.winParticles != null) manager.winParticles.Play();
-        
         int stars = 0;
         if (manager.activeLevel != null)
             stars = CelebrationCopy.StarsFromMoves(
@@ -206,7 +203,9 @@ public class SolitaireWinState : SolitaireStateBase
             CelestialVFXManager.Instance.RefreshBackgroundStars();
         }
 
+        // Present copy/CTAs first (activates panel) so prefab defaults never flash; then juice particles
         manager.ShowVictoryUI(stars, coinsEarned, previousBestStars);
+        if (manager.winParticles != null) manager.winParticles.Play();
     }
 }
 
