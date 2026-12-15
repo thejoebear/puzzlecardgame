@@ -239,8 +239,9 @@ public static class CelebrationCopy
     public static string MatchedBestLine => "Matched your " + BestWord;
     public static string MatchedBestClimbLine => MatchedBestLine + " — " + ChaseTipVerb + " more " + StarFilledGlyph;
 
+    public static string BestTitle => char.ToUpperInvariant(BestWord[0]) + BestWord.Substring(1);
     public static string NewBestPrefix => "New " + BestWord + " · was ";
-    public static string BestRemainsPrefix => "Best remains ";
+    public static string BestRemainsPrefix => BestTitle + " remains ";
     public static string BestRemainsSuffix => " — " + ChaseTipVerb + " " + StarFilledGlyph;
     public static string NewBestSuffix => " · " + ChaseTipVerb + " more " + StarFilledGlyph;
 
@@ -359,8 +360,10 @@ public static class CelebrationCopy
     // Lose titles stay ALL CAPS like victory headlines for panel hierarchy.
     public static string LoseRestartNearMiss => "FRESH DEAL";
     public static string LoseRestartDefault => "RESTART";
+    /// <summary>Sentence-case companions for lose guidance tips (buttons stay ALL CAPS).</summary>
     public static string LoseRestartNearMissSentence => "Fresh Deal";
-    public static string LoseRestartDefaultSentence => "Restart";
+    public static string LoseRestartDefaultSentence =>
+        char.ToUpperInvariant(LoseRestartDefault[0]) + LoseRestartDefault.Substring(1).ToLowerInvariant();
 
     /// <summary>Lose title: 1 card → ONE CARD LEFT; near-miss → SO CLOSE; else NO MORE MOVES.</summary>
     public static string LoseTitle(bool nearMiss, int remaining = 0)
