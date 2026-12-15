@@ -292,6 +292,8 @@ public class ProgressionManager : MonoBehaviour
         string line;
         if (r.wasComeback && r.isVoid) line = $"Void comeback · streak {r.streak}";
         else if (r.wasComeback) line = $"Comeback · streak {r.streak}";
+        else if (r.isVoid && r.streak == 3) line = "Void Triad streak!";
+        else if (r.isVoid && r.streak == 7) line = "Void Week streak!";
         else if (r.streak == 3) line = "Triad streak!";
         else if (r.streak == 7) line = "Week streak!";
         else if (r.streak > 0 && r.streak % 7 == 0) line = $"Week×{r.streak / 7} streak!";
@@ -300,7 +302,8 @@ public class ProgressionManager : MonoBehaviour
         if (r.newBestStreak) line += " · new best!";
         else if (r.bestStreak > r.streak) line += $" (best {r.bestStreak})";
         // Flavor name is prepended by SolitaireWinState when available; keep a fallback beat.
-        if (r.isVoid && !r.wasComeback) line += " · survived the Void";
+        if (r.isVoid && !r.wasComeback && r.streak != 3 && r.streak != 7)
+            line += " · survived the Void";
         int bonus = r.streakBonusCoins + r.milestoneBonusCoins + r.voidBonusCoins + r.comebackBonusCoins;
         if (r.firstClearToday && bonus > 0) line += $" · +{bonus} coins";
         return line;
