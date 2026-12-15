@@ -242,6 +242,50 @@ public class DailyChallengeManager : MonoBehaviour
         return parts.Count == 0 ? "" : "Coming up: " + string.Join(" → ", parts);
     }
 
+    /// <summary>Compact 7-day calendar tension line (today marked).</summary>
+    public string BuildWeekCalendarLine()
+    {
+        var parts = new List<string>();
+        DateTime start = DateTime.Today;
+        for (int i = 0; i < 7; i++)
+        {
+            DateTime d = start.AddDays(i);
+            int ymd = d.Year * 10000 + d.Month * 100 + d.Day;
+            var brief = GetBriefForDate(ymd);
+            string tag = brief.IsVoid
+                ? ShortVoidTag(brief.VoidFlavor)
+                : ShortArchetypeTag(brief.Archetype);
+            if (i == 0) tag = "[" + tag + "]";
+            parts.Add(tag);
+        }
+        return "Week: " + string.Join(" · ", parts);
+    }
+
+    private static string ShortArchetypeTag(DailyArchetype arch)
+    {
+        switch (arch)
+        {
+            case DailyArchetype.TwinBeams: return "Twin";
+            case DailyArchetype.TripleVeil: return "Veil";
+            case DailyArchetype.CapSqueeze: return "Cap";
+            case DailyArchetype.LockArchive: return "Lock";
+            case DailyArchetype.WideSky: return "Wide";
+            case DailyArchetype.MysteryForge: return "Forge";
+            case DailyArchetype.TheVoid: return "Void";
+            default: return "?";
+        }
+    }
+
+    private static string ShortVoidTag(VoidVariant flavor)
+    {
+        switch (flavor)
+        {
+            case VoidVariant.Fog: return "Fog★";
+            case VoidVariant.Deep: return "Deep★";
+            default: return "Tight★";
+        }
+    }
+
     public static string DisplayNameForArchetypeId(string id)
     {
         if (string.IsNullOrEmpty(id)) return null;

@@ -42,13 +42,15 @@ public class PauseController : MonoBehaviour
 
         int streak = ProgressionManager.Instance != null ? ProgressionManager.Instance.GetDailyStreak() : 0;
         bool voidBoard = sol.activeLevel.isTheVoid || sol.activeLevel.foundationSlots == 0;
+        int hours = DailyChallengeManager.HoursUntilLocalMidnight();
+        string clock = streak > 0 && hours <= 6 ? $" · {hours}h left" : "";
         string msg;
         if (voidBoard && streak > 0)
-            msg = $"Paused in the Void — streak {streak} needs a pure-run clear.";
+            msg = $"Paused in the Void — streak {streak} needs a pure-run clear{clock}.";
         else if (voidBoard)
             msg = "Paused in the Void — clear a pure column run to claim today.";
         else if (streak > 0)
-            msg = $"Paused on Daily — streak {streak} still needs a clear.";
+            msg = $"Paused on Daily — streak {streak} still needs a clear{clock}.";
         else
             msg = "Paused on Daily Archive — clear once to start a streak.";
         PlayFeedbackToast.Ensure()?.Show(msg, 2.8f);

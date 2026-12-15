@@ -30,6 +30,7 @@ public class AbilitySystem : MonoBehaviour
 
     private AbilitySlot lastUsedSlot;
     private bool voidModeActive;
+    private LevelData boundLevel;
 
     void Awake()
     {
@@ -58,6 +59,7 @@ public class AbilitySystem : MonoBehaviour
         suppressMoveAccounting = false;
         lastUsedSlot = null;
         // Void has no foundations — Gravitational Pull would always no-op / refund.
+        boundLevel = level;
         voidModeActive = level != null && (level.isTheVoid || level.foundationSlots == 0);
         UpdateUI();
         UpdateHUDCoins();
@@ -88,7 +90,13 @@ public class AbilitySystem : MonoBehaviour
 
         if (voidModeActive && slot.effect is GravitationalPullAbility)
         {
-            PlayFeedbackToast.Ensure()?.Show("The Void has no foundations — Pull is sealed.", 2.6f);
+            string flavor = boundLevel != null
+                ? DailyChallengeManager.DisplayNameForArchetypeId(boundLevel.dailyArchetypeId)
+                : null;
+            string msg = string.IsNullOrEmpty(flavor) || flavor.IndexOf("Void", System.StringComparison.OrdinalIgnoreCase) < 0
+                ? "The Void has no foundations — Pull is sealed."
+                : $"{flavor}: no foundations — Pull is sealed.";
+            PlayFeedbackToast.Ensure()?.Show(msg, 2.6f);
             if (slot.buttonJuice != null) slot.buttonJuice.Shake();
             if (AudioManager.Instance != null) AudioManager.Instance.PlayError();
             return;

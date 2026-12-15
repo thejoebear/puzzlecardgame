@@ -417,9 +417,15 @@ public class MainMenuManager : MonoBehaviour
             string toast;
             if (clearedToday)
             {
-                toast = brief.IsVoid
-                    ? "Void practice — streak already claimed today."
-                    : "Practice run — streak already claimed today.";
+                string eve = DailyChallengeManager.TomorrowVoidShortLabel();
+                if (!string.IsNullOrEmpty(eve))
+                    toast = brief.IsVoid
+                        ? $"Void practice — streak safe. {eve} returns next week."
+                        : $"Practice run — streak safe. {eve} tomorrow.";
+                else
+                    toast = brief.IsVoid
+                        ? "Void practice — streak already claimed today."
+                        : "Practice run — streak already claimed today.";
             }
             else
             {

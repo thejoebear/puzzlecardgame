@@ -15,7 +15,7 @@ public class HowToPlayOverlay : MonoBehaviour
         "<b>Celestial Solitaire</b>\n\nStack cards by <b>category</b> (Science, History, Mythology…), not by suit colour.\nEmpty columns accept any card. Same-category stacks drag together.",
         "<b>Foundations & clears</b>\n\nStart a foundation with rank 1 (START). Add that category in any order.\nA full category clears from a foundation — or as a pure run at the bottom of a column — and unlocks Atlas facts.",
         "<b>Stars, coins & abilities</b>\n\nFinish under the move targets for 3★ / 2★ / 1★. Stars earn Astral Coins.\nSpend coins on Astral Sight, Gravitational Pull, and Nebula. Failed casts refund.",
-        "<b>Levels & Daily Archive</b>\n\nCampaign nodes remix mystery cards, column caps, and locked foundations. Beat each constellation boss to open the next map page.\nDaily Archive is one shared puzzle per day — streak clears earn bonus coins. About one day in seven is <b>The Void</b> (Tight / Fog / Deep): no foundations; clear only as pure column runs. Pull is sealed; Nebula and Sight keep you alive."
+        "<b>Levels & Daily Archive</b>\n\nCampaign nodes remix mystery cards, column caps, and locked foundations. Beat each constellation boss to open the next map page.\nDaily Archive is one shared puzzle per day — streak clears earn bonus coins, but an uncleared streak dies at local midnight. About one day in seven is <b>The Void</b> (Tight / Fog / Deep): no foundations; clear only as pure column runs. Pull is sealed; Nebula and Sight keep you alive. Menu countdown teases Void eve."
     };
 
     private TextMeshProUGUI body;
