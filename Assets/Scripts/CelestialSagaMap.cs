@@ -503,7 +503,11 @@ public class CelestialSagaMap : MonoBehaviour
         }
 
         if (stars > 0)
-            return stars >= 3 ? $"{index + 1} ★★★" : $"{index + 1}";
+        {
+            if (stars >= 3) return $"{index + 1} ★★★";
+            if (stars == 2) return $"{index + 1} ★★";
+            return $"{index + 1}";
+        }
 
         return shortName;
     }

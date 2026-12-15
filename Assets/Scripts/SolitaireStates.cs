@@ -316,7 +316,7 @@ public class SolitaireGameOverState : SolitaireStateBase
     public override void Enter()
     {
         if (ScreenShake.Instance != null) ScreenShake.Instance.Shake(0.12f, 0.1f);
-        PlayFeedbackToast.Ensure()?.Show("No legal moves — recover or restart", 2.0f);
+        PlayFeedbackToast.Ensure()?.Show("No legal moves — recover or restart", 1.7f);
         if (manager.gameOverPanel != null && !manager.gameOverPanel.activeSelf)
         {
             manager.gameOverPanel.SetActive(true);

@@ -1189,7 +1189,7 @@ foundationCategories[index] = null; // Release the slot
         }
         else if (!quiet)
         {
-            PlayFeedbackToast.Ensure()?.Show("No moves — Undo or Restart", 2.0f);
+            PlayFeedbackToast.Ensure()?.Show("No moves — Undo or Restart", 1.7f);
         }
     }
 
@@ -1337,7 +1337,7 @@ foundationCategories[index] = null; // Release the slot
 
     public void RestartRound()
     {
-        PlayFeedbackToast.Ensure()?.Show("Fresh deal — same stars", 1.4f);
+        PlayFeedbackToast.Ensure()?.Show("Fresh deal — same stars", 1.2f);
         lastStarCount = 3;
         // Daily/custom levels use index -1; keep the same LevelData instead of falling into Free Play
         if (levelManager != null && levelManager.currentLevelIndex < 0 && activeLevel != null)
