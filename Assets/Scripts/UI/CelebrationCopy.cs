@@ -659,8 +659,9 @@ public static class CelebrationCopy
     public static string CoinsTipWord => CoinTipWord + "s";
     public static string SpendTipVerb => "spend";
     public static string OnTipWord => OnCtaWord.ToLowerInvariant() + " ";
-    public static string AnTipWord => "an ";
-    public static string OrSpendCoinsOnAbilityPhrase => OrTipWord + SpendTipVerb + " " + CoinsTipWord + " " + OnTipWord + AnTipWord + AbilityWord;
+    public static string AnTipWord => "an";
+    public static string AnTipPhrase => AnTipWord + " ";
+    public static string OrSpendCoinsOnAbilityPhrase => OrTipWord + SpendTipVerb + " " + CoinsTipWord + " " + OnTipWord + AnTipPhrase + AbilityWord;
     public static string ThenTipWord => "then";
     public static string ThenPhrase => ThenTipWord + " ";
     public static string ToTipWord => ToCtaWord.ToLowerInvariant() + " ";
@@ -671,14 +672,17 @@ public static class CelebrationCopy
     public static string WellTipWord => "well";
     public static string TimedTipWord => "timed";
     public static string WellTimedPhrase => WellTipWord + "-" + TimedTipWord + " ";
-    public static string MightTipWord => "might ";
-    public static string WellTimedAbilityMightPhrase => ATipWord + WellTimedPhrase + AbilityWord + " " + MightTipWord;
-    public static string FinishTipVerb => "finish ";
+    public static string MightTipWord => "might";
+    public static string MightTipPhrase => MightTipWord + " ";
+    public static string WellTimedAbilityMightPhrase => ATipWord + WellTimedPhrase + AbilityWord + " " + MightTipPhrase;
+    public static string FinishTipVerb => "finish";
+    public static string FinishTipPhrase => FinishTipVerb + " ";
     public static string ItTipWord => "it";
-    public static string FinishItPhrase => FinishTipVerb + ItTipWord;
+    public static string FinishItPhrase => FinishTipPhrase + ItTipWord;
     public static string WellTimedAbilityLead => WellTimedAbilityMightPhrase + FinishItPhrase;
-    public static string TakeTipVerb => "take ";
-    public static string TakeAPhrase => TakeTipVerb + ALowerTipWord;
+    public static string TakeTipVerb => "take";
+    public static string TakeTipPhrase => TakeTipVerb + " ";
+    public static string TakeAPhrase => TakeTipPhrase + ALowerTipWord;
     public static string LoseGuidanceAbilityNearMiss =>
         WellTimedAbilityLead + EmDashSeparator + OrTipWord + TakeAPhrase + " " + LoseRestartNearMissSentence + SlashSeparator + MapLabel + ".";
     public static string SightAbilityWord => "Sight";
