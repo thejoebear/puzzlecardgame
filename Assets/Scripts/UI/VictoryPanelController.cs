@@ -30,6 +30,20 @@ public class VictoryPanelController : MonoBehaviour
         Cache();
     }
 
+    void OnDisable()
+    {
+        if (continueGateRoutine != null)
+        {
+            StopCoroutine(continueGateRoutine);
+            continueGateRoutine = null;
+        }
+        if (nextButton != null)
+        {
+            Button btn = nextButton.GetComponent<Button>();
+            if (btn != null) btn.interactable = true;
+        }
+    }
+
     private void Cache()
     {
         Transform title = transform.Find("VictoryText");

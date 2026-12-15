@@ -24,6 +24,17 @@ public class GameOverPanelController : MonoBehaviour
         CacheTexts();
     }
 
+    void OnDisable()
+    {
+        if (restartGateRoutine != null)
+        {
+            StopCoroutine(restartGateRoutine);
+            restartGateRoutine = null;
+        }
+        if (restartButton != null)
+            restartButton.interactable = true;
+    }
+
     private void CacheTexts()
     {
         Transform title = transform.Find("TitleText");
