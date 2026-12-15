@@ -1084,6 +1084,12 @@ foundationCategories[index] = null; // Release the slot
 
         string starLine = stars >= 3 ? "Perfect clear — 3★!" : (stars == 2 ? "Solid clear — 2★" : "Cleared — 1★");
         PlayFeedbackToast.Ensure()?.Show($"{starLine}  ·  +{coinsEarned} coins", 2.8f);
+        if (stars >= 3)
+        {
+            if (CelestialJuiceManager.Instance != null) CelestialJuiceManager.Instance.PulseBloom(3.2f, 0.7f);
+            if (ScreenShake.Instance != null) ScreenShake.Instance.Shake(0.22f, 0.16f);
+            MobileHaptics.Light();
+        }
 
         // One-more-level hook: label Next with the upcoming node when campaign continues
         Transform nlBtn = victoryPanel.transform.Find("NextLevelButton");
