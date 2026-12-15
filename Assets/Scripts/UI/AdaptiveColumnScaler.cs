@@ -95,8 +95,8 @@ public class AdaptiveColumnScaler : MonoBehaviour
 
         // Height budget: top piles + tableau flexible area. Prefer shrinking scale over crushing cards.
         float topHeight = EstimateTopPilesHeight();
-        float heightBudget = Mathf.Max(180f, availableHeight - topHeight - vertPad * 2f - 16f);
-        float heightScale = Mathf.Clamp(heightBudget / 490f, scaleFloor, maxScale);
+        float heightBudget = Mathf.Max(180f, availableHeight - topHeight - vertPad * 2f - 14f);
+        float heightScale = Mathf.Clamp(heightBudget / 480f, scaleFloor, maxScale);
 
         float widthScale = 1f;
         if (baseNeededWidth > availableWidth)
