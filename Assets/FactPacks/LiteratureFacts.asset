@@ -13,17 +13,57 @@ MonoBehaviour:
   m_Name: LiteratureFacts
   m_EditorClassIdentifier: Assembly-CSharp::FactPack
   category: 7
+  entries:
+  - id: "literature.01"
+    title: "Not So Elementary"
+    body: "Sherlock Holmes never says ‘Elementary, my dear Watson’ in Arthur Conan Doyle’s stories."
+  - id: "literature.02"
+    title: "Teenage Frankenstein"
+    body: "Mary Shelley drafted Frankenstein as a teenager during the stormy ‘year without a summer.’"
+  - id: "literature.03"
+    title: "Invented Tongues"
+    body: "J.R.R. Tolkien built Elvish languages first; Middle-earth lore grew to give them a home."
+  - id: "literature.04"
+    title: "Quiet Classic"
+    body: "The Great Gatsby sold modestly in Fitzgerald’s lifetime and surged to fame only later."
+  - id: "literature.05"
+    title: "Wonderland Ban"
+    body: "Alice’s Adventures in Wonderland has faced bans and challenges, including periods in China."
+  - id: "literature.06"
+    title: "Cast of Hundreds"
+    body: "Tolstoy’s War and Peace peopled Napoleonic Russia with a vast web of characters."
+  - id: "literature.07"
+    title: "White Whale Echo"
+    body: "Moby-Dick draws on accounts of Mocha Dick, a real albino sperm whale that fought whalers."
+  - id: "literature.08"
+    title: "Northward Sleep"
+    body: "Charles Dickens reportedly preferred to sleep aligned north–south—one of many personal quirks."
+  - id: "literature.09"
+    title: "Sentence Ocean"
+    body: "Victor Hugo’s Les Misérables includes a legendary sentence that sprawls across hundreds of words."
+  - id: "literature.10"
+    title: "Birth of ‘Nerd’"
+    body: "Dr. Seuss’s If I Ran the Zoo (1950) is an early printed home of the word ‘nerd.’"
+  - id: "literature.11"
+    title: "Queen of Crime"
+    body: "Agatha Christie remains among the best-selling novelists in history, rivaled mainly by scripture."
+  - id: "literature.12"
+    title: "First Novel Claim"
+    body: "The Tale of Genji (11th-century Japan) is often called the world’s first psychological novel."
+  - id: "literature.13"
+    title: "Nineteen Eighty-Four"
+    body: "George Orwell’s 1984 appeared in 1949, warning of surveillance, newspeak, and erased truth."
   facts:
-  - Sherlock Holmes never said 'Elementary, my dear Watson'.
-  - Mary Shelley was 18 when she wrote Frankenstein.
-  - J.R.R. Tolkien invented new languages for his books.
-  - The Great Gatsby sold poorly during F. Scott Fitzgerald's lifetime.
-  - Alice's Adventures in Wonderland was banned in China.
-  - Leo Tolstoy's War and Peace has over 500 characters.
-  - Moby-Dick was based on a real white whale.
-  - Charles Dickens always slept facing north.
-  - "Victor Hugo's Les Mis\xE9rables has one of the longest sentences in literature."
-  - Dr. Seuss invented the word 'nerd'.
-  - Agatha Christie is the best-selling novelist of all time.
-  - The first novel ever written is considered to be 'The Tale of Genji'.
-  - George Orwell's '1984' was published in 1949.
+  - "Sherlock Holmes never says ‘Elementary, my dear Watson’ in Arthur Conan Doyle’s stories."
+  - "Mary Shelley drafted Frankenstein as a teenager during the stormy ‘year without a summer.’"
+  - "J.R.R. Tolkien built Elvish languages first; Middle-earth lore grew to give them a home."
+  - "The Great Gatsby sold modestly in Fitzgerald’s lifetime and surged to fame only later."
+  - "Alice’s Adventures in Wonderland has faced bans and challenges, including periods in China."
+  - "Tolstoy’s War and Peace peopled Napoleonic Russia with a vast web of characters."
+  - "Moby-Dick draws on accounts of Mocha Dick, a real albino sperm whale that fought whalers."
+  - "Charles Dickens reportedly preferred to sleep aligned north–south—one of many personal quirks."
+  - "Victor Hugo’s Les Misérables includes a legendary sentence that sprawls across hundreds of words."
+  - "Dr. Seuss’s If I Ran the Zoo (1950) is an early printed home of the word ‘nerd.’"
+  - "Agatha Christie remains among the best-selling novelists in history, rivaled mainly by scripture."
+  - "The Tale of Genji (11th-century Japan) is often called the world’s first psychological novel."
+  - "George Orwell’s 1984 appeared in 1949, warning of surveillance, newspeak, and erased truth."

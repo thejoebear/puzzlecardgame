@@ -13,18 +13,57 @@ MonoBehaviour:
   m_Name: TechnologyFacts
   m_EditorClassIdentifier: Assembly-CSharp::FactPack
   category: 5
+  entries:
+  - id: "technology.01"
+    title: "First Bug"
+    body: "In 1947, engineers taped a real moth found in a Harvard Mark II relay—popularizing ‘debugging.’"
+  - id: "technology.02"
+    title: "ENIAC Mass"
+    body: "ENIAC, an early electronic computer, filled a room and weighed roughly 27 tons."
+  - id: "technology.03"
+    title: "Backrub Days"
+    body: "Google’s early working name was Backrub, a nod to analyzing the web’s backlinks."
+  - id: "technology.04"
+    title: "Name Price"
+    body: "Generic top-level domain registration became a paid service in 1995 after a free early era."
+  - id: "technology.05"
+    title: "World Online"
+    body: "More than half of humanity now uses the internet, reshaping trade, media, and daily life."
+  - id: "technology.06"
+    title: "Deep Space Net"
+    body: "NASA’s communications networks move science data across planetary distances at extraordinary rates."
+  - id: "technology.07"
+    title: "Five-Meg Drive"
+    body: "IBM’s 1956 RAMAC disk drive stored about 5 MB and was the size of two refrigerators."
+  - id: "technology.08"
+    title: "CAPTCHA Puzzle"
+    body: "CAPTCHA means Completely Automated Public Turing test to tell Computers and Humans Apart."
+  - id: "technology.09"
+    title: "Upload Cascade"
+    body: "Hundreds of hours of video are uploaded to YouTube every minute."
+  - id: "technology.10"
+    title: "QWERTY Myth"
+    body: "QWERTY’s layout helped early typewriters avoid jams; ‘designed only to slow typists’ is an oversimplification."
+  - id: "technology.11"
+    title: "Site Swarm"
+    body: "Estimates put the number of active websites well over a billion across the live web."
+  - id: "technology.12"
+    title: "Packet Path"
+    body: "TCP/IP breaks data into packets that can take different routes and reassemble at the destination."
+  - id: "technology.13"
+    title: "GPS Sync"
+    body: "Civilian GPS receivers find position by timing signals from a constellation of precise atomic clocks in orbit."
   facts:
-  - The first computer bug was an actual moth.
-  - More people have mobile phones than toilets.
-  - The first electronic computer ENIAC weighed 27 tons.
-  - Google was originally called Backrub.
-  - Domain names were free until 1995.
-  - Russia has more surface area than Pluto.
-  - Over 3.5 billion people use the internet.
-  - NASA's internet speed is 91 GB per second.
-  - The first hard drive could only hold 5 MB of data.
-  - CAPTCHA stands for 'Completely Automated Public Turing test to tell Computers
-    and Humans Apart'.
-  - Every minute, 500 hours of video are uploaded to YouTube.
-  - The QWERTY keyboard was designed to slow down typing speed.
-  - There are more than 1.5 billion active websites.
+  - "In 1947, engineers taped a real moth found in a Harvard Mark II relay—popularizing ‘debugging.’"
+  - "ENIAC, an early electronic computer, filled a room and weighed roughly 27 tons."
+  - "Google’s early working name was Backrub, a nod to analyzing the web’s backlinks."
+  - "Generic top-level domain registration became a paid service in 1995 after a free early era."
+  - "More than half of humanity now uses the internet, reshaping trade, media, and daily life."
+  - "NASA’s communications networks move science data across planetary distances at extraordinary rates."
+  - "IBM’s 1956 RAMAC disk drive stored about 5 MB and was the size of two refrigerators."
+  - "CAPTCHA means Completely Automated Public Turing test to tell Computers and Humans Apart."
+  - "Hundreds of hours of video are uploaded to YouTube every minute."
+  - "QWERTY’s layout helped early typewriters avoid jams; ‘designed only to slow typists’ is an oversimplification."
+  - "Estimates put the number of active websites well over a billion across the live web."
+  - "TCP/IP breaks data into packets that can take different routes and reassemble at the destination."
+  - "Civilian GPS receivers find position by timing signals from a constellation of precise atomic clocks in orbit."

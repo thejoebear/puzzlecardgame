@@ -13,17 +13,57 @@ MonoBehaviour:
   m_Name: ArtsFacts
   m_EditorClassIdentifier: Assembly-CSharp::FactPack
   category: 3
+  entries:
+  - id: "arts.01"
+    title: "Mona’s Gaze"
+    body: "Leonardo da Vinci’s Mona Lisa is famed for its soft sfumato and the sitter’s ambiguous smile."
+  - id: "arts.02"
+    title: "Cubist Break"
+    body: "Pablo Picasso and Georges Braque shattered single-point perspective to invent Cubism."
+  - id: "arts.03"
+    title: "Marble Ideal"
+    body: "Michelangelo’s David (1504) carved heroic classical form from a single block of marble."
+  - id: "arts.04"
+    title: "Night Sky Spiral"
+    body: "Vincent van Gogh’s The Starry Night turns the sky above Saint-Rémy into swirling cosmic weather."
+  - id: "arts.05"
+    title: "Louvre Palace"
+    body: "The Louvre in Paris began as a royal fortress and is now one of the world’s great art museums."
+  - id: "arts.06"
+    title: "Kahlo’s Mirror"
+    body: "Frida Kahlo’s self-portraits wove Mexican folk color with pain, identity, and surreal symbolism."
+  - id: "arts.07"
+    title: "Sistine Ceiling"
+    body: "Michelangelo painted the Sistine Chapel ceiling with scenes that redefined Western sacred art."
+  - id: "arts.08"
+    title: "Impression Sunrise"
+    body: "Claude Monet’s Impression, Sunrise helped name Impressionism—art of light, air, and fleeting moments."
+  - id: "arts.09"
+    title: "Guernica Cry"
+    body: "Picasso’s Guernica answers the 1937 bombing of a Basque town with fractured, monochrome anguish."
+  - id: "arts.10"
+    title: "Brush & Ink"
+    body: "Classical Chinese ink painting prizes expressive brushwork and empty space as much as solid form."
+  - id: "arts.11"
+    title: "Bauhaus Craft"
+    body: "The Bauhaus school fused art, craft, and industrial design into a modern visual language."
+  - id: "arts.12"
+    title: "Yayoi Infinity"
+    body: "Yayoi Kusama’s mirrored Infinity Rooms immerse viewers in endless polka-dot universes."
+  - id: "arts.13"
+    title: "Cave Memory"
+    body: "Paleolithic cave paintings at Lascaux and elsewhere prove art is tens of thousands of years old."
   facts:
-  - Da Vinci painted Mona Lisa.
-  - Picasso co-founded Cubism.
-  - Beethoven was a composer.
-  - Shakespeare wrote Hamlet.
-  - The Louvre is in Paris.
-  - Michelangelo sculpted David.
-  - Van Gogh painted Starry Night.
-  - Mozart was a child prodigy.
-  - The Oscars are film awards.
-  - Jazz originated in New Orleans.
-  - Frida Kahlo was Mexican.
-  - Homer wrote the Odyssey.
-  - Opera started in Italy.
+  - "Leonardo da Vinci’s Mona Lisa is famed for its soft sfumato and the sitter’s ambiguous smile."
+  - "Pablo Picasso and Georges Braque shattered single-point perspective to invent Cubism."
+  - "Michelangelo’s David (1504) carved heroic classical form from a single block of marble."
+  - "Vincent van Gogh’s The Starry Night turns the sky above Saint-Rémy into swirling cosmic weather."
+  - "The Louvre in Paris began as a royal fortress and is now one of the world’s great art museums."
+  - "Frida Kahlo’s self-portraits wove Mexican folk color with pain, identity, and surreal symbolism."
+  - "Michelangelo painted the Sistine Chapel ceiling with scenes that redefined Western sacred art."
+  - "Claude Monet’s Impression, Sunrise helped name Impressionism—art of light, air, and fleeting moments."
+  - "Picasso’s Guernica answers the 1937 bombing of a Basque town with fractured, monochrome anguish."
+  - "Classical Chinese ink painting prizes expressive brushwork and empty space as much as solid form."
+  - "The Bauhaus school fused art, craft, and industrial design into a modern visual language."
+  - "Yayoi Kusama’s mirrored Infinity Rooms immerse viewers in endless polka-dot universes."
+  - "Paleolithic cave paintings at Lascaux and elsewhere prove art is tens of thousands of years old."

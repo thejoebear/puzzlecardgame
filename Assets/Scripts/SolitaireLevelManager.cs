@@ -97,9 +97,9 @@ public class SolitaireLevelManager : MonoBehaviour
                         card.anomaly = (AnomalyType)Random.Range(1, 4); // Supernova, Binary, or Nebula
                     }
                     
-                    if (mapping.factPack != null && mapping.factPack.facts.Count >= r)
-{
-                        card.fact = mapping.factPack.facts[r - 1];
+                    if (mapping.factPack != null && mapping.factPack.FactCount >= r)
+                    {
+                        card.fact = mapping.factPack.GetCardFactText(r - 1);
                     }
                     else
                     {
@@ -154,19 +154,41 @@ ShipLog.Info($"[PrepareCardPool] Total cards successfully created: {currentDeckP
             remainingCards--; 
         }
 
+        Dictionary<CardCategory, FactPack> packsByCategory = BuildFactPackLookup();
+
         foreach(var cat in activeCategories)
         {
             int size = categorySizes[cat];
             activeCategorySizes[cat] = size;
+            FactPack pack;
+            packsByCategory.TryGetValue(cat, out pack);
+
             for(int r = 1; r <= size; r++)
             {
                 CardData card = ScriptableObject.CreateInstance<CardData>();
                 card.category = cat; 
-                card.rank = r; 
-                card.fact = $"Random {cat} Fact #{r}";
+                card.rank = r;
+                if (pack != null && pack.FactCount >= r)
+                    card.fact = pack.GetCardFactText(r - 1);
+                else
+                    card.fact = $"{cat} Fact #{r}";
                 currentDeckPool.Add(card);
             }
         }
+    }
+
+    private static Dictionary<CardCategory, FactPack> BuildFactPackLookup()
+    {
+        var map = new Dictionary<CardCategory, FactPack>();
+        if (EternalAtlasUI.Instance != null && EternalAtlasUI.Instance.allFactPacks != null)
+        {
+            foreach (var pack in EternalAtlasUI.Instance.allFactPacks)
+            {
+                if (pack == null) continue;
+                map[pack.category] = pack;
+            }
+        }
+        return map;
     }
 
     public void ApplyTheme(VisualTheme theme)

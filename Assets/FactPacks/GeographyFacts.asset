@@ -13,17 +13,57 @@ MonoBehaviour:
   m_Name: GeographyFacts
   m_EditorClassIdentifier: Assembly-CSharp::FactPack
   category: 2
+  entries:
+  - id: "geography.01"
+    title: "Roof of Earth"
+    body: "Mount Everest rises 8,849 m (29,032 ft) on the Nepal–China border—the planet’s highest summit above sea level."
+  - id: "geography.02"
+    title: "Long Blue Vein"
+    body: "The Nile is widely cited as Earth’s longest river, winding more than 6,600 km through northeastern Africa."
+  - id: "geography.03"
+    title: "Ocean Giant"
+    body: "The Pacific covers about one-third of Earth’s surface—larger than all dry land combined."
+  - id: "geography.04"
+    title: "Sea of Sand"
+    body: "The Sahara is the world’s largest hot desert, spanning much of North Africa."
+  - id: "geography.05"
+    title: "Amazon Breath"
+    body: "The Amazon rainforest is a vast carbon store and climate engine, though it does not supply ‘20% of Earth’s oxygen’ as myths claim."
+  - id: "geography.06"
+    title: "Island Continent"
+    body: "Australia is both a country and a continent—the only continent governed as a single nation."
+  - id: "geography.07"
+    title: "Ice Island"
+    body: "Greenland is the world’s largest island; most of its land sits under a miles-thick ice sheet."
+  - id: "geography.08"
+    title: "Tiny Sovereign"
+    body: "Vatican City is the world’s smallest independent state—about 0.44 km² inside Rome."
+  - id: "geography.09"
+    title: "Frozen Extreme"
+    body: "Antarctica holds the coldest recorded temperatures on Earth and ~70% of the planet’s fresh water as ice."
+  - id: "geography.10"
+    title: "Megacity Pulse"
+    body: "The greater Tokyo area is routinely ranked among Earth’s most populous metropolitan regions."
+  - id: "geography.11"
+    title: "Clock Span"
+    body: "Russia stretches across eleven time zones from the Baltic to the Pacific."
+  - id: "geography.12"
+    title: "Endless Shore"
+    body: "Canada has the world’s longest coastline, frayed by Arctic archipelagos and Atlantic inlets."
+  - id: "geography.13"
+    title: "Below the Sea"
+    body: "Shores of the Dead Sea sit more than 400 m below sea level—Earth’s lowest land elevation."
   facts:
-  - Mount Everest is the highest.
-  - The Nile is the longest river.
-  - Pacific is the largest ocean.
-  - Sahara is the largest hot desert.
-  - Amazon produces 20% oxygen.
-  - Australia is a continent.
-  - Greenland is the largest island.
-  - Vatican is the smallest country.
-  - Antarctica is the coldest.
-  - Tokyo is the most populous city.
-  - Russia has 11 time zones.
-  - Canada has the longest coast.
-  - The Dead Sea is the lowest point.
+  - "Mount Everest rises 8,849 m (29,032 ft) on the Nepal–China border—the planet’s highest summit above sea level."
+  - "The Nile is widely cited as Earth’s longest river, winding more than 6,600 km through northeastern Africa."
+  - "The Pacific covers about one-third of Earth’s surface—larger than all dry land combined."
+  - "The Sahara is the world’s largest hot desert, spanning much of North Africa."
+  - "The Amazon rainforest is a vast carbon store and climate engine, though it does not supply ‘20% of Earth’s oxygen’ as myths claim."
+  - "Australia is both a country and a continent—the only continent governed as a single nation."
+  - "Greenland is the world’s largest island; most of its land sits under a miles-thick ice sheet."
+  - "Vatican City is the world’s smallest independent state—about 0.44 km² inside Rome."
+  - "Antarctica holds the coldest recorded temperatures on Earth and ~70% of the planet’s fresh water as ice."
+  - "The greater Tokyo area is routinely ranked among Earth’s most populous metropolitan regions."
+  - "Russia stretches across eleven time zones from the Baltic to the Pacific."
+  - "Canada has the world’s longest coastline, frayed by Arctic archipelagos and Atlantic inlets."
+  - "Shores of the Dead Sea sit more than 400 m below sea level—Earth’s lowest land elevation."

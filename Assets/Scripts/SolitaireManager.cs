@@ -789,7 +789,7 @@ ShipLog.Info($"[Completion] Foundation {index} completed category {cat.Value} ({
 
                 if (CollectionManager.Instance != null)
                 {
-                    foreach (var card in foundation) CollectionManager.Instance.DiscoverFact(card.fact);
+                    CollectionManager.Instance.DiscoverCardBatch(foundation, cat);
                 }
 
                 completedCardsCount += foundation.Count;
@@ -885,7 +885,7 @@ foundationCategories[index] = null; // Release the slot
 
             if (CollectionManager.Instance != null)
             {
-                foreach (var card in tableau) CollectionManager.Instance.DiscoverFact(card.fact);
+                CollectionManager.Instance.DiscoverCardBatch(tableau, cat);
             }
 
             completedCardsCount += requiredSize;

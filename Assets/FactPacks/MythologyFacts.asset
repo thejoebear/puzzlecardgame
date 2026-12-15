@@ -13,17 +13,57 @@ MonoBehaviour:
   m_Name: MythologyFacts
   m_EditorClassIdentifier: Assembly-CSharp::FactPack
   category: 6
+  entries:
+  - id: "mythology.01"
+    title: "Olympian King"
+    body: "Zeus rules the Greek gods from Olympus, wielding thunderbolts and enforcing oaths."
+  - id: "mythology.02"
+    title: "Thunder Chariot"
+    body: "Thor, Norse god of thunder, rides a goat-drawn chariot and wields the hammer Mjölnir."
+  - id: "mythology.03"
+    title: "Ashen Rebirth"
+    body: "The phoenix burns and rises renewed—an emblem of cyclical life in several Mediterranean traditions."
+  - id: "mythology.04"
+    title: "Jackal Guide"
+    body: "Anubis, the jackal-headed Egyptian god, watches over mummification and the journey of the dead."
+  - id: "mythology.05"
+    title: "Gorgon Gaze"
+    body: "Medusa’s glance turns onlookers to stone; Perseus defeats her with a mirrored shield."
+  - id: "mythology.06"
+    title: "Wax Wings"
+    body: "Icarus ignores Daedalus’s warning, flies too near the sun, and falls when his wax wings melt."
+  - id: "mythology.07"
+    title: "Deep Terror"
+    body: "The kraken of Scandinavian lore is a ship-crushing sea monster of the northern waters."
+  - id: "mythology.08"
+    title: "Labyrinth Beast"
+    body: "The Minotaur—bull-headed, human-bodied—was imprisoned in Crete’s labyrinth."
+  - id: "mythology.09"
+    title: "Riddle Guard"
+    body: "The Greek sphinx bars the road to Thebes with a riddle; Oedipus answers and the curse shifts."
+  - id: "mythology.10"
+    title: "Hound of Hades"
+    body: "Cerberus is the multi-headed dog that guards the gates of the underworld."
+  - id: "mythology.11"
+    title: "Winged Steed"
+    body: "Pegasus, the winged horse, springs from Medusa’s blood and later bears heroes skyward."
+  - id: "mythology.12"
+    title: "Twilight of Gods"
+    body: "Ragnarök is the Norse doom of gods and world—fire, flood, and a promised rebirth after."
+  - id: "mythology.13"
+    title: "Twelve Labors"
+    body: "Heracles (Hercules) earns redemption by completing twelve near-impossible labors."
   facts:
-  - Zeus is the king of the gods in Greek mythology.
-  - Thor is the god of thunder in Norse mythology.
-  - The Phoenix is a bird that rises from its ashes.
-  - Anubis is the god of death in Egyptian mythology.
-  - Medusa had snakes for hair.
-  - Icarus flew too close to the sun.
-  - The Kraken is a legendary sea monster.
-  - Minotaur had the head of a bull and the body of a man.
-  - Sphinx has the head of a human and the body of a lion.
-  - Cerberus is a three-headed dog.
-  - Pegasus is a winged horse.
-  - "Ragnar\xF6k is the end of the world in Norse mythology."
-  - Hercules completed 12 labors.
+  - "Zeus rules the Greek gods from Olympus, wielding thunderbolts and enforcing oaths."
+  - "Thor, Norse god of thunder, rides a goat-drawn chariot and wields the hammer Mjölnir."
+  - "The phoenix burns and rises renewed—an emblem of cyclical life in several Mediterranean traditions."
+  - "Anubis, the jackal-headed Egyptian god, watches over mummification and the journey of the dead."
+  - "Medusa’s glance turns onlookers to stone; Perseus defeats her with a mirrored shield."
+  - "Icarus ignores Daedalus’s warning, flies too near the sun, and falls when his wax wings melt."
+  - "The kraken of Scandinavian lore is a ship-crushing sea monster of the northern waters."
+  - "The Minotaur—bull-headed, human-bodied—was imprisoned in Crete’s labyrinth."
+  - "The Greek sphinx bars the road to Thebes with a riddle; Oedipus answers and the curse shifts."
+  - "Cerberus is the multi-headed dog that guards the gates of the underworld."
+  - "Pegasus, the winged horse, springs from Medusa’s blood and later bears heroes skyward."
+  - "Ragnarök is the Norse doom of gods and world—fire, flood, and a promised rebirth after."
+  - "Heracles (Hercules) earns redemption by completing twelve near-impossible labors."

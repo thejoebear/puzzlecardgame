@@ -13,17 +13,57 @@ MonoBehaviour:
   m_Name: NatureFacts
   m_EditorClassIdentifier: Assembly-CSharp::FactPack
   category: 4
+  entries:
+  - id: "nature.01"
+    title: "Wood Wide Web"
+    body: "Trees can share nutrients and chemical signals through underground mycorrhizal fungal networks."
+  - id: "nature.02"
+    title: "Deathless Bell"
+    body: "Turritopsis dohrnii, the ‘immortal jellyfish,’ can revert to an earlier life stage after maturity."
+  - id: "nature.03"
+    title: "Ant Rest"
+    body: "Ants do not sleep like humans, but they take many short rest periods through the day."
+  - id: "nature.04"
+    title: "Owl Parliament"
+    body: "A group of owls is called a parliament—a fitting name for their watchful stillness."
+  - id: "nature.05"
+    title: "Otter Rafts"
+    body: "Sea otters often hold paws while resting in groups, forming floating rafts so they do not drift apart."
+  - id: "nature.06"
+    title: "Herd Bonds"
+    body: "Cattle form preferred social partners; stress can drop when familiar companions stay nearby."
+  - id: "nature.07"
+    title: "Bamboo Sprint"
+    body: "Some bamboo species can grow almost a meter in a day under ideal conditions."
+  - id: "nature.08"
+    title: "Older Than Trees"
+    body: "Sharks swam the oceans hundreds of millions of years before the first trees rooted on land."
+  - id: "nature.09"
+    title: "Seahorse Fathers"
+    body: "Male seahorses carry fertilized eggs in a brood pouch and give birth to the young."
+  - id: "nature.10"
+    title: "Backward Flight"
+    body: "Hummingbirds can hover and fly backward thanks to figure-eight wing strokes."
+  - id: "nature.11"
+    title: "Long Siesta"
+    body: "Some land snails seal their shells and remain dormant for months during drought."
+  - id: "nature.12"
+    title: "Koala Prints"
+    body: "Koalas have fingerprints so similar to humans that they can confuse crime-scene analysis."
+  - id: "nature.13"
+    title: "Striped Skin"
+    body: "A tiger’s stripes mark the skin as well as the fur—shave the coat and the pattern remains."
   facts:
-  - Trees can communicate through underground fungal networks.
-  - Some jellyfish are biologically immortal.
-  - Ants never sleep.
-  - A group of owls is called a parliament.
-  - Otters hold hands when they sleep.
-  - Cows have best friends.
-  - Bamboo is the fastest growing plant.
-  - Sharks have been around longer than trees.
-  - Seahorses are monogamous and mate for life.
-  - Hummingbirds are the only birds that can fly backwards.
-  - A snail can sleep for three years.
-  - Koalas have unique fingerprints like humans.
-  - Tigers have striped skin, not just striped fur.
+  - "Trees can share nutrients and chemical signals through underground mycorrhizal fungal networks."
+  - "Turritopsis dohrnii, the ‘immortal jellyfish,’ can revert to an earlier life stage after maturity."
+  - "Ants do not sleep like humans, but they take many short rest periods through the day."
+  - "A group of owls is called a parliament—a fitting name for their watchful stillness."
+  - "Sea otters often hold paws while resting in groups, forming floating rafts so they do not drift apart."
+  - "Cattle form preferred social partners; stress can drop when familiar companions stay nearby."
+  - "Some bamboo species can grow almost a meter in a day under ideal conditions."
+  - "Sharks swam the oceans hundreds of millions of years before the first trees rooted on land."
+  - "Male seahorses carry fertilized eggs in a brood pouch and give birth to the young."
+  - "Hummingbirds can hover and fly backward thanks to figure-eight wing strokes."
+  - "Some land snails seal their shells and remain dormant for months during drought."
+  - "Koalas have fingerprints so similar to humans that they can confuse crime-scene analysis."
+  - "A tiger’s stripes mark the skin as well as the fur—shave the coat and the pattern remains."
