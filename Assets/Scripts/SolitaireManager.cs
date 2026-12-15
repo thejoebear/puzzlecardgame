@@ -30,7 +30,7 @@ public Deck deck;
     public StarProgressBar starProgressBar;
 
     [Header("Dynamic Spacing")]
-    public float baseCardSpacing = 72f;
+    public float baseCardSpacing = 74f;
     public float minCardSpacing = 17f;
     public float bottomPadding = 20f;
     public float wasteFanSpacing = 76f;
@@ -1148,7 +1148,7 @@ foundationCategories[index] = null; // Release the slot
 
     public void ShowHint(bool quiet = false)
     {
-        float hold = quiet ? 3.6f : 2.0f;
+        float hold = quiet ? 3.7f : 2.05f;
         // 1. Foundation: waste first (recent draw), then tableau tops
         if (TryHintFoundation(GetTopCard(wastePile), hold)) return;
 
