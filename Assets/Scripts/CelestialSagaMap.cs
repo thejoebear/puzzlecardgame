@@ -27,7 +27,7 @@ public class CelestialSagaMap : MonoBehaviour
     public float minNodeClearance = 0.46f;
     public float landscapeWiden = 1.55f;
     public float portraitWiden = 1.17f;
-    public float edgeMargin = 76f;
+    public float edgeMargin = 74f;
 
     private SolitaireLevelManager levelManager;
     private MainMenuManager mainMenuManager;
