@@ -449,6 +449,12 @@ public class SolitaireGameOverState : SolitaireStateBase
         PlayFeedbackToast.Ensure()?.Show(BuildDailyAwareGameOverToast(manager), 2.2f);
         if (CelestialVFXManager.Instance != null)
             CelestialVFXManager.Instance.FadeHUD(1f, 0.2f);
+        // Streak-at-risk Daily/Void loses get a light haptic so the anxiety lands.
+        if (manager != null && manager.activeLevel != null && manager.activeLevel.isDailyChallenge
+            && ProgressionManager.Instance != null
+            && !ProgressionManager.Instance.HasClearedDailyToday()
+            && ProgressionManager.Instance.GetDailyStreak() > 0)
+            MobileHaptics.Light();
         if (manager.gameOverPanel != null && !manager.gameOverPanel.activeSelf)
         {
             manager.gameOverPanel.SetActive(true);
