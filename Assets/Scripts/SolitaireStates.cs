@@ -216,6 +216,15 @@ public class SolitaireWinState : SolitaireStateBase
         }
 
         manager.ShowVictoryUI(stars, coinsEarned);
+
+        // First-session / streak hook: nudge the next node without blocking the victory beat
+        int idx = manager.levelManager != null ? manager.levelManager.currentLevelIndex : -1;
+        if (idx == 0)
+            PlayFeedbackToast.Ensure()?.Show("Nice clear — Play continues into Level 2!", 3.0f);
+        else if (idx > 0 && idx < 9)
+            PlayFeedbackToast.Ensure()?.Show("Constellation grows. One more level?", 2.6f);
+        else if (idx == 9)
+            PlayFeedbackToast.Ensure()?.Show("Boss down — the next map page awaits!", 3.0f);
     }
 }
 

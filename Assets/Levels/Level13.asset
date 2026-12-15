@@ -28,10 +28,10 @@ MonoBehaviour:
     cardCount: 6
   foundationSlots: 4
   theme: {fileID: 11400000, guid: c8530f22aa1fd25498983e811cea3237, type: 2}
-  threeStarMoves: 170
-  twoStarMoves: 255
+  threeStarMoves: 155
+  twoStarMoves: 240
   useMysteryCards: 1
-  mysteryChance: 0.25
+  mysteryChance: 0.22
   useAnomalies: 0
   anomalyChance: 0.1
   tableauCapacity: 0

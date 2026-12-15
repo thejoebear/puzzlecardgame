@@ -1087,10 +1087,24 @@ foundationCategories[index] = null; // Release the slot
 
     public void NextLevel()
     {
+        // Daily / custom runs: send player back to menu instead of free-play index 0
+        if (levelManager.currentLevelIndex < 0)
+        {
+            var menu = Object.FindAnyObjectByType<MainMenuManager>();
+            if (menu != null) { menu.BackToMainMenu(); return; }
+        }
+
         levelManager.currentLevelIndex++;
         if (levelManager.currentLevelIndex >= levelManager.levels.Count)
         {
-            levelManager.currentLevelIndex = 0; // Loop back or go to main menu
+            var menu = Object.FindAnyObjectByType<MainMenuManager>();
+            if (menu != null)
+            {
+                PlayFeedbackToast.Ensure()?.Show("Campaign complete — browse the map for stars!", 3.0f);
+                menu.BackToMainMenu();
+                return;
+            }
+            levelManager.currentLevelIndex = 0;
         }
         InitializeGame();
     }

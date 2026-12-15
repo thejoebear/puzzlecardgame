@@ -26,11 +26,92 @@ public class MainMenuManager : MonoBehaviour
         PauseController.Attach(this);
         HideShopUi();
         CreditsPanelBinder.AttachTo(creditsPanel);
+        WirePlayButtonToContinue();
+        EnsureConstellationMapButton();
         RefreshVersionFooter();
+        RefreshPlayButtonLabel();
         BackToMainMenu();
 
         if (HowToPlayOverlay.ShouldAutoShow())
             HowToPlayOverlay.Ensure()?.Show(markSeen: true);
+    }
+
+    /// <summary>
+    /// Primary CTA: jump into furthest unlocked campaign level.
+    /// Falls back to the constellation map when there is no campaign progress yet
+    /// and the player explicitly wants browsing — fresh saves still start Level 1.
+    /// </summary>
+    public void PlayCampaign()
+    {
+        int index = 0;
+        if (ProgressionManager.Instance != null)
+            index = ProgressionManager.Instance.GetContinueLevelIndex();
+
+        // Brand-new save: start Level 1 immediately (hook), map stays available via Map button.
+        StartLevel(index);
+    }
+
+    private void WirePlayButtonToContinue()
+    {
+        if (mainMenuPanel == null) return;
+        Transform play = mainMenuPanel.transform.Find("ButtonContainer/PlayButton")
+            ?? FindDeepChild(mainMenuPanel.transform, "PlayButton");
+        if (play == null) return;
+        var btn = play.GetComponent<UnityEngine.UI.Button>();
+        if (btn == null) return;
+        btn.onClick.RemoveAllListeners();
+        btn.onClick.AddListener(PlayCampaign);
+    }
+
+    private void EnsureConstellationMapButton()
+    {
+        if (mainMenuPanel == null) return;
+        if (FindDeepChild(mainMenuPanel.transform, "MapButton") != null) return;
+
+        Transform play = FindDeepChild(mainMenuPanel.transform, "PlayButton");
+        Transform container = play != null ? play.parent : mainMenuPanel.transform.Find("ButtonContainer");
+        if (container == null || play == null) return;
+
+        GameObject mapGo = Instantiate(play.gameObject, container);
+        mapGo.name = "MapButton";
+        mapGo.transform.SetSiblingIndex(play.GetSiblingIndex() + 1);
+
+        var label = mapGo.GetComponentInChildren<TMPro.TextMeshProUGUI>(true);
+        if (label != null) label.text = "CONSTELLATION MAP";
+
+        var btn = mapGo.GetComponent<UnityEngine.UI.Button>();
+        if (btn != null)
+        {
+            btn.onClick.RemoveAllListeners();
+            btn.onClick.AddListener(OpenLevelSelect);
+        }
+    }
+
+    private void RefreshPlayButtonLabel()
+    {
+        if (mainMenuPanel == null) return;
+        Transform play = FindDeepChild(mainMenuPanel.transform, "PlayButton");
+        if (play == null) return;
+        var label = play.GetComponentInChildren<TMPro.TextMeshProUGUI>(true);
+        if (label == null) return;
+
+        int index = ProgressionManager.Instance != null ? ProgressionManager.Instance.GetContinueLevelIndex() : 0;
+        if (index <= 0)
+            label.text = "PLAY";
+        else
+            label.text = $"CONTINUE · L{index + 1}";
+    }
+
+    private static Transform FindDeepChild(Transform root, string name)
+    {
+        if (root == null) return null;
+        if (root.name == name) return root;
+        for (int i = 0; i < root.childCount; i++)
+        {
+            Transform found = FindDeepChild(root.GetChild(i), name);
+            if (found != null) return found;
+        }
+        return null;
     }
 
     public void OpenSettings()
@@ -130,14 +211,8 @@ public class MainMenuManager : MonoBehaviour
         }
     }
 
-    /// <summary>Continue into the furthest unlocked campaign level (available; Play still opens the map).</summary>
-    public void ContinueCampaign()
-    {
-        int index = 0;
-        if (ProgressionManager.Instance != null)
-            index = ProgressionManager.Instance.GetContinueLevelIndex();
-        StartLevel(index);
-    }
+    /// <summary>Alias for PlayCampaign — furthest unlocked level; map via Map button.</summary>
+    public void ContinueCampaign() => PlayCampaign();
 
     public void BackToMainMenu()
     {
@@ -152,6 +227,7 @@ public class MainMenuManager : MonoBehaviour
         HideShopUi();
         ModifierHud.Instance?.Hide();
         RefreshVersionFooter();
+        RefreshPlayButtonLabel();
     }
 
     public void BacktoMainmenu2()
