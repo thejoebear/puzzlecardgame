@@ -193,9 +193,11 @@ public class GameOverPanelController : MonoBehaviour
             return $" {DailyRetentionCopy.DiesInClock(streak)} — {voidTease}.";
         if (hours <= 3)
             return $" {DailyRetentionCopy.DiesInClock(streak)} — clear once tonight.";
-        if (!string.IsNullOrEmpty(voidTease) && streak >= 3)
+        if (!string.IsNullOrEmpty(voidTease) && streak >= 2)
             return $" Streak {streak} on the line — {voidTease}.";
         if (streak >= 5)
+            return $" Streak {streak} is on the line until midnight.";
+        if (streak >= 3)
             return $" Streak {streak} is on the line until midnight.";
         return $" Streak {streak} waits for a clear.";
     }

@@ -166,7 +166,11 @@ public class SettingsPanelBinder : MonoBehaviour
         }
         int daysToVoid = DailyChallengeManager.DaysUntilNextVoid();
         string voidTease = DailyRetentionCopy.UpcomingVoidTease();
-        if (!string.IsNullOrEmpty(voidTease)) line += $" · {voidTease}";
+        if (!string.IsNullOrEmpty(voidTease))
+        {
+            line += $" · {voidTease}";
+            if (!cleared && daysToVoid == 1) line += " — prepare";
+        }
         else if (daysToVoid == 0) line += " · Void today";
         else if (daysToVoid <= 3) line += $" · Void in {daysToVoid}d";
         if (DailyChallengeManager.Instance != null)
