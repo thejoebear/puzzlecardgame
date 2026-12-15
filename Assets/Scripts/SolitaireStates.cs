@@ -433,10 +433,9 @@ public class SolitaireGameOverState : SolitaireStateBase
             int hours = DailyChallengeManager.HoursUntilLocalMidnight();
             if (hours <= 3)
             {
-                string clock = DailyChallengeManager.StreakClockLabel();
                 return isVoid
-                    ? $"Void jammed — streak {streak} dies in {clock}"
-                    : $"Archive stalled — streak {streak} dies in {clock}";
+                    ? $"Void jammed — {DailyRetentionCopy.DiesInClock(streak)}"
+                    : $"Archive stalled — {DailyRetentionCopy.DiesInClock(streak)}";
             }
             return isVoid
                 ? $"Void jammed — streak {streak} still needs a clear"
