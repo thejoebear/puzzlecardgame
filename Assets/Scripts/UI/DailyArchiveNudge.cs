@@ -6,6 +6,7 @@ using UnityEngine;
 /// </summary>
 public class DailyArchiveNudge : MonoBehaviour
 {
+    private const int MiddayHourLocal = 12;    // noon — week+ streaks only
     private const int AfternoonHourLocal = 17; // 5pm — soft warn for long streaks
     private const int EveningHourLocal = 21;   // 9pm — last chance
 
@@ -80,6 +81,20 @@ public class DailyArchiveNudge : MonoBehaviour
                 ? $"Streak {streak} still open — {voidEve} tomorrow. Clear {mode} tonight."
                 : $"Streak {streak} still open — clear {mode} before midnight.";
             PlayFeedbackToast.Ensure()?.Show(msg, 3.6f);
+            return;
+        }
+
+        // Midday ping for week+ streaks — keep the anxiety light.
+        if (hour >= MiddayHourLocal && streak >= 7)
+        {
+            string tipId = "daily_midday_" + DailyChallengeManager.TodayYmd();
+            if (ProgressionManager.Instance.HasSeenTip(tipId)) return;
+            ProgressionManager.Instance.MarkTipSeen(tipId);
+
+            string msg = !string.IsNullOrEmpty(voidEve)
+                ? $"Week streak {streak} — clear {mode} today. {voidEve} tomorrow."
+                : $"Week streak {streak} — clear {mode} before midnight.";
+            PlayFeedbackToast.Ensure()?.Show(msg, 3.2f);
         }
     }
 

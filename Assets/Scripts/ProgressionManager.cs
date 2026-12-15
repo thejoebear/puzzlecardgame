@@ -300,7 +300,7 @@ public class ProgressionManager : MonoBehaviour
         else if (r.bestStreak > r.streak) line += $" (best {r.bestStreak})";
         if (r.isVoid) line += " · Void cleared";
         int bonus = r.streakBonusCoins + r.milestoneBonusCoins + r.voidBonusCoins + r.comebackBonusCoins;
-        if (r.firstClearToday && bonus > 0) line += $" · +{bonus} streak bonus";
+        if (r.firstClearToday && bonus > 0) line += $" · +{bonus} coins";
         return line;
     }
 
