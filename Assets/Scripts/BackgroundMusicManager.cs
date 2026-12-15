@@ -43,9 +43,6 @@ public class BackgroundMusicManager : MonoBehaviour
         }
     }
 
-    public bool IsPlaying => (isSourceAActive ? sourceA : sourceB).isPlaying;
-    public bool IsPaused => isPaused;
-
     private void Awake()
     {
         if (Instance == null)
