@@ -403,8 +403,9 @@ public class AbilitySystem : MonoBehaviour
             && !ProgressionManager.Instance.HasSeenTip("tip_sight_affordable"))
         {
             ProgressionManager.Instance.MarkTipSeen("tip_sight_affordable");
-            PlayFeedbackToast.Ensure()?.Show(
-                $"Sight ready ({AbilityEconomy.SightCostDefault}) — reveal mysteries anytime", 2.4f);
+            // Delay so category-clear coin toasts aren't overwritten.
+            StartCoroutine(DeferredToast(
+                $"Sight ready ({AbilityEconomy.SightCostDefault}) — reveal mysteries anytime", 2.4f, 1.3f));
         }
 
         shownSightAffordableTip = true;
@@ -424,8 +425,8 @@ public class AbilitySystem : MonoBehaviour
             && !ProgressionManager.Instance.HasSeenTip("tip_pull_affordable"))
         {
             ProgressionManager.Instance.MarkTipSeen("tip_pull_affordable");
-            PlayFeedbackToast.Ensure()?.Show(
-                $"Pull ready ({AbilityEconomy.PullCostDefault}) — auto-sort legal tops", 2.4f);
+            StartCoroutine(DeferredToast(
+                $"Pull ready ({AbilityEconomy.PullCostDefault}) — auto-sort legal tops", 2.4f, 1.3f));
         }
 
         shownPullAffordableTip = true;
@@ -440,8 +441,14 @@ public class AbilitySystem : MonoBehaviour
 
         shownNebulaAffordableTip = true;
         ProgressionManager.Instance.MarkTipSeen("tip_nebula_affordable");
-        PlayFeedbackToast.Ensure()?.Show(
-            $"Nebula ready ({AbilityEconomy.NebulaCostDefault}) — free stacks when you need a dig", 2.8f);
+        StartCoroutine(DeferredToast(
+            $"Nebula ready ({AbilityEconomy.NebulaCostDefault}) — free stacks when you need a dig", 2.8f, 1.3f));
+    }
+
+    private IEnumerator DeferredToast(string message, float seconds, float delay)
+    {
+        yield return new WaitForSecondsRealtime(delay);
+        PlayFeedbackToast.Ensure()?.Show(message, seconds);
     }
 
     private void TryMarkFirstCastTip(string tipId)
