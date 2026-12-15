@@ -7,6 +7,7 @@ using UnityEngine;
 public static class CelebrationCopy
 {
     public const int MaxStars = 3;
+    public const int TwoStarCount = 2;
 
     public static string SummarySeparator => "  ·  ";
 
@@ -25,14 +26,14 @@ public static class CelebrationCopy
     public static string VictoryHeadline(int stars, bool isDaily, bool isBoss, bool hasNext)
     {
         if (isDaily)
-            return stars >= MaxStars ? HeadlineDailyPerfect : (stars == 2 ? HeadlineDailyCleared : HeadlineDailySurvived);
+            return stars >= MaxStars ? HeadlineDailyPerfect : (stars == TwoStarCount ? HeadlineDailyCleared : HeadlineDailySurvived);
         if (isBoss)
-            return stars >= MaxStars ? HeadlineApexAligned : (stars == 2 ? HeadlineApexCleared : HeadlineApexSurvived);
+            return stars >= MaxStars ? HeadlineApexAligned : (stars == TwoStarCount ? HeadlineApexCleared : HeadlineApexSurvived);
         if (!hasNext)
             return stars >= MaxStars ? HeadlineSagaMastered : HeadlineSagaComplete;
         return stars >= MaxStars
             ? HeadlinePerfectAlignment
-            : (stars == 2 ? HeadlineConstellationCleared : HeadlineVoyageComplete);
+            : (stars == TwoStarCount ? HeadlineConstellationCleared : HeadlineVoyageComplete);
     }
 
     public static string GradePerfect => "Perfect clear";
@@ -44,8 +45,8 @@ public static class CelebrationCopy
     {
         return stars switch
         {
-            3 => GradePerfect,
-            2 => GradeStrong,
+            MaxStars => GradePerfect,
+            TwoStarCount => GradeStrong,
             1 => GradeCleared,
             _ => GradeComplete
         };
@@ -140,7 +141,7 @@ public static class CelebrationCopy
         if (stars >= MaxStars)
             return null;
 
-        if (stars == 2)
+        if (stars == TwoStarCount)
         {
             int shave = moves - threeStarMoves;
             if (shave <= 0) return ThresholdTwoStarBand(moves);
