@@ -45,7 +45,7 @@ public class GameOverPanelController : MonoBehaviour
             subText.text = "Out of moves. Restart for a new solvable deal, or earn coins on wins to unlock abilities.";
 
         // Point the player at the best recovery action
-        HighlightRecoveryButton(canUndo ? "UndoButton" : (canAbility ? null : "RestartButton"));
+        HighlightRecoveryButton(canUndo ? "UndoButton" : "RestartButton");
     }
 
     private static void HighlightRecoveryButton(string buttonName)
