@@ -340,6 +340,7 @@ public static class CelebrationCopy
     public static string RemainsWord => "remains";
     public static string MoreTipWord => "more";
     public static string FirstWord => "First";
+    public static string NewWord => "New";
     public static string YourTipWord => "your";
     public static string FirstClearPrefix => FirstWord + " " + ClearGradeWord + " — ";
     public static string FirstClearSuffix => " " + ClaimedWord;
@@ -348,7 +349,7 @@ public static class CelebrationCopy
 
     public static string BestTitle => TitleCaseWord(BestWord);
     public static string WasTipWord => "was";
-    public static string NewBestPrefix => "New " + BestWord + " · " + WasTipWord + " ";
+    public static string NewBestPrefix => NewWord + " " + BestWord + " · " + WasTipWord + " ";
     public static string BestRemainsPrefix => BestTitle + " " + RemainsWord + " ";
     public static string BestRemainsSuffix => " — " + ChaseTipVerb + " " + StarFilledGlyph;
     public static string NewBestSuffix => " · " + ChaseTipVerb + " " + MoreTipWord + " " + StarFilledGlyph;
@@ -545,7 +546,7 @@ public static class CelebrationCopy
     public static string DailyStampDefault => DailyArchiveStampLead + ChaseDailyLabel + " " + DailyStampReturnTomorrow;
     public static string UnlockedTipWord => "unlocked";
     public static string UnlockVoyageLine =>
-        "New " + VoyageWord.ToLowerInvariant() + " " + UnlockedTipWord + " — head " + ToThePrefix.TrimEnd().ToLowerInvariant() + " " + MapLabel.ToLowerInvariant();
+        NewWord + " " + VoyageWord.ToLowerInvariant() + " " + UnlockedTipWord + " — head " + ToThePrefix.TrimEnd().ToLowerInvariant() + " " + MapLabel.ToLowerInvariant();
     /// <summary>Shared leftover-star chase tip for finale map + apex CHASE STARS beats.</summary>
     public static string LeftoverTipWord => "leftover";
     public static string EveryTipWord => "every";
