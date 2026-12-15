@@ -1596,9 +1596,9 @@ foundationCategories[index] = null; // Release the slot
                     fresh += $" · streak {streak} · {DailyChallengeManager.StreakClockLabel()} left";
                 else if (streak > 0)
                     fresh += $" · streak {streak} still open";
-                string eve = DailyRetentionCopy.VoidEveOrNull();
-                if (!string.IsNullOrEmpty(eve))
-                    fresh += $" · {eve} tomorrow";
+                string voidTease = DailyRetentionCopy.UpcomingVoidTease();
+                if (!string.IsNullOrEmpty(voidTease))
+                    fresh += $" · {voidTease}";
             }
         }
         PlayFeedbackToast.Ensure()?.Show(fresh, 1.5f);
