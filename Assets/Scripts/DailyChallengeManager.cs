@@ -185,13 +185,20 @@ public class DailyChallengeManager : MonoBehaviour
             }
         }
 
-        // Void-eve tension baked into the kickoff one-liner when tomorrow is Void.
-        if (DaysUntilNextVoid(ymd) == 1)
+        // Calendar tension: Void eve (tomorrow) or named Void-in-Nd (2–3d).
+        int daysToVoid = DaysUntilNextVoid(ymd);
+        if (daysToVoid == 1)
         {
             DateTime t = new DateTime(ymd / 10000, (ymd / 100) % 100, ymd % 100).AddDays(1);
             int ty = t.Year * 10000 + t.Month * 100 + t.Day;
             string eve = DisplayNameForArchetypeId($"TheVoid.{PickVoidVariant(ty)}");
             one += $" {eve} tomorrow — clear tonight so the streak survives.";
+        }
+        else if (daysToVoid >= 2 && daysToVoid <= 3)
+        {
+            string next = NextVoidShortLabel(ymd);
+            if (!string.IsNullOrEmpty(next))
+                one += $" {next} in {daysToVoid}d.";
         }
 
         string titlePrefix = DisplayNameForArchetypeId(arch.ToString()) ?? "Archive";
