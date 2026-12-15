@@ -55,7 +55,7 @@ public class Pile : MonoBehaviour
         if (type == PileType.Foundation)
             a = Screen.width > Screen.height ? 0.6f : 0.46f;
         else if (type == PileType.Tableau)
-            a = Screen.width > Screen.height ? 0.34f : 0.3f;
+            a = Screen.width > Screen.height ? 0.36f : 0.32f;
         c.a = a;
         silhouetteImage.color = c;
     }
