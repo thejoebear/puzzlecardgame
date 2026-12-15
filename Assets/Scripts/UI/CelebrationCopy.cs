@@ -634,11 +634,16 @@ public static class CelebrationCopy
     public static string HudWord => "HUD";
     public static string SalvageTipVerb => "salvage";
     public static string RewindTipVerb => "rewind";
-    public static string YouCanStillPhrase => "you can still ";
+    public static string YouTipWord => "you";
+    public static string CanTipWord => "can";
+    public static string StillLowerTipWord => StillTipWord.ToLowerInvariant();
+    public static string YouCanStillPhrase => YouTipWord + " " + CanTipWord + " " + StillLowerTipWord + " ";
     public static string ThisTipWord => "this";
     public static string LoseGuidanceUndoNearMiss =>
-        HitTipVerb + " " + UndoWord + " on the " + HudWord + EmDashSeparator + YouCanStillPhrase + SalvageTipVerb + " " + ThisTipWord + ".";
-    public static string IfNeededPhrase => "if needed";
+        HitTipVerb + " " + UndoWord + " " + OnTipWord + TheTipWord + " " + HudWord + EmDashSeparator + YouCanStillPhrase + SalvageTipVerb + " " + ThisTipWord + ".";
+    public static string IfTipWord => "if";
+    public static string NeededTipWord => "needed";
+    public static string IfNeededPhrase => IfTipWord + " " + NeededTipWord;
     public static string AbilityWord => "ability";
     public static string CoinsTipWord => "coins";
     public static string SpendTipVerb => "spend";
@@ -723,9 +728,11 @@ public static class CelebrationCopy
     public static string LevelNamePrefix => "Level ";
     public static string StarNamePrefix => "Star ";
     public static string TitleDashSeparator => " - ";
-    public static string FinalStarOfConstellationPrefix => "Final Star of Constellation";
-    public static string ConstellationBossName => "Constellation Boss";
+    public static string FinalTipWord => "Final";
+    public static string FinalStarOfConstellationPrefix =>
+        FinalTipWord + " " + StarNamePrefix.TrimEnd() + " " + OfTipWord + " " + ConstellationWord;
     public static string BossName => "Boss";
+    public static string ConstellationBossName => ConstellationWord + " " + BossName;
 
     /// <summary>CTA-friendly short title from LevelData.levelName.</summary>
     public static string ShortLevelTitle(string levelName, int maxLen = ShortLevelTitleMaxLen)
