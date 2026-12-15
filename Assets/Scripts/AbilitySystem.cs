@@ -598,8 +598,10 @@ public class AbilitySystem : MonoBehaviour
         if (coins > 0) return;
 
         shownBrokeTipThisDeal = true;
-        StartCoroutine(DeferredToast(
-            "Out of Astral Coins — clear a category or win to refill", 2.6f, 0.9f));
+        string refill = manager != null
+            ? $"Out of coins — clear a category (+{AbilityEconomy.CategoryClearDrip}) or win (stake {manager.GetCurrentWinStake(out _)}c)"
+            : "Out of Astral Coins — clear a category or win to refill";
+        StartCoroutine(DeferredToast(refill, 2.6f, 0.9f));
     }
 
     /// <summary>Tease the next ability when a drip leaves the player 1–2 coins short.</summary>
