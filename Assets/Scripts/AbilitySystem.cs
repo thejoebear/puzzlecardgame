@@ -145,7 +145,13 @@ public class AbilitySystem : MonoBehaviour
         // Nebula is a timed state — refuse re-cast while active (no double-spend).
         if (slot.effect is NebulaAbility && isNebulaActive)
         {
-            PlayFeedbackToast.Ensure()?.Show($"Nebula still active — {nebulaMovesRemaining} free move{(nebulaMovesRemaining == 1 ? "" : "s")} left", 1.6f);
+            PlayFeedbackToast.Ensure()?.Show(
+                $"Nebula still active — {nebulaMovesRemaining} free move{(nebulaMovesRemaining == 1 ? "" : "s")} left",
+                1.6f, urgent: true);
+            int walletNow = ProgressionManager.Instance != null ? ProgressionManager.Instance.GetCoins() : 0;
+            if (walletNow >= AbilityEconomy.PullCostDefault && BoardHasLegalPull())
+                StartCoroutine(DeferredToast(
+                    $"Pull ({AbilityEconomy.PullCostDefault}) still works under Nebula", 2.0f, 1.5f));
             return;
         }
 
@@ -269,12 +275,20 @@ public class AbilitySystem : MonoBehaviour
         }
 
         if (nebulaMovesRemaining == 2)
-            PlayFeedbackToast.Ensure()?.Show("Nebula: 2 free moves left", 1.2f);
+        {
+            string msg = "Nebula: 2 free moves left";
+            if (manager != null)
+            {
+                int stakeNow = manager.GetCurrentWinStake(out int starsNow);
+                if (starsNow >= 2) msg += $" · still protecting {stakeNow}c";
+            }
+            PlayFeedbackToast.Ensure()?.Show(msg, 1.4f);
+        }
 
         if (nebulaMovesRemaining == 1 && !warnedNebulaLastMove)
         {
             warnedNebulaLastMove = true;
-            PlayFeedbackToast.Ensure()?.Show("Nebula: last free move", 1.5f);
+            PlayFeedbackToast.Ensure()?.Show("Nebula: last free move — spend it on a dig", 1.6f);
         }
 
         if (nebulaMovesRemaining <= 0)
