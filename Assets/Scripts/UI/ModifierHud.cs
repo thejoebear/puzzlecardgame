@@ -125,6 +125,16 @@ public class ModifierHud : MonoBehaviour
                     label.fontSize = landscape ? 12.5f : 15f;
                     label.enableWordWrapping = false;
                     label.overflowMode = TextOverflowModes.Ellipsis;
+                    bool hotClock = label.text.IndexOf("streak", System.StringComparison.OrdinalIgnoreCase) >= 0
+                        && (DailyChallengeManager.HoursUntilLocalMidnight() <= 3
+                            || DailyChallengeManager.DaysUntilNextVoid() <= 1);
+                    bool voidLead = level.isTheVoid || level.foundationSlots == 0;
+                    if (hotClock)
+                        label.color = new Color(1f, 0.78f, 0.62f, 0.98f);
+                    else if (voidLead)
+                        label.color = new Color(0.82f, 0.72f, 1f, 0.98f);
+                    else
+                        label.color = new Color(0.95f, 0.97f, 1f, 0.98f);
                 }
             }
         }
