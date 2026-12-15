@@ -236,14 +236,19 @@ public class SolitaireWinState : SolitaireStateBase
         else if (!firstClear && levelIndex >= 0) extras += $" · revisit +{AbilityEconomy.RevisitConsolation}";
         int dripPaid = manager.rewardedCategoryClears.Count * AbilityEconomy.CategoryClearDrip;
         if (dripPaid > 0) extras += $" · mid-hand clears +{dripPaid}";
+        int spent = AbilitySystem.Instance != null ? AbilitySystem.Instance.CoinsSpentThisDeal : 0;
+        if (spent > 0) extras += $" · spent {spent}";
         PlayFeedbackToast.Ensure()?.Show($"{payout} · +{coinsEarned} Astral Coins{extras}", 2.8f);
 
         // Quiet banked-coins beat when the win didn't need spends.
-        if (AbilitySystem.Instance != null
-            && !AbilitySystem.Instance.SpentCoinsThisDeal
-            && coinsEarned > 0)
+        if (spent <= 0 && coinsEarned > 0)
         {
             PlayFeedbackToast.Ensure()?.Show("Coins banked — abilities ready next deal", 2.0f);
+        }
+        else if (spent > 0 && coinsEarned >= spent)
+        {
+            PlayFeedbackToast.Ensure()?.Show(
+                $"Abilities paid off — net +{coinsEarned - spent} this deal", 2.2f);
         }
     }
 }

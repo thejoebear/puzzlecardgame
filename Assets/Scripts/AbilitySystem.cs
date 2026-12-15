@@ -653,6 +653,9 @@ public class AbilitySystem : MonoBehaviour
     /// <summary>True if the player spent net Astral Coins on abilities this deal.</summary>
     public bool SpentCoinsThisDeal => coinsSpentThisDeal > 0;
 
+    /// <summary>Net coins spent on abilities this deal (refunds subtract).</summary>
+    public int CoinsSpentThisDeal => coinsSpentThisDeal;
+
     public bool HasMysteriesOnBoard() => BoardHasMysteries();
     public bool HasLegalPullTargets() => BoardHasLegalPull();
 }

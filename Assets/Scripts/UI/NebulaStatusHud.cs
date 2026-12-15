@@ -116,8 +116,10 @@ public class NebulaStatusHud : MonoBehaviour
                 : new Color(0.72f, 0.45f, 1f, 1f);
         }
 
-        // Punch the strip when the countdown ticks down.
-        if (lastMoves > 0 && movesRemaining < lastMoves && label != null)
+        // Punch on cast appear and when the countdown ticks down.
+        bool appeared = lastMoves < 0;
+        bool ticked = lastMoves > 0 && movesRemaining < lastMoves;
+        if ((appeared || ticked) && label != null)
             StartCoroutine(TickPunch());
 
         lastMoves = movesRemaining;
