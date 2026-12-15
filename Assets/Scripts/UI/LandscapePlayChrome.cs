@@ -19,7 +19,7 @@ public class LandscapePlayChrome : MonoBehaviour
     public float portraitAbilityHeight = 60f;
     public float portraitAbilityY = 20f;
     public float portraitHeaderHeight = 86f;
-    public float landscapeMoveFont = 14f;
+    public float landscapeMoveFont = 13f;
     public float portraitMoveFont = 21f;
 
     private Vector2Int lastSize;

@@ -27,7 +27,7 @@ public class CelestialSagaMap : MonoBehaviour
     public float minNodeClearance = 0.5f;
     public float landscapeWiden = 2.0f;
     public float portraitWiden = 1.6f;
-    public float edgeMargin = 70f;
+    public float edgeMargin = 66f;
 
     private SolitaireLevelManager levelManager;
     private MainMenuManager mainMenuManager;
@@ -278,7 +278,7 @@ public class CelestialSagaMap : MonoBehaviour
             // Clockwise from top; slight radial stagger so adjacent labels don't collide
             float t = ringCount <= 1 ? 0f : (float)localIdx / ringCount;
             float angle = (-Mathf.PI * 0.5f) + t * (2f * Mathf.PI);
-            float stagger = 1f + (localIdx % 2 == 0 ? 0.07f : -0.055f);
+            float stagger = 1f + (localIdx % 2 == 0 ? 0.075f : -0.06f);
             Vector2 pos = new Vector2(
                 Mathf.Cos(angle) * radiusX * stagger,
                 Mathf.Sin(angle) * radiusY * stagger

@@ -1294,7 +1294,7 @@ foundationCategories[index] = null; // Release the slot
                 {
                     if (!foundationPiles[f].gameObject.activeSelf) continue;
                     if (!CanMoveToFoundation(top.cardData, f)) continue;
-                    top.GetComponent<CardMotion>()?.PopSnap(0.2f);
+                    top.GetComponent<CardMotion>()?.PopSnap(0.22f);
                     nudged = true;
                     break;
                 }
