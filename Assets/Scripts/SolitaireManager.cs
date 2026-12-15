@@ -49,6 +49,8 @@ public Deck deck;
     public int totalCardsInCurrentGame = 0;
     public int completedCardsCount = 0;
     public int moveCount = 0;
+    /// <summary>Categories already paid mid-hand coin drip this deal (survives undo so clears can't be farmed).</summary>
+    internal HashSet<CardCategory> rewardedCategoryClears = new HashSet<CardCategory>();
 
     public List<CardData> stock = new List<CardData>();
     public List<CardData> waste = new List<CardData>();
@@ -275,6 +277,10 @@ if (motion == null) motion = cardObj.AddComponent<CardMotion>();
         
         completedCardsCount = 0;
         moveCount = 0;
+        lastStarCount = 3;
+        stakeWarnedForStars = 0;
+        stakeFinalWarnedForStars = 0;
+        rewardedCategoryClears.Clear();
     }
 
     public void SetupPileComponents(int slotLimit)
@@ -430,6 +436,12 @@ UnityEngine.UI.Button btn = stockPile.GetComponent<UnityEngine.UI.Button>();
         Color tableauColor = Color.yellow;
         if (currentLevelTheme != null) tableauColor = currentLevelTheme.primaryUIColor;
         tableauColor.a = landscape ? 0.78f : 0.58f;
+        // Nebula free-stack window: lilac legal drops so the override reads on the board.
+        if (AbilitySystem.Instance != null && AbilitySystem.Instance.isNebulaActive)
+        {
+            foundationColor = new Color(0.72f, 0.48f, 1f, landscape ? 0.92f : 0.7f);
+            tableauColor = new Color(0.72f, 0.48f, 1f, landscape ? 0.78f : 0.58f);
+        }
 
         // Foundations read gold (goal); tableaus use theme color
         if (cardsToPlace <= 1)
@@ -858,6 +870,7 @@ ShipLog.Info($"[Completion] Foundation {index} completed category {cat.Value} ({
                     : 0;
                 FirstSessionHook.Instance?.NotifyCategoryCleared(Mathf.Max(1, factsGained));
 
+                GrantCategoryClearCoins(cat.Value);
                 completedCardsCount += foundation.Count;
                 
                 bool isFinalPile = completedCardsCount >= totalCardsInCurrentGame;
@@ -965,6 +978,7 @@ foundationCategories[index] = null; // Release the slot
                 : 0;
             FirstSessionHook.Instance?.NotifyCategoryCleared(Mathf.Max(1, factsGained));
 
+            GrantCategoryClearCoins(cat);
             completedCardsCount += requiredSize;
             bool isFinal = completedCardsCount >= totalCardsInCurrentGame;
             
@@ -1080,6 +1094,123 @@ foundationCategories[index] = null; // Release the slot
 
     internal int lastStarCount = CelebrationCopy.MaxStars;
     private Coroutine moveHudFlashRoutine;
+    /// <summary>Star tier we already warned for at 2-moves-left (so 3★→2★ and 2★→1★ each get a cue).</summary>
+    internal int stakeWarnedForStars;
+    /// <summary>Star tier we already warned for at last-move-before-drop.</summary>
+    internal int stakeFinalWarnedForStars;
+
+    /// <summary>Current win Astral Coin stake (stars + first-clear/boss), matching the move HUD.</summary>
+    public int GetCurrentWinStake(out int currentStars)
+    {
+        currentStars = CelebrationCopy.MaxStars;
+        if (activeLevel != null)
+            currentStars = CelebrationCopy.StarsFromMoves(moveCount, activeLevel.threeStarMoves, activeLevel.twoStarMoves);
+
+        int levelIndex = levelManager != null ? levelManager.currentLevelIndex : -2;
+        bool isCampaign = levelIndex >= 0;
+        int prevBest = (isCampaign && ProgressionManager.Instance != null)
+            ? ProgressionManager.Instance.GetStars(levelIndex)
+            : 0;
+        string levelName = activeLevel != null ? activeLevel.levelName : null;
+        bool bossNode = AbilityEconomy.IsBossLevel(levelName, levelIndex);
+        return AbilityEconomy.WinPayout(currentStars, prevBest, isCampaign, bossNode, out _);
+    }
+
+    /// <summary>Moves until the next star (and coin stake) drop, or -1 if already at 1★ / no level.</summary>
+    public int MovesUntilStarDrop()
+    {
+        if (activeLevel == null) return -1;
+        GetCurrentWinStake(out int currentStars);
+        if (currentStars < 2) return -1;
+        int ceiling = currentStars >= 3 ? activeLevel.threeStarMoves : activeLevel.twoStarMoves;
+        return ceiling - moveCount;
+    }
+
+    /// <summary>Compact live stake for the move HUD — honest on revisits.</summary>
+    /// <param name="fullStake">Full <see cref="AbilityEconomy.WinPayout"/> (stars + first/boss).</param>
+    private static string FormatStakeLabel(int currentStars, int prevBest, bool isCampaign, int fullStake, bool bossNode, bool firstClear)
+    {
+        string core;
+        if (!isCampaign || prevBest <= 0)
+            core = $"{fullStake}c @{currentStars}★";
+        else
+        {
+            int gained = Mathf.Max(0, currentStars - prevBest);
+            core = gained > 0 ? $"{fullStake}c +{gained}★" : $"{fullStake}c revisit";
+        }
+
+        if (firstClear && isCampaign) core += " · first";
+        if (bossNode) core += " · boss";
+        if (currentStars <= 1) core += " · floor";
+        return core;
+    }
+
+    /// <summary>
+    /// Mid-hand drip so abilities stay fundable during a level, not only at victory.
+    /// Once per category per deal (undo-safe against farming).
+    /// </summary>
+    private void GrantCategoryClearCoins(CardCategory category)
+    {
+        if (rewardedCategoryClears.Contains(category)) return;
+        rewardedCategoryClears.Add(category);
+
+        int drip = AbilityEconomy.CategoryClearDrip;
+        int previousCoins = ProgressionManager.Instance != null
+            ? ProgressionManager.Instance.GetCoins()
+            : 0;
+        int walletAfter = previousCoins + drip;
+        string unlock = AbilityEconomy.DripUnlockCue(previousCoins, walletAfter);
+
+        // Mark affordable tips before HUD refresh so the drip toast owns the unlock beat.
+        if (!string.IsNullOrEmpty(unlock) && ProgressionManager.Instance != null)
+        {
+            if (AbilityEconomy.CrossedCost(previousCoins, walletAfter, AbilityEconomy.SightCostDefault))
+                ProgressionManager.Instance.MarkTipSeen(AbilityTips.SightAffordable);
+            else if (AbilityEconomy.CrossedCost(previousCoins, walletAfter, AbilityEconomy.PullCostDefault))
+                ProgressionManager.Instance.MarkTipSeen(AbilityTips.PullAffordable);
+            else if (AbilityEconomy.CrossedCost(previousCoins, walletAfter, AbilityEconomy.NebulaCostDefault))
+                ProgressionManager.Instance.MarkTipSeen(AbilityTips.NebulaAffordable);
+        }
+
+        if (ProgressionManager.Instance != null)
+        {
+            ProgressionManager.Instance.AddCoins(drip);
+            if (AbilitySystem.Instance != null)
+                AbilitySystem.Instance.UpdateHUDCoins();
+        }
+
+        string coinWord = AbilityEconomy.CoinWord(drip);
+        int wallet = ProgressionManager.Instance != null ? ProgressionManager.Instance.GetCoins() : walletAfter;
+        bool firstDrip = ProgressionManager.Instance != null
+            && !ProgressionManager.Instance.HasSeenTip(AbilityTips.CategoryDrip);
+        if (firstDrip && ProgressionManager.Instance != null)
+        {
+            ProgressionManager.Instance.MarkTipSeen(AbilityTips.CategoryDrip);
+            string walletCue = AbilityEconomy.WalletCue(wallet);
+            string firstMsg = $"+{drip} {coinWord} · clears fund abilities mid-hand · {walletCue}";
+            if (!string.IsNullOrEmpty(unlock))
+                firstMsg = $"+{drip} {coinWord} · {unlock} · clears fund abilities · {walletCue}";
+            PlayFeedbackToast.Ensure()?.Show(firstMsg, 2.2f);
+        }
+        else if (!string.IsNullOrEmpty(unlock))
+        {
+            string unlockLine = unlock;
+            if (AbilitySystem.Instance != null)
+            {
+                if (unlock.StartsWith("Sight") && AbilitySystem.Instance.HasMysteriesOnBoard())
+                    unlockLine += " · mysteries waiting";
+                else if (unlock.StartsWith("Pull") && AbilitySystem.Instance.HasLegalPullTargets())
+                    unlockLine += " · tops waiting";
+            }
+            PlayFeedbackToast.Ensure()?.Show(
+                $"+{drip} {coinWord} · {unlockLine} · {AbilityEconomy.WalletCue(wallet)}", 1.8f);
+        }
+        else
+        {
+            PlayFeedbackToast.Ensure()?.Show(
+                $"+{drip} {coinWord} · {AbilityEconomy.WalletCue(wallet)}", 1.2f);
+        }
+    }
 
     public void ShowVictoryUI(int stars, int coinsEarned, int previousBestStars = 0)
     {
@@ -1161,6 +1292,22 @@ foundationCategories[index] = null; // Release the slot
                 replayLabel.text = early ? "RETRY DEAL" : "REPLAY";
             }
         }
+    }
+
+    private IEnumerator PopVictoryCoins(Transform target)
+    {
+        if (target == null) yield break;
+        Vector3 baseScale = Vector3.one;
+        float dur = 0.45f;
+        float elapsed = 0f;
+        while (elapsed < dur)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            float u = Mathf.Clamp01(elapsed / dur);
+            target.localScale = baseScale * (1f + 0.28f * Mathf.Sin(u * Mathf.PI));
+            yield return null;
+        }
+        target.localScale = baseScale;
     }
 
     private void EnsureVictoryAtlasLine()
@@ -1387,6 +1534,10 @@ foundationCategories[index] = null; // Release the slot
                 }
             }
         }
+
+        // 3. Highlight Stock if nothing else
+        stockPile.GetComponent<CardMotion>()?.Shake();
+
         GameObject hintBtn = GameObject.Find("HintButton");
         if (hintBtn != null)
         {
@@ -1395,6 +1546,66 @@ foundationCategories[index] = null; // Release the slot
             juice.pulseScaleAmount = 0.14f;
             juice.pulseSpeed = 3.2f;
             juice.SetPulse(true);
+        }
+
+        // 4. Soft ability nudge when the board hint has nowhere useful to point.
+        TryHintAbilitySpend();
+    }
+
+    private float lastAbilityHintTime = -10f;
+
+    private void TryHintAbilitySpend()
+    {
+        if (AbilitySystem.Instance == null || ProgressionManager.Instance == null) return;
+        // Throttle so repeated Hint taps don't spam economy toasts.
+        if (Time.unscaledTime - lastAbilityHintTime < 4f) return;
+        lastAbilityHintTime = Time.unscaledTime;
+
+        int coins = ProgressionManager.Instance.GetCoins();
+        bool hasMystery = AbilitySystem.Instance.HasMysteriesOnBoard();
+        bool hasPull = AbilitySystem.Instance.HasLegalPullTargets();
+
+        // Prefer a spend that can actually help right now.
+        if (hasMystery && coins >= AbilityEconomy.SightCostDefault)
+        {
+            PlayFeedbackToast.Ensure()?.Show($"Hint: Sight ({AbilityEconomy.SightCostDefault}) can reveal mysteries", 2.0f);
+            return;
+        }
+
+        if (hasPull && coins >= AbilityEconomy.PullCostDefault)
+        {
+            PlayFeedbackToast.Ensure()?.Show($"Hint: Pull ({AbilityEconomy.PullCostDefault}) can tidy legal tops", 2.0f);
+            return;
+        }
+
+        if (coins >= AbilityEconomy.NebulaCostDefault && !AbilitySystem.Instance.isNebulaActive)
+        {
+            PlayFeedbackToast.Ensure()?.Show($"Hint: Nebula ({AbilityEconomy.NebulaCostDefault}) buys free stacks to dig", 2.0f);
+            return;
+        }
+
+        // Near-miss: useful spend is one category clear away.
+        if (hasMystery && AbilityEconomy.IsNearMiss(coins, AbilityEconomy.SightCostDefault))
+        {
+            PlayFeedbackToast.Ensure()?.Show(
+                $"Hint: {AbilityEconomy.Shortfall(coins, AbilityEconomy.SightCostDefault)} more for Sight · clear a category (+{AbilityEconomy.CategoryClearDrip})", 2.0f);
+            return;
+        }
+
+        if (hasPull && AbilityEconomy.IsNearMiss(coins, AbilityEconomy.PullCostDefault))
+        {
+            PlayFeedbackToast.Ensure()?.Show(
+                $"Hint: {AbilityEconomy.Shortfall(coins, AbilityEconomy.PullCostDefault)} more for Pull · clear a category (+{AbilityEconomy.CategoryClearDrip})", 2.0f);
+            return;
+        }
+
+        if (coins < AbilityEconomy.SightCostDefault)
+        {
+            int stake = GetCurrentWinStake(out _);
+            string tip = stake > 0
+                ? $"Hint: clear a category (+{AbilityEconomy.CategoryClearDrip}) or win (stake {stake}c)"
+                : $"Hint: clear a category for +{AbilityEconomy.CategoryClearDrip} coin toward abilities";
+            PlayFeedbackToast.Ensure()?.Show(tip, 2.0f);
         }
     }
 
@@ -1587,9 +1798,21 @@ public void UpdateMoveCountText()
             totalCardsText.text = $"Cards: {remaining} / {totalCardsInCurrentGame} (Stock: {inStock})";
     }
 
-    int currentStars = CelebrationCopy.MaxStars;
-    if (activeLevel != null)
-        currentStars = CelebrationCopy.StarsFromMoves(moveCount, activeLevel.threeStarMoves, activeLevel.twoStarMoves);
+    int levelIndex = levelManager != null ? levelManager.currentLevelIndex : -2;
+    bool isCampaign = levelIndex >= 0;
+    int prevBest = (isCampaign && ProgressionManager.Instance != null)
+        ? ProgressionManager.Instance.GetStars(levelIndex)
+        : 0;
+    bool firstClear = !isCampaign || prevBest <= 0;
+    string levelName = activeLevel != null ? activeLevel.levelName : null;
+    bool bossNode = AbilityEconomy.IsBossLevel(levelName, levelIndex);
+    int fullStake = GetCurrentWinStake(out int currentStars);
+    string stakeLabel = FormatStakeLabel(currentStars, prevBest, isCampaign, fullStake, bossNode, firstClear);
+    int untilStarDrop = MovesUntilStarDrop();
+    if (untilStarDrop == 1)
+        stakeLabel += " · !!";
+    else if (untilStarDrop == 2)
+        stakeLabel += " · !";
 
     if (currentStars < lastStarCount)
     {
@@ -1598,32 +1821,88 @@ public void UpdateMoveCountText()
             if (moveHudFlashRoutine != null) StopCoroutine(moveHudFlashRoutine);
             moveHudFlashRoutine = StartCoroutine(FlashMoveCountStarBand());
         }
-        // Mid-hand star-drop toasts (visual beat). First-session tips stay elsewhere.
-        if (currentState is SolitairePlayState)
+        string grade = currentStars == 2 ? "2★" : "1★";
+        int prevStake = AbilityEconomy.WinPayout(lastStarCount, prevBest, isCampaign, bossNode, out _);
+        int lost = Mathf.Max(0, prevStake - fullStake);
+        string dropMsg = $"{grade} now — stake {fullStake}c{AbilityEconomy.SlipCue(lost)}";
+        // Stake drop is urgent so it isn't buried under move feedback.
+        PlayFeedbackToast.Ensure()?.Show(dropMsg, 1.7f, urgent: true);
+        if (currentStars == 1
+            && ProgressionManager.Instance != null
+            && !ProgressionManager.Instance.HasSeenTip(AbilityTips.OneStarFloor))
         {
-            string msg = currentStars == 2 ? "3★ slipped — still chasing 2★" : "2★ slipped — finish strong for 1★";
-            PlayFeedbackToast.Ensure()?.Show(msg, 1.55f);
+            ProgressionManager.Instance.MarkTipSeen(AbilityTips.OneStarFloor);
+            PlayFeedbackToast.Ensure()?.Show(
+                $"1★ is the stake floor — finish for {fullStake}c", 2.0f);
+        }
+        else if (AbilitySystem.Instance != null && AbilitySystem.Instance.isNebulaActive)
+        {
+            PlayFeedbackToast.Ensure()?.Show(
+                "Nebula free stacks still skip the move counter", 1.8f);
+        }
+        else if (AbilitySystem.Instance != null)
+        {
+            AbilitySystem.Instance.TryTipNebulaForStake();
         }
     }
-    else if (currentState is SolitairePlayState && activeLevel != null && currentStars == 3)
+    else if (currentStars > lastStarCount)
     {
-        int slack = activeLevel.threeStarMoves - moveCount;
-        if (slack == 2)
+        // Undo restored a star tier — re-arm 2-move / last-move stake warns.
+        stakeWarnedForStars = 0;
+        stakeFinalWarnedForStars = 0;
+    }
+    else if (activeLevel != null && currentStars >= 2)
+    {
+        // Soft warnings before the next star tier (and coin stake) drops.
+        int ceiling = currentStars >= 3 ? activeLevel.threeStarMoves : activeLevel.twoStarMoves;
+        int untilDrop = ceiling - moveCount;
+        int nextStars = currentStars - 1;
+        int nextStake = AbilityEconomy.WinPayout(nextStars, prevBest, isCampaign, bossNode, out _);
+        int slip = Mathf.Max(0, fullStake - nextStake);
+
+        if (untilDrop == 2 && stakeWarnedForStars != currentStars)
         {
-            PlayFeedbackToast.Ensure()?.Show("3★ on the line — two moves of slack", 1.55f);
+            stakeWarnedForStars = currentStars;
             if (moveCountText != null)
             {
                 if (moveHudFlashRoutine != null) StopCoroutine(moveHudFlashRoutine);
                 moveHudFlashRoutine = StartCoroutine(FlashMoveCountAmber());
             }
+            PlayFeedbackToast.Ensure()?.Show(
+                AbilityEconomy.SlipWarn(2, currentStars, nextStake, slip), 1.8f);
+            if (AbilitySystem.Instance != null && AbilitySystem.Instance.isNebulaActive)
+            {
+                if (ProgressionManager.Instance != null
+                    && !ProgressionManager.Instance.HasSeenTip(AbilityTips.NebulaDigStake))
+                {
+                    ProgressionManager.Instance.MarkTipSeen(AbilityTips.NebulaDigStake);
+                    PlayFeedbackToast.Ensure()?.Show(
+                        "Nebula free stacks don't tick the stake — dig now", 2.0f);
+                }
+            }
+            else if (slip >= AbilityEconomy.CoinsPerStar && AbilitySystem.Instance != null)
+            {
+                AbilitySystem.Instance.TryTipNebulaForStake();
+            }
         }
-        else if (slack == 1)
+        else if (untilDrop == 1 && stakeFinalWarnedForStars != currentStars)
         {
-            PlayFeedbackToast.Ensure()?.Show("Last move for 3★", 1.4f);
+            stakeFinalWarnedForStars = currentStars;
             if (moveCountText != null)
             {
                 if (moveHudFlashRoutine != null) StopCoroutine(moveHudFlashRoutine);
                 moveHudFlashRoutine = StartCoroutine(FlashMoveCountAmber());
+            }
+            PlayFeedbackToast.Ensure()?.Show(
+                AbilityEconomy.SlipWarn(1, currentStars, nextStake, slip), 1.6f, urgent: true);
+            if (AbilitySystem.Instance != null && AbilitySystem.Instance.isNebulaActive)
+            {
+                PlayFeedbackToast.Ensure()?.Show(
+                    "Nebula free stacks still skip the move counter", 1.6f);
+            }
+            else if (AbilitySystem.Instance != null)
+            {
+                AbilitySystem.Instance.TryTipNebulaForStake();
             }
         }
     }
@@ -1634,9 +1913,16 @@ public void UpdateMoveCountText()
         // Same star-band vocabulary as victory MoveCount readout (celebration owns copy)
         if (activeLevel != null)
         {
-            moveCountText.text = string.Format(
-                CelebrationCopy.MoveFormat(activeLevel.threeStarMoves, activeLevel.twoStarMoves),
-                moveCount);
+            // Economy stake HUD mid-hand; victory panel keeps CelebrationCopy move readout.
+            bool landscape = Screen.width > Screen.height;
+            if (landscape)
+                moveCountText.text = $"{moveCount}  ·  {currentStars}★  ·  {stakeLabel}";
+            else if (currentStars >= 3)
+                moveCountText.text = $"Moves: {moveCount}/{activeLevel.threeStarMoves} · {stakeLabel}";
+            else if (currentStars == 2)
+                moveCountText.text = $"Moves: {moveCount}/{activeLevel.twoStarMoves} · {stakeLabel}";
+            else
+                moveCountText.text = $"Moves: {moveCount} · {stakeLabel}";
         }
         else
         {

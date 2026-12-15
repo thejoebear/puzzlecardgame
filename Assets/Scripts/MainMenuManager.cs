@@ -173,6 +173,18 @@ public class MainMenuManager : MonoBehaviour
             return;
         }
         if (shopPanel != null) shopPanel.SetActive(true);
+        // Unfinished cosmetics: remind once that Astral Coins stay for abilities.
+        if (ProgressionManager.Instance == null
+            || !ProgressionManager.Instance.HasSeenTip(AbilityTips.ShopFence))
+        {
+            if (ProgressionManager.Instance != null)
+                ProgressionManager.Instance.MarkTipSeen(AbilityTips.ShopFence);
+            int wallet = ProgressionManager.Instance != null ? ProgressionManager.Instance.GetCoins() : 0;
+            PlayFeedbackToast.Ensure()?.Show(
+                $"Shop coming soon — {AbilityEconomy.WalletCue(wallet)} fuels {AbilityEconomy.TierCostsLine()}", 2.4f);
+        }
+        ShopManager shop = shopPanel != null ? shopPanel.GetComponentInChildren<ShopManager>(true) : null;
+        if (shop != null) shop.RefreshUI();
     }
 
     public void CloseShop()
@@ -411,6 +423,8 @@ public class MainMenuManager : MonoBehaviour
             EnsureSafeArea(boardPanel);
         }
         if (abilityBar != null) abilityBar.SetActive(true);
+        if (AbilitySystem.Instance != null)
+            AbilitySystem.Instance.UpdateHUDCoins();
 
         if (solitaireManager != null && solitaireManager.levelManager != null)
         {
@@ -434,6 +448,8 @@ public class MainMenuManager : MonoBehaviour
             EnsureSafeArea(boardPanel);
         }
         if (abilityBar != null) abilityBar.SetActive(true);
+        if (AbilitySystem.Instance != null)
+            AbilitySystem.Instance.UpdateHUDCoins();
 
         if (DailyChallengeManager.Instance != null && solitaireManager != null)
         {
@@ -452,6 +468,14 @@ public class MainMenuManager : MonoBehaviour
     public void CloseSettingsPanel()
     {
         if (settingsPanel != null) settingsPanel.SetActive(false);
+    }
+
+    private void ShowAbilityBar()
+    {
+        if (abilityBar != null) abilityBar.SetActive(true);
+        // Sync coin costs/affordance as soon as the bar appears.
+        if (AbilitySystem.Instance != null)
+            AbilitySystem.Instance.UpdateHUDCoins();
     }
 
     private void HideShopUi()

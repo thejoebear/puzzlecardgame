@@ -8,76 +8,113 @@ public class GravitationalPullAbility : AbilityEffect
     {
         bool movedAny = false;
         bool foundInLoop = true;
+        int pulled = 0;
 
-        while (foundInLoop)
+        // Pull auto-sorts should not eat Nebula's free-stack budget.
+        bool prevSuppress = system.suppressNebulaConsume;
+        system.suppressNebulaConsume = true;
+        try
         {
-            foundInLoop = false;
-            
-            // Check Waste
-            if (manager.waste != null && manager.waste.Count > 0 && manager.wastePile != null)
+            while (foundInLoop)
             {
-                CardData card = manager.waste[manager.waste.Count - 1];
-                Pile wastePileComp = manager.wastePile.GetComponent<Pile>();
-                if (wastePileComp != null && TryMoveToAnyFoundation(card, wastePileComp, manager))
-                {
-                    movedAny = true;
-                    foundInLoop = true;
-                    continue;
-                }
-            }
+                foundInLoop = false;
 
-            // Check Tableaus
-            if (manager.tableauPiles == null || manager.tableaus == null) break;
-            for (int i = 0; i < manager.tableauPiles.Length; i++)
-            {
-                if (i >= manager.tableaus.Length || manager.tableaus[i] == null || manager.tableauPiles[i] == null) continue;
-                if (manager.tableaus[i].Count > 0)
+                // Check Waste
+                if (manager.waste.Count > 0)
                 {
-                    CardData card = manager.tableaus[i][manager.tableaus[i].Count - 1];
-                    Pile source = manager.tableauPiles[i].GetComponent<Pile>();
-                    if (source != null && TryMoveToAnyFoundation(card, source, manager))
+                    CardData card = manager.waste[manager.waste.Count - 1];
+                    if (TryMoveToAnyFoundation(card, manager.wastePile.GetComponent<Pile>(), manager))
                     {
                         movedAny = true;
                         foundInLoop = true;
-                        break;
+                        pulled++;
+                        continue;
+                    }
+                }
+
+                // Check Tableaus
+                for (int i = 0; i < manager.tableauPiles.Length; i++)
+                {
+                    if (manager.tableaus[i].Count > 0)
+                    {
+                        CardData card = manager.tableaus[i][manager.tableaus[i].Count - 1];
+                        if (TryMoveToAnyFoundation(card, manager.tableauPiles[i].GetComponent<Pile>(), manager))
+                        {
+                            movedAny = true;
+                            foundInLoop = true;
+                            pulled++;
+                            break;
+                        }
                     }
                 }
             }
+        }
+        finally
+        {
+            system.suppressNebulaConsume = prevSuppress;
         }
 
         if (movedAny)
         {
             if (AudioManager.Instance != null) AudioManager.Instance.PlayCelestialCleanup();
             if (CelestialVFXManager.Instance != null) CelestialVFXManager.Instance.PlayGravityEffect(manager.stockPile.position);
-            PlayFeedbackToast.Ensure()?.Show("Gravitational Pull — foundations magnetized", 1.65f);
+            bool first = ProgressionManager.Instance != null
+                && !ProgressionManager.Instance.HasSeenTip(AbilityTips.CastPull);
+            if (first && ProgressionManager.Instance != null)
+                ProgressionManager.Instance.MarkTipSeen(AbilityTips.CastPull);
+
+            bool duringNebula = system != null && system.isNebulaActive;
+            int cost = system != null ? system.GetCost(this) : GetCoinCost();
+            int wallet = ProgressionManager.Instance != null ? ProgressionManager.Instance.GetCoins() : 0;
+            string walletCue = AbilityEconomy.WalletCue(wallet);
+            string spend = AbilityEconomy.SpendCue(cost);
+            string msg;
+            if (first)
+                msg = $"Gravitational Pull {spend} — auto-sorts every legal top card · {walletCue}";
+            else if (duringNebula)
+                msg = pulled == 1
+                    ? $"Pull + Nebula {spend} — 1 sorted (window kept) · {walletCue}"
+                    : $"Pull + Nebula {spend} — {pulled} sorted (window kept) · {walletCue}";
+            else if (pulled >= 3)
+                msg = $"Pull {spend} — {pulled} cards swept · {walletCue}";
+            else
+                msg = pulled == 1
+                    ? $"Pull {spend} — 1 card sorted · {walletCue}"
+                    : $"Pull {spend} — {pulled} cards sorted · {walletCue}";
+            PlayFeedbackToast.Ensure()?.Show(msg, first || duringNebula || pulled >= 3 ? 2.2f : 1.5f);
         }
         else
         {
-            // Refund handled in AbilitySystem
-            system.RefundLastAbility();
+            system.RefundLastAbility("No legal tops");
             if (AudioManager.Instance != null) AudioManager.Instance.PlayError();
+            if (ProgressionManager.Instance != null
+                && !ProgressionManager.Instance.HasSeenTip(AbilityTips.PullEmpty))
+            {
+                ProgressionManager.Instance.MarkTipSeen(AbilityTips.PullEmpty);
+                system.StartCoroutine(DeferredPullEmptyTip());
+            }
         }
+    }
+
+    private static System.Collections.IEnumerator DeferredPullEmptyTip()
+    {
+        yield return new WaitForSecondsRealtime(1.5f);
+        PlayFeedbackToast.Ensure()?.Show(
+            "Pull needs a legal foundation top — refunds keep the spend safe", 2.2f);
     }
 
     private bool TryMoveToAnyFoundation(CardData card, Pile source, SolitaireManager manager)
     {
-        if (card == null || source == null || manager.foundationPiles == null || manager.foundations == null) return false;
-
         for (int f = 0; f < manager.foundationPiles.Length; f++)
         {
-            if (manager.foundationPiles[f] == null || !manager.foundationPiles[f].gameObject.activeSelf) continue;
-            if (f >= manager.foundations.Length) continue;
-            Pile foundationPile = manager.foundationPiles[f].GetComponent<Pile>();
-            if (foundationPile == null || foundationPile.isLocked) continue;
-
-            CardCategory? cat = manager.foundationCategories != null && f < manager.foundationCategories.Length
-                ? manager.foundationCategories[f]
-                : null;
-            if (SolitaireRules.CanMoveToFoundation(card, manager.foundations[f], cat))
+            if (manager.foundationPiles[f].gameObject.activeSelf && !manager.foundationPiles[f].GetComponent<Pile>().isLocked)
             {
-                List<CardData> stack = new List<CardData> { card };
-                manager.solitaireHistory.PushAndExecute(new MoveCardCommand(manager, stack, source, foundationPile));
-                return true;
+                if (SolitaireRules.CanMoveToFoundation(card, manager.foundations[f], manager.foundationCategories[f]))
+                {
+                    List<CardData> stack = new List<CardData> { card };
+                    manager.solitaireHistory.PushAndExecute(new MoveCardCommand(manager, stack, source, manager.foundationPiles[f].GetComponent<Pile>()));
+                    return true;
+                }
             }
         }
         return false;
