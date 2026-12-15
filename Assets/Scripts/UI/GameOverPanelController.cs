@@ -4,8 +4,8 @@ using UnityEngine.UI;
 using TMPro;
 
 /// <summary>
-/// Lose panel UX: actionable guidance + near-miss copy + button wiring.
-/// No VFX — juice settle-in lives on GameOverPanelJuice.
+/// Lose panel UX: actionable guidance + near-miss copy + Restart/MAP wiring.
+/// ResumeFromLoseIfNeeded (manager) honors Undo/ability tips. No VFX — juice settle-in lives on GameOverPanelJuice.
 /// </summary>
 public class GameOverPanelController : MonoBehaviour
 {
