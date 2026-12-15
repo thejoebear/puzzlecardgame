@@ -356,6 +356,7 @@ public static class CelebrationCopy
     public static string BossApexMasteredPrefix => "Constellation apex mastered ";
     public static string BossApexClearedLine => "Apex cleared — chase leftover " + StarFilledGlyph + " (" + ChaseStarsLabel + ")";
 
+    /// <summary>Daily stamp: perfect glyphs vs CHASE DAILY invite.</summary>
     public static string DailyStampLine(int stars) =>
         stars >= MaxStars ? DailyStampPerfectPrefix + StarGlyphs(MaxStars) : DailyStampDefault;
 
