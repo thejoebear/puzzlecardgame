@@ -389,8 +389,7 @@ public class AbilitySystem : MonoBehaviour
                 {
                     int shortfall = cost - wallet;
                     bool nearMissCost = wallet > 0 && shortfall > 0 && shortfall <= 2;
-                    // Leading · = cost; ~N = almost (N short of cast).
-                    slot.chargeText.text = nearMissCost ? $"~{shortfall}" : $"·{cost}";
+                    slot.chargeText.text = AbilityEconomy.CostGlyph(cost, wallet);
                     if (canAfford && useful)
                         slot.chargeText.color = new Color(1f, 0.92f, 0.55f, 1f);
                     else if (canAfford)

@@ -203,7 +203,7 @@ if (motion == null) motion = cardObj.AddComponent<CardMotion>();
         completedCardsCount = 0;
         moveCount = 0;
         lastStarCount = 3;
-        shownStakeWarnThisDeal = false;
+        stakeWarnedForStars = 0;
         rewardedCategoryClears.Clear();
     }
 
@@ -898,7 +898,8 @@ foundationCategories[index] = null; // Release the slot
     }
 
     internal int lastStarCount = 3;
-    internal bool shownStakeWarnThisDeal;
+    /// <summary>Star tier we already warned for (so 3★→2★ and 2★→1★ each get a cue).</summary>
+    internal int stakeWarnedForStars;
 
     /// <summary>Current win Astral Coin stake (stars + first-clear/boss), matching the move HUD.</summary>
     public int GetCurrentWinStake(out int currentStars)
@@ -1290,14 +1291,14 @@ public void UpdateMoveCountText()
         PlayFeedbackToast.Ensure()?.Show(
             $"{grade} now — stake {fullStake}c (was {prevStake}c)", 1.7f, urgent: true);
     }
-    else if (!shownStakeWarnThisDeal && activeLevel != null && currentStars >= 2)
+    else if (activeLevel != null && currentStars >= 2 && stakeWarnedForStars != currentStars)
     {
         // Soft warning two moves before the next star tier (and coin stake) drops.
         int ceiling = currentStars >= 3 ? activeLevel.threeStarMoves : activeLevel.twoStarMoves;
         int untilDrop = ceiling - moveCount;
         if (untilDrop == 2)
         {
-            shownStakeWarnThisDeal = true;
+            stakeWarnedForStars = currentStars;
             int nextStars = currentStars - 1;
             int nextStake = AbilityEconomy.WinPayout(nextStars, prevBest, isCampaign, bossNode, out _);
             if (moveCountText != null) StartCoroutine(FlashMoveCountAmber());

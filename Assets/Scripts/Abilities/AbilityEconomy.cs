@@ -40,6 +40,15 @@ public static class AbilityEconomy
 
     public static string CoinWord(int amount) => amount == 1 ? "Astral Coin" : "Astral Coins";
 
+    /// <summary>Compact cost glyph for ability bar labels (·N ready, ~N short).</summary>
+    public static string CostGlyph(int cost, int wallet)
+    {
+        int shortfall = cost - wallet;
+        if (wallet > 0 && shortfall > 0 && shortfall <= 2)
+            return $"~{shortfall}";
+        return $"·{cost}";
+    }
+
     public static bool IsBossLevel(string levelName, int levelIndex)
     {
         if (levelIndex >= 0 && (levelIndex % 10) == 9) return true;
