@@ -35,12 +35,18 @@ public class SolitaireInitState : SolitaireStateBase
         }
 
         manager.StopAllCoroutines();
-manager.ClearBoard();
-manager.solitaireHistory.Clear();
+        manager.ClearBoard();
+        manager.solitaireHistory.Clear();
         if (manager.victoryPanel != null) manager.victoryPanel.SetActive(false);
         if (manager.gameOverPanel != null) manager.gameOverPanel.SetActive(false);
 
-        int activeSlotLimit;
+        int activeSlotLimit = 2;
+
+        if (manager.levelManager == null)
+        {
+            Debug.LogError("[SolitaireInit] Missing SolitaireLevelManager; cannot deal.");
+            return;
+        }
 
         if (customLevel != null)
         {
