@@ -183,7 +183,8 @@ public class VictoryPanelController : MonoBehaviour
         if (hasNext && manager?.levelManager != null)
             nextName = ShortLevelName(manager, manager.levelManager.currentLevelIndex + 1);
 
-        nextLabel.text = CelebrationCopy.ContinueLabel(isDaily, isBoss, hasNext, stars, nextName);
+        int levelIndex = manager?.levelManager != null ? manager.levelManager.currentLevelIndex : 0;
+        nextLabel.text = CelebrationCopy.ContinueLabel(isDaily, isBoss, hasNext, stars, nextName, levelIndex);
     }
 
     private void ApplyReplayLabel(bool isDaily, int stars, int previousBestStars)

@@ -50,12 +50,15 @@ public static class CelebrationCopy
         return null;
     }
 
-    public static string ContinueLabel(bool isDaily, bool isBoss, bool hasNext, int stars, string nextShortName)
+    public static string ContinueLabel(bool isDaily, bool isBoss, bool hasNext, int stars, string nextShortName, int levelIndex = 0)
     {
         if (isDaily) return "TO THE MAP";
         if (!hasNext) return "RETURN TO MAP";
         if (isBoss) return "NEXT CONSTELLATION";
         if (string.IsNullOrEmpty(nextShortName)) return "NEXT VOYAGE";
+        // Early campaign mirrors first-session "keep going" energy without juice pulses
+        if (levelIndex >= 0 && levelIndex < 4)
+            return $"KEEP GOING: {nextShortName}";
         return stars >= 3 ? $"ONWARD: {nextShortName}" : $"NEXT: {nextShortName}";
     }
 
