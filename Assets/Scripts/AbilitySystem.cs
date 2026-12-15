@@ -33,6 +33,7 @@ public class AbilitySystem : MonoBehaviour
     private bool warnedNebulaLastMove;
     private bool shownFirstAbilityTip;
     private bool shownNebulaAffordableTip;
+    private bool shownSightAffordableTip;
     private int lastDisplayedCoins = -1;
     private Coroutine coinPopRoutine;
 
@@ -52,8 +53,9 @@ public class AbilitySystem : MonoBehaviour
     public void UpdateHUDCoins()
     {
         int coins = ProgressionManager.Instance != null ? ProgressionManager.Instance.GetCoins() : 0;
-        bool changed = lastDisplayedCoins >= 0 && coins != lastDisplayedCoins;
-        bool gained = changed && coins > lastDisplayedCoins;
+        int previousCoins = lastDisplayedCoins;
+        bool changed = previousCoins >= 0 && coins != previousCoins;
+        bool gained = changed && coins > previousCoins;
 
         if (hudCoinText != null)
         {
@@ -65,10 +67,10 @@ public class AbilitySystem : MonoBehaviour
         CoinDisplayUI coinDisplay = FindAnyObjectByType<CoinDisplayUI>();
         if (coinDisplay != null) coinDisplay.Refresh(animate: changed);
 
-        lastDisplayedCoins = coins;
-
         UpdateUI();
+        TryShowSightAffordableTip(previousCoins, coins);
         TryShowNebulaAffordableTip(coins);
+        lastDisplayedCoins = coins;
     }
 
     /// <summary>Call after board changes so ability pulses track usefulness.</summary>
@@ -252,7 +254,8 @@ public class AbilitySystem : MonoBehaviour
                 }
                 else
                 {
-                    slot.chargeText.text = $"{cost}";
+                    // Leading · keeps the numeral from reading as a star rating.
+                    slot.chargeText.text = $"·{cost}";
                     if (canAfford && useful)
                         slot.chargeText.color = new Color(1f, 0.92f, 0.55f, 1f);
                     else if (canAfford)
@@ -375,6 +378,28 @@ public class AbilitySystem : MonoBehaviour
         ProgressionManager.Instance.MarkTipSeen("tip_abilities_economy");
         PlayFeedbackToast.Ensure()?.Show(
             "Astral Coins fuel abilities — Sight is cheap, Nebula is premium", 3.4f);
+    }
+
+    private void TryShowSightAffordableTip(int previousCoins, int coins)
+    {
+        if (shownSightAffordableTip) return;
+        if (coins < AbilityEconomy.SightCostDefault) return;
+
+        // Celebrate crossing the Sight threshold mid-run (e.g. after a category drip).
+        bool crossed = previousCoins >= 0
+            && previousCoins < AbilityEconomy.SightCostDefault
+            && coins >= AbilityEconomy.SightCostDefault;
+
+        if (crossed
+            && ProgressionManager.Instance != null
+            && !ProgressionManager.Instance.HasSeenTip("tip_sight_affordable"))
+        {
+            ProgressionManager.Instance.MarkTipSeen("tip_sight_affordable");
+            PlayFeedbackToast.Ensure()?.Show(
+                $"Sight ready ({AbilityEconomy.SightCostDefault}) — reveal mysteries anytime", 2.4f);
+        }
+
+        shownSightAffordableTip = true;
     }
 
     private void TryShowNebulaAffordableTip(int coins)
