@@ -106,7 +106,7 @@ public class MoveCardCommand : ISolitaireCommand
                         display.transform.SetParent(targetPile.transform, true);
                         display.transform.localPosition = targetLocalPos;
                         // Land juice: foundation snaps feel punchier than tableau parks
-                        display.GetComponent<CardMotion>()?.PopSnap(toFoundation ? 0.74f : 0.37f);
+                        display.GetComponent<CardMotion>()?.PopSnap(toFoundation ? 0.76f : 0.38f);
                         if (toFoundation) MobileHaptics.Light();
                     }
                     if (AudioManager.Instance != null) AudioManager.Instance.PlayCardSnap();
@@ -163,7 +163,7 @@ public class MoveCardCommand : ISolitaireCommand
                 if (have == need - 1)
                 {
                     CardDisplay top = manager.FindCardDisplay(cards[cards.Count - 1]);
-                    top?.GetComponent<CardMotion>()?.PopSnap(0.74f);
+                    top?.GetComponent<CardMotion>()?.PopSnap(0.76f);
                     PlayFeedbackToast.Ensure()?.Show("One more to clear!", 1.45f);
                 }
                 else if (openedSlot)
