@@ -11,7 +11,14 @@ public class MoveCountRoller : MonoBehaviour
     public float rollDuration = 1.2f;
     public float finalPopAmount = 1.2f;
     public float popDuration = 0.3f;
-    public string labelFormat = "MOVES: {0}";
+    public string labelFormat;
+
+    void Awake()
+    {
+        // Default to celebration vocabulary; Victory Present may replace with star-band MoveFormat
+        if (string.IsNullOrEmpty(labelFormat))
+            labelFormat = CelebrationCopy.MoveFormatFallback;
+    }
 
     public void RollTo(int targetValue)
     {
