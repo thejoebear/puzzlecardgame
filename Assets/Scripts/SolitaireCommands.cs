@@ -141,7 +141,7 @@ public class MoveCardCommand : ISolitaireCommand
 
             // Brief gold flash on the foundation slot so the goal feels tangible
             targetPile.SetHighlight(true, new Color(1f, 0.85f, 0.35f, 0.55f));
-            manager.FlashPileHighlight(targetPile, 0.35f);
+            manager.FlashPileHighlight(targetPile, 0.45f);
         }
 
         manager.CheckAllCompletions();
