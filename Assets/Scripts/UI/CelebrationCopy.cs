@@ -577,6 +577,8 @@ public static class CelebrationCopy
     /// Continue CTA priority: daily map → finale map → leave apex → approach apex →
     /// nameless next → early KEEP GOING → ONWARD/NEXT + short title.
     /// </summary>
+    public static bool HasNextShortName(string nextShortName) => !string.IsNullOrEmpty(nextShortName);
+
     public static string ContinueLabel(bool isDaily, bool isBoss, bool hasNext, int stars, string nextShortName, int levelIndex = 0, bool nextIsBoss = false)
     {
         if (isDaily) return ToTheMapLabel;
@@ -584,15 +586,15 @@ public static class CelebrationCopy
         if (!hasNext) return InvitesStarChase(stars) ? ChaseMapLabel : SagaChartedMapLabel;
         // Leaving an apex node opens the next constellation page
         if (isBoss)
-            return string.IsNullOrEmpty(nextShortName)
-                ? NextConstellationLabel
-                : NextConstellationPrefix + nextShortName;
+            return HasNextShortName(nextShortName)
+                ? NextConstellationPrefix + nextShortName
+                : NextConstellationLabel;
         // Approaching an apex node
         if (nextIsBoss)
-            return string.IsNullOrEmpty(nextShortName)
-                ? NextApexLabel
-                : NextApexPrefix + nextShortName;
-        if (string.IsNullOrEmpty(nextShortName)) return NextVoyageLabel;
+            return HasNextShortName(nextShortName)
+                ? NextApexPrefix + nextShortName
+                : NextApexLabel;
+        if (!HasNextShortName(nextShortName)) return NextVoyageLabel;
         // Early campaign mirrors first-session "keep going" energy without juice pulses
         if (IsEarlyCampaignKeepGoing(levelIndex))
             return KeepGoingPrefix + nextShortName;
