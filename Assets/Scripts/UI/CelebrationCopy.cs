@@ -229,10 +229,13 @@ public static class CelebrationCopy
 
     public static string DailyWord => "DAILY";
     public static string DailyTitle => TitleCaseWord(DailyWord);
+    public static string DailyTipWord => DailyWord.ToLowerInvariant();
     public static string ApexWord => "APEX";
     public static string ApexTitle => TitleCaseWord(ApexWord);
+    public static string ApexTipWord => ApexWord.ToLowerInvariant();
     public static string SagaWord => "SAGA";
     public static string SagaTitle => TitleCaseWord(SagaWord);
+    public static string SagaTipWord => SagaWord.ToLowerInvariant();
     public static string PerfectWord => "PERFECT";
     public static string ClearedWord => "CLEARED";
     public static string SurvivedWord => "SURVIVED";
@@ -518,6 +521,7 @@ public static class CelebrationCopy
     public static string LoseTitleDefault => NoMorePrefix + MovesWord;
     // Lose titles stay ALL CAPS like victory headlines for panel hierarchy.
     public static string FreshWord => "FRESH";
+    public static string FreshTipWord => FreshWord.ToLowerInvariant();
     public static string DealWord => "DEAL";
     public static string DealTipWord => DealWord.ToLowerInvariant();
     public static string LoseRestartNearMiss => FreshWord + " " + DealWord;
@@ -616,7 +620,7 @@ public static class CelebrationCopy
     public static string LeftoverStarsChaseTip => ChaseTipVerb + " " + LeftoverTipWord + " " + StarFilledGlyph;
     public static string FinalePerfectLine => SagaTitle + " " + MasteredTipVerb + EmDashSeparator + EveryTipWord + " " + StarFilledGlyph + " " + ClaimedWord + TipParenOpen + SagaChartedMapLabel + TipParenClose;
     public static string FinaleLeftoverStarsLine => SagaTitle + " " + ChartedTipVerb + EmDashSeparator + LeftoverStarsChaseTip + TipParenOpen + ChaseMapLabel + TipParenClose;
-    public static string BossApexMasteredPrefix => ConstellationWord + " " + ApexTitle.ToLowerInvariant() + " " + MasteredTipVerb + " ";
+    public static string BossApexMasteredPrefix => ConstellationWord + " " + ApexTipWord + " " + MasteredTipVerb + " ";
     public static string BossApexClearedLine => ApexTitle + " " + ClearedTipVerb + EmDashSeparator + LeftoverStarsChaseTip + TipParenOpen + ChaseStarsLabel + TipParenClose;
 
     /// <summary>Daily stamp: perfect glyphs vs CHASE DAILY invite.</summary>
