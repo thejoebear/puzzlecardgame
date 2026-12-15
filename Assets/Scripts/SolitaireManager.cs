@@ -1139,7 +1139,7 @@ public void UpdateMoveCountText()
 
     if (currentStars < lastStarCount)
     {
-        if (moveCountText != null) StartCoroutine(FlashMoveCountRed());
+        if (moveCountText != null) StartCoroutine(FlashMoveCountStarBand());
     }
     lastStarCount = currentStars;
 
@@ -1247,7 +1247,7 @@ public bool CheckForPossibleMoves()
     return false;
 }
 
-private IEnumerator FlashMoveCountRed()
+private IEnumerator FlashMoveCountStarBand()
 {
     if (moveCountText == null) yield break;
     Color originalColor = moveCountText.color;
