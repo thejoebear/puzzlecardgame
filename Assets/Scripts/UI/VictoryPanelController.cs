@@ -33,9 +33,16 @@ public class VictoryPanelController : MonoBehaviour
         if (title != null) titleText = title.GetComponent<TextMeshProUGUI>();
 
         Transform stars = transform.Find("StarRatingText");
+        if (stars == null)
+        {
+            foreach (var t in GetComponentsInChildren<Transform>(true))
+            {
+                if (t.name == "StarRatingText") { stars = t; break; }
+            }
+        }
         if (stars != null)
         {
-            // Prefab ships inactive; celebration copy needs it visible
+            // Prefab may ship inactive; celebration copy needs it visible
             stars.gameObject.SetActive(true);
             starRatingText = stars.GetComponent<TextMeshProUGUI>();
             RectTransform rt = stars as RectTransform;
@@ -43,7 +50,7 @@ public class VictoryPanelController : MonoBehaviour
             {
                 rt.sizeDelta = new Vector2(Mathf.Max(rt.sizeDelta.x, 560f), Mathf.Max(rt.sizeDelta.y, 110f));
                 // Sit just under the title / above buttons without fighting aura art
-                if (rt.anchoredPosition == Vector2.zero)
+                if (Mathf.Approximately(rt.anchoredPosition.x, 0f) && Mathf.Abs(rt.anchoredPosition.y) < 1f)
                     rt.anchoredPosition = new Vector2(0f, -56f);
             }
             if (starRatingText != null)
