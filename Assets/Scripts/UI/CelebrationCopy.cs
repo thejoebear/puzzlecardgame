@@ -638,9 +638,12 @@ public static class CelebrationCopy
     public static string WellTimedPhrase => "well-timed ";
     public static string MightTipWord => "might ";
     public static string WellTimedAbilityMightPhrase => ATipWord + WellTimedPhrase + AbilityWord + " " + MightTipWord;
-    public static string FinishItPhrase => "finish it";
+    public static string FinishTipVerb => "finish ";
+    public static string ItTipWord => "it";
+    public static string FinishItPhrase => FinishTipVerb + ItTipWord;
     public static string WellTimedAbilityLead => WellTimedAbilityMightPhrase + FinishItPhrase;
-    public static string TakeAPhrase => "take a";
+    public static string TakeTipVerb => "take ";
+    public static string TakeAPhrase => TakeTipVerb + "a";
     public static string LoseGuidanceAbilityNearMiss =>
         WellTimedAbilityLead + EmDashSeparator + OrTipWord + TakeAPhrase + " " + LoseRestartNearMissSentence + SlashSeparator + MapLabel + ".";
     public static string AbilityAstralSight => "Astral Sight";
