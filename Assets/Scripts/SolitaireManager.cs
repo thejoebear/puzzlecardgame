@@ -1259,7 +1259,15 @@ private IEnumerator FlashMoveCountRed()
 
 public void Undo()
 {
+    if (solitaireHistory == null || !solitaireHistory.CanUndo) return;
     solitaireHistory.Undo();
+
+    // Lose copy invites HUD Undo — dismiss Game Over and resume play after a successful rewind
+    if (currentState is SolitaireGameOverState)
+    {
+        if (gameOverPanel != null) gameOverPanel.SetActive(false);
+        ChangeState(new SolitairePlayState(this));
+    }
 }
 
 public CardDisplay FindCardDisplay(CardData data)
