@@ -44,6 +44,7 @@ public class GameOverPanelController : MonoBehaviour
     private const float NearMissRestartWidthBump = 28f;
     private static readonly Color CtaPrimaryColor = new Color(1f, 0.92f, 0.78f, 1f);
     private static readonly Color CtaSecondaryColor = new Color(0.75f, 0.8f, 0.9f, 0.9f);
+    private static readonly Color CtaNearMissColor = new Color(1f, 0.88f, 0.55f, 1f);
 
     void Awake()
     {
@@ -192,7 +193,8 @@ public class GameOverPanelController : MonoBehaviour
             menuLabel.text = CelebrationCopy.MapLabel;
 
         // Restart reads as primary recovery; MAP is secondary egress
-        if (restartLabel != null) restartLabel.color = CtaPrimaryColor;
+        if (restartLabel != null)
+            restartLabel.color = nearMiss ? CtaNearMissColor : CtaPrimaryColor;
         if (menuLabel != null) menuLabel.color = CtaSecondaryColor;
 
         Transform rowParent = restartButton != null ? restartButton.transform.parent
