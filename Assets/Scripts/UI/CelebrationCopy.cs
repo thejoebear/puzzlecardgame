@@ -358,11 +358,13 @@ public static class CelebrationCopy
     public static string LoseRestartLabel(bool nearMiss) => nearMiss ? LoseRestartNearMiss : LoseRestartDefault;
 
     public static string MapLabel => "MAP";
+    public static string ToThePrefix => "TO THE ";
+    public static string ViewThePrefix => "VIEW THE ";
 
-    public static string ToTheMapLabel => "TO THE " + MapLabel;
+    public static string ToTheMapLabel => ToThePrefix + MapLabel;
 
     /// <summary>Finale CTA when saga is mastered (pairs with HeadlineSagaMastered).</summary>
-    public static string SagaChartedMapLabel => "VIEW THE " + MapLabel;
+    public static string SagaChartedMapLabel => ViewThePrefix + MapLabel;
 
     /// <summary>Finale CTA when stars remain (pairs with HeadlineSagaComplete / leftover beat).</summary>
     public static string ChaseMapLabel => ChaseLabel + " ON " + MapLabel;
