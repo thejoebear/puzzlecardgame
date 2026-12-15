@@ -219,7 +219,8 @@ public static class CelebrationCopy
     public static string EmDashSeparator => " — ";
     /// <summary>Slash separator for lose guidance CTA pairs (Fresh Deal / MAP).</summary>
     public static string SlashSeparator => " / ";
-    public static string OrTipWord => "or ";
+    public static string OrWord => "or";
+    public static string OrTipWord => OrWord + " ";
     /// <summary>Paren wrappers for tip CTA echoes e.g. (CHASE ON MAP).</summary>
     public static string TipParenOpen => " (";
     public static string TipParenClose => ")";
@@ -302,10 +303,12 @@ public static class CelebrationCopy
     }
 
     public static string AstralWord => "Astral";
-    public static string AstralCoinWord => AstralWord + " coin";
-    public static string AstralCoinsWord => AstralWord + " coins";
-    public static string CoinSingular => "+1 " + AstralCoinWord;
-    public static string CoinsPluralFormat => "+{0} " + AstralCoinsWord;
+    public static string CoinTipWord => "coin";
+    public static string AstralCoinWord => AstralWord + " " + CoinTipWord;
+    public static string AstralCoinsWord => AstralWord + " " + CoinTipWord + "s";
+    public static string PlusAwardGlyph => "+";
+    public static string CoinSingular => PlusAwardGlyph + "1 " + AstralCoinWord;
+    public static string CoinsPluralFormat => PlusAwardGlyph + "{0} " + AstralCoinsWord;
 
     /// <summary>Coin award line; null when none earned so summary can omit the slot.</summary>
     public static string CoinsLine(int coinsEarned)
@@ -615,7 +618,7 @@ public static class CelebrationCopy
 
     public static string StillTipWord => "Still";
     public static string InsideTipWord => "inside";
-    public static string TheTipWord => "the";
+    public static string TheTipWord => TheCtaWord.ToLowerInvariant();
     public static string LineTipWord => "line";
     public static string LoseStarNudgeLead => " " + StillTipWord + " " + InsideTipWord + " " + TheTipWord + " ";
     public static string LoseStarNudgeLineSuffix => " " + LineTipWord;
@@ -650,9 +653,9 @@ public static class CelebrationCopy
     public static string NeededTipWord => "needed";
     public static string IfNeededPhrase => IfTipWord + " " + NeededTipWord;
     public static string AbilityWord => "ability";
-    public static string CoinsTipWord => "coins";
+    public static string CoinsTipWord => CoinTipWord + "s";
     public static string SpendTipVerb => "spend";
-    public static string OnTipWord => "on ";
+    public static string OnTipWord => OnCtaWord.ToLowerInvariant() + " ";
     public static string AnTipWord => "an ";
     public static string OrSpendCoinsOnAbilityPhrase => OrTipWord + SpendTipVerb + " " + CoinsTipWord + " " + OnTipWord + AnTipWord + AbilityWord;
     public static string ThenTipWord => "then";
@@ -675,9 +678,8 @@ public static class CelebrationCopy
     public static string TakeAPhrase => TakeTipVerb + ALowerTipWord;
     public static string LoseGuidanceAbilityNearMiss =>
         WellTimedAbilityLead + EmDashSeparator + OrTipWord + TakeAPhrase + " " + LoseRestartNearMissSentence + SlashSeparator + MapLabel + ".";
-    public static string AstralAbilityWord => "Astral";
     public static string SightAbilityWord => "Sight";
-    public static string AbilityAstralSight => AstralAbilityWord + " " + SightAbilityWord;
+    public static string AbilityAstralSight => AstralWord + " " + SightAbilityWord;
     public static string GravitationalAbilityWord => "Gravitational";
     public static string PullAbilityWord => "Pull";
     public static string AbilityGravitationalPull => GravitationalAbilityWord + " " + PullAbilityWord;
@@ -691,7 +693,7 @@ public static class CelebrationCopy
     public static string OpenTipVerb => "open ";
     public static string LeaveTipVerb => "leave";
     public static string ToLeavePhrase => ToTipWord.TrimEnd() + " " + LeaveTipVerb;
-    public static string LevelTipWord => "level";
+    public static string LevelTipWord => LevelTitleWord.ToLowerInvariant();
     public static string EarnTipVerb => "earn";
     public static string EarnAbilityCoinsPhrase =>
         ALowerTipWord + " " + LevelTipWord + " " + ToTipWord + EarnTipVerb + " " + AbilityWord + " " + CoinsTipWord;
