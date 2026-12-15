@@ -183,9 +183,12 @@ public class AbilitySystem : MonoBehaviour
     {
         if (lastUsedSlot != null)
         {
-            if (ProgressionManager.Instance != null && lastSpentCost > 0)
+            int refund = lastSpentCost;
+            if (ProgressionManager.Instance != null && refund > 0)
             {
-                ProgressionManager.Instance.AddCoins(lastSpentCost);
+                ProgressionManager.Instance.AddCoins(refund);
+                if (lastUsedSlot.chargeText != null)
+                    StartCoroutine(FlashRefundCost(lastUsedSlot.chargeText, refund));
                 UpdateHUDCoins();
             }
             PlayFeedbackToast.Ensure()?.Show("Nothing to do — coins refunded", 1.4f);
@@ -472,10 +475,20 @@ public class AbilitySystem : MonoBehaviour
 
     private IEnumerator FlashSpendCost(TextMeshProUGUI label, int cost)
     {
+        yield return FlashCostLabel(label, $"-{cost}", new Color(1f, 0.45f, 0.4f, 1f));
+    }
+
+    private IEnumerator FlashRefundCost(TextMeshProUGUI label, int cost)
+    {
+        yield return FlashCostLabel(label, $"+{cost}", new Color(0.45f, 1f, 0.55f, 1f));
+    }
+
+    private IEnumerator FlashCostLabel(TextMeshProUGUI label, string text, Color color)
+    {
         if (label == null) yield break;
         spendFlashLabel = label;
-        label.text = $"-{cost}";
-        label.color = new Color(1f, 0.45f, 0.4f, 1f);
+        label.text = text;
+        label.color = color;
         float dur = 0.4f;
         float elapsed = 0f;
         Vector3 baseScale = Vector3.one;
