@@ -1480,12 +1480,12 @@ public void UpdateMoveCountText()
         int slack = activeLevel.threeStarMoves - moveCount;
         if (slack == 2)
         {
-            PlayFeedbackToast.Ensure()?.Show("3★ on the line — two moves of slack", 1.6f);
+            PlayFeedbackToast.Ensure()?.Show("3★ on the line — two moves of slack", 1.4f);
             if (moveCountText != null) StartCoroutine(FlashMoveCountAmber());
         }
         else if (slack == 1)
         {
-            PlayFeedbackToast.Ensure()?.Show("Last move for 3★", 1.4f);
+            PlayFeedbackToast.Ensure()?.Show("Last move for 3★", 1.25f);
             if (moveCountText != null) StartCoroutine(FlashMoveCountAmber());
         }
     }
