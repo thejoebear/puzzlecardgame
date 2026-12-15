@@ -38,7 +38,7 @@ public static class CelebrationCopy
 
     public static string GradePerfect => "Perfect clear";
     public static string GradeStrong => "Strong clear";
-    public static string GradeCleared => "Cleared";
+    public static string GradeCleared => "Clear";
     public static string GradeComplete => "Complete";
 
     public static string StarGrade(int stars)
@@ -235,7 +235,9 @@ public static class CelebrationCopy
         "Out of moves. Restart for a new deal, or clear a level to earn ability coins.";
 
     public static string LoseNearMissLead(int remaining) =>
-        $"Only {remaining} card{(remaining == 1 ? "" : "s")} left on the table. ";
+        remaining == 1
+            ? "Only 1 card left. "
+            : $"Only {remaining} cards left. ";
 
     public static string LoseMovesTrail(int moveCount) =>
         moveCount > 0 ? $" Ended at {moveCount} moves." : "";
