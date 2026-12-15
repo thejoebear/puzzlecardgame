@@ -191,7 +191,7 @@ public class DailyChallengeManager : MonoBehaviour
             DateTime t = new DateTime(ymd / 10000, (ymd / 100) % 100, ymd % 100).AddDays(1);
             int ty = t.Year * 10000 + t.Month * 100 + t.Day;
             string eve = DisplayNameForArchetypeId($"TheVoid.{PickVoidVariant(ty)}");
-            one += $" {eve} tomorrow.";
+            one += $" {eve} tomorrow — clear tonight so the streak survives.";
         }
 
         string titlePrefix = DisplayNameForArchetypeId(arch.ToString()) ?? "Archive";
@@ -362,14 +362,14 @@ public class DailyChallengeManager : MonoBehaviour
         {
             case VoidVariant.Fog:
                 return new DailyBrief(DailyArchetype.TheVoid, $"Daily · Fog Void · {dateLabel}",
-                    "No foundations. Thick mystery fog — Astral Sight is your lantern. Streak dies at midnight.", true, ymd, flavor);
+                    "Fog Void night. No foundations — Astral Sight is your lantern. Streak dies at midnight.", true, ymd, flavor);
             case VoidVariant.Deep:
                 return new DailyBrief(DailyArchetype.TheVoid, $"Daily · Deep Void · {dateLabel}",
-                    "No foundations. Four topics under a lean column cap — Nebula to reshuffle. Streak dies at midnight.", true, ymd, flavor);
+                    "Deep Void night. Four topics, lean caps — Nebula to reshuffle. Streak dies at midnight.", true, ymd, flavor);
             case VoidVariant.Tight:
             default:
                 return new DailyBrief(DailyArchetype.TheVoid, $"Daily · Tight Void · {dateLabel}",
-                    "No foundations. Brutal column caps — pure runs or bust. Streak dies at midnight.", true, ymd, flavor);
+                    "Tight Void night. Brutal caps — pure runs or bust. Streak dies at midnight.", true, ymd, flavor);
         }
     }
 
