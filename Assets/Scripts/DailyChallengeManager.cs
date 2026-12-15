@@ -362,14 +362,14 @@ public class DailyChallengeManager : MonoBehaviour
         {
             case VoidVariant.Fog:
                 return new DailyBrief(DailyArchetype.TheVoid, $"Daily · Fog Void · {dateLabel}",
-                    "No foundations. Thick mystery fog — Astral Sight is your lantern.", true, ymd, flavor);
+                    "No foundations. Thick mystery fog — Astral Sight is your lantern. Streak dies at midnight.", true, ymd, flavor);
             case VoidVariant.Deep:
                 return new DailyBrief(DailyArchetype.TheVoid, $"Daily · Deep Void · {dateLabel}",
-                    "No foundations. Four topics under a lean column cap — Nebula to reshuffle.", true, ymd, flavor);
+                    "No foundations. Four topics under a lean column cap — Nebula to reshuffle. Streak dies at midnight.", true, ymd, flavor);
             case VoidVariant.Tight:
             default:
                 return new DailyBrief(DailyArchetype.TheVoid, $"Daily · Tight Void · {dateLabel}",
-                    "No foundations. Brutal column caps — pure runs or bust.", true, ymd, flavor);
+                    "No foundations. Brutal column caps — pure runs or bust. Streak dies at midnight.", true, ymd, flavor);
         }
     }
 
