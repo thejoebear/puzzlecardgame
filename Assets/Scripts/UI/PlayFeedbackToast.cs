@@ -149,9 +149,10 @@ public class PlayFeedbackToast : MonoBehaviour
         if (m.Contains("(−"))
             return BgNeutral;
         if (m.StartsWith("+") || m.StartsWith("almost") || m.Contains("banked") || m.Contains("paid off")
-            || m.Contains("broke even") || m.Contains("wallet ") || m.Contains("ready (")
-            || m.Contains("back in coins") || m.Contains("tops ready")
-            || m.Contains("more for sight") || m.Contains("more for pull") || m.Contains("more for nebula"))
+            || m.Contains("broke even") || m.Contains("stake held") || m.Contains("wallet ")
+            || m.Contains("ready (") || m.Contains("back in coins") || m.Contains("tops ready")
+            || m.Contains("more for sight") || m.Contains("more for pull") || m.Contains("more for nebula")
+            || m.Contains("protects ") || m.Contains("still protecting"))
             return BgEarn;
         return BgNeutral;
     }
