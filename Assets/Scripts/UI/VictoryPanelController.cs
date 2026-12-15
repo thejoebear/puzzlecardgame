@@ -216,6 +216,8 @@ public class VictoryPanelController : MonoBehaviour
             moveText.enableAutoSizing = true;
             moveText.fontSizeMin = MoveFontSizeMin;
             moveText.fontSizeMax = MoveFontSizeMax;
+            moveText.raycastTarget = false;
+            moveText.overflowMode = TextOverflowModes.Ellipsis;
         }
 
         int moves = manager != null ? manager.moveCount : 0;
@@ -238,7 +240,11 @@ public class VictoryPanelController : MonoBehaviour
         coinGroup.gameObject.SetActive(coinsEarned > 0);
         if (coinsEarned <= 0) return;
         TextMeshProUGUI coinText = coinGroup.GetComponentInChildren<TextMeshProUGUI>(true);
-        if (coinText != null) coinText.text = CelebrationCopy.CoinsLine(coinsEarned);
+        if (coinText != null)
+        {
+            coinText.raycastTarget = false;
+            coinText.text = CelebrationCopy.CoinsLine(coinsEarned);
+        }
     }
 
     private void ApplyStarIgnition(int stars)

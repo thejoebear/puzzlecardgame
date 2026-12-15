@@ -191,7 +191,7 @@ public static class CelebrationCopy
 
     public static string DailyStampPerfect => "Daily archive stamped — perfect run";
     public static string DailyStampDefault => "Daily archive stamped — return tomorrow or chase stars";
-    public static string UnlockVoyageLine => "New voyage unlocked on the map";
+    public static string UnlockVoyageLine => "New voyage unlocked — check the map";
     public static string FinaleLeftoverStarsLine => "Saga charted — hunt leftover stars on the map";
     public static string BossApexMasteredLine => "Constellation apex mastered";
     public static string BossApexClearedLine => "Apex cleared — stars still to hunt";
