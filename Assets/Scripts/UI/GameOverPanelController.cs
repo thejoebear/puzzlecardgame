@@ -29,6 +29,7 @@ public class GameOverPanelController : MonoBehaviour
         EnsureRestartReady();
     }
 
+    /// <summary>Stop restart gate and restore Restart interactable + full alpha.</summary>
     private void EnsureRestartReady()
     {
         if (restartGateRoutine != null)

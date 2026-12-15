@@ -171,6 +171,7 @@ public class VictoryPanelController : MonoBehaviour
             GateContinueUntilStarsSettle(stars);
     }
 
+    /// <summary>Stop continue gate and restore Next interactable + full alpha.</summary>
     private void EnsureContinueReady()
     {
         if (continueGateRoutine != null)
