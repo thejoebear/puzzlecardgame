@@ -27,6 +27,7 @@ public class GameOverPanelController : MonoBehaviour
     private const float SubtextMinHeight = 90f;
     private const float RestartCtaPreferredWidth = 200f;
     private const float MapCtaPreferredWidth = 140f;
+    private const int NearMissRemainingCards = 8;
 
     void Awake()
     {
@@ -126,7 +127,7 @@ public class GameOverPanelController : MonoBehaviour
         int coins = ProgressionManager.Instance != null ? ProgressionManager.Instance.GetCoins() : 0;
         bool canAbility = coins >= 5;
         int remaining = RemainingCards(manager);
-        bool nearMiss = remaining > 0 && remaining <= 8;
+        bool nearMiss = remaining > 0 && remaining <= NearMissRemainingCards;
 
         if (titleText != null)
             titleText.text = CelebrationCopy.LoseTitle(nearMiss);
