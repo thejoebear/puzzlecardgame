@@ -122,18 +122,25 @@ public static class CelebrationCopy
 
     public static string NextPrefix => "NEXT: ";
 
+    public static string DailyStampPerfect => "Daily archive stamped — perfect run";
+    public static string DailyStampDefault => "Daily archive stamped — return tomorrow or chase stars";
+    public static string UnlockVoyageLine => "New voyage unlocked on the map";
+    public static string FinaleLeftoverStarsLine => "All voyages charted — hunt leftover stars on the map";
+    public static string BossApexMasteredLine => "Constellation apex mastered";
+    public static string BossApexClearedLine => "Constellation apex cleared — stars still to hunt";
+
     public static string DailyStampLine(int stars) =>
-        stars >= 3 ? "Daily archive stamped — perfect run" : "Daily archive stamped — return tomorrow or chase stars";
+        stars >= 3 ? DailyStampPerfect : DailyStampDefault;
 
     public static string UnlockLine(bool hasNext, int previousBestStars) =>
-        hasNext && previousBestStars <= 0 ? "New voyage unlocked on the map" : null;
+        hasNext && previousBestStars <= 0 ? UnlockVoyageLine : null;
 
     public static string FinaleLine(bool hasNext, bool isDaily) =>
-        !hasNext && !isDaily ? "All voyages charted — hunt leftover stars on the map" : null;
+        !hasNext && !isDaily ? FinaleLeftoverStarsLine : null;
 
     public static string BossClearLine(bool isBoss, int stars) =>
         !isBoss ? null
-        : (stars >= 3 ? "Constellation apex mastered" : "Constellation apex cleared — stars still to hunt");
+        : (stars >= 3 ? BossApexMasteredLine : BossApexClearedLine);
 
     public static string LoseStarNudge(int moves, int threeStarMoves, int twoStarMoves)
     {
