@@ -200,7 +200,7 @@ public class CelestialSagaMap : MonoBehaviour
         }
 
         bool landscape = viewport.x >= viewport.y;
-        float corner = landscape ? 48f : 68f;
+        float corner = landscape ? 44f : 64f;
         // Keep Back above the home indicator in landscape
         Transform back = transform.Find("BackButton")
             ?? (content != null ? content.root.Find("BackButton") : null);
@@ -210,7 +210,7 @@ public class CelestialSagaMap : MonoBehaviour
             if (go != null) back = go.transform;
         }
         if (back is RectTransform backRt && backRt.anchorMin.y < 0.2f)
-            backRt.anchoredPosition = new Vector2(backRt.anchoredPosition.x, landscape ? 40f : 52f);
+            backRt.anchoredPosition = new Vector2(backRt.anchoredPosition.x, landscape ? 36f : 48f);
 
         if (nextButton != null)
         {
