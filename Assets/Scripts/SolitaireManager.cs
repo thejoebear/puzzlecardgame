@@ -2002,50 +2002,59 @@ public void AuditCards()
 {
     if (totalCardsInCurrentGame <= 0) return;
 
-    int stockCount = stock.Count;
-    int wasteCount = waste.Count;
+    int stockCount = stock != null ? stock.Count : 0;
+    int wasteCount = waste != null ? waste.Count : 0;
     int tableauCount = 0;
-    if (tableaus != null) foreach (var t in tableaus) tableauCount += t.Count;
+    if (tableaus != null)
+    {
+        foreach (var t in tableaus)
+            if (t != null) tableauCount += t.Count;
+    }
     int foundationCount = 0;
-    if (foundations != null) foreach (var f in foundations) foundationCount += f.Count;
+    if (foundations != null)
+    {
+        foreach (var f in foundations)
+            if (f != null) foundationCount += f.Count;
+    }
     int completed = completedCardsCount;
 
     int totalFound = stockCount + wasteCount + tableauCount + foundationCount + completed;
-    
+
     if (totalFound != totalCardsInCurrentGame)
     {
         ShipLog.Error($"[Card Audit] MISMATCH! Expected {totalCardsInCurrentGame}, Found {totalFound}. " +
                       $"S:{stockCount}, W:{wasteCount}, T:{tableauCount}, F:{foundationCount}, C:{completed}");
-        
-        // Detailed category breakdown
+
         Dictionary<CardCategory, List<int>> ranksFound = new Dictionary<CardCategory, List<int>>();
-        void AddToFound(List<CardData> list) { 
-            foreach(var c in list) { 
-                if(!ranksFound.ContainsKey(c.category)) ranksFound[c.category] = new List<int>(); 
-                ranksFound[c.category].Add(c.rank); 
-            } 
-        }
-        
-        AddToFound(stock); AddToFound(waste);
-        if(tableaus!=null) foreach(var t in tableaus) AddToFound(t);
-        if(foundations!=null) foreach(var f in foundations) AddToFound(f);
-        
-        foreach(var kvp in activeCategorySizes)
+        void AddToFound(List<CardData> list)
         {
-            List<int> foundRanks = ranksFound.ContainsKey(kvp.Key) ? ranksFound[kvp.Key] : new List<int>();
-            foundRanks.Sort();
-            
-            ShipLog.Info($"[Card Audit] Category {kvp.Key}: {foundRanks.Count} cards in play. Target: {kvp.Value}.");
-            ShipLog.Info($"[Card Audit]   Ranks in play: {string.Join(", ", foundRanks)}");
-            
-            // Identify specific missing ranks
-            for (int r = 1; r <= kvp.Value; r++)
+            if (list == null) return;
+            foreach (var c in list)
             {
-                if (!foundRanks.Contains(r))
+                if (c == null) continue;
+                if (!ranksFound.ContainsKey(c.category)) ranksFound[c.category] = new List<int>();
+                ranksFound[c.category].Add(c.rank);
+            }
+        }
+
+        AddToFound(stock); AddToFound(waste);
+        if (tableaus != null) foreach (var t in tableaus) AddToFound(t);
+        if (foundations != null) foreach (var f in foundations) AddToFound(f);
+
+        if (activeCategorySizes != null)
+        {
+            foreach (var kvp in activeCategorySizes)
+            {
+                List<int> foundRanks = ranksFound.ContainsKey(kvp.Key) ? ranksFound[kvp.Key] : new List<int>();
+                foundRanks.Sort();
+
+                ShipLog.Info($"[Card Audit] Category {kvp.Key}: {foundRanks.Count} cards in play. Target: {kvp.Value}.");
+                ShipLog.Info($"[Card Audit]   Ranks in play: {string.Join(", ", foundRanks)}");
+
+                // If completedCardsCount > 0 we don't know which ranks completed — only log when suspicious
+                for (int r = 1; r <= kvp.Value; r++)
                 {
-                    // Note: If completedCardsCount is > 0, we don't know which ranks were completed, 
-                    // so we only log if it's suspicious.
-                    if (completedCardsCount == 0)
+                    if (!foundRanks.Contains(r) && completedCardsCount == 0)
                         ShipLog.Error($"[Card Audit] MISSING: {kvp.Key} Rank {r} is completely missing from all piles!");
                 }
             }
@@ -2053,20 +2062,16 @@ public void AuditCards()
     }
 
     // Check for stuck piles
+    if (foundations == null || foundationCategories == null || activeCategorySizes == null) return;
     for (int i = 0; i < foundations.Length; i++)
     {
+        if (i >= foundationCategories.Length || foundations[i] == null) continue;
         CardCategory? cat = foundationCategories[i];
-        if (cat.HasValue)
+        if (!cat.HasValue) continue;
+        if (activeCategorySizes.TryGetValue(cat.Value, out int required) && foundations[i].Count == required)
         {
-            int required = 0;
-            if (activeCategorySizes.TryGetValue(cat.Value, out required))
-            {
-                if (foundations[i].Count == required)
-                {
-                    ShipLog.Warn($"[Card Audit] Foundation {i} ({cat.Value}) is FULL ({required}/{required}) but not completed. Forcing completion check.");
-                    InternalCheckCategoryCompletion(i);
-                }
-            }
+            ShipLog.Warn($"[Card Audit] Foundation {i} ({cat.Value}) is FULL ({required}/{required}) but not completed. Forcing completion check.");
+            InternalCheckCategoryCompletion(i);
         }
     }
 }
