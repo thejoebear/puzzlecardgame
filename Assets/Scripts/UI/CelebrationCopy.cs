@@ -118,6 +118,13 @@ public static class CelebrationCopy
 
     public static string SummaryLineBreak => "\n";
 
+    /// <summary>Append a non-empty summary line while under SummaryMaxLines.</summary>
+    public static void TryAddSummaryLine(System.Collections.Generic.List<string> lines, string line)
+    {
+        if (lines == null || string.IsNullOrEmpty(line) || lines.Count >= SummaryMaxLines) return;
+        lines.Add(line);
+    }
+
     /// <summary>0-based level indices that use KEEP GOING CTAs (L1–L4). Aligns with first-session energy without owning onboarding tips.</summary>
     public const int EarlyCampaignKeepGoingCount = 4;
 

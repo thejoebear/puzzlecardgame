@@ -350,17 +350,12 @@ public class VictoryPanelController : MonoBehaviour
         {
             CelebrationCopy.GradeSummaryLine(stars, coinsEarned, includeCoins: !coinReadoutOwnsAward)
         };
-        void AddCapped(string line)
-        {
-            if (string.IsNullOrEmpty(line) || lines.Count >= CelebrationCopy.SummaryMaxLines) return;
-            lines.Add(line);
-        }
-        AddCapped(bestLine);
-        AddCapped(thresholdHint);
-        AddCapped(bossLine);
-        AddCapped(dailyLine);
-        AddCapped(unlockLine);
-        AddCapped(finaleLine);
+        CelebrationCopy.TryAddSummaryLine(lines, bestLine);
+        CelebrationCopy.TryAddSummaryLine(lines, thresholdHint);
+        CelebrationCopy.TryAddSummaryLine(lines, bossLine);
+        CelebrationCopy.TryAddSummaryLine(lines, dailyLine);
+        CelebrationCopy.TryAddSummaryLine(lines, unlockLine);
+        CelebrationCopy.TryAddSummaryLine(lines, finaleLine);
         starRatingText.text = string.Join(CelebrationCopy.SummaryLineBreak, lines);
     }
 
