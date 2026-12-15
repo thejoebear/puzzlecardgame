@@ -148,6 +148,8 @@ public class SolitairePlayState : SolitaireStateBase
     {
         // Daily deal consumes the date-seeded stream through shuffle + mystery rolls; restore now
         manager.ApplyPendingRngRestore();
+        // Tiny/Void deals can be stuck immediately after the deal animation
+        manager.CheckGameOver();
 
         idleTimer = 0f;
         hintedThisIdle = false;
