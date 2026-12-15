@@ -325,6 +325,12 @@ public class SolitaireWinState : SolitaireStateBase
                     (manager.activeLevel.isTheVoid || manager.activeLevel.foundationSlots == 0);
                 dailyResult = ProgressionManager.Instance.RecordDailyClear(isVoid);
                 dailySummary = dailyResult.summaryLine;
+                if (dailyResult.firstClearToday && manager.activeLevel != null)
+                {
+                    string label = DailyChallengeManager.DisplayNameForArchetypeId(manager.activeLevel.dailyArchetypeId);
+                    if (!string.IsNullOrEmpty(label))
+                        dailySummary = $"{label} cleared · {dailySummary}";
+                }
                 int bonus = dailyResult.streakBonusCoins + dailyResult.milestoneBonusCoins + dailyResult.voidBonusCoins;
                 if (dailyResult.firstClearToday && bonus > 0)
                     coinsEarned += bonus;

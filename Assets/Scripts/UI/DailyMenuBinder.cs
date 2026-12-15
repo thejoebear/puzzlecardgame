@@ -48,8 +48,13 @@ public class DailyMenuBinder : MonoBehaviour
             subtitle = streak > 1 ? $"Cleared · streak {streak}" : "Cleared today";
         }
 
+        Transform btn = FindDeep(mainMenuPanel.transform, "DailyChallengeButton");
         ApplyButtonLabel(mainMenuPanel.transform, "DailyChallengeButton", title);
         EnsureOrSetSubtitle(mainMenuPanel.transform, "DailyChallengeButton", subtitle);
+
+        bool streakAtRisk = !cleared && streak > 0;
+        if (btn != null)
+            DailyStreakPulse.SetActive(btn.gameObject, streakAtRisk);
     }
 
     private static string ShortArchetypeLabel(DailyChallengeManager.DailyArchetype arch)

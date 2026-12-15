@@ -169,6 +169,25 @@ public class DailyChallengeManager : MonoBehaviour
         }
     }
 
+    public static string DisplayNameForArchetypeId(string id)
+    {
+        if (string.IsNullOrEmpty(id)) return null;
+        switch (id)
+        {
+            case "TwinBeams": return "Twin Beams";
+            case "TripleVeil": return "Triple Veil";
+            case "CapSqueeze": return "Cap Squeeze";
+            case "LockArchive": return "Lock Archive";
+            case "WideSky": return "Wide Sky";
+            case "MysteryForge": return "Mystery Forge";
+            case "TheVoid": return "The Void";
+            case "TheVoid.Tight": return "Tight Void";
+            case "TheVoid.Fog": return "Fog Void";
+            case "TheVoid.Deep": return "Deep Void";
+            default: return id;
+        }
+    }
+
     public static VoidVariant PickVoidVariant(int ymd)
     {
         // Same calendar index as PickArchetype; each Void occurrence advances Tight → Fog → Deep.
