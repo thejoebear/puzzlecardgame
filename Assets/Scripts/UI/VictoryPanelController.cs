@@ -162,9 +162,9 @@ public class VictoryPanelController : MonoBehaviour
     {
         if (titleText == null) Cache();
         gameObject.SetActive(true);
-        stars = Mathf.Clamp(stars, 0, 3);
+        stars = Mathf.Clamp(stars, 0, CelebrationCopy.MaxStars);
         coinsEarned = Mathf.Max(0, coinsEarned);
-        previousBestStars = Mathf.Clamp(previousBestStars, 0, 3);
+        previousBestStars = Mathf.Clamp(previousBestStars, 0, CelebrationCopy.MaxStars);
 
         bool isDaily = manager != null && manager.levelManager != null && manager.levelManager.currentLevelIndex < 0;
         bool isBoss = IsBossNode(manager);
@@ -179,7 +179,7 @@ public class VictoryPanelController : MonoBehaviour
         ApplyContinueCta(manager, isDaily, hasNext, stars);
         ApplyReplayLabel(isDaily, stars, previousBestStars);
         PromoteContinueButton();
-        ApplyCtaEmphasis(stars < 3 && !isDaily);
+        ApplyCtaEmphasis(stars < CelebrationCopy.MaxStars && !isDaily);
         GateContinueUntilStarsSettle(stars);
     }
 
@@ -269,7 +269,7 @@ public class VictoryPanelController : MonoBehaviour
         // Prefer actionable chase tip (threshold) over flavor when space is tight.
         var lines = new System.Collections.Generic.List<string>
         {
-            $"{CelebrationCopy.StarGlyphs(stars)}  {CelebrationCopy.StarGrade(stars)}  ·  {CelebrationCopy.CoinsLine(coinsEarned)}"
+            $"{CelebrationCopy.StarGlyphs(stars)}  {CelebrationCopy.StarGrade(stars)}{CelebrationCopy.SummarySeparator}{CelebrationCopy.CoinsLine(coinsEarned)}"
         };
         void AddCapped(string line)
         {

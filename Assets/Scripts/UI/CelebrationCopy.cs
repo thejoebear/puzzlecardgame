@@ -6,6 +6,10 @@ using UnityEngine;
 /// </summary>
 public static class CelebrationCopy
 {
+    public const int MaxStars = 3;
+
+    public static string SummarySeparator => "  ·  ";
+
     public static string HeadlineDailyPerfect => "DAILY PERFECT";
     public static string HeadlineDailyCleared => "DAILY CLEARED";
     public static string HeadlineDailySurvived => "DAILY SURVIVED";
@@ -21,12 +25,12 @@ public static class CelebrationCopy
     public static string VictoryHeadline(int stars, bool isDaily, bool isBoss, bool hasNext)
     {
         if (isDaily)
-            return stars >= 3 ? HeadlineDailyPerfect : (stars == 2 ? HeadlineDailyCleared : HeadlineDailySurvived);
+            return stars >= MaxStars ? HeadlineDailyPerfect : (stars == 2 ? HeadlineDailyCleared : HeadlineDailySurvived);
         if (isBoss)
-            return stars >= 3 ? HeadlineApexAligned : (stars == 2 ? HeadlineApexCleared : HeadlineApexSurvived);
+            return stars >= MaxStars ? HeadlineApexAligned : (stars == 2 ? HeadlineApexCleared : HeadlineApexSurvived);
         if (!hasNext)
-            return stars >= 3 ? HeadlineSagaMastered : HeadlineSagaComplete;
-        return stars >= 3
+            return stars >= MaxStars ? HeadlineSagaMastered : HeadlineSagaComplete;
+        return stars >= MaxStars
             ? HeadlinePerfectAlignment
             : (stars == 2 ? HeadlineConstellationCleared : HeadlineVoyageComplete);
     }
@@ -51,12 +55,12 @@ public static class CelebrationCopy
         coinsEarned == 1 ? "+1 Astral coin" : $"+{coinsEarned} Astral coins";
 
     public static string MoveFormat(int threeStarMoves, int twoStarMoves) =>
-        $"MOVES: {{0}}  ·  3★≤{threeStarMoves}  ·  2★≤{twoStarMoves}";
+        $"MOVES: {{0}}{SummarySeparator}3★≤{threeStarMoves}{SummarySeparator}2★≤{twoStarMoves}";
 
     public static string StarGlyphs(int stars)
     {
-        stars = Mathf.Clamp(stars, 0, 3);
-        return new string('★', stars) + new string('☆', 3 - stars);
+        stars = Mathf.Clamp(stars, 0, MaxStars);
+        return new string('★', stars) + new string('☆', MaxStars - stars);
     }
 
     public static string FirstClearLine => "First clear on this node";
@@ -74,7 +78,7 @@ public static class CelebrationCopy
         if (stars > previousBestStars)
             return NewBestPrefix + StarGlyphs(previousBestStars);
         if (stars == previousBestStars && stars > 0)
-            return stars >= 3 ? MatchedBestLine : MatchedBestClimbLine;
+            return stars >= MaxStars ? MatchedBestLine : MatchedBestClimbLine;
         if (stars < previousBestStars)
             return BestRemainsPrefix + StarGlyphs(previousBestStars) + BestRemainsSuffix;
         return null;
@@ -98,7 +102,7 @@ public static class CelebrationCopy
         // Early campaign mirrors first-session "keep going" energy without juice pulses
         if (levelIndex >= 0 && levelIndex < EarlyCampaignKeepGoingCount)
             return KeepGoingPrefix + nextShortName;
-        return (stars >= 3 ? OnwardPrefix : NextPrefix) + nextShortName;
+        return (stars >= MaxStars ? OnwardPrefix : NextPrefix) + nextShortName;
     }
 
     public static string ReplayDailyLabel => "REPLAY DAILY";
@@ -108,7 +112,7 @@ public static class CelebrationCopy
     public static string ReplayLabel(bool isDaily, int stars, int previousBestStars)
     {
         if (isDaily) return ReplayDailyLabel;
-        if (stars < 3 || stars < previousBestStars) return ChaseStarsLabel;
+        if (stars < MaxStars || stars < previousBestStars) return ChaseStarsLabel;
         return ReplayLabelDefault;
     }
 
@@ -128,7 +132,7 @@ public static class CelebrationCopy
     public static string ThresholdHint(int stars, int moves, int threeStarMoves, int twoStarMoves)
     {
         // Perfect clears: omit threshold so unlock/boss/finale beats can show in the cap
-        if (stars >= 3)
+        if (stars >= MaxStars)
             return null;
 
         if (stars == 2)
@@ -187,7 +191,7 @@ public static class CelebrationCopy
     public static string BossApexClearedLine => "Constellation apex cleared — stars still to hunt";
 
     public static string DailyStampLine(int stars) =>
-        stars >= 3 ? DailyStampPerfect : DailyStampDefault;
+        stars >= MaxStars ? DailyStampPerfect : DailyStampDefault;
 
     public static string UnlockLine(bool hasNext, int previousBestStars) =>
         hasNext && previousBestStars <= 0 ? UnlockVoyageLine : null;
@@ -197,7 +201,7 @@ public static class CelebrationCopy
 
     public static string BossClearLine(bool isBoss, int stars) =>
         !isBoss ? null
-        : (stars >= 3 ? BossApexMasteredLine : BossApexClearedLine);
+        : (stars >= MaxStars ? BossApexMasteredLine : BossApexClearedLine);
 
     public static string LoseStarNudgeThree(int threeStarMoves) =>
         $" You were still inside the 3★ line ({threeStarMoves} moves).";
