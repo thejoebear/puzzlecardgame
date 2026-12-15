@@ -219,7 +219,7 @@ public static class CelebrationCopy
         {
             string line = FirstClearPrefix + StarGlyphs(stars) + FirstClearSuffix;
             if (levelIndex >= 0 && levelIndex < EarlyCampaignKeepGoingCount)
-                line += " — " + KeepGoingPrefix.TrimEnd(' ', '·').TrimEnd();
+                line += " — " + KeepGoingLabel;
             return line;
         }
         if (stars > previousBestStars)
@@ -348,7 +348,9 @@ public static class CelebrationCopy
 
     public static string NextVoyageLabel => "NEXT · Voyage";
 
-    public static string KeepGoingPrefix => "KEEP GOING · ";
+    public static string KeepGoingLabel => "KEEP GOING";
+
+    public static string KeepGoingPrefix => KeepGoingLabel + " · ";
 
     public static string OnwardPrefix => "ONWARD · ";
 
