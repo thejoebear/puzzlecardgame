@@ -163,8 +163,10 @@ public class SettingsPanelBinder : MonoBehaviour
         }
         int daysToVoid = DailyChallengeManager.DaysUntilNextVoid();
         string voidEve = daysToVoid == 1 ? DailyChallengeManager.TomorrowVoidShortLabel() : null;
+        string nextVoid = daysToVoid > 1 ? DailyChallengeManager.NextVoidShortLabel() : null;
         if (daysToVoid == 0) line += " · Void today";
         else if (!string.IsNullOrEmpty(voidEve)) line += $" · {voidEve} tomorrow";
+        else if (!string.IsNullOrEmpty(nextVoid) && daysToVoid <= 3) line += $" · {nextVoid} in {daysToVoid}d";
         else if (daysToVoid <= 3) line += $" · Void in {daysToVoid}d";
         if (DailyChallengeManager.Instance != null)
         {

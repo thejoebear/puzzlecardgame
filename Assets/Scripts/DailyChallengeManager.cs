@@ -247,6 +247,20 @@ public class DailyChallengeManager : MonoBehaviour
         return DisplayNameForArchetypeId($"TheVoid.{flavor}");
     }
 
+    /// <summary>Named next Void flavor for countdown teasers (any day ahead).</summary>
+    public static string NextVoidShortLabel(int fromYmd = 0)
+    {
+        if (fromYmd <= 0) fromYmd = TodayYmd();
+        int days = DaysUntilNextVoid(fromYmd);
+        if (days <= 0) return null;
+        int y = fromYmd / 10000;
+        int m = (fromYmd / 100) % 100;
+        int d = fromYmd % 100;
+        DateTime day = new DateTime(y, m, d).AddDays(days);
+        int ymd = day.Year * 10000 + day.Month * 100 + day.Day;
+        return DisplayNameForArchetypeId($"TheVoid.{PickVoidVariant(ymd)}");
+    }
+
     /// <summary>Short preview of the next few calendar modes (menu/settings tease).</summary>
     public string BuildUpcomingModesLine(int days = 3)
     {
