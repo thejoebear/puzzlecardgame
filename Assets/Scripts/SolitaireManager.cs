@@ -33,7 +33,7 @@ public Deck deck;
     public float baseCardSpacing = 49f;
     public float minCardSpacing = 17f;
     public float bottomPadding = 24f;
-    public float wasteFanSpacing = 38f;
+    public float wasteFanSpacing = 39f;
     [Tooltip("Extra bottom pad in portrait so long stacks clear the home indicator.")]
     public float portraitBottomPadding = 28f;
 
@@ -195,7 +195,7 @@ if (motion == null) motion = cardObj.AddComponent<CardMotion>();
 
         // Let the last glide land before reflow so columns don't snap mid-flight
         int settleIdx = levelManager != null ? levelManager.currentLevelIndex : 0;
-        float settleWait = settleIdx == 0 ? 0.24f : (settleIdx >= 10 ? 0.18f : 0.28f);
+        float settleWait = settleIdx == 0 ? 0.22f : (settleIdx >= 10 ? 0.16f : 0.26f);
         yield return new WaitForSeconds(settleWait);
         RefreshAllPileLayouts();
 
