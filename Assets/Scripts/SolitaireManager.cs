@@ -1429,8 +1429,9 @@ foundationCategories[index] = null; // Release the slot
             int hours = DailyChallengeManager.HoursUntilLocalMidnight();
             if (streak > 0 && hours <= 3)
             {
+                string clock = DailyChallengeManager.StreakClockLabel();
                 PlayFeedbackToast.Ensure()?.Show(
-                    $"Streak {streak} dies in {hours}h — one clear saves it", 1.7f);
+                    $"Streak {streak} dies in {clock} — one clear saves it", 1.7f);
             }
         }
         // Soft pop on the waste tip so the playable card reads without a toast
@@ -1581,7 +1582,7 @@ foundationCategories[index] = null; // Release the slot
                 int streak = ProgressionManager.Instance.GetDailyStreak();
                 int hours = DailyChallengeManager.HoursUntilLocalMidnight();
                 if (streak > 0 && hours <= 6)
-                    fresh += $" · streak {streak} · {hours}h left";
+                    fresh += $" · streak {streak} · {DailyChallengeManager.StreakClockLabel()} left";
                 else if (streak > 0)
                     fresh += $" · streak {streak} still open";
             }
