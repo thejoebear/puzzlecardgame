@@ -1412,7 +1412,12 @@ public void UpdateMoveCountText()
     {
         if (activeLevel != null)
         {
-            moveCountText.text = $"Moves: {moveCount}  ·  3★≤{activeLevel.threeStarMoves}  2★≤{activeLevel.twoStarMoves}";
+            bool landscape = Screen.width > Screen.height;
+            // Landscape: compact so the header band stays thin; show live star tier
+            if (landscape)
+                moveCountText.text = $"{moveCount}  ·  {currentStars}★  ·  3★{activeLevel.threeStarMoves}  2★{activeLevel.twoStarMoves}";
+            else
+                moveCountText.text = $"Moves: {moveCount}  ·  3★≤{activeLevel.threeStarMoves}  2★≤{activeLevel.twoStarMoves}";
         }
         else
         {
