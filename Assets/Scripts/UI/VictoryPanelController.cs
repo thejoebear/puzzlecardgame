@@ -454,7 +454,8 @@ public class VictoryPanelController : MonoBehaviour
         Color labelColor = nextLabel != null ? nextLabel.color : Color.white;
         CelebrationCopy.SetLabelAlpha(nextLabel, CelebrationCopy.GateDimAlpha);
 
-        yield return new WaitForSeconds(Mathf.Clamp(delay, CelebrationCopy.ContinueGateMinSeconds, CelebrationCopy.ContinueGateMaxSeconds));
+        // Realtime so a future juice pause (timeScale) cannot stall the continue CTA forever
+        yield return new WaitForSecondsRealtime(Mathf.Clamp(delay, CelebrationCopy.ContinueGateMinSeconds, CelebrationCopy.ContinueGateMaxSeconds));
 
         if (btn != null) btn.interactable = true;
         if (nextLabel != null) nextLabel.color = labelColor;
