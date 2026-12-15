@@ -85,6 +85,17 @@ public class CardPool : MonoBehaviour
         if (motion != null)
             motion.Cancel();
 
+        // Drag creates a runtime DragShadow child; strip so pooled redeals don't accumulate shadows
+        for (int i = card.transform.childCount - 1; i >= 0; i--)
+        {
+            Transform child = card.transform.GetChild(i);
+            if (child != null && child.name == "DragShadow")
+            {
+                if (Application.isPlaying) Object.Destroy(child.gameObject);
+                else Object.DestroyImmediate(child.gameObject);
+            }
+        }
+
         card.transform.localScale = Vector3.one;
         card.transform.localRotation = Quaternion.identity;
         card.transform.localPosition = Vector3.zero;

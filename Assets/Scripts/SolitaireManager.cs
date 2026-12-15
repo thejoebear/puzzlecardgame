@@ -165,10 +165,13 @@ public Deck deck;
         {
             if (tableaus == null || i >= tableaus.Length || tableaus[i] == null) continue;
             float spacing = GetVerticalSpacing(tableaus[i].Count, dealContainerHeight);
+            if (tableauPiles == null || i >= tableauPiles.Length || tableauPiles[i] == null)
+                continue;
+
             for (int j = 0; j < tableaus[i].Count; j++)
             {
                 CardData card = tableaus[i][j];
-// Use Pool instead of Instantiate
+                // Use Pool instead of Instantiate
                 GameObject cardObj;
                 if (CardPool.Instance != null)
                 {
@@ -181,10 +184,16 @@ public Deck deck;
                 if (cardObj == null) continue;
 
                 cardObj.transform.localPosition = Vector3.zero;
-cardObj.transform.localScale = Vector3.zero; // Start small
+                cardObj.transform.localScale = Vector3.zero; // Start small
                 cardObj.transform.localRotation = Quaternion.Euler(0, 0, UnityEngine.Random.Range(-20f, 20f));
 
                 CardDisplay display = cardObj.GetComponent<CardDisplay>();
+                if (display == null)
+                {
+                    if (CardPool.Instance != null) CardPool.Instance.ReturnCard(cardObj);
+                    else if (Application.isPlaying) Destroy(cardObj);
+                    continue;
+                }
                 display.SetCard(card);
                 bool faceUp = (j == tableaus[i].Count - 1);
                 display.Flip(faceUp);
@@ -196,7 +205,6 @@ cardObj.transform.localScale = Vector3.zero; // Start small
                 }
                 
                 // Reparent to Tableau but keep visual position
-                if (tableauPiles == null || i >= tableauPiles.Length || tableauPiles[i] == null) continue;
                 cardObj.transform.SetParent(tableauPiles[i], true);
                 Vector3 targetLocalPos = new Vector3(0, -j * spacing, 0);
                 
@@ -530,6 +538,9 @@ if (motion == null) motion = cardObj.AddComponent<CardMotion>();
                     // Double-tap auto-foundation should feel intentional
                     cardObj.GetComponent<CardMotion>()?.PopSnap(0.28f);
                     solitaireHistory.PushAndExecute(new MoveCardCommand(this, stackData, sourcePile, targetPile));
+                    lastMovedCard = cardData;
+                    if (cardData.anomaly != AnomalyType.None && AnomalySystem.Instance != null)
+                        AnomalySystem.Instance.TriggerAnomaly(cardData.anomaly, this, display, targetPile);
                     return;
                 }
             }
@@ -597,7 +608,7 @@ if (motion == null) motion = cardObj.AddComponent<CardMotion>();
 
     public void OnStockClicked()
     {
-        if (!IsPlayInputAllowed || isResetting) return;
+        if (!IsPlayInputAllowed || isResetting || CardDraggable.IsAnyDragging) return;
 
         if (stock.Count > 0)
         {
@@ -1249,7 +1260,7 @@ foundationCategories[index] = null; // Release the slot
 
     public void ShowHint(bool quiet = false)
     {
-        if (!IsPlayInputAllowed) return;
+        if (!IsPlayInputAllowed || CardDraggable.IsAnyDragging) return;
         if (tableauPiles == null || foundationPiles == null) return;
 
         float hold = quiet ? 3.4f : 1.9f;
@@ -1679,6 +1690,13 @@ public void CheckGameOver()
 {
     if (currentState is SolitaireWinState || currentState is SolitaireGameOverState) return;
 
+    // Empty/broken Daily (0 cards) never wins and never loses without this guard
+    if (totalCardsInCurrentGame <= 0)
+    {
+        ChangeState(new SolitaireGameOverState(this));
+        return;
+    }
+
     if (completedCardsCount < totalCardsInCurrentGame && !CheckForPossibleMoves())
     {
         ChangeState(new SolitaireGameOverState(this));
@@ -1813,7 +1831,7 @@ private IEnumerator FlashMoveCountColor(Color flash, float duration, float scale
 
 public void Undo()
 {
-    if (!IsPlayInputAllowed) return;
+    if (!IsPlayInputAllowed || CardDraggable.IsAnyDragging) return;
     if (solitaireHistory == null || !solitaireHistory.CanUndo)
     {
         PlayFeedbackToast.Ensure()?.Show("Nothing to undo", 1.15f);

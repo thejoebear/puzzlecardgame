@@ -201,6 +201,8 @@ public class MainMenuManager : MonoBehaviour
 
     public void OpenLevelSelect()
     {
+        TeardownBoardSession();
+
         if (mainMenuPanel != null) mainMenuPanel.SetActive(false);
         if (boardPanel != null) boardPanel.SetActive(false);
         if (abilityBar != null) abilityBar.SetActive(false);
@@ -236,14 +238,36 @@ public class MainMenuManager : MonoBehaviour
     /// <summary>Alias for PlayCampaign — furthest unlocked level; map via Map button.</summary>
     public void ContinueCampaign() => PlayCampaign();
 
-    public void BackToMainMenu()
+    /// <summary>Stops win/recycle work and hides end panels so menu/level-select cannot race rewards.</summary>
+    private void TeardownBoardSession()
     {
         Time.timeScale = 1f;
         if (CelestialVFXManager.Instance != null)
-        {
             CelestialVFXManager.Instance.CancelWinSequence();
-            CelestialVFXManager.Instance.FadeHUD(1f, 0.15f);
+
+        if (AbilitySystem.Instance != null)
+        {
+            AbilitySystem.Instance.ClearNebulaPresentation();
+            AbilitySystem.Instance.isNebulaActive = false;
+            AbilitySystem.Instance.nebulaMovesRemaining = 0;
         }
+
+        if (solitaireManager != null)
+        {
+            solitaireManager.StopAllCoroutines();
+            solitaireManager.CancelStockReset();
+            solitaireManager.InvalidateVisualCleanups();
+            if (solitaireManager.victoryPanel != null) solitaireManager.victoryPanel.SetActive(false);
+            if (solitaireManager.gameOverPanel != null) solitaireManager.gameOverPanel.SetActive(false);
+        }
+    }
+
+    public void BackToMainMenu()
+    {
+        TeardownBoardSession();
+
+        if (CelestialVFXManager.Instance != null)
+            CelestialVFXManager.Instance.FadeHUD(1f, 0.15f);
 
         if (mainMenuPanel != null) mainMenuPanel.SetActive(true);
         if (menuPanel != null) menuPanel.SetActive(false);
@@ -256,21 +280,11 @@ public class MainMenuManager : MonoBehaviour
         ModifierHud.Instance?.Hide();
         RefreshVersionFooter();
         RefreshPlayButtonLabel();
-        if (solitaireManager != null)
-        {
-            // Stop DelayedVictoryPanel / recycle / cleanup so win rewards cannot reappear over the menu
-            solitaireManager.StopAllCoroutines();
-            solitaireManager.CancelStockReset();
-            solitaireManager.InvalidateVisualCleanups();
-            if (solitaireManager.victoryPanel != null) solitaireManager.victoryPanel.SetActive(false);
-            if (solitaireManager.gameOverPanel != null) solitaireManager.gameOverPanel.SetActive(false);
-        }
     }
 
     public void BacktoMainmenu2()
     {
-        if (menuPanel != null) menuPanel.SetActive(false);
-        if (mainMenuPanel != null) mainMenuPanel.SetActive(true);
+        BackToMainMenu();
     }
 
     public void StartLevel(int index)

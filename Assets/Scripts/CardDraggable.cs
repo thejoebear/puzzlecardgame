@@ -4,6 +4,9 @@ using System.Collections.Generic;
 
 public class CardDraggable : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler, IPointerClickHandler
 {
+    /// <summary>True while any card stack is mid-drag (data still in source pile).</summary>
+    public static bool IsAnyDragging { get; private set; }
+
     private Transform originalParent;
     private Canvas canvas;
     private RectTransform rectTransform;
@@ -89,6 +92,7 @@ public class CardDraggable : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
         }
 
         isDragging = true;
+        IsAnyDragging = true;
         originalLocalPos = transform.localPosition;
         originalScale = transform.localScale;
         
@@ -181,6 +185,7 @@ public class CardDraggable : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
     {
         if (!isDragging) return;
         isDragging = false;
+        IsAnyDragging = false;
         
         canvasGroup.blocksRaycasts = true;
         canvasGroup.alpha = 1.0f;
@@ -238,6 +243,15 @@ else
             {
                 manager.TryAutoMove(gameObject, transform.parent);
             }
+        }
+    }
+
+    void OnDisable()
+    {
+        if (isDragging)
+        {
+            isDragging = false;
+            IsAnyDragging = false;
         }
     }
 }

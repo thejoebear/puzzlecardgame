@@ -14,10 +14,11 @@ public class GravitationalPullAbility : AbilityEffect
             foundInLoop = false;
             
             // Check Waste
-            if (manager.waste.Count > 0)
+            if (manager.waste != null && manager.waste.Count > 0 && manager.wastePile != null)
             {
                 CardData card = manager.waste[manager.waste.Count - 1];
-                if (TryMoveToAnyFoundation(card, manager.wastePile.GetComponent<Pile>(), manager))
+                Pile wastePileComp = manager.wastePile.GetComponent<Pile>();
+                if (wastePileComp != null && TryMoveToAnyFoundation(card, wastePileComp, manager))
                 {
                     movedAny = true;
                     foundInLoop = true;
@@ -26,12 +27,15 @@ public class GravitationalPullAbility : AbilityEffect
             }
 
             // Check Tableaus
+            if (manager.tableauPiles == null || manager.tableaus == null) break;
             for (int i = 0; i < manager.tableauPiles.Length; i++)
             {
+                if (i >= manager.tableaus.Length || manager.tableaus[i] == null || manager.tableauPiles[i] == null) continue;
                 if (manager.tableaus[i].Count > 0)
                 {
                     CardData card = manager.tableaus[i][manager.tableaus[i].Count - 1];
-                    if (TryMoveToAnyFoundation(card, manager.tableauPiles[i].GetComponent<Pile>(), manager))
+                    Pile source = manager.tableauPiles[i].GetComponent<Pile>();
+                    if (source != null && TryMoveToAnyFoundation(card, source, manager))
                     {
                         movedAny = true;
                         foundInLoop = true;
@@ -57,13 +61,19 @@ public class GravitationalPullAbility : AbilityEffect
 
     private bool TryMoveToAnyFoundation(CardData card, Pile source, SolitaireManager manager)
     {
+        if (card == null || source == null || manager.foundationPiles == null || manager.foundations == null) return false;
+
         for (int f = 0; f < manager.foundationPiles.Length; f++)
         {
             if (manager.foundationPiles[f] == null || !manager.foundationPiles[f].gameObject.activeSelf) continue;
+            if (f >= manager.foundations.Length) continue;
             Pile foundationPile = manager.foundationPiles[f].GetComponent<Pile>();
             if (foundationPile == null || foundationPile.isLocked) continue;
 
-            if (SolitaireRules.CanMoveToFoundation(card, manager.foundations[f], manager.foundationCategories[f]))
+            CardCategory? cat = manager.foundationCategories != null && f < manager.foundationCategories.Length
+                ? manager.foundationCategories[f]
+                : null;
+            if (SolitaireRules.CanMoveToFoundation(card, manager.foundations[f], cat))
             {
                 List<CardData> stack = new List<CardData> { card };
                 manager.solitaireHistory.PushAndExecute(new MoveCardCommand(manager, stack, source, foundationPile));

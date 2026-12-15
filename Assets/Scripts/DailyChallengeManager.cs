@@ -45,6 +45,18 @@ public class DailyChallengeManager : MonoBehaviour
             selectedPacks[r] = temp;
         }
 
+        // Drop null packs so empty/broken lists cannot produce a 0-card softlock Daily
+        selectedPacks.RemoveAll(p => p == null);
+        if (selectedPacks.Count == 0 && dailyLevelTemplate != null)
+        {
+            Debug.LogWarning("[Daily] No fact packs available; falling back to template categoryMappings.");
+            if (dailyLevelTemplate.categoryMappings != null)
+            {
+                level.categoryMappings = new List<CategoryFactMapping>(dailyLevelTemplate.categoryMappings);
+                return level;
+            }
+        }
+
         int totalCards = 0;
         for (int i = 0; i < numCats && i < selectedPacks.Count; i++)
         {
@@ -95,6 +107,13 @@ public class DailyChallengeManager : MonoBehaviour
         level.nebulaCharges = UnityEngine.Random.Range(1, 3);
 
         level.constellationShape = GenerateRandomShape(UnityEngine.Random.Range(5, 9));
+
+        if (totalCards <= 0 && dailyLevelTemplate != null && dailyLevelTemplate.categoryMappings != null
+            && dailyLevelTemplate.categoryMappings.Count > 0)
+        {
+            Debug.LogWarning("[Daily] Built 0-card deck; falling back to template categoryMappings.");
+            level.categoryMappings = new List<CategoryFactMapping>(dailyLevelTemplate.categoryMappings);
+        }
 
         return level;
     }

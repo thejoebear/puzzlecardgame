@@ -5,6 +5,15 @@ internal static class SolitaireMoveAccounting
 {
     public static void RecordExecute(SolitaireManager manager, out bool countedMove, out bool nebulaWasActive, out int nebulaMovesBefore)
     {
+        // Gravity (and similar) auto-moves must not burn Nebula charges or inflate star move count
+        if (AbilitySystem.Instance != null && AbilitySystem.Instance.suppressMoveAccounting)
+        {
+            countedMove = false;
+            nebulaWasActive = false;
+            nebulaMovesBefore = 0;
+            return;
+        }
+
         nebulaWasActive = AbilitySystem.Instance != null && AbilitySystem.Instance.isNebulaActive;
         nebulaMovesBefore = AbilitySystem.Instance != null ? AbilitySystem.Instance.nebulaMovesRemaining : 0;
         countedMove = !nebulaWasActive;
