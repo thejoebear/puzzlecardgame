@@ -17,7 +17,7 @@ public class AdaptiveColumnScaler : MonoBehaviour
     public float minScale = 0.63f;
 
     [Header("Landscape / Height")]
-    public float landscapeMinScale = 0.74f;
+    public float landscapeMinScale = 0.75f;
     public float landscapeMaxSpacing = 60f;
     public float portraitSidePadding = 42f;
     public float landscapeSidePadding = 20f;
@@ -166,9 +166,9 @@ public class AdaptiveColumnScaler : MonoBehaviour
         if (le == null) return;
 
         if (le.preferredHeight > 0f)
-            le.preferredHeight = landscape ? Mathf.Min(le.preferredHeight, 46f) : Mathf.Max(le.preferredHeight, 110f);
+            le.preferredHeight = landscape ? Mathf.Min(le.preferredHeight, 44f) : Mathf.Max(le.preferredHeight, 110f);
         else if (landscape)
-            le.preferredHeight = 46f;
+            le.preferredHeight = 44f;
     }
 
     private float EstimateTopPilesHeight()
