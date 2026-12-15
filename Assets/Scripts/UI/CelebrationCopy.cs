@@ -198,12 +198,17 @@ public static class CelebrationCopy
         !isBoss ? null
         : (stars >= 3 ? BossApexMasteredLine : BossApexClearedLine);
 
+    public static string LoseStarNudgeThree(int threeStarMoves) =>
+        $" You were still inside the 3★ line ({threeStarMoves} moves).";
+    public static string LoseStarNudgeTwo(int twoStarMoves) =>
+        $" You were still inside the 2★ line ({twoStarMoves} moves).";
+
     public static string LoseStarNudge(int moves, int threeStarMoves, int twoStarMoves)
     {
         if (moves <= threeStarMoves)
-            return $" You were still inside the 3★ line ({threeStarMoves} moves).";
+            return LoseStarNudgeThree(threeStarMoves);
         if (moves <= twoStarMoves)
-            return $" You were still inside the 2★ line ({twoStarMoves} moves).";
+            return LoseStarNudgeTwo(twoStarMoves);
         return "";
     }
 

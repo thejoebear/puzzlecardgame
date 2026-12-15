@@ -224,8 +224,17 @@ public class VictoryPanelController : MonoBehaviour
     private void ApplyCoinReadout(int coinsEarned)
     {
         Transform coinGroup = transform.Find("CoinsEarnedText");
+        if (coinGroup == null)
+        {
+            foreach (var t in GetComponentsInChildren<Transform>(true))
+            {
+                if (t.name == "CoinsEarnedText") { coinGroup = t; break; }
+            }
+        }
         if (coinGroup == null) return;
-        TextMeshProUGUI coinText = coinGroup.GetComponentInChildren<TextMeshProUGUI>();
+        coinGroup.gameObject.SetActive(coinsEarned > 0);
+        if (coinsEarned <= 0) return;
+        TextMeshProUGUI coinText = coinGroup.GetComponentInChildren<TextMeshProUGUI>(true);
         if (coinText != null) coinText.text = CelebrationCopy.CoinsLine(coinsEarned);
     }
 
