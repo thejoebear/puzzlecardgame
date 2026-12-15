@@ -1,7 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
-using System.Collections.Generic;
 
 /// <summary>
 /// First-run / settings-accessible rules primer. Built at runtime for landscape iOS.
@@ -15,7 +14,7 @@ public class HowToPlayOverlay : MonoBehaviour
         "<b>Celestial Solitaire</b>\n\nStack cards by <b>category</b> (Science, History, Mythology…), not by suit colour.\nEmpty columns accept any card. Same-category stacks drag together.",
         "<b>Foundations & clears</b>\n\nStart a foundation with rank 1 (START). Add that category in any order.\nA full category clears from a foundation — or as a pure run at the bottom of a column — and unlocks Atlas facts.",
         "<b>Stars, coins & abilities</b>\n\nFinish under the move targets for 3★ / 2★ / 1★. Stars earn Astral Coins.\nSpend coins on Astral Sight, Gravitational Pull, and Nebula. Failed casts refund.",
-        "<b>Levels & daily</b>\n\nCampaign nodes remix the rules with mystery cards, column caps, and locked foundations.\nDaily Challenge is the same puzzle for everyone that day. Beat each constellation boss to open the next map page."
+        "<b>Accessibility</b>\n\nOpen Settings for Reduced Motion, High Contrast, Text Size, and Haptics.\nEscape / Back closes Settings, then Pause, then opens Pause during a run."
     };
 
     private TextMeshProUGUI body;
@@ -59,6 +58,7 @@ public class HowToPlayOverlay : MonoBehaviour
         CreateButton(panel.transform, "Next", new Vector2(0.78f, 0.14f), "NEXT", () => overlay.Next());
 
         Instance = overlay;
+        ChromeSafeAreaBootstrap.EnsureOn(root);
         root.SetActive(false);
         return overlay;
     }
@@ -120,6 +120,7 @@ public class HowToPlayOverlay : MonoBehaviour
         transform.SetAsLastSibling();
         if (markSeen && ProgressionManager.Instance != null)
             ProgressionManager.Instance.MarkTipSeen("howto_v1");
+        AccessibilityRuntime.Ensure()?.ApplyAll();
     }
 
     public static bool ShouldAutoShow()

@@ -3,8 +3,11 @@ using UnityEngine;
 [RequireComponent(typeof(RectTransform))]
 public class SafeAreaController : MonoBehaviour
 {
-    [Tooltip("Extra normalized inset applied on top of Screen.safeArea (helps landscape notches / home indicators).")]
+    [Tooltip("Extra normalized inset on top of Screen.safeArea (landscape notches / home indicators).")]
     public Vector2 extraNormalizedPadding = new Vector2(0.01f, 0.008f);
+
+    [Tooltip("When true, only pad chrome UI; skip aggressive board-style collapse guards.")]
+    public bool chromeOnlyPadding = false;
 
     private RectTransform rectTransform;
     private Rect lastSafeArea = new Rect(0, 0, 0, 0);
@@ -51,21 +54,37 @@ public class SafeAreaController : MonoBehaviour
         anchorMax.y /= Screen.height;
 
         bool landscape = Screen.width > Screen.height;
-        bool shortLandscape = landscape && Screen.height < Screen.width * 0.52f;
-        // Desktop / editor often reports full-screen safe areas — skip extra pad there
         bool hasNotchLikeInsets = safeArea.xMin > 1f || safeArea.yMin > 1f
             || (Screen.width - safeArea.xMax) > 1f || (Screen.height - safeArea.yMax) > 1f;
-        // Short landscape: keep notch clearance but reclaim playfield width for card scale
-        float landPadX = shortLandscape ? 0.012f : 0.019f;
-        float landPadY = shortLandscape ? 0.012f : 0.016f;
-        float padX = (landscape && hasNotchLikeInsets) ? Mathf.Max(extraNormalizedPadding.x, landPadX)
-            : (hasNotchLikeInsets ? extraNormalizedPadding.x : 0f);
-        float padY = (landscape && hasNotchLikeInsets) ? Mathf.Max(extraNormalizedPadding.y, landPadY)
-            : (hasNotchLikeInsets ? extraNormalizedPadding.y : 0f);
+
+        float padX;
+        float padY;
+        float bottomExtra = 0f;
+        if (chromeOnlyPadding)
+        {
+            // Chrome menus/HUD: always keep a little landscape breathing room for bezels.
+            padX = landscape ? Mathf.Max(extraNormalizedPadding.x, 0.016f) : extraNormalizedPadding.x;
+            padY = landscape ? Mathf.Max(extraNormalizedPadding.y, 0.012f) : extraNormalizedPadding.y;
+            if (!hasNotchLikeInsets && !landscape)
+            {
+                padX = 0f;
+                padY = 0f;
+            }
+        }
+        else
+        {
+            // Board/shared root: short-landscape reclaim from playability (#3).
+            bool shortLandscape = landscape && Screen.height < Screen.width * 0.52f;
+            float landPadX = shortLandscape ? 0.012f : 0.019f;
+            float landPadY = shortLandscape ? 0.012f : 0.016f;
+            padX = (landscape && hasNotchLikeInsets) ? Mathf.Max(extraNormalizedPadding.x, landPadX)
+                : (hasNotchLikeInsets ? extraNormalizedPadding.x : 0f);
+            padY = (landscape && hasNotchLikeInsets) ? Mathf.Max(extraNormalizedPadding.y, landPadY)
+                : (hasNotchLikeInsets ? extraNormalizedPadding.y : 0f);
+            bottomExtra = (landscape && hasNotchLikeInsets) ? 0.01f : 0f;
+        }
 
         anchorMin.x = Mathf.Clamp01(anchorMin.x + padX);
-        // Landscape home-indicator: a touch more bottom inset so ability chrome isn't clipped
-        float bottomExtra = (landscape && hasNotchLikeInsets) ? 0.01f : 0f;
         anchorMin.y = Mathf.Clamp01(anchorMin.y + padY + bottomExtra);
         anchorMax.x = Mathf.Clamp01(anchorMax.x - padX);
         anchorMax.y = Mathf.Clamp01(anchorMax.y - padY);

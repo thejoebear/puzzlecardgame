@@ -10,6 +10,7 @@ public class TiltParallax : MonoBehaviour
 
     void Update()
     {
+        if (AccessibilitySettings.ReducedMotion) return;
         if (Mouse.current == null) return;
         if (Screen.width <= 0 || Screen.height <= 0) return;
 
