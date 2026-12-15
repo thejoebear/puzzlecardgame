@@ -28,8 +28,6 @@ public class GameOverPanelController : MonoBehaviour
     private const float MapCtaPreferredWidth = 140f;
     private const float RestartCtaFlexibleWidth = 1.15f;
     private const float MapCtaFlexibleWidth = 1f;
-    private const int NearMissRemainingCards = 8;
-    private const int AbilityAffordCoinThreshold = 5;
     private const float TitleFontSizeMin = 26f;
     private const float TitleFontSizeMax = 48f;
     private const float SubtextFontSizeMin = 16f;
@@ -171,9 +169,9 @@ public class GameOverPanelController : MonoBehaviour
 
         bool canUndo = manager != null && manager.solitaireHistory != null && manager.solitaireHistory.CanUndo;
         int coins = ProgressionManager.Instance != null ? ProgressionManager.Instance.GetCoins() : 0;
-        bool canAbility = coins >= AbilityAffordCoinThreshold;
+        bool canAbility = coins >= CelebrationCopy.AbilityAffordCoinThreshold;
         int remaining = RemainingCards(manager);
-        bool nearMiss = remaining > 0 && remaining <= NearMissRemainingCards;
+        bool nearMiss = remaining > 0 && remaining <= CelebrationCopy.NearMissRemainingCards;
 
         if (titleText != null)
         {

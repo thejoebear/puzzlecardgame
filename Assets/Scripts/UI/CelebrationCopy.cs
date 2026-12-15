@@ -201,6 +201,12 @@ public static class CelebrationCopy
     /// <summary>0-based level indices that use KEEP GOING CTAs (L1–L4).</summary>
     public const int EarlyCampaignKeepGoingCount = 4;
 
+    /// <summary>Remaining cards at or below this count read as SO CLOSE near-miss.</summary>
+    public const int NearMissRemainingCards = 8;
+
+    /// <summary>Coins needed before lose guidance mentions ability spend.</summary>
+    public const int AbilityAffordCoinThreshold = 5;
+
     public static string DailyStampPerfect => "Daily archive stamped — perfect";
     public static string DailyStampDefault => "Daily archive stamped — chase ★ or return tomorrow";
     public static string UnlockVoyageLine => "New voyage unlocked — open the map";
