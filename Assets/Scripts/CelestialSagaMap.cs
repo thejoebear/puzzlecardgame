@@ -249,7 +249,7 @@ public class CelestialSagaMap : MonoBehaviour
 
         float widen = landscape ? landscapeWiden : portraitWiden;
         float radiusX = Mathf.Min(nodeSpacing * widen, usableW * 0.46f);
-        float radiusY = Mathf.Min(nodeSpacing * (landscape ? 0.88f : 1.02f), usableH * (landscape ? 0.46f : 0.43f));
+        float radiusY = Mathf.Min(nodeSpacing * (landscape ? 0.9f : 1.04f), usableH * (landscape ? 0.47f : 0.44f));
 
         // Keep nodes from stacking when the ellipse is tight
         float clearance = landscape ? Mathf.Max(minNodeClearance, 0.5f) : minNodeClearance;
@@ -261,7 +261,7 @@ public class CelestialSagaMap : MonoBehaviour
             {
                 float grow = minGap / chord;
                 radiusX = Mathf.Min(radiusX * grow, usableW * 0.49f);
-                radiusY = Mathf.Min(radiusY * grow, usableH * (landscape ? 0.46f : 0.44f));
+                radiusY = Mathf.Min(radiusY * grow, usableH * (landscape ? 0.47f : 0.45f));
             }
         }
 
@@ -324,9 +324,9 @@ public class CelestialSagaMap : MonoBehaviour
         if (view.rectTransform != null)
         {
             bool landscape = lastOrientationSign >= 0;
-            float boss = landscape ? 178f : 188f;
-            float current = landscape ? 164f : 174f;
-            float rest = landscape ? 128f : 138f;
+            float boss = landscape ? 180f : 190f;
+            float current = landscape ? 166f : 176f;
+            float rest = landscape ? 130f : 140f;
             float size = isBoss ? boss : (isCurrent ? current : rest);
             view.rectTransform.sizeDelta = new Vector2(size, size);
         }
