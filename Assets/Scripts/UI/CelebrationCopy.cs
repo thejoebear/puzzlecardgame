@@ -583,7 +583,7 @@ public static class CelebrationCopy
     {
         if (isDaily) return ToTheMapLabel;
         // Finale: perfect → VIEW THE MAP; under-perfect → CHASE ON MAP
-        if (!hasNext) return InvitesStarChase(stars) ? ChaseMapLabel : SagaChartedMapLabel;
+        if (!hasNext) return FinaleContinueLabel(stars);
         // Leaving an apex node opens the next constellation page
         if (isBoss)
             return HasNextShortName(nextShortName)
@@ -603,6 +603,9 @@ public static class CelebrationCopy
 
     public static string AdvanceContinuePrefix(int stars) =>
         InvitesStarChase(stars) ? NextPrefix : OnwardPrefix;
+
+    public static string FinaleContinueLabel(int stars) =>
+        InvitesStarChase(stars) ? ChaseMapLabel : SagaChartedMapLabel;
 
     public static string ChaseLabel => "CHASE";
     /// <summary>Sentence-case chase verb for summary tips (pairs with ChaseLabel CTAs).</summary>
