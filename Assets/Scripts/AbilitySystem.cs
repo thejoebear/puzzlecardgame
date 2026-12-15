@@ -517,7 +517,9 @@ public class AbilitySystem : MonoBehaviour
                     ? manager.MovesUntilStarDrop()
                     : -1;
                 bool stakePressure = untilDrop >= 0 && untilDrop <= 2;
-                if (stakePressure)
+                if (nebulaRunning && nebulaMovesRemaining <= 1)
+                    slot.buttonJuice.pulseSpeed = 3.6f;
+                else if (stakePressure)
                     slot.buttonJuice.pulseSpeed = 3.4f;
                 else if (shouldPulse && canCast && useful)
                     slot.buttonJuice.pulseSpeed = 2.8f;
