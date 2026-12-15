@@ -383,10 +383,14 @@ public class VictoryPanelController : MonoBehaviour
             row.spacing = Mathf.Max(row.spacing, CelebrationCopy.CtaRowMinSpacing);
         }
 
-        // Prefer a wider Next slot in the horizontal button row (layout only — no juice pops)
+        // Prefer a wider Next slot; bump when the label is a long NEXT CONSTELLATION · name
         LayoutElement nextLe = nextButton.GetComponent<LayoutElement>();
         if (nextLe == null) nextLe = nextButton.gameObject.AddComponent<LayoutElement>();
-        nextLe.preferredWidth = Mathf.Max(nextLe.preferredWidth, CelebrationCopy.NextCtaPreferredWidth);
+        float nextWidth = CelebrationCopy.NextCtaPreferredWidth;
+        if (nextLabel != null && !string.IsNullOrEmpty(nextLabel.text)
+            && nextLabel.text.Length > CelebrationCopy.ShortLevelTitleMaxLen)
+            nextWidth += CelebrationCopy.ChaseCtaWidthBump;
+        nextLe.preferredWidth = Mathf.Max(nextLe.preferredWidth, nextWidth);
         nextLe.minWidth = Mathf.Max(nextLe.minWidth, CelebrationCopy.NextCtaPreferredWidth * CelebrationCopy.CtaMinWidthFactor);
         nextLe.flexibleWidth = CelebrationCopy.NextCtaFlexibleWidth;
 
