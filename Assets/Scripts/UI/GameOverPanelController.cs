@@ -110,6 +110,7 @@ public class GameOverPanelController : MonoBehaviour
         label.overflowMode = TextOverflowModes.Ellipsis;
         label.enableWordWrapping = false;
         label.raycastTarget = false;
+        label.alignment = TextAlignmentOptions.Center;
     }
 
     private Transform FindDeep(params string[] paths)
