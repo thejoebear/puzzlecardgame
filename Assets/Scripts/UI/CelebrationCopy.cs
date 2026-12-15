@@ -655,7 +655,9 @@ public static class CelebrationCopy
     public static string LoseGuidanceUndo =>
         UndoWord + " " + ToTipWord + RewindTipVerb + ", " + OrSpendCoinsOnAbilityPhrase + EmDashSeparator + ThenPhrase + LoseRestartDefaultSentence + " " + OrTipWord + MapLabel + " " + IfNeededPhrase + ".";
     public static string ATipWord => "A ";
-    public static string WellTimedPhrase => "well-timed ";
+    public static string WellTipWord => "well";
+    public static string TimedTipWord => "timed";
+    public static string WellTimedPhrase => WellTipWord + "-" + TimedTipWord + " ";
     public static string MightTipWord => "might ";
     public static string WellTimedAbilityMightPhrase => ATipWord + WellTimedPhrase + AbilityWord + " " + MightTipWord;
     public static string FinishTipVerb => "finish ";
@@ -666,16 +668,22 @@ public static class CelebrationCopy
     public static string TakeAPhrase => TakeTipVerb + "a";
     public static string LoseGuidanceAbilityNearMiss =>
         WellTimedAbilityLead + EmDashSeparator + OrTipWord + TakeAPhrase + " " + LoseRestartNearMissSentence + SlashSeparator + MapLabel + ".";
-    public static string AbilityAstralSight => "Astral Sight";
-    public static string AbilityGravitationalPull => "Gravitational Pull";
+    public static string AstralAbilityWord => "Astral";
+    public static string SightAbilityWord => "Sight";
+    public static string AbilityAstralSight => AstralAbilityWord + " " + SightAbilityWord;
+    public static string GravitationalAbilityWord => "Gravitational";
+    public static string PullAbilityWord => "Pull";
+    public static string AbilityGravitationalPull => GravitationalAbilityWord + " " + PullAbilityWord;
     public static string AbilityNebula => "Nebula";
     public static string SpendCoinsOnPhrase => TitleCaseWord(SpendTipVerb) + " " + CoinsTipWord + " " + OnTipWord;
     public static string LoseGuidanceAbility =>
         SpendCoinsOnPhrase + AbilityAstralSight + ", " + AbilityGravitationalPull + ", " + OrTipWord + AbilityNebula + EmDashSeparator + OrTipWord + LoseRestartDefaultSentence + SlashSeparator + MapLabel + ".";
-    public static string OutOfPhrase => "Out of ";
-    public static string ForANewPhrase => "for a new ";
+    public static string OutTipWord => "Out";
+    public static string OutOfPhrase => OutTipWord + " " + OfTipWord + " ";
+    public static string ForANewPhrase => ForTipWord + " " + ATipWord.Trim().ToLowerInvariant() + " " + NewWord.ToLowerInvariant() + " ";
     public static string OpenTipVerb => "open ";
-    public static string ToLeavePhrase => "to leave";
+    public static string LeaveTipVerb => "leave";
+    public static string ToLeavePhrase => ToTipWord.TrimEnd() + " " + LeaveTipVerb;
     public static string LevelTipWord => "level";
     public static string EarnTipVerb => "earn";
     public static string EarnAbilityCoinsPhrase => "a " + LevelTipWord + " " + ToTipWord + EarnTipVerb + " " + AbilityWord + " " + CoinsTipWord;
