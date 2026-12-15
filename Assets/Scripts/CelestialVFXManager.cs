@@ -215,16 +215,22 @@ public class CelestialVFXManager : MonoBehaviour
 
     public void PlayWinConstellation(List<Transform> cards, List<Vector2> shape)
     {
-        ShipLog.Info($"[WinSequence] Starting constellation with {cards.Count} cards and {shape.Count} points.");
-        if (shape == null || shape.Count == 0) 
+        if (cards == null || cards.Count == 0)
+        {
+            ShipLog.Warn("[WinSequence] No cards for constellation.");
+            return;
+        }
+        if (shape == null || shape.Count == 0)
         {
             ShipLog.Warn("[WinSequence] Shape is null or empty!");
             return;
         }
-        
+
+        ShipLog.Info($"[WinSequence] Starting constellation with {cards.Count} cards and {shape.Count} points.");
+
         // Fade HUD out first
         FadeHUD(0, 0.5f);
-        
+
         StartCoroutine(WinConstellationRoutine(cards, shape));
     }
 

@@ -239,6 +239,9 @@ public class MainMenuManager : MonoBehaviour
     public void BackToMainMenu()
     {
         Time.timeScale = 1f;
+        if (CelestialVFXManager.Instance != null)
+            CelestialVFXManager.Instance.FadeHUD(1f, 0.15f);
+
         if (mainMenuPanel != null) mainMenuPanel.SetActive(true);
         if (menuPanel != null) menuPanel.SetActive(false);
         if (levelSelectPanel != null) levelSelectPanel.SetActive(false);
@@ -250,6 +253,11 @@ public class MainMenuManager : MonoBehaviour
         ModifierHud.Instance?.Hide();
         RefreshVersionFooter();
         RefreshPlayButtonLabel();
+        if (solitaireManager != null)
+        {
+            if (solitaireManager.victoryPanel != null) solitaireManager.victoryPanel.SetActive(false);
+            if (solitaireManager.gameOverPanel != null) solitaireManager.gameOverPanel.SetActive(false);
+        }
     }
 
     public void BacktoMainmenu2()

@@ -230,7 +230,9 @@ public class SolitaireWinState : SolitaireStateBase
         if (CelestialVFXManager.Instance != null && manager.activeLevel != null)
         {
             List<Transform> cards = manager.GetAllCardTransforms();
-            CelestialVFXManager.Instance.PlayWinConstellation(cards, manager.activeLevel.constellationShape);
+            var shape = manager.activeLevel.constellationShape;
+            if (cards != null && cards.Count > 0 && shape != null && shape.Count > 0)
+                CelestialVFXManager.Instance.PlayWinConstellation(cards, shape);
         }
 
         if (manager.victoryPanel != null && !manager.victoryPanel.activeSelf)
@@ -248,6 +250,10 @@ public class SolitaireWinState : SolitaireStateBase
 
         // Restart/menu StopAllCoroutines usually cancels this; still guard a destroyed panel
         if (manager == null || manager.victoryPanel == null) yield break;
+
+        // Win sequence fades the HUD; restore so victory CTAs / later menus stay usable
+        if (CelestialVFXManager.Instance != null)
+            CelestialVFXManager.Instance.FadeHUD(1f, 0.25f);
 
         manager.victoryPanel.SetActive(true);
         if (manager.winParticles != null) manager.winParticles.Play();
@@ -328,6 +334,9 @@ public class SolitaireGameOverState : SolitaireStateBase
     {
         if (ScreenShake.Instance != null) ScreenShake.Instance.Shake(0.16f, 0.12f);
         PlayFeedbackToast.Ensure()?.Show("No legal moves — recover or restart", 2.0f);
+        if (CelestialVFXManager.Instance != null)
+            CelestialVFXManager.Instance.FadeHUD(1f, 0.2f);
+
         if (manager.gameOverPanel != null && !manager.gameOverPanel.activeSelf)
         {
             manager.gameOverPanel.SetActive(true);
