@@ -1052,14 +1052,13 @@ public static class CelebrationCopy
 
         if (string.IsNullOrEmpty(name)) return null;
 
-        if (name.StartsWith(LevelNamePrefix) && name.Length > LevelNamePrefix.Length && char.IsDigit(name[LevelNamePrefix.Length]))
+        if (IsNumberedPrefix(name, LevelNamePrefix))
             name = VoyagePrefix + name.Substring(LevelNamePrefix.Length).Trim();
-        else if (name.StartsWith(StarNamePrefix) && name.Length > StarNamePrefix.Length && char.IsDigit(name[StarNamePrefix.Length]))
+        else if (IsNumberedPrefix(name, StarNamePrefix))
             name = VoyagePrefix + name.Substring(StarNamePrefix.Length).Trim();
         else if (name.StartsWith(FinalStarOfConstellationPrefix))
             name = ConstellationApexShort;
-        else if (name.Equals(ConstellationBossName, System.StringComparison.OrdinalIgnoreCase) ||
-                 name.Equals(BossName, System.StringComparison.OrdinalIgnoreCase))
+        else if (IsBossLevelName(name))
             name = ConstellationApexShort;
 
         if (NeedsTitleTruncation(name, maxLen))
@@ -1069,5 +1068,14 @@ public static class CelebrationCopy
 
     public static bool NeedsTitleTruncation(string name, int maxLen) =>
         !string.IsNullOrEmpty(name) && name.Length > maxLen;
+
+    public static bool IsNumberedPrefix(string name, string prefix) =>
+        !string.IsNullOrEmpty(name) && !string.IsNullOrEmpty(prefix)
+        && name.StartsWith(prefix) && name.Length > prefix.Length && char.IsDigit(name[prefix.Length]);
+
+    public static bool IsBossLevelName(string name) =>
+        !string.IsNullOrEmpty(name)
+        && (name.Equals(ConstellationBossName, System.StringComparison.OrdinalIgnoreCase)
+            || name.Equals(BossName, System.StringComparison.OrdinalIgnoreCase));
     #endregion
 }
