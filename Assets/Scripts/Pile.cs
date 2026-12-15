@@ -184,7 +184,7 @@ public class Pile : MonoBehaviour
                 }
                 
                 // Add a subtle rotation to the recycle icon
-                silhouetteImage.transform.localRotation = Quaternion.Euler(0, 0, Time.time * 50f);
+                silhouetteImage.transform.localRotation = Quaternion.Euler(0, 0, Time.time * 60f);
             }
             else
             {
@@ -239,9 +239,9 @@ public class Pile : MonoBehaviour
             countText.text = hasCards ? cardCount.ToString() : "↻";
             if (!hasCards && canReshuffle)
             {
-                float pulse = 1f + Mathf.PingPong(Time.time * 1.6f, 0.12f);
+                float pulse = 1f + Mathf.PingPong(Time.time * 1.9f, 0.15f);
                 countText.transform.localScale = Vector3.one * pulse;
-                countText.color = new Color(0.85f, 1f, 0.95f, 0.95f);
+                countText.color = new Color(0.8f, 1f, 0.92f, 1f);
             }
             else
             {
