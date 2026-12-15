@@ -186,8 +186,8 @@ public class LevelNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
             float t = elapsed / duration;
             // Overshoot curve: 0 -> 1.25 -> 1.0
             float s = 0;
-            if (t < 0.65f) s = Mathf.Lerp(0, 1.25f * endScale, t / 0.65f);
-            else s = Mathf.Lerp(1.25f * endScale, endScale, (t - 0.65f) / 0.35f);
+            if (t < 0.65f) s = Mathf.Lerp(0, 1.3f * endScale, t / 0.65f);
+            else s = Mathf.Lerp(1.3f * endScale, endScale, (t - 0.65f) / 0.35f);
             
             star.localScale = Vector3.one * s;
             yield return null;

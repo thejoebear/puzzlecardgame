@@ -330,7 +330,7 @@ public class CelestialSagaMap : MonoBehaviour
         }
 
         // Soft staggered appear — uses LevelNodeView scale lerp (no fight)
-        view.PlayAppear(activeNodes.Count * 0.022f);
+        view.PlayAppear(activeNodes.Count * 0.02f);
 
         if (view.button != null)
         {
