@@ -24,8 +24,13 @@ internal static class SolitaireMoveAccounting
             manager.moveCount++;
 
         manager.UpdateMoveCountText();
-        if (AbilitySystem.Instance != null && consumesNebula)
-            AbilitySystem.Instance.OnMoveMade();
+        if (AbilitySystem.Instance != null)
+        {
+            if (consumesNebula)
+                AbilitySystem.Instance.OnMoveMade();
+            else
+                AbilitySystem.Instance.RefreshAffordance();
+        }
     }
 
     public static void RecordUndo(
@@ -38,8 +43,13 @@ internal static class SolitaireMoveAccounting
         if (countedMove)
             manager.moveCount = Mathf.Max(0, manager.moveCount - 1);
 
-        if (AbilitySystem.Instance != null && consumesNebula)
-            AbilitySystem.Instance.OnMoveUndone(nebulaWasActive, nebulaMovesBefore);
+        if (AbilitySystem.Instance != null)
+        {
+            if (consumesNebula)
+                AbilitySystem.Instance.OnMoveUndone(nebulaWasActive, nebulaMovesBefore);
+            else
+                AbilitySystem.Instance.RefreshAffordance();
+        }
 
         manager.UpdateMoveCountText();
     }

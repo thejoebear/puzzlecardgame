@@ -69,7 +69,7 @@ Costs are tiered so info stays cheap and Nebula stays a deliberate spend. Failed
 | **Gravitational Pull** | 5 | Auto-moves every currently legal top card from waste and tableaus into foundations, looping until nothing else fits |
 | **Nebula** | 8 | For 5 card reorganizations, stacking/drag ignore category and skip the move counter (stock draws do not burn the window) |
 
-New saves start with **5** Astral Coins. Clearing a category mid-hand pays **+1** (once per category per deal). Wins pay **5 per star**, plus **+5** on a campaign level's first clear and **+10** on boss nodes.
+New saves start with **5** Astral Coins. Clearing a category mid-hand pays **+1** (once per category per deal). First clears pay **5 per star** (+5 first-clear, +10 bosses). Revisits pay only newly earned star tiers (or +2 consolation).
 
 ---
 

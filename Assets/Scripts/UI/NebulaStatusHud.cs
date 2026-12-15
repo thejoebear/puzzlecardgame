@@ -78,10 +78,13 @@ public class NebulaStatusHud : MonoBehaviour
         return hud;
     }
 
+    private int lastMoves = -1;
+
     public void Refresh(bool active, int movesRemaining)
     {
         if (!active || movesRemaining <= 0)
         {
+            lastMoves = -1;
             gameObject.SetActive(false);
             return;
         }
@@ -101,15 +104,38 @@ public class NebulaStatusHud : MonoBehaviour
         if (label != null)
             label.text = $"Nebula · {movesRemaining} {moveWord} · stacks ignore topic";
 
-        if (accent != null)
-        {
-            float pulse = 0.75f + 0.25f * Mathf.Sin(Time.unscaledTime * 3.2f);
-            Color c = accent.color;
-            c.a = pulse;
-            accent.color = c;
-        }
+        // Punch the strip when the countdown ticks down.
+        if (lastMoves > 0 && movesRemaining < lastMoves && label != null)
+            StartCoroutine(TickPunch());
 
+        lastMoves = movesRemaining;
         gameObject.SetActive(true);
         if (canvasGroup != null) canvasGroup.alpha = 1f;
+    }
+
+    void Update()
+    {
+        if (!gameObject.activeSelf || accent == null) return;
+        float pulse = 0.75f + 0.25f * Mathf.Sin(Time.unscaledTime * 3.2f);
+        Color c = accent.color;
+        c.a = pulse;
+        accent.color = c;
+    }
+
+    private System.Collections.IEnumerator TickPunch()
+    {
+        RectTransform rt = transform as RectTransform;
+        if (rt == null) yield break;
+        Vector3 baseScale = Vector3.one;
+        float dur = 0.22f;
+        float elapsed = 0f;
+        while (elapsed < dur)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            float u = Mathf.Clamp01(elapsed / dur);
+            rt.localScale = baseScale * (1f + 0.08f * Mathf.Sin(u * Mathf.PI));
+            yield return null;
+        }
+        rt.localScale = baseScale;
     }
 }

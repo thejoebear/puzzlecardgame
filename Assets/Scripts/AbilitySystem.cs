@@ -32,6 +32,9 @@ public class AbilitySystem : MonoBehaviour
     private int lastSpentCost;
     private bool warnedNebulaLastMove;
     private bool shownFirstAbilityTip;
+    private bool shownNebulaAffordableTip;
+    private int lastDisplayedCoins = -1;
+    private Coroutine coinPopRoutine;
 
     void Awake()
     {
@@ -48,15 +51,29 @@ public class AbilitySystem : MonoBehaviour
 
     public void UpdateHUDCoins()
     {
-        if (hudCoinText != null && ProgressionManager.Instance != null)
+        int coins = ProgressionManager.Instance != null ? ProgressionManager.Instance.GetCoins() : 0;
+        bool changed = lastDisplayedCoins >= 0 && coins != lastDisplayedCoins;
+        bool gained = changed && coins > lastDisplayedCoins;
+
+        if (hudCoinText != null)
         {
-            hudCoinText.text = ProgressionManager.Instance.GetCoins().ToString();
+            hudCoinText.text = coins.ToString();
+            if (changed) PopCoinHud(gained);
         }
 
         // Keep any satellite coin labels in sync after spends / refunds / wins.
         CoinDisplayUI coinDisplay = FindAnyObjectByType<CoinDisplayUI>();
-        if (coinDisplay != null) coinDisplay.Refresh();
+        if (coinDisplay != null) coinDisplay.Refresh(animate: changed);
 
+        lastDisplayedCoins = coins;
+
+        UpdateUI();
+        TryShowNebulaAffordableTip(coins);
+    }
+
+    /// <summary>Call after board changes so ability pulses track usefulness.</summary>
+    public void RefreshAffordance()
+    {
         UpdateUI();
     }
 
@@ -93,6 +110,7 @@ public class AbilitySystem : MonoBehaviour
         }
 
         int cost = GetCost(slot.effect);
+        int wallet = ProgressionManager.Instance != null ? ProgressionManager.Instance.GetCoins() : 0;
 
         if (ProgressionManager.Instance != null && ProgressionManager.Instance.SpendCoins(cost))
         {
@@ -122,7 +140,12 @@ public class AbilitySystem : MonoBehaviour
         {
             if (slot.buttonJuice != null) slot.buttonJuice.Shake();
             if (AudioManager.Instance != null) AudioManager.Instance.PlayError();
-            PlayFeedbackToast.Ensure()?.Show($"Need {cost} Astral Coins", 1.4f);
+
+            int shortfall = Mathf.Max(0, cost - wallet);
+            if (shortfall > 0 && shortfall <= 2 && wallet > 0)
+                PlayFeedbackToast.Ensure()?.Show($"Need {cost} — {shortfall} short (have {wallet})", 1.6f);
+            else
+                PlayFeedbackToast.Ensure()?.Show($"Need {cost} Astral Coins", 1.4f);
         }
     }
 
@@ -144,7 +167,11 @@ public class AbilitySystem : MonoBehaviour
 
     public void OnMoveMade()
     {
-        if (!isNebulaActive) return;
+        if (!isNebulaActive)
+        {
+            RefreshAffordance();
+            return;
+        }
 
         nebulaMovesRemaining--;
 
@@ -168,7 +195,11 @@ public class AbilitySystem : MonoBehaviour
 
     public void OnMoveUndone(bool wasNebulaActive, int nebulaMovesBeforeMove)
     {
-        if (!wasNebulaActive) return;
+        if (!wasNebulaActive)
+        {
+            RefreshAffordance();
+            return;
+        }
 
         bool needsReactivate = !isNebulaActive;
         isNebulaActive = true;
@@ -188,6 +219,8 @@ public class AbilitySystem : MonoBehaviour
     private void UpdateUI()
     {
         int wallet = ProgressionManager.Instance != null ? ProgressionManager.Instance.GetCoins() : 0;
+        bool hasMysteries = BoardHasMysteries();
+        bool hasPull = BoardHasLegalPull();
 
         foreach (var slot in abilities)
         {
@@ -195,15 +228,22 @@ public class AbilitySystem : MonoBehaviour
 
             int cost = GetCost(slot.effect);
             bool isNebulaSlot = slot.effect is NebulaAbility;
+            bool isSight = slot.effect is AstralSightAbility;
+            bool isPull = slot.effect is GravitationalPullAbility;
             bool nebulaRunning = isNebulaSlot && isNebulaActive;
             bool canAfford = wallet >= cost;
             bool canCast = canAfford && !nebulaRunning;
+
+            // Context: only spotlight abilities that can do something right now.
+            bool useful = true;
+            if (isSight) useful = hasMysteries;
+            else if (isPull) useful = hasPull;
+            // Nebula stays a general reorganization lever when affordable.
 
             if (slot.chargeText != null)
             {
                 if (nebulaRunning)
                 {
-                    // Clear countdown — not a coin price, not a star.
                     slot.chargeText.text = nebulaMovesRemaining == 1
                         ? "1 left"
                         : $"{nebulaMovesRemaining} left";
@@ -211,20 +251,19 @@ public class AbilitySystem : MonoBehaviour
                 }
                 else
                 {
-                    // Coin cost (avoid ★ — that reads as star currency).
                     slot.chargeText.text = $"{cost}";
-                    slot.chargeText.color = canAfford
-                        ? new Color(1f, 0.92f, 0.55f, 1f)
-                        : new Color(0.65f, 0.65f, 0.7f, 0.85f);
+                    if (canAfford && useful)
+                        slot.chargeText.color = new Color(1f, 0.92f, 0.55f, 1f);
+                    else if (canAfford)
+                        slot.chargeText.color = new Color(0.85f, 0.85f, 0.7f, 0.9f);
+                    else
+                        slot.chargeText.color = new Color(0.65f, 0.65f, 0.7f, 0.85f);
                 }
             }
 
             if (slot.buttonJuice != null)
             {
-                // Pulse only when this slot is a useful spend — don't kill Sight/Pull pulse during Nebula.
-                bool shouldPulse = canCast && (!isNebulaSlot || !isNebulaActive);
-                if (isNebulaSlot && isNebulaActive)
-                    shouldPulse = true; // keep Nebula button alive as an active-state beacon
+                bool shouldPulse = nebulaRunning || (canCast && useful);
                 slot.buttonJuice.SetPulse(shouldPulse);
                 slot.buttonJuice.SetAffordable(canCast || nebulaRunning);
             }
@@ -233,13 +272,87 @@ public class AbilitySystem : MonoBehaviour
                 ? slot.buttonJuice.GetComponent<Button>()
                 : null;
             if (button != null && !nebulaRunning)
-            {
-                // Keep clickable so we can shake + toast on refuse; visual dim handles affordance.
                 button.interactable = true;
-            }
         }
 
         NebulaStatusHud.Ensure()?.Refresh(isNebulaActive, nebulaMovesRemaining);
+    }
+
+    private bool BoardHasMysteries()
+    {
+        if (CardRegistry.Instance == null) return false;
+        foreach (var display in CardRegistry.Instance.GetAllCards())
+        {
+            if (display != null && display.IsMystery && display.gameObject.activeInHierarchy)
+                return true;
+        }
+        return false;
+    }
+
+    private bool BoardHasLegalPull()
+    {
+        if (manager == null) return false;
+
+        if (manager.waste != null && manager.waste.Count > 0 && manager.wastePile != null)
+        {
+            CardData top = manager.waste[manager.waste.Count - 1];
+            if (CanCardReachAnyFoundation(top)) return true;
+        }
+
+        if (manager.tableaus == null || manager.tableauPiles == null) return false;
+        for (int i = 0; i < manager.tableaus.Length && i < manager.tableauPiles.Length; i++)
+        {
+            if (manager.tableaus[i] == null || manager.tableaus[i].Count == 0) continue;
+            CardData top = manager.tableaus[i][manager.tableaus[i].Count - 1];
+            if (CanCardReachAnyFoundation(top)) return true;
+        }
+        return false;
+    }
+
+    private bool CanCardReachAnyFoundation(CardData card)
+    {
+        if (card == null || manager.foundationPiles == null || manager.foundations == null) return false;
+        for (int f = 0; f < manager.foundationPiles.Length; f++)
+        {
+            if (manager.foundationPiles[f] == null || !manager.foundationPiles[f].gameObject.activeSelf) continue;
+            Pile pile = manager.foundationPiles[f].GetComponent<Pile>();
+            if (pile != null && pile.isLocked) continue;
+            CardCategory? cat = manager.foundationCategories != null && f < manager.foundationCategories.Length
+                ? manager.foundationCategories[f]
+                : null;
+            if (SolitaireRules.CanMoveToFoundation(card, manager.foundations[f], cat))
+                return true;
+        }
+        return false;
+    }
+
+    private void PopCoinHud(bool gained)
+    {
+        if (hudCoinText == null) return;
+        if (coinPopRoutine != null) StopCoroutine(coinPopRoutine);
+        coinPopRoutine = StartCoroutine(CoinPopRoutine(gained));
+    }
+
+    private IEnumerator CoinPopRoutine(bool gained)
+    {
+        Transform t = hudCoinText.transform;
+        Vector3 baseScale = Vector3.one;
+        Color baseColor = hudCoinText.color;
+        Color flash = gained ? new Color(1f, 0.95f, 0.45f, 1f) : new Color(1f, 0.55f, 0.45f, 1f);
+        float dur = 0.28f;
+        float elapsed = 0f;
+        while (elapsed < dur)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            float u = Mathf.Clamp01(elapsed / dur);
+            float punch = 1f + 0.22f * Mathf.Sin(u * Mathf.PI);
+            t.localScale = baseScale * punch;
+            hudCoinText.color = Color.Lerp(flash, baseColor, u);
+            yield return null;
+        }
+        t.localScale = baseScale;
+        hudCoinText.color = baseColor;
+        coinPopRoutine = null;
     }
 
     private void TryShowFirstAbilityTip()
@@ -261,6 +374,18 @@ public class AbilitySystem : MonoBehaviour
         ProgressionManager.Instance.MarkTipSeen("tip_abilities_economy");
         PlayFeedbackToast.Ensure()?.Show(
             "Astral Coins fuel abilities — Sight is cheap, Nebula is premium", 3.4f);
+    }
+
+    private void TryShowNebulaAffordableTip(int coins)
+    {
+        if (shownNebulaAffordableTip) return;
+        if (coins < 8) return;
+        if (ProgressionManager.Instance == null) return;
+        if (ProgressionManager.Instance.HasSeenTip("tip_nebula_affordable")) return;
+
+        shownNebulaAffordableTip = true;
+        ProgressionManager.Instance.MarkTipSeen("tip_nebula_affordable");
+        PlayFeedbackToast.Ensure()?.Show("Nebula ready (8) — free stacks when you need a dig", 2.8f);
     }
 
     private void TryMarkFirstCastTip(string tipId)

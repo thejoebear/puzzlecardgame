@@ -179,11 +179,11 @@ public class SolitaireWinState : SolitaireStateBase
             else stars = 1;
         }
 
-        // Base: 5 coins per star. Mastery still pays best; first clear + boss keep abilities funded.
-        int coinsEarned = stars * 5;
         int levelIndex = manager.levelManager != null ? manager.levelManager.currentLevelIndex : -2;
         bool firstClear = false;
         bool bossNode = false;
+        int prevStars = 0;
+        int starImprove = 0;
 
         if (manager.activeLevel != null && !string.IsNullOrEmpty(manager.activeLevel.levelName))
         {
@@ -194,10 +194,25 @@ public class SolitaireWinState : SolitaireStateBase
                 || (levelIndex >= 0 && (levelIndex % 10) == 9);
         }
 
-        if (bossNode) coinsEarned += 10;
-
         if (levelIndex >= 0 && ProgressionManager.Instance != null)
-            firstClear = ProgressionManager.Instance.GetStars(levelIndex) <= 0;
+        {
+            prevStars = ProgressionManager.Instance.GetStars(levelIndex);
+            firstClear = prevStars <= 0;
+        }
+
+        // First clear: full 5/star. Re-clears pay only newly earned star tiers (or a small consolation).
+        int coinsEarned;
+        if (firstClear || levelIndex < 0)
+        {
+            coinsEarned = stars * 5;
+        }
+        else
+        {
+            starImprove = Mathf.Max(0, stars - prevStars);
+            coinsEarned = starImprove > 0 ? starImprove * 5 : 2;
+        }
+
+        if (bossNode) coinsEarned += 10;
 
         // First campaign clear bonus ≈ one Sight cast so early levels teach spending.
         if (firstClear && levelIndex >= 0) coinsEarned += 5;
@@ -236,6 +251,8 @@ public class SolitaireWinState : SolitaireStateBase
         string extras = "";
         if (bossNode) extras += " · boss +10";
         if (firstClear && levelIndex >= 0) extras += " · first clear +5";
+        else if (starImprove > 0) extras += $" · star improve +{starImprove * 5}";
+        else if (!firstClear && levelIndex >= 0) extras += " · revisit +2";
         PlayFeedbackToast.Ensure()?.Show($"{payout} · +{coinsEarned} Astral Coins{extras}", 2.8f);
     }
 }

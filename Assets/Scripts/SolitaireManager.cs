@@ -1020,6 +1020,43 @@ foundationCategories[index] = null; // Release the slot
 
         // 3. Highlight Stock if nothing else
         stockPile.GetComponent<CardMotion>()?.Shake();
+
+        // 4. Soft ability nudge when the board hint has nowhere useful to point.
+        TryHintAbilitySpend();
+    }
+
+    private void TryHintAbilitySpend()
+    {
+        if (AbilitySystem.Instance == null || ProgressionManager.Instance == null) return;
+        int coins = ProgressionManager.Instance.GetCoins();
+
+        bool hasMystery = false;
+        if (CardRegistry.Instance != null)
+        {
+            foreach (var display in CardRegistry.Instance.GetAllCards())
+            {
+                if (display != null && display.IsMystery && display.gameObject.activeInHierarchy)
+                {
+                    hasMystery = true;
+                    break;
+                }
+            }
+        }
+
+        if (hasMystery && coins >= 3)
+        {
+            PlayFeedbackToast.Ensure()?.Show("Hint: Astral Sight (3) can reveal mysteries", 2.0f);
+            return;
+        }
+
+        if (coins >= 8 && AbilitySystem.Instance != null && !AbilitySystem.Instance.isNebulaActive)
+        {
+            PlayFeedbackToast.Ensure()?.Show("Hint: Nebula (8) buys free stacks to dig", 2.0f);
+            return;
+        }
+
+        if (coins >= 5)
+            PlayFeedbackToast.Ensure()?.Show("Hint: Gravitational Pull (5) may clear a path", 2.0f);
     }
 
     private bool MoveToTableauCheck(CardData cardData, int index)
