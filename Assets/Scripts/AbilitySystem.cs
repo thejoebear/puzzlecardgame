@@ -118,6 +118,12 @@ public class AbilitySystem : MonoBehaviour
         coinsSpentThisDeal = 0;
         lastUsedSlot = null;
         lastSpentCost = 0;
+        if (costFlashRoutine != null)
+        {
+            StopCoroutine(costFlashRoutine);
+            costFlashRoutine = null;
+        }
+        spendFlashLabel = null;
         WireHoldTips();
         UpdateUI();
         UpdateHUDCoins();
