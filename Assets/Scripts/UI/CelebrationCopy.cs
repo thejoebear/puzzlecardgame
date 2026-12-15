@@ -311,12 +311,12 @@ public static class CelebrationCopy
     public static string VictoryHeadline(int stars, bool isDaily, bool isBoss, bool hasNext)
     {
         if (isDaily)
-            return !InvitesStarChase(stars) ? HeadlineDailyPerfect : (stars == TwoStarCount ? HeadlineDailyCleared : HeadlineDailySurvived);
+            return IsPerfectStars(stars) ? HeadlineDailyPerfect : (stars == TwoStarCount ? HeadlineDailyCleared : HeadlineDailySurvived);
         if (isBoss)
-            return !InvitesStarChase(stars) ? HeadlineApexAligned : (stars == TwoStarCount ? HeadlineApexCleared : HeadlineApexSurvived);
+            return IsPerfectStars(stars) ? HeadlineApexAligned : (stars == TwoStarCount ? HeadlineApexCleared : HeadlineApexSurvived);
         if (!hasNext)
-            return !InvitesStarChase(stars) ? HeadlineSagaMastered : HeadlineSagaComplete;
-        return !InvitesStarChase(stars)
+            return IsPerfectStars(stars) ? HeadlineSagaMastered : HeadlineSagaComplete;
+        return IsPerfectStars(stars)
             ? HeadlinePerfectAlignment
             : (stars == TwoStarCount ? HeadlineConstellationCleared : HeadlineVoyageComplete);
     }
