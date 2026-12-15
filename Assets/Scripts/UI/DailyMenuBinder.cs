@@ -81,8 +81,7 @@ public class DailyMenuBinder : MonoBehaviour
                     ? VoidShortLabel(brief.VoidFlavor)
                     : ShortArchetypeLabel(brief.Archetype);
                 string milestone = NearMilestoneTease(streak);
-                int daysToVoid = DailyChallengeManager.DaysUntilNextVoid();
-                string voidEve = daysToVoid == 1 ? DailyChallengeManager.TomorrowVoidShortLabel() : null;
+                string voidTease = DailyRetentionCopy.UpcomingVoidTease();
                 int hoursLeft = DailyChallengeManager.HoursUntilLocalMidnight();
                 string clock = hoursLeft <= 3
                     ? $"{DailyChallengeManager.StreakClockLabel()} left"
@@ -96,17 +95,10 @@ public class DailyMenuBinder : MonoBehaviour
                     subtitle = $"Streak {streak} · {milestone} · {clock}";
                 else if (!string.IsNullOrEmpty(milestone))
                     subtitle = $"Streak {streak} at risk · {milestone}";
-                else if (!string.IsNullOrEmpty(voidEve))
-                    subtitle = !string.IsNullOrEmpty(clock)
-                        ? $"Streak {streak} · {clock} · {voidEve} tomorrow"
-                        : $"Streak {streak} at risk · {voidEve} tomorrow";
-                else if (daysToVoid > 1 && daysToVoid <= 3)
-                {
-                    string nextVoid = DailyChallengeManager.NextVoidShortLabel();
-                    subtitle = !string.IsNullOrEmpty(nextVoid)
-                        ? $"Streak {streak} at risk · {mode} · {nextVoid} in {daysToVoid}d"
-                        : $"Streak {streak} at risk · {mode} · Void in {daysToVoid}d";
-                }
+                else if (!string.IsNullOrEmpty(voidTease) && !string.IsNullOrEmpty(clock))
+                    subtitle = $"Streak {streak} · {clock} · {voidTease}";
+                else if (!string.IsNullOrEmpty(voidTease))
+                    subtitle = $"Streak {streak} at risk · {voidTease}";
                 else if (!string.IsNullOrEmpty(clock))
                     subtitle = $"Streak {streak} · {clock} · {mode}";
                 else
