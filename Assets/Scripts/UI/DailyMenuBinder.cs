@@ -27,11 +27,19 @@ public class DailyMenuBinder : MonoBehaviour
             {
                 ProgressionManager.Instance.MarkTipSeen(tipId);
                 int best = ProgressionManager.Instance.GetBestDailyStreak();
-                string msg = best > 1
-                    ? $"Streak broken — best was {best}. Clear today to start again."
-                    : "Streak broken — clear today to start again.";
-                PlayFeedbackToast.Ensure()?.Show(msg, 3.4f);
-                SuppressNudgeUntilUnscaled = Time.unscaledTime + 3.6f;
+                string eve = DailyChallengeManager.TomorrowVoidShortLabel();
+                string msg;
+                if (best > 1 && !string.IsNullOrEmpty(eve))
+                    msg = $"Streak broken (best {best}). Clear today — {eve} is tomorrow.";
+                else if (best > 1)
+                    msg = $"Streak broken — best was {best}. Clear today to start again.";
+                else if (!string.IsNullOrEmpty(eve))
+                    msg = $"Streak broken. Clear today — {eve} lands tomorrow.";
+                else
+                    msg = "Streak broken — clear today to start again.";
+                PlayFeedbackToast.Ensure()?.Show(msg, 3.6f);
+                MobileHaptics.Light();
+                SuppressNudgeUntilUnscaled = Time.unscaledTime + 3.8f;
             }
         }
 
@@ -206,7 +214,28 @@ public class DailyMenuBinder : MonoBehaviour
             tmp = sub.GetComponent<TextMeshProUGUI>();
         }
 
-        if (tmp != null) tmp.text = subtitle;
+        if (tmp != null)
+        {
+            tmp.text = subtitle;
+            // Hot clock / Void eve — warmer subtitle without redesigning the button.
+            bool hotCopy = subtitle.IndexOf("h left", System.StringComparison.OrdinalIgnoreCase) >= 0
+                || subtitle.IndexOf("to midnight", System.StringComparison.OrdinalIgnoreCase) >= 0
+                || subtitle.IndexOf("Void tomorrow", System.StringComparison.OrdinalIgnoreCase) >= 0
+                || subtitle.IndexOf("tomorrow", System.StringComparison.OrdinalIgnoreCase) >= 0
+                    && subtitle.IndexOf("Void", System.StringComparison.OrdinalIgnoreCase) >= 0
+                || subtitle.IndexOf("Tight Void", System.StringComparison.OrdinalIgnoreCase) >= 0
+                || subtitle.IndexOf("Fog Void", System.StringComparison.OrdinalIgnoreCase) >= 0
+                || subtitle.IndexOf("Deep Void", System.StringComparison.OrdinalIgnoreCase) >= 0;
+            bool atRisk = subtitle.IndexOf("at risk", System.StringComparison.OrdinalIgnoreCase) >= 0
+                || subtitle.IndexOf("Streak", System.StringComparison.OrdinalIgnoreCase) >= 0
+                    && subtitle.IndexOf("Cleared", System.StringComparison.OrdinalIgnoreCase) < 0;
+            if (hotCopy && atRisk)
+                tmp.color = new Color(1f, 0.72f, 0.55f, 0.95f);
+            else if (hotCopy)
+                tmp.color = new Color(0.82f, 0.7f, 1f, 0.95f);
+            else
+                tmp.color = new Color(0.75f, 0.85f, 1f, 0.9f);
+        }
     }
 
     private static Transform FindDeep(Transform root, string name)

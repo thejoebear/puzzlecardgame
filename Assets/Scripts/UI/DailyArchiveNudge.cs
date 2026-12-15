@@ -65,6 +65,7 @@ public class DailyArchiveNudge : MonoBehaviour
                 ? $"Last chance — streak {streak} dies in {hoursLeft}h. Clear {mode}; {voidEve} lands tomorrow."
                 : $"Last chance — streak {streak} dies in {hoursLeft}h. Clear {mode} before midnight.";
             PlayFeedbackToast.Ensure()?.Show(msg, 4.2f);
+            MobileHaptics.Light();
             return;
         }
 

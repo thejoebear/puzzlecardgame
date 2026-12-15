@@ -39,7 +39,14 @@ public class GameOverPanelController : MonoBehaviour
 
         if (titleText != null)
         {
-            if (isVoid) titleText.text = "VOID JAMMED";
+            if (isVoid)
+            {
+                string aid = manager.activeLevel != null ? manager.activeLevel.dailyArchetypeId : null;
+                if (!string.IsNullOrEmpty(aid) && aid.EndsWith(".Fog")) titleText.text = "FOG VOID JAMMED";
+                else if (!string.IsNullOrEmpty(aid) && aid.EndsWith(".Deep")) titleText.text = "DEEP VOID JAMMED";
+                else if (!string.IsNullOrEmpty(aid) && aid.EndsWith(".Tight")) titleText.text = "TIGHT VOID JAMMED";
+                else titleText.text = "VOID JAMMED";
+            }
             else if (isDaily) titleText.text = "ARCHIVE STALLED";
             else titleText.text = "NO MORE MOVES";
             LandscapePanelFit.EnsureOn(gameObject);
