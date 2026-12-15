@@ -21,6 +21,12 @@ public class GameOverPanelController : MonoBehaviour
 
     private const float RestartGateSeconds = 0.45f;
     private const float RestartGateDimAlpha = 0.45f;
+    private const float TitleMinWidth = 640f;
+    private const float TitleMinHeight = 70f;
+    private const float SubtextMinWidth = 560f;
+    private const float SubtextMinHeight = 90f;
+    private const float RestartCtaPreferredWidth = 200f;
+    private const float MapCtaPreferredWidth = 140f;
 
     void Awake()
     {
@@ -59,7 +65,7 @@ public class GameOverPanelController : MonoBehaviour
             titleText = title.GetComponent<TextMeshProUGUI>();
             RectTransform titleRt = title as RectTransform;
             if (titleRt != null)
-                titleRt.sizeDelta = new Vector2(Mathf.Max(titleRt.sizeDelta.x, 640f), Mathf.Max(titleRt.sizeDelta.y, 70f));
+                titleRt.sizeDelta = new Vector2(Mathf.Max(titleRt.sizeDelta.x, TitleMinWidth), Mathf.Max(titleRt.sizeDelta.y, TitleMinHeight));
             if (titleText != null)
             {
                 titleText.enableAutoSizing = true;
@@ -82,7 +88,7 @@ public class GameOverPanelController : MonoBehaviour
             subText = sub.GetComponent<TextMeshProUGUI>();
             RectTransform rt = sub as RectTransform;
             if (rt != null)
-                rt.sizeDelta = new Vector2(Mathf.Max(rt.sizeDelta.x, 560f), Mathf.Max(rt.sizeDelta.y, 90f));
+                rt.sizeDelta = new Vector2(Mathf.Max(rt.sizeDelta.x, SubtextMinWidth), Mathf.Max(rt.sizeDelta.y, SubtextMinHeight));
             if (subText != null)
             {
                 subText.enableAutoSizing = true;
@@ -151,7 +157,7 @@ public class GameOverPanelController : MonoBehaviour
             restartButton.transform.SetAsLastSibling();
             LayoutElement le = restartButton.GetComponent<LayoutElement>();
             if (le == null) le = restartButton.gameObject.AddComponent<LayoutElement>();
-            le.preferredWidth = Mathf.Max(le.preferredWidth, 200f);
+            le.preferredWidth = Mathf.Max(le.preferredWidth, RestartCtaPreferredWidth);
             le.flexibleWidth = 1.15f;
         }
 
@@ -159,7 +165,7 @@ public class GameOverPanelController : MonoBehaviour
         {
             LayoutElement le = menuButton.GetComponent<LayoutElement>();
             if (le == null) le = menuButton.gameObject.AddComponent<LayoutElement>();
-            le.preferredWidth = Mathf.Max(le.preferredWidth, 140f);
+            le.preferredWidth = Mathf.Max(le.preferredWidth, MapCtaPreferredWidth);
             le.flexibleWidth = 1f;
         }
 
