@@ -1,8 +1,9 @@
 using UnityEngine;
 
 /// <summary>
-/// Retention nudge ladder (local clock, once each tip/day): midday week+ → afternoon ≥5 →
-/// dusk 19:00 ≥3 → evening 21:00 last-chance. Names upcoming Void via DailyRetentionCopy.
+/// Retention nudge ladder (local clock, once each tip/day): midday → afternoon →
+/// dusk 19:00 → evening 21:00 last-chance. Void eve/day lowers streak thresholds and
+/// adds haptics. Names upcoming Void via DailyRetentionCopy.
 /// Attached from MainMenuManager — no prefab wiring.
 /// </summary>
 public class DailyArchiveNudge : MonoBehaviour
@@ -86,8 +87,8 @@ public class DailyArchiveNudge : MonoBehaviour
             return;
         }
 
-        // Afternoon soft warn for long streaks (≥ 5) — once per day.
-        if (hour >= AfternoonHourLocal && streak >= 5)
+        // Afternoon soft warn — ≥5 normally; ≥3 on Void eve / Void day.
+        if (hour >= AfternoonHourLocal && (streak >= 5 || (streak >= 3 && voidPressure)))
         {
             string tipId = "daily_afternoon_" + DailyChallengeManager.TodayYmd();
             if (ProgressionManager.Instance.HasSeenTip(tipId)) return;
@@ -101,13 +102,13 @@ public class DailyArchiveNudge : MonoBehaviour
             else
                 msg = $"Streak {streak} still open — clear {mode} before midnight.";
             PlayFeedbackToast.Ensure()?.Show(msg, 3.6f);
-            if (DailyChallengeManager.DaysUntilNextVoid() <= 1)
+            if (voidPressure)
                 MobileHaptics.Light();
             return;
         }
 
-        // Midday ping for week+ streaks — keep the anxiety light.
-        if (hour >= MiddayHourLocal && streak >= 7)
+        // Midday ping — week+ normally; ≥5 on Void eve / Void day.
+        if (hour >= MiddayHourLocal && (streak >= 7 || (streak >= 5 && voidPressure)))
         {
             string tipId = "daily_midday_" + DailyChallengeManager.TodayYmd();
             if (ProgressionManager.Instance.HasSeenTip(tipId)) return;
@@ -115,12 +116,20 @@ public class DailyArchiveNudge : MonoBehaviour
 
             string msg;
             if (DailyChallengeManager.DaysUntilNextVoid() == 0)
-                msg = $"Week streak {streak} — survive {mode} today.";
+                msg = streak >= 7
+                    ? $"Week streak {streak} — survive {mode} today."
+                    : $"Streak {streak} — survive {mode} today.";
             else if (!string.IsNullOrEmpty(voidTease))
-                msg = $"Week streak {streak} — clear {mode} today. {voidTease}.";
+                msg = streak >= 7
+                    ? $"Week streak {streak} — clear {mode} today. {voidTease}."
+                    : $"Streak {streak} — clear {mode} today. {voidTease}.";
             else
-                msg = $"Week streak {streak} — clear {mode} before midnight.";
+                msg = streak >= 7
+                    ? $"Week streak {streak} — clear {mode} before midnight."
+                    : $"Streak {streak} — clear {mode} before midnight.";
             PlayFeedbackToast.Ensure()?.Show(msg, 3.2f);
+            if (voidPressure)
+                MobileHaptics.Light();
         }
     }
 }
