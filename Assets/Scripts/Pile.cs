@@ -53,7 +53,7 @@ public class Pile : MonoBehaviour
         // Foundations need a stronger empty-slot cue in landscape; stock recycle uses its own tint
         float a = silhouetteAlpha;
         if (type == PileType.Foundation)
-            a = Screen.width > Screen.height ? 0.5f : 0.4f;
+            a = Screen.width > Screen.height ? 0.54f : 0.42f;
         else if (type == PileType.Tableau)
             a = Screen.width > Screen.height ? 0.32f : 0.28f;
         c.a = a;
@@ -239,7 +239,7 @@ public class Pile : MonoBehaviour
             countText.text = hasCards ? cardCount.ToString() : "↻";
             if (!hasCards && canReshuffle)
             {
-                float pulse = 1f + Mathf.PingPong(Time.time * 2.1f, 0.18f);
+                float pulse = 1f + Mathf.PingPong(Time.time * 2.35f, 0.22f);
                 countText.transform.localScale = Vector3.one * pulse;
                 countText.color = new Color(0.75f, 1f, 0.9f, 1f);
             }
