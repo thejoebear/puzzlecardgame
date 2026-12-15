@@ -77,7 +77,7 @@ public class CardMotion : MonoBehaviour
                 transform.localRotation = Quaternion.Lerp(startRot, endRot, easedT);
             }
             
-            float liftScale = 1f + (lift * 0.05f);
+            float liftScale = 1f + (lift * 0.06f);
             transform.localScale = Vector3.Lerp(startScale, endScale, easedT) * liftScale;
             yield return null;
         }

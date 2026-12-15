@@ -196,7 +196,7 @@ public class CelestialSagaMap : MonoBehaviour
             bool intoBoss = (i == count - 2) && count == levelsPerPage;
             LineView line = CreateLine(positions[i], positions[i + 1], startIdx + i, startIdx + i + 1, intoBoss);
             if (line != null)
-                StartCoroutine(FadeInLine(line, 0.1f + i * 0.03f));
+                StartCoroutine(FadeInLine(line, 0.08f + i * 0.028f));
         }
 
         bool landscape = viewport.x >= viewport.y;
@@ -451,7 +451,7 @@ public class CelestialSagaMap : MonoBehaviour
 
         Color c = line.image.color;
         float elapsed = 0f;
-        float duration = 0.26f;
+        float duration = 0.24f;
         while (elapsed < duration && line != null && line.image != null)
         {
             elapsed += Time.deltaTime;

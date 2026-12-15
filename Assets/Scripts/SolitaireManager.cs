@@ -720,7 +720,7 @@ UnityEngine.UI.Button btn = stockPile.GetComponent<UnityEngine.UI.Button>();
                         || tableaus[targetPile.index][tableaus[targetPile.index].Count - 1].category == cardData.category
                         || (AbilitySystem.Instance != null && AbilitySystem.Instance.isNebulaActive);
                     if (catOk)
-                        PlayFeedbackToast.Ensure()?.Show($"Column full ({activeTableauCapacity}) — clear space!", 1.7f);
+                        PlayFeedbackToast.Ensure()?.Show($"Column full ({activeTableauCapacity}) — clear space!", 1.85f);
                 }
                 break;
         }
@@ -1366,7 +1366,7 @@ foundationCategories[index] = null; // Release the slot
 
     public void RestartRound()
     {
-        PlayFeedbackToast.Ensure()?.Show("Fresh deal — same stars", 1.2f);
+        PlayFeedbackToast.Ensure()?.Show("Fresh deal — same stars", 1.35f);
         lastStarCount = 3;
         // Daily/custom levels use index -1; keep the same LevelData instead of falling into Free Play
         if (levelManager != null && levelManager.currentLevelIndex < 0 && activeLevel != null)
