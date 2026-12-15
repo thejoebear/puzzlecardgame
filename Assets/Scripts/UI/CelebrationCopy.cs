@@ -339,9 +339,11 @@ public static class CelebrationCopy
     public static string MatchedWord => "Matched";
     public static string RemainsWord => "remains";
     public static string MoreTipWord => "more";
-    public static string FirstClearPrefix => "First " + ClearGradeWord + " — ";
+    public static string FirstWord => "First";
+    public static string YourTipWord => "your";
+    public static string FirstClearPrefix => FirstWord + " " + ClearGradeWord + " — ";
     public static string FirstClearSuffix => " " + ClaimedWord;
-    public static string MatchedBestLine => MatchedWord + " your " + BestWord;
+    public static string MatchedBestLine => MatchedWord + " " + YourTipWord + " " + BestWord;
     public static string MatchedBestClimbLine => MatchedBestLine + " — " + ChaseTipVerb + " " + MoreTipWord + " " + StarFilledGlyph;
 
     public static string BestTitle => TitleCaseWord(BestWord);
