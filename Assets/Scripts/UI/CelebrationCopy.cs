@@ -394,8 +394,9 @@ public static class CelebrationCopy
 
     public static string NextVoyageLabel => NextPrefix + VoyageWord;
 
-    public static string DailyStampPerfectPrefix => DailyTitle + " archive stamped — " + PerfectTipVerb + " ";
-    public static string DailyStampDefault => DailyTitle + " archive stamped — " + ChaseDailyLabel + " today or return tomorrow";
+    public static string DailyArchiveStampLead => DailyTitle + " archive stamped — ";
+    public static string DailyStampPerfectPrefix => DailyArchiveStampLead + PerfectTipVerb + " ";
+    public static string DailyStampDefault => DailyArchiveStampLead + ChaseDailyLabel + " today or return tomorrow";
     public static string UnlockVoyageLine => "New " + VoyageWord.ToLowerInvariant() + " unlocked — head to the " + MapLabel.ToLowerInvariant();
     public static string FinalePerfectLine => SagaTitle + " " + MasteredTipVerb + " — every " + StarFilledGlyph + " claimed (" + SagaChartedMapLabel + ")";
     public static string FinaleLeftoverStarsLine => SagaTitle + " " + ChartedTipVerb + " — " + ChaseTipVerb + " leftover " + StarFilledGlyph + " (" + ChaseMapLabel + ")";
