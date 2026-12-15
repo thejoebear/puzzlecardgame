@@ -59,6 +59,25 @@ public class UIButtonJuice : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
         }
     }
 
+    /// <summary>Lilac wash while Nebula's free-stack window is running on this button.</summary>
+    public void SetNebulaActiveTint(bool active)
+    {
+        if (targetImage == null) return;
+        if (active)
+        {
+            Color lilac = originalColor;
+            lilac.r = Mathf.Lerp(originalColor.r, 0.72f, 0.55f);
+            lilac.g = Mathf.Lerp(originalColor.g, 0.48f, 0.45f);
+            lilac.b = Mathf.Lerp(originalColor.b, 1f, 0.7f);
+            lilac.a = originalColor.a;
+            targetImage.color = lilac;
+        }
+        else if (isAffordable && !isHovered)
+        {
+            targetImage.color = originalColor;
+        }
+    }
+
     void OnEnable()
     {
         if (pulseOnEnable) SetPulse(true);

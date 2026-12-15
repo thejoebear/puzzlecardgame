@@ -199,7 +199,7 @@ public class AbilitySystem : MonoBehaviour
         }
     }
 
-    public void RefundLastAbility()
+    public void RefundLastAbility(string reason = null)
     {
         if (lastUsedSlot != null)
         {
@@ -212,7 +212,10 @@ public class AbilitySystem : MonoBehaviour
                     StartCoroutine(FlashRefundCost(lastUsedSlot.chargeText, refund));
                 UpdateHUDCoins();
             }
-            PlayFeedbackToast.Ensure()?.Show("Nothing to do — coins refunded", 1.4f);
+            string msg = string.IsNullOrEmpty(reason)
+                ? "Nothing to do — coins refunded"
+                : reason;
+            PlayFeedbackToast.Ensure()?.Show(msg, 1.5f);
             UpdateUI();
             lastUsedSlot = null;
             lastSpentCost = 0;
@@ -342,6 +345,10 @@ public class AbilitySystem : MonoBehaviour
                 bool shouldPulse = nebulaRunning || (canCast && useful);
                 slot.buttonJuice.SetPulse(shouldPulse);
                 slot.buttonJuice.SetAffordable(canCast || nebulaRunning);
+                if (nebulaRunning)
+                    slot.buttonJuice.SetNebulaActiveTint(true);
+                else if (isNebulaSlot)
+                    slot.buttonJuice.SetNebulaActiveTint(false);
 
                 // Gently faster pulse when the spend is both affordable and useful.
                 if (shouldPulse && canCast && useful)

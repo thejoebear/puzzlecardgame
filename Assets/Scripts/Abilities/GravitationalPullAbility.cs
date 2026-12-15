@@ -79,8 +79,7 @@ public class GravitationalPullAbility : AbilityEffect
         }
         else
         {
-            // Refund handled in AbilitySystem
-            system.RefundLastAbility();
+            system.RefundLastAbility("No legal tops — coins refunded");
             if (AudioManager.Instance != null) AudioManager.Instance.PlayError();
         }
     }
