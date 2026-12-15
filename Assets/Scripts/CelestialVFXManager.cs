@@ -26,6 +26,8 @@ public class CelestialVFXManager : MonoBehaviour
 
     private Dictionary<ParticleSystem, List<ParticleSystem>> pools = new Dictionary<ParticleSystem, List<ParticleSystem>>();
     private Coroutine cleanupCoroutine;
+    private Coroutine fadeHudCoroutine;
+    private Coroutine winConstellationCoroutine;
 
     void Awake()
     {
@@ -195,22 +197,50 @@ public class CelestialVFXManager : MonoBehaviour
 
     public void FadeHUD(float targetAlpha, float duration)
     {
-        if (hudCanvasGroup != null) StartCoroutine(FadeHUDRoutine(targetAlpha, duration));
+        if (hudCanvasGroup == null) return;
+        if (fadeHudCoroutine != null)
+            StopCoroutine(fadeHudCoroutine);
+        fadeHudCoroutine = StartCoroutine(FadeHUDRoutine(targetAlpha, duration));
     }
 
     private IEnumerator FadeHUDRoutine(float target, float duration)
     {
         float start = hudCanvasGroup.alpha;
         float elapsed = 0;
-        while (elapsed < duration)
+        float safeDuration = Mathf.Max(0.0001f, duration);
+        while (elapsed < safeDuration)
         {
             elapsed += Time.deltaTime;
-            hudCanvasGroup.alpha = Mathf.Lerp(start, target, elapsed / duration);
+            hudCanvasGroup.alpha = Mathf.Lerp(start, target, elapsed / safeDuration);
             yield return null;
         }
         hudCanvasGroup.alpha = target;
         hudCanvasGroup.interactable = target > 0.5f;
         hudCanvasGroup.blocksRaycasts = target > 0.5f;
+        fadeHudCoroutine = null;
+    }
+
+    /// <summary>Stops win constellation + overlapping FadeHUD so menu exit cannot leave HUD dead.</summary>
+    public void CancelWinSequence()
+    {
+        if (winConstellationCoroutine != null)
+        {
+            StopCoroutine(winConstellationCoroutine);
+            winConstellationCoroutine = null;
+        }
+        CancelCleanupEffects();
+        ClearWinConstellation();
+        if (fadeHudCoroutine != null)
+        {
+            StopCoroutine(fadeHudCoroutine);
+            fadeHudCoroutine = null;
+        }
+        if (hudCanvasGroup != null)
+        {
+            hudCanvasGroup.alpha = 1f;
+            hudCanvasGroup.interactable = true;
+            hudCanvasGroup.blocksRaycasts = true;
+        }
     }
 
     public void PlayWinConstellation(List<Transform> cards, List<Vector2> shape)
@@ -231,7 +261,9 @@ public class CelestialVFXManager : MonoBehaviour
         // Fade HUD out first
         FadeHUD(0, 0.5f);
 
-        StartCoroutine(WinConstellationRoutine(cards, shape));
+        if (winConstellationCoroutine != null)
+            StopCoroutine(winConstellationCoroutine);
+        winConstellationCoroutine = StartCoroutine(WinConstellationRoutine(cards, shape));
     }
 
     private IEnumerator WinConstellationRoutine(List<Transform> cards, List<Vector2> shape)
@@ -320,6 +352,8 @@ lr.SetPosition(0, worldPoints[i]);
                 yield return new WaitForSeconds(0.2f);
             }
         }
+
+        winConstellationCoroutine = null;
     }
 
     public void ClearWinConstellation()

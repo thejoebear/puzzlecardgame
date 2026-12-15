@@ -64,6 +64,14 @@ public class MoveCardCommand : ISolitaireCommand
         if (cards == null || cards.Count == 0 || manager == null || sourcePile == null || targetPile == null)
             return;
 
+        List<CardData> targetList = manager.GetPileList(targetPile.type, targetPile.index);
+        List<CardData> sourceList = manager.GetPileList(sourcePile.type, sourcePile.index);
+        if (targetList == null || sourceList == null)
+        {
+            Debug.LogError("[MoveCardCommand] Invalid pile index; move aborted.");
+            return;
+        }
+
         executed = true;
 
         prevTargetFoundationCategory = targetPile.type == PileType.Foundation
@@ -78,14 +86,14 @@ public class MoveCardCommand : ISolitaireCommand
         float spacing = 30f;
         if (targetPile.type == PileType.Tableau)
         {
-            int finalCount = manager.GetPileList(targetPile.type, targetPile.index).Count + cards.Count;
+            int finalCount = targetList.Count + cards.Count;
             float height = manager.tableausContainer != null ? manager.tableausContainer.rect.height : 800f;
             spacing = manager.GetVerticalSpacing(finalCount, height);
         }
 
         foreach (var card in cards)
         {
-            manager.GetPileList(targetPile.type, targetPile.index).Add(card);
+            targetList.Add(card);
 
             CardDisplay display = manager.FindCardDisplay(card);
             if (display != null)
@@ -127,20 +135,20 @@ public class MoveCardCommand : ISolitaireCommand
 
         foreach (var card in cards)
         {
-            manager.GetPileList(sourcePile.type, sourcePile.index).Remove(card);
+            sourceList.Remove(card);
         }
 
         manager.RefreshPileVisuals(sourcePile.type, sourcePile.index);
         if (targetPile.type == PileType.Foundation)
             manager.RefreshPileVisuals(targetPile.type, targetPile.index);
 
-        if (sourcePile.type == PileType.Foundation && manager.GetPileList(sourcePile.type, sourcePile.index).Count == 0)
+        if (sourcePile.type == PileType.Foundation && sourceList.Count == 0)
         {
             manager.foundationCategories[sourcePile.index] = null;
         }
 
         int countBefore = manager.completedCardsCount;
-        pileCardsSnapshot = new List<CardData>(manager.GetPileList(targetPile.type, targetPile.index));
+        pileCardsSnapshot = new List<CardData>(targetList);
 
         if (targetPile.type == PileType.Foundation)
         {
@@ -218,9 +226,13 @@ public class MoveCardCommand : ISolitaireCommand
         // Skip no-op executes that were still pushed onto history
         if (!executed) return;
 
+        List<CardData> targetList = manager.GetPileList(targetPile.type, targetPile.index);
+        List<CardData> sourceList = manager.GetPileList(sourcePile.type, sourcePile.index);
+        if (targetList == null || sourceList == null) return;
+
         if (pileCardsSnapshot != null)
         {
-            manager.GetPileList(targetPile.type, targetPile.index).AddRange(pileCardsSnapshot);
+            targetList.AddRange(pileCardsSnapshot);
             foreach (var cData in pileCardsSnapshot)
             {
                 CardDisplay cd = manager.FindCardDisplay(cData);
@@ -258,8 +270,8 @@ public class MoveCardCommand : ISolitaireCommand
         {
             CardData card = cards[i];
             CardDisplay display = manager.FindCardDisplay(card);
-            manager.GetPileList(targetPile.type, targetPile.index).Remove(card);
-            manager.GetPileList(sourcePile.type, sourcePile.index).Add(card);
+            targetList.Remove(card);
+            sourceList.Add(card);
 
             if (display != null)
                 display.transform.SetParent(sourcePile.transform, true);
@@ -289,9 +301,16 @@ public class MoveCardCommand : ISolitaireCommand
 
     private bool[] SnapshotFoundationLocks()
     {
+        if (manager.foundationPiles == null) return null;
+
         bool[] locks = new bool[manager.foundationPiles.Length];
         for (int i = 0; i < manager.foundationPiles.Length; i++)
         {
+            if (manager.foundationPiles[i] == null)
+            {
+                locks[i] = false;
+                continue;
+            }
             Pile pile = manager.foundationPiles[i].GetComponent<Pile>();
             locks[i] = pile != null && pile.isLocked;
         }
@@ -300,10 +319,11 @@ public class MoveCardCommand : ISolitaireCommand
 
     private void RestoreFoundationLocks()
     {
-        if (prevFoundationLocked == null) return;
+        if (prevFoundationLocked == null || manager.foundationPiles == null) return;
 
         for (int i = 0; i < prevFoundationLocked.Length && i < manager.foundationPiles.Length; i++)
         {
+            if (manager.foundationPiles[i] == null) continue;
             Pile pile = manager.foundationPiles[i].GetComponent<Pile>();
             if (pile != null)
                 pile.SetLocked(prevFoundationLocked[i]);

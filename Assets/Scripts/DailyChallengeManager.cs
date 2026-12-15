@@ -79,8 +79,16 @@ public class DailyChallengeManager : MonoBehaviour
         else
             level.tableauCapacity = 0; // Infinite
 
-        if (numCats > 2 && UnityEngine.Random.value > 0.5f)
-            level.lockedFoundationSlots = UnityEngine.Random.Range(1, numCats - 1);
+        if (!isTheVoid && level.foundationSlots > 1 && numCats > 2 && UnityEngine.Random.value > 0.5f)
+        {
+            // Never lock every slot — leave at least one open (independent of category count)
+            int maxLocked = level.foundationSlots - 1;
+            level.lockedFoundationSlots = UnityEngine.Random.Range(1, maxLocked + 1);
+        }
+        else
+        {
+            level.lockedFoundationSlots = 0;
+        }
 
         level.astralSightCharges = UnityEngine.Random.Range(2, 4);
         level.gravitationalPullCharges = UnityEngine.Random.Range(2, 3);

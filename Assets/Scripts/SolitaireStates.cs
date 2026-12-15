@@ -269,8 +269,9 @@ public class SolitaireWinState : SolitaireStateBase
         if (CelestialVFXManager.Instance != null) delay = CelestialVFXManager.Instance.winSequenceDelay;
         yield return new WaitForSeconds(delay);
 
-        // Restart/menu StopAllCoroutines usually cancels this; still guard a destroyed panel
+        // Restart/menu StopAllCoroutines usually cancels this; still guard leave-to-menu / new deal
         if (manager == null || manager.victoryPanel == null) yield break;
+        if (!manager.IsInWinState) yield break;
 
         // Win sequence fades the HUD; restore so victory CTAs / later menus stay usable
         if (CelestialVFXManager.Instance != null)

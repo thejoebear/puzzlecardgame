@@ -240,7 +240,10 @@ public class MainMenuManager : MonoBehaviour
     {
         Time.timeScale = 1f;
         if (CelestialVFXManager.Instance != null)
+        {
+            CelestialVFXManager.Instance.CancelWinSequence();
             CelestialVFXManager.Instance.FadeHUD(1f, 0.15f);
+        }
 
         if (mainMenuPanel != null) mainMenuPanel.SetActive(true);
         if (menuPanel != null) menuPanel.SetActive(false);
@@ -255,6 +258,10 @@ public class MainMenuManager : MonoBehaviour
         RefreshPlayButtonLabel();
         if (solitaireManager != null)
         {
+            // Stop DelayedVictoryPanel / recycle / cleanup so win rewards cannot reappear over the menu
+            solitaireManager.StopAllCoroutines();
+            solitaireManager.CancelStockReset();
+            solitaireManager.InvalidateVisualCleanups();
             if (solitaireManager.victoryPanel != null) solitaireManager.victoryPanel.SetActive(false);
             if (solitaireManager.gameOverPanel != null) solitaireManager.gameOverPanel.SetActive(false);
         }

@@ -167,7 +167,8 @@ public class GrandOrreryManager : MonoBehaviour, IDragHandler, IScrollHandler
         {
             view.button.interactable = isUnlocked;
             view.button.onClick.RemoveAllListeners();
-            view.button.onClick.AddListener(() => mainMenuManager.StartLevel(index));
+            if (mainMenuManager != null)
+                view.button.onClick.AddListener(() => mainMenuManager.StartLevel(index));
         }
 
         if (view.image != null)

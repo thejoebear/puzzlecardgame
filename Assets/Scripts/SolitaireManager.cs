@@ -148,7 +148,10 @@ public Deck deck;
     }
 
     /// <summary>True only while the player may draw/drag/undo (not during deal, win, or game-over).</summary>
-    public bool IsPlayInputAllowed => currentState is SolitairePlayState;
+    /// <summary>Play input only — blocked during deal/win/lose and stock recycle animations.</summary>
+    public bool IsPlayInputAllowed => currentState is SolitairePlayState && !isResetting;
+
+    public bool IsInWinState => currentState is SolitaireWinState;
 
     public void InitializeGame(LevelData customLevel = null)
     {
@@ -253,19 +256,12 @@ if (motion == null) motion = cardObj.AddComponent<CardMotion>();
     internal void ClearBoard()
     {
         InvalidateVisualCleanups();
-        // Drop a pending Daily RNG restore if the board is torn down before play begins
-        pendingRngRestore = false;
+        // Do not clear pendingRngRestore here — InitializeGame → ClearBoard runs before deal/play,
+        // and Daily restore must survive until SolitairePlayState.Enter.
 
-        // Use Registry to find all active cards instead of FindObjectsByType
+        // Always include inactive: cleanup/win hide via SetActive(false) unregisters from CardRegistry
         List<CardDisplay> allCards = new List<CardDisplay>();
-        if (CardRegistry.Instance != null)
-        {
-            allCards.AddRange(CardRegistry.Instance.GetAllCards());
-        }
-        else
-        {
-            allCards.AddRange(UnityEngine.Object.FindObjectsByType<CardDisplay>(FindObjectsInactive.Include));
-        }
+        allCards.AddRange(UnityEngine.Object.FindObjectsByType<CardDisplay>(FindObjectsInactive.Include));
 
         foreach (var card in allCards)
         {
@@ -334,11 +330,11 @@ if (motion == null) motion = cardObj.AddComponent<CardMotion>();
             for (int i = 0; i < tableauPiles.Length; i++)
             {
                 if (tableauPiles[i] == null) continue;
-                if (tableauPiles[i].GetComponent<Pile>() == null)
-                {
-                    Pile p = tableauPiles[i].gameObject.AddComponent<Pile>();
-                    p.type = PileType.Tableau; p.index = i;
-                }
+                // Always refresh type/index (mirrors foundations) — stale scene indices desync drag/drop lists
+                Pile p = tableauPiles[i].GetComponent<Pile>();
+                if (p == null) p = tableauPiles[i].gameObject.AddComponent<Pile>();
+                p.type = PileType.Tableau;
+                p.index = i;
             }
         }
 
@@ -968,20 +964,24 @@ foundationCategories[index] = null; // Release the slot
                 CheckWinCondition();
 
                 // Unlock the next locked slot
-                for (int i = 0; i < foundationPiles.Length; i++)
+                if (foundationPiles != null)
                 {
-                    Pile lockedPile = foundationPiles[i].GetComponent<Pile>();
-                    if (lockedPile != null && lockedPile.isLocked)
+                    for (int i = 0; i < foundationPiles.Length; i++)
                     {
-                        lockedPile.SetLocked(false);
-                        lockedPile.SetHighlight(true, new Color(0.88f, 1f, 0.58f, 0.88f));
-                        FlashPileHighlight(lockedPile, 1.7f);
-                        var unlockMotion = lockedPile.GetComponent<CardMotion>()
-                            ?? lockedPile.gameObject.AddComponent<CardMotion>();
-                        unlockMotion.PopSnap(0.82f);
-                        PlayFeedbackToast.Ensure()?.Show("Foundation unlocked!", 1.9f);
-                        ShipLog.Info($"[Unlocking] Foundation Slot {i} has been unlocked by celestial progress!");
-                        break;
+                        if (foundationPiles[i] == null) continue;
+                        Pile lockedPile = foundationPiles[i].GetComponent<Pile>();
+                        if (lockedPile != null && lockedPile.isLocked)
+                        {
+                            lockedPile.SetLocked(false);
+                            lockedPile.SetHighlight(true, new Color(0.88f, 1f, 0.58f, 0.88f));
+                            FlashPileHighlight(lockedPile, 1.7f);
+                            var unlockMotion = lockedPile.GetComponent<CardMotion>()
+                                ?? lockedPile.gameObject.AddComponent<CardMotion>();
+                            unlockMotion.PopSnap(0.82f);
+                            PlayFeedbackToast.Ensure()?.Show("Foundation unlocked!", 1.9f);
+                            ShipLog.Info($"[Unlocking] Foundation Slot {i} has been unlocked by celestial progress!");
+                            break;
+                        }
                     }
                 }
 }
@@ -1090,6 +1090,7 @@ foundationCategories[index] = null; // Release the slot
                         ?? lockedPile.gameObject.AddComponent<CardMotion>();
                     unlockMotion.PopSnap(0.82f);
                     PlayFeedbackToast.Ensure()?.Show("Foundation unlocked!", 1.9f);
+                    ShipLog.Info($"[Unlocking] Foundation Slot {i} unlocked by tableau completion!");
                     break;
                 }
             }
@@ -1686,14 +1687,13 @@ public void CheckGameOver()
 
 public bool CheckForPossibleMoves()
 {
-    // 1. Stock/Waste check — drawing or recycling is always a legal action when present
+    // 1. Drawing from stock is always progress; recycling waste alone is not (can softlock forever)
     int stockCount = stock != null ? stock.Count : 0;
-    int wasteCount = waste != null ? waste.Count : 0;
-    if (stockCount > 0 || wasteCount > 0) return true;
+    if (stockCount > 0) return true;
 
     if (tableauPiles == null) return false;
 
-    // 2. Waste Top check (reachable only if lists emptied but visuals remain — keep for safety)
+    // 2. Waste top — only if it can land somewhere (empty stock + stuck waste should lose)
     CardDisplay wasteTop = GetTopCard(wastePile);
     if (wasteTop != null)
     {
@@ -1833,19 +1833,20 @@ public void Undo()
 
 public CardDisplay FindCardDisplay(CardData data)
 {
+    if (data == null) return null;
+
     if (CardRegistry.Instance != null)
     {
         foreach (var display in CardRegistry.Instance.GetAllCards())
         {
-            if (display.cardData == data) return display;
+            if (display != null && display.cardData == data) return display;
         }
     }
-    else
+
+    // Cleanup/win SetActive(false) unregisters; Undo still needs inactive visuals
+    foreach (CardDisplay display in UnityEngine.Object.FindObjectsByType<CardDisplay>(FindObjectsInactive.Include))
     {
-        foreach (CardDisplay display in UnityEngine.Object.FindObjectsByType<CardDisplay>(FindObjectsInactive.Include))
-        {
-            if (display.cardData == data) return display;
-        }
+        if (display != null && display.cardData == data) return display;
     }
     return null;
 }
@@ -1868,8 +1869,12 @@ public List<CardData> GetPileList(PileType type, int index)
     {
         case PileType.Stock: return stock;
         case PileType.Waste: return waste;
-        case PileType.Foundation: return foundations[index];
-        case PileType.Tableau: return tableaus[index];
+        case PileType.Foundation:
+            if (foundations == null || index < 0 || index >= foundations.Length) return null;
+            return foundations[index];
+        case PileType.Tableau:
+            if (tableaus == null || index < 0 || index >= tableaus.Length) return null;
+            return tableaus[index];
         default: return null;
     }
 }

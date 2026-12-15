@@ -75,9 +75,11 @@ public class EternalAtlasUI : MonoBehaviour
 
     private void RefreshDetailView()
     {
-        if (selectedPack == null) return;
+        if (selectedPack == null || factsContent == null || factEntryPrefab == null) return;
+        if (selectedPack.facts == null) return;
 
-        categoryTitleText.text = selectedPack.category.ToString().ToUpper();
+        if (categoryTitleText != null)
+            categoryTitleText.text = selectedPack.category.ToString().ToUpper();
         
         // Clear old entries
         foreach (Transform child in factsContent) Destroy(child.gameObject);
@@ -85,10 +87,11 @@ public class EternalAtlasUI : MonoBehaviour
         int collected = 0;
         foreach (string fact in selectedPack.facts)
         {
-            bool discovered = CollectionManager.Instance.IsFactDiscovered(fact);
+            bool discovered = CollectionManager.Instance != null && CollectionManager.Instance.IsFactDiscovered(fact);
             
             GameObject entry = Instantiate(factEntryPrefab, factsContent);
             TextMeshProUGUI txt = entry.GetComponentInChildren<TextMeshProUGUI>();
+            if (txt == null) continue;
 
             if (discovered)
             {
