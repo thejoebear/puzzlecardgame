@@ -188,6 +188,13 @@ public class AbilitySystem : MonoBehaviour
                 PlayFeedbackToast.Ensure()?.Show(nebulaMsg, 2.2f);
                 TryMarkFirstCastTip("tip_cast_nebula");
                 StartCoroutine(FlashNebulaBoardHint());
+                if (ProgressionManager.Instance != null
+                    && !ProgressionManager.Instance.HasSeenTip("tip_nebula_stock_cost"))
+                {
+                    ProgressionManager.Instance.MarkTipSeen("tip_nebula_stock_cost");
+                    StartCoroutine(DeferredToast(
+                        "Free stacks pause stars — stock draws still cost a move", 2.4f, 2.0f));
+                }
             }
             else if (slot.buttonJuice != null)
             {
@@ -197,6 +204,7 @@ public class AbilitySystem : MonoBehaviour
 
             UpdateUI();
             UpdateHUDCoins();
+            TryShowSpentBudgetTip();
         }
         else
         {
@@ -818,6 +826,18 @@ public class AbilitySystem : MonoBehaviour
         ProgressionManager.Instance.MarkTipSeen("tip_stake_nebula");
         StartCoroutine(DeferredToast(
             $"Nebula ({AbilityEconomy.NebulaCostDefault}) pauses the move counter — protect the stake", 2.4f, 1.5f));
+    }
+
+    /// <summary>Once: after spending a Nebula-sized budget this deal, remind clears restock.</summary>
+    private void TryShowSpentBudgetTip()
+    {
+        if (coinsSpentThisDeal < AbilityEconomy.NebulaCostDefault) return;
+        if (ProgressionManager.Instance == null) return;
+        if (ProgressionManager.Instance.HasSeenTip("tip_spent_budget")) return;
+
+        ProgressionManager.Instance.MarkTipSeen("tip_spent_budget");
+        StartCoroutine(DeferredToast(
+            $"Spent a Nebula's worth — category clears pay +{AbilityEconomy.CategoryClearDrip} mid-hand", 2.4f, 1.6f));
     }
 
     private IEnumerator FlashCostLabel(TextMeshProUGUI label, string text, Color color, float dur = 0.4f)

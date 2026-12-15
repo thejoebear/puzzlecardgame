@@ -79,12 +79,14 @@ public class NebulaStatusHud : MonoBehaviour
     }
 
     private int lastMoves = -1;
+    private int lastProtectStake = -1;
 
     public void Refresh(bool active, int movesRemaining, int protectStake = 0, int protectStars = 0)
     {
         if (!active || movesRemaining <= 0)
         {
             lastMoves = -1;
+            lastProtectStake = -1;
             gameObject.SetActive(false);
             return;
         }
@@ -130,13 +132,15 @@ public class NebulaStatusHud : MonoBehaviour
                 : new Color(0.72f, 0.45f, 1f, 1f);
         }
 
-        // Punch on cast appear and when the countdown ticks down.
+        // Punch on cast appear, countdown ticks, and stake-protect changes (e.g. stock cost a star).
         bool appeared = lastMoves < 0;
         bool ticked = lastMoves > 0 && movesRemaining < lastMoves;
-        if ((appeared || ticked) && label != null)
+        bool stakeSlipped = lastProtectStake >= 0 && protectStake >= 0 && protectStake < lastProtectStake;
+        if ((appeared || ticked || stakeSlipped) && label != null)
             StartCoroutine(TickPunch());
 
         lastMoves = movesRemaining;
+        lastProtectStake = protectStake;
         gameObject.SetActive(true);
         if (canvasGroup != null) canvasGroup.alpha = 1f;
     }
