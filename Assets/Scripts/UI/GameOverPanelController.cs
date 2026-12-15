@@ -30,6 +30,28 @@ public class GameOverPanelController : MonoBehaviour
         boundManager = null;
     }
 
+    /// <summary>
+    /// Undo/ability resume: clear restart gate, drop bind, hide panel so play feels immediate.
+    /// Prefer this over raw SetActive(false) so a mid-gate Restart never fires into play.
+    /// </summary>
+    public void DismissForResume()
+    {
+        EnsureRestartReady();
+        boundManager = null;
+        gameObject.SetActive(false);
+    }
+
+    /// <summary>Resume-from-lose helper: dismiss via controller when present.</summary>
+    public static void DismissIfShowing(GameObject panel)
+    {
+        if (panel == null || !panel.activeInHierarchy) return;
+        GameOverPanelController ctrl = panel.GetComponent<GameOverPanelController>();
+        if (ctrl != null)
+            ctrl.DismissForResume();
+        else
+            panel.SetActive(false);
+    }
+
     /// <summary>Stop restart gate and restore Restart interactable + full alpha; keep MAP available.</summary>
     private void EnsureRestartReady()
     {

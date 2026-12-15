@@ -125,6 +125,39 @@ public static class CelebrationCopy
         lines.Add(line);
     }
 
+    /// <summary>Grade + best show with star ignition; tip lines reveal after settle.</summary>
+    public static string BuildStarSummaryImmediate(string gradeLine, string bestLine)
+    {
+        var lines = new System.Collections.Generic.List<string>();
+        TryAddSummaryLine(lines, gradeLine);
+        TryAddSummaryLine(lines, bestLine);
+        return string.Join(SummaryLineBreak, lines);
+    }
+
+    /// <summary>Deferred tip block (threshold / boss / daily / unlock / finale) — paced vs ignition.</summary>
+    public static string BuildStarSummaryTipBlock(
+        string thresholdHint,
+        string bossLine,
+        string dailyLine,
+        string unlockLine,
+        string finaleLine)
+    {
+        var lines = new System.Collections.Generic.List<string>();
+        TryAddSummaryLine(lines, thresholdHint);
+        TryAddSummaryLine(lines, bossLine);
+        TryAddSummaryLine(lines, dailyLine);
+        TryAddSummaryLine(lines, unlockLine);
+        TryAddSummaryLine(lines, finaleLine);
+        return string.Join(SummaryLineBreak, lines);
+    }
+
+    public static string JoinSummaryParts(string immediate, string tips)
+    {
+        if (string.IsNullOrEmpty(tips)) return immediate ?? "";
+        if (string.IsNullOrEmpty(immediate)) return tips;
+        return immediate + SummaryLineBreak + tips;
+    }
+
     /// <summary>
     /// Cap density: grade + up to 3 context lines.
     /// Order: best → threshold → boss → daily → unlock → finale.
@@ -136,18 +169,14 @@ public static class CelebrationCopy
         string bossLine,
         string dailyLine,
         string unlockLine,
-        string finaleLine)
-    {
-        var lines = new System.Collections.Generic.List<string>();
-        TryAddSummaryLine(lines, gradeLine);
-        TryAddSummaryLine(lines, bestLine);
-        TryAddSummaryLine(lines, thresholdHint);
-        TryAddSummaryLine(lines, bossLine);
-        TryAddSummaryLine(lines, dailyLine);
-        TryAddSummaryLine(lines, unlockLine);
-        TryAddSummaryLine(lines, finaleLine);
-        return string.Join(SummaryLineBreak, lines);
-    }
+        string finaleLine) =>
+        JoinSummaryParts(
+            BuildStarSummaryImmediate(gradeLine, bestLine),
+            BuildStarSummaryTipBlock(thresholdHint, bossLine, dailyLine, unlockLine, finaleLine));
+
+    /// <summary>Tip reveal delay matches continue-gate ignition settle (same clock as VictoryStarIgnition).</summary>
+    public static float SummaryTipRevealFromIgnition(float initialDelay, float delayBetweenStars, float popDuration, int stars) =>
+        ContinueGateDelayFromIgnition(initialDelay, delayBetweenStars, popDuration, stars);
 
     /// <summary>0-based level indices that use KEEP GOING CTAs (L1–L4). Aligns with first-session energy without owning onboarding tips.</summary>
     public const int EarlyCampaignKeepGoingCount = 4;
@@ -283,12 +312,25 @@ public static class CelebrationCopy
     public static readonly Color LoseCtaPrimaryColor = new Color(1f, 0.92f, 0.78f, 1f);
     public static readonly Color LoseCtaSecondaryColor = new Color(0.75f, 0.8f, 0.9f, 0.9f);
     public static readonly Color TitleDefaultColor = Color.white;
+    /// <summary>When CHASE DAILY is primary, TO THE MAP reads quieter as egress.</summary>
+    public const float DailyMapSecondaryAlpha = 0.68f;
+    /// <summary>Campaign secondary replay (no chase) sits under NEXT / TO THE MAP.</summary>
+    public const float CampaignReplaySecondaryAlpha = 0.78f;
+
+    public static Color WithLabelAlpha(Color color, float alpha)
+    {
+        color.a = Mathf.Clamp01(alpha);
+        return color;
+    }
 
     public static Color ContinueCtaColor(bool finaleChaseMap, bool dailyChasePrimary) =>
-        finaleChaseMap ? CtaChaseColor : (dailyChasePrimary ? CtaSecondaryColor : CtaPrimaryColor);
+        finaleChaseMap ? CtaChaseColor
+        : (dailyChasePrimary ? WithLabelAlpha(CtaSecondaryColor, DailyMapSecondaryAlpha) : CtaPrimaryColor);
 
     public static Color ReplayCtaColor(bool inviteStarChase, bool dailyChasePrimary) =>
-        (dailyChasePrimary || inviteStarChase) ? CtaChaseColor : CtaSecondaryColor;
+        (dailyChasePrimary || inviteStarChase)
+            ? CtaChaseColor
+            : WithLabelAlpha(CtaSecondaryColor, CampaignReplaySecondaryAlpha);
 
     public static Color LoseRestartCtaColor(bool nearMiss) =>
         nearMiss ? CtaChaseColor : LoseCtaPrimaryColor;
@@ -317,6 +359,8 @@ public static class CelebrationCopy
     public static string SentencePeriod => ".";
     public static string OrWord => "or";
     public static string OrTipWord => OrWord + " ";
+    public static string AndWord => "and";
+    public static string AndTipWord => AndWord + " ";
     /// <summary>Paren wrappers for tip CTA echoes e.g. (CHASE ON MAP).</summary>
     public static string TipParenOpen => " (";
     public static string TipParenClose => ")";
@@ -875,12 +919,16 @@ public static class CelebrationCopy
     public static string TheTipWord => TheCtaWord.ToLowerInvariant();
     public static string LineWord => "line";
     public static string LineTipWord => LineWord;
-    public static string LoseStarNudgeLead => " " + StillTipWord + " " + InsideTipWord + " " + TheTipWord + " ";
-    public static string LoseStarNudgeLineSuffix => " " + LineTipWord;
+    public static string ThoseWord => "Those";
+    public static string ThoseTipWord => ThoseWord;
+    public static string FitWord => "fit";
+    public static string FitTipVerb => FitWord;
+    /// <summary>Near-miss star nudge: moves already sit in a star band — clearer than "inside the line".</summary>
+    public static string LoseStarNudgeLead => " " + ThoseTipWord + " " + MovesTipWord + " " + StillLowerTipWord + " " + FitTipVerb + " ";
     public static string LoseStarNudgeThree(int threeStarMoves) =>
-        LoseStarNudgeLead + MaxStars + StarFilledGlyph + LoseStarNudgeLineSuffix + LessEqualCap(threeStarMoves) + SentencePeriod;
+        LoseStarNudgeLead + MaxStars + StarFilledGlyph + LessEqualCap(threeStarMoves) + SentencePeriod;
     public static string LoseStarNudgeTwo(int twoStarMoves) =>
-        LoseStarNudgeLead + TwoStarCount + StarFilledGlyph + LoseStarNudgeLineSuffix + LessEqualCap(twoStarMoves) + SentencePeriod;
+        LoseStarNudgeLead + TwoStarCount + StarFilledGlyph + LessEqualCap(twoStarMoves) + SentencePeriod;
 
     public static bool IsWithinThreeStarBand(int moves, int threeStarMoves) => moves <= threeStarMoves;
 
@@ -899,6 +947,8 @@ public static class CelebrationCopy
     public static string UndoWord => "Undo";
     public static string HitWord => "Hit";
     public static string HitTipVerb => HitWord;
+    public static string TapWord => "Tap";
+    public static string TapTipVerb => TapWord;
     public static string HudWord => "HUD";
     public static string SalvageWord => "salvage";
     public static string SalvageTipVerb => SalvageWord;
@@ -912,8 +962,11 @@ public static class CelebrationCopy
     public static string YouCanStillPhrase => YouTipWord + " " + CanTipWord + " " + StillLowerTipWord + " ";
     public static string ThisWord => "this";
     public static string ThisTipWord => ThisWord;
+    public static string DealLowerTipWord => DealTipWord;
+    /// <summary>Near-miss undo: action-first — salvage this deal before Fresh Deal.</summary>
     public static string LoseGuidanceUndoNearMiss =>
-        HitTipVerb + " " + UndoWord + " " + OnTipWord + TheTipWord + " " + HudWord + EmDashSeparator + YouCanStillPhrase + SalvageTipVerb + " " + ThisTipWord + SentencePeriod;
+        TapTipVerb + " " + UndoWord + " " + OnTipWord + TheTipWord + " " + HudWord + EmDashSeparator
+        + YouCanStillPhrase + SalvageTipVerb + " " + ThisTipWord + " " + DealLowerTipWord + SentencePeriod;
     public static string IfWord => "if";
     public static string IfTipWord => IfWord;
     public static string NeededWord => "needed";
@@ -955,8 +1008,14 @@ public static class CelebrationCopy
     public static string TakeTipVerb => TakeWord;
     public static string TakeTipPhrase => TakeTipVerb + " ";
     public static string TakeAPhrase => TakeTipPhrase + ALowerTipWord;
+    public static string LastWord => "last";
+    public static string LastTipWord => LastWord;
+    public static string CardsLowerTipWord => CardsTipWord;
+    public static string FinishTheLastCardsPhrase => FinishTipPhrase + TheTipWord + " " + LastTipWord + " " + CardsLowerTipWord;
+    /// <summary>Near-miss ability: finish the last cards — or Fresh Deal / MAP.</summary>
     public static string LoseGuidanceAbilityNearMiss =>
-        WellTimedAbilityLead + EmDashSeparator + OrTipWord + TakeAPhrase + " " + LoseRestartNearMissSentence + SlashSeparator + MapLabel + SentencePeriod;
+        WellTimedAbilityMightPhrase + FinishTheLastCardsPhrase + EmDashSeparator
+        + OrTipWord + TakeAPhrase + " " + LoseRestartNearMissSentence + SlashSeparator + MapLabel + SentencePeriod;
     public static string SightAbilityWord => "Sight";
     public static string AbilityAstralSight => AstralWord + " " + SightAbilityWord;
     public static string GravitationalAbilityWord => "Gravitational";
@@ -986,12 +1045,30 @@ public static class CelebrationCopy
     public static string LoseGuidanceDefault =>
         OutOfPhrase + MovesTipWord + SentencePeriod + " " + LoseRestartDefaultSentence + " " + ForANewPhrase + DealTipWord + ListComma + OpenTipPhrase + MapLabel + " " + ToLeavePhrase + ListComma + OrTipWord + ClearGradeWord + " " + EarnAbilityCoinsPhrase + SentencePeriod;
 
+    public static string WereWord => "were";
+    public static string WereTipWord => WereWord;
+    public static string CloseLowerTipWord => CloseTipWord;
+    public static string YouWereClosePhrase => TitleCaseWord(YouTipWord) + " " + WereTipWord + " " + CloseLowerTipWord;
+    /// <summary>Near-miss with no undo/ability: own the almost-clear beat before Fresh Deal.</summary>
+    public static string LoseGuidanceNearMissDefault =>
+        YouWereClosePhrase + EmDashSeparator + FreshDealTipSentence + " " + AndTipWord + FinishTheLastCardsPhrase + SentencePeriod;
+
     public static string OnlyWord => "Only";
     public static string OnlyTipWord => OnlyWord;
-    /// <summary>Multi-card near-miss lead; empty at 1 card so LoseTitleOneCard owns that beat.</summary>
+    public static string AlmostWord => "Almost";
+    public static string AlmostTipWord => AlmostWord;
+    public static string FoundationWord => "foundation";
+    public static string FoundationTipWord => FoundationWord;
+    public static string AwayWord => "away";
+    public static string AwayTipWord => AwayWord;
+    /// <summary>One-card near-miss lead under ONE CARD LEFT title.</summary>
+    public static string LoseOneCardLead =>
+        OneTipWord + " " + FoundationTipWord + " " + AwayTipWord + SentencePeriod + " ";
+    /// <summary>Multi-card near-miss lead: Almost — only N cards left.</summary>
     public static bool ShowsNearMissCardLead(int remaining) => remaining > 1;
     public static string LoseNearMissLead(int remaining) =>
-        !ShowsNearMissCardLead(remaining) ? "" : OnlyTipWord + " " + remaining + " " + CardsTipWord + " " + LeftTipWord + SentencePeriod + " ";
+        !ShowsNearMissCardLead(remaining) ? ""
+        : AlmostTipWord + EmDashSeparator + OnlyTipWord.ToLowerInvariant() + " " + remaining + " " + CardsTipWord + " " + LeftTipWord + SentencePeriod + " ";
 
     public static string EndedWord => "Ended";
     public static string EndedTipWord => EndedWord;
@@ -1003,7 +1080,7 @@ public static class CelebrationCopy
         HasMovesTrail(moveCount) ? EndedAtPhrase + moveCount + " " + MovesTipWord + SentencePeriod : "";
 
     /// <summary>
-    /// Lose guidance priority: undo+near-miss → undo → ability+near-miss → ability → default;
+    /// Lose guidance priority: undo+near-miss → undo → ability+near-miss → ability → near-miss default → default;
     /// optional near-miss lead, moves trail, and star nudge append.
     /// </summary>
     public static string SelectLoseGuidance(bool canUndo, bool canAbility, bool nearMiss)
@@ -1012,11 +1089,14 @@ public static class CelebrationCopy
         if (canUndo) return LoseGuidanceUndo;
         if (canAbility && nearMiss) return LoseGuidanceAbilityNearMiss;
         if (canAbility) return LoseGuidanceAbility;
+        if (nearMiss) return LoseGuidanceNearMissDefault;
         return LoseGuidanceDefault;
     }
 
+    /// <summary>Near-miss lead: one card → foundation-away; multi-card → Almost — only N left.</summary>
     public static string ResolveLoseNearLead(bool nearMiss, int remaining) =>
-        nearMiss ? LoseNearMissLead(remaining) : "";
+        !nearMiss ? ""
+        : (IsOneCardNearMiss(nearMiss, remaining) ? LoseOneCardLead : LoseNearMissLead(remaining));
 
     public static string LoseSubtext(bool canUndo, bool canAbility, int remaining, bool nearMiss, int moveCount, string starNudge)
     {

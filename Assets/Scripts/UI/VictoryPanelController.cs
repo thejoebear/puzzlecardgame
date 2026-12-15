@@ -24,6 +24,7 @@ public class VictoryPanelController : MonoBehaviour
 
     private ContinueMode continueMode = ContinueMode.NextLevel;
     private Coroutine continueGateRoutine;
+    private Coroutine summaryTipRevealRoutine;
     private SolitaireManager boundManager;
     private bool buttonsWired;
 
@@ -36,6 +37,7 @@ public class VictoryPanelController : MonoBehaviour
     {
         // Clear any mid-gate dim / disabled Next so the next Present starts clean
         EnsureContinueReady();
+        EnsureSummaryTipsReady();
         ResetContinueMode();
         boundManager = null;
         // Stop mid-roll / mid-ignition coroutines so the next Present starts clean.
@@ -323,6 +325,7 @@ public class VictoryPanelController : MonoBehaviour
     private void ApplyStarSummary(int stars, int coinsEarned, SolitaireManager manager, int previousBestStars, bool hasNext, bool coinReadoutOwnsAward = false)
     {
         if (starRatingText == null) return;
+        EnsureSummaryTipsReady();
 
         bool isDaily = manager?.levelManager != null
             && CelebrationCopy.IsDailyLevel(manager.levelManager.currentLevelIndex);
@@ -335,15 +338,39 @@ public class VictoryPanelController : MonoBehaviour
         string finaleLine = CelebrationCopy.FinaleLine(hasNext, isDaily, stars);
         string bossLine = CelebrationCopy.ResolveBossLine(isBoss, stars, finaleLine);
 
-        // Skip coins in the grade row when CoinsEarnedText owns the award (avoid double coin copy).
-        starRatingText.text = CelebrationCopy.BuildStarSummaryText(
-            CelebrationCopy.GradeSummaryLine(stars, coinsEarned, includeCoins: !coinReadoutOwnsAward),
-            bestLine,
-            thresholdHint,
-            bossLine,
-            dailyLine,
-            unlockLine,
-            finaleLine);
+        // Grade + best with ignition; tip lines (threshold / chase / unlock) after star settle.
+        // Full text stays SummaryMaxLines-capped; tips are the remainder after the immediate block.
+        string gradeLine = CelebrationCopy.GradeSummaryLine(stars, coinsEarned, includeCoins: !coinReadoutOwnsAward);
+        string immediate = CelebrationCopy.BuildStarSummaryImmediate(gradeLine, bestLine);
+        string full = CelebrationCopy.BuildStarSummaryText(
+            gradeLine, bestLine, thresholdHint, bossLine, dailyLine, unlockLine, finaleLine);
+        starRatingText.text = immediate;
+
+        if (string.IsNullOrEmpty(full) || string.Equals(immediate, full, System.StringComparison.Ordinal))
+            return;
+
+        VictoryStarIgnition ignition = GetComponentInChildren<VictoryStarIgnition>(true);
+        float delay = CelebrationCopy.ContinueGateFallbackSeconds;
+        if (ignition != null)
+            delay = CelebrationCopy.SummaryTipRevealFromIgnition(
+                ignition.initialDelay, ignition.delayBetweenStars, ignition.popDuration, stars);
+        summaryTipRevealRoutine = StartCoroutine(RevealSummaryTipsAfterBeat(full, delay));
+    }
+
+    /// <summary>Stop mid-reveal so the next Present starts with a clean grade-only block.</summary>
+    private void EnsureSummaryTipsReady()
+    {
+        if (summaryTipRevealRoutine == null) return;
+        StopCoroutine(summaryTipRevealRoutine);
+        summaryTipRevealRoutine = null;
+    }
+
+    private IEnumerator RevealSummaryTipsAfterBeat(string fullSummary, float delay)
+    {
+        yield return new WaitForSeconds(CelebrationCopy.ClampContinueGateSeconds(delay));
+        if (starRatingText != null && !string.IsNullOrEmpty(fullSummary))
+            starRatingText.text = fullSummary;
+        summaryTipRevealRoutine = null;
     }
 
     private static string BuildThresholdHint(int stars, SolitaireManager manager)
@@ -400,7 +427,21 @@ public class VictoryPanelController : MonoBehaviour
             : null;
         CelebrationCopy.ApplyCtaRowLayout(row);
 
-        // Prefer a wider Next slot; bump when the label is a long NEXT CONSTELLATION · name
+        if (dailyChasePrimary)
+        {
+            // Daily under-perfect: CHASE DAILY owns primary width; TO THE MAP reads as egress
+            CelebrationCopy.ApplyCtaLayoutElement(
+                replayButton.gameObject,
+                CelebrationCopy.ReplayCtaWidth(true),
+                CelebrationCopy.NextCtaFlexibleWidth);
+            CelebrationCopy.ApplyCtaLayoutElement(
+                nextButton.gameObject,
+                CelebrationCopy.MapCtaPreferredWidth,
+                CelebrationCopy.MapCtaFlexibleWidth);
+            return;
+        }
+
+        // Campaign / daily perfect: Next/Map primary width; Replay secondary until chase bump
         float nextWidth = CelebrationCopy.NextCtaWidthForLabel(nextLabel != null ? nextLabel.text : null);
         CelebrationCopy.ApplyCtaLayoutElement(nextButton.gameObject, nextWidth, CelebrationCopy.NextCtaFlexibleWidth);
         CelebrationCopy.ApplyCtaLayoutElement(replayButton.gameObject, CelebrationCopy.ReplayCtaPreferredWidth, CelebrationCopy.ReplayCtaFlexibleWidth);
@@ -418,10 +459,11 @@ public class VictoryPanelController : MonoBehaviour
         if (replayLabel != null)
             replayLabel.color = CelebrationCopy.ReplayCtaColor(inviteStarChase, dailyChasePrimary);
 
-        // Chase invitation: slight preferred-width bump so CHASE STARS / CHASE ON MAP / CHASE DAILY read as real choices
-        if (replayButton != null)
+        // Chase invitation: slight preferred-width bump so CHASE STARS / CHASE ON MAP / CHASE DAILY read as real choices.
+        // Daily chase already sized CHASE DAILY as primary in PromoteContinueButton — keep that flex.
+        if (replayButton != null && !dailyChasePrimary)
         {
-            float chaseWidth = CelebrationCopy.ReplayCtaWidth(inviteStarChase || dailyChasePrimary);
+            float chaseWidth = CelebrationCopy.ReplayCtaWidth(inviteStarChase);
             CelebrationCopy.ApplyCtaLayoutElement(replayButton.gameObject, chaseWidth, CelebrationCopy.ReplayCtaFlexibleWidth);
         }
         if (finaleChaseMap && nextButton != null)

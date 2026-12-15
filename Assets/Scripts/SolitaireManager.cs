@@ -1278,9 +1278,12 @@ public void Undo()
 public void ResumeFromLoseIfNeeded()
 {
     if (!(currentState is SolitaireGameOverState)) return;
-    if (gameOverPanel != null) gameOverPanel.SetActive(false);
+    // Clear gate + bind before hide so mid-gate Restart never lands on a resumed board
+    GameOverPanelController.DismissIfShowing(gameOverPanel);
     // Celebration egress hygiene (lose panel may have cleared particles on show; keep board clean)
     VictoryPanelController.StopWinParticles(this);
+    // Victory overlay must not linger under resume-from-lose (mutual exclusion)
+    if (victoryPanel != null) victoryPanel.SetActive(false);
     ChangeState(new SolitairePlayState(this));
     UpdateMoveCountText();
 }
