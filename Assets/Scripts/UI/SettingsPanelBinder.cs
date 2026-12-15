@@ -55,7 +55,59 @@ public class SettingsPanelBinder : MonoBehaviour
 
         EnsureAccessibilityControls();
         EnsureExtraControls();
+        PolishBackButton();
         bound = true;
+    }
+
+    private void PolishBackButton()
+    {
+        Transform back = transform.Find("BackButton") ?? FindDeep(transform, "BackButton");
+        if (back == null) return;
+
+        var label = back.GetComponentInChildren<TextMeshProUGUI>(true);
+        if (label != null && string.IsNullOrWhiteSpace(label.text))
+            label.text = "BACK";
+
+        RectTransform rt = back as RectTransform;
+        if (rt != null)
+        {
+            // Stretch-layout buttons often report 0 sizeDelta — pad with a hit proxy instead.
+            if (rt.rect.height > 1f && rt.rect.height < 52f)
+                rt.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, 56f);
+            if (rt.rect.width > 1f && rt.rect.width < 140f)
+                rt.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, 160f);
+        }
+
+        EnsureHitSlop(back as RectTransform, 12f);
+    }
+
+    private static void EnsureHitSlop(RectTransform target, float pad)
+    {
+        if (target == null) return;
+        if (target.Find("HitSlop") != null) return;
+        var go = new GameObject("HitSlop", typeof(RectTransform), typeof(Image));
+        go.transform.SetParent(target, false);
+        go.transform.SetAsFirstSibling();
+        var rt = go.GetComponent<RectTransform>();
+        rt.anchorMin = Vector2.zero;
+        rt.anchorMax = Vector2.one;
+        rt.offsetMin = new Vector2(-pad, -pad);
+        rt.offsetMax = new Vector2(pad, pad);
+        var img = go.GetComponent<Image>();
+        img.color = new Color(1f, 1f, 1f, 0.001f);
+        img.raycastTarget = true;
+    }
+
+    private static Transform FindDeep(Transform root, string name)
+    {
+        if (root == null) return null;
+        if (root.name == name) return root;
+        for (int i = 0; i < root.childCount; i++)
+        {
+            Transform found = FindDeep(root.GetChild(i), name);
+            if (found != null) return found;
+        }
+        return null;
     }
 
     private void SyncFromSave()

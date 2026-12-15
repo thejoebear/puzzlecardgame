@@ -33,6 +33,18 @@ public class MobileAppLifecycle : MonoBehaviour
 
         Screen.sleepTimeout = SleepTimeout.SystemSetting;
         Application.runInBackground = false;
+
+        // Ship target is landscape iOS; keep autorotate within landscape only.
+        Screen.autorotateToPortrait = false;
+        Screen.autorotateToPortraitUpsideDown = false;
+        Screen.autorotateToLandscapeLeft = true;
+        Screen.autorotateToLandscapeRight = true;
+        if (Screen.orientation != ScreenOrientation.LandscapeLeft
+            && Screen.orientation != ScreenOrientation.LandscapeRight
+            && Screen.orientation != ScreenOrientation.AutoRotation)
+        {
+            Screen.orientation = ScreenOrientation.AutoRotation;
+        }
     }
 
     void OnApplicationPause(bool pauseStatus)
