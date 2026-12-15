@@ -28,11 +28,6 @@ public class GamepadUiBootstrap : MonoBehaviour
             module.pointerBehavior = UIPointerBehavior.SingleMouseOrPenButMultiTouchAndTrack;
 
         // High-impact: dual modules fight for Submit/Cancel and break gamepad focus chains.
-        var legacy = es.GetComponent<StandaloneInputModule>();
-        if (legacy != null) legacy.enabled = false;
-
-        var oldInput = es.GetComponent("UnityEngine.InputSystem.UI.InputSystemUIInputModule");
-        // Ensure only one active UI module remains.
         foreach (var behaviour in es.GetComponents<BaseInputModule>())
         {
             if (behaviour != null && behaviour != module)

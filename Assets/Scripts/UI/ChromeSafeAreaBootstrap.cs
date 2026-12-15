@@ -84,8 +84,11 @@ public class ChromeSafeAreaBootstrap : MonoBehaviour
         if (HasAncestorSafeArea(panel.transform))
         {
             EnsureChromeMargin(panel);
+            SafeAreaCutoutGuard.EnsureOn(panel);
             return;
         }
+
+        SafeAreaCutoutGuard.EnsureOn(panel);
 
         if (panel.GetComponent<SafeAreaController>() == null)
         {
