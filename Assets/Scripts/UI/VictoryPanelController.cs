@@ -152,7 +152,7 @@ public class VictoryPanelController : MonoBehaviour
         bool inviteStarChase = CelebrationCopy.InvitesStarChase(stars);
         bool finaleChaseMap = CelebrationCopy.IsFinaleChaseMap(hasNext, isDaily, stars);
         bool dailyChasePrimary = CelebrationCopy.IsDailyChasePrimary(isDaily, stars);
-        PromoteContinueButton(dailyChasePrimary);
+        PromoteContinueButton(dailyChasePrimary, isDaily);
         ApplyCtaEmphasis(inviteStarChase, finaleChaseMap, dailyChasePrimary);
         // Chase-primary beats: CHASE DAILY (replay) or CHASE ON MAP (finale Next) — no settle gate
         if (CelebrationCopy.ShouldGateContinue(isDaily, hasNext, stars))
@@ -416,7 +416,7 @@ public class VictoryPanelController : MonoBehaviour
         replayLabel.text = CelebrationCopy.ReplayLabel(isDaily, stars, previousBestStars);
     }
 
-    private void PromoteContinueButton(bool dailyChasePrimary = false)
+    private void PromoteContinueButton(bool dailyChasePrimary = false, bool isDaily = false)
     {
         if (nextButton == null || replayButton == null) return;
         // Trailing sibling reads as primary: CHASE DAILY on under-perfect daily, else Next/Map
@@ -444,7 +444,21 @@ public class VictoryPanelController : MonoBehaviour
             return;
         }
 
-        // Campaign / daily perfect: Next/Map primary width; Replay secondary until chase bump
+        // Daily perfect: TO THE MAP primary width; REPLAY DAILY compact secondary
+        if (isDaily)
+        {
+            CelebrationCopy.ApplyCtaLayoutElement(
+                nextButton.gameObject,
+                CelebrationCopy.NextCtaPreferredWidth,
+                CelebrationCopy.NextCtaFlexibleWidth);
+            CelebrationCopy.ApplyCtaLayoutElement(
+                replayButton.gameObject,
+                CelebrationCopy.MapCtaPreferredWidth,
+                CelebrationCopy.MapCtaFlexibleWidth);
+            return;
+        }
+
+        // Campaign: Next/Map primary width; Replay secondary until chase bump
         float nextWidth = CelebrationCopy.NextCtaWidthForLabel(nextLabel != null ? nextLabel.text : null);
         CelebrationCopy.ApplyCtaLayoutElement(nextButton.gameObject, nextWidth, CelebrationCopy.NextCtaFlexibleWidth);
         CelebrationCopy.ApplyCtaLayoutElement(replayButton.gameObject, CelebrationCopy.ReplayCtaPreferredWidth, CelebrationCopy.ReplayCtaFlexibleWidth);
