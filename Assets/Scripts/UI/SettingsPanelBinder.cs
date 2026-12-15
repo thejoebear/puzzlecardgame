@@ -114,10 +114,10 @@ public class SettingsPanelBinder : MonoBehaviour
             rt.anchorMin = new Vector2(0.5f, 0f);
             rt.anchorMax = new Vector2(0.5f, 0f);
             rt.pivot = new Vector2(0.5f, 0f);
-            rt.anchoredPosition = new Vector2(0f, 56f);
-            rt.sizeDelta = new Vector2(640f, 36f);
+            rt.anchoredPosition = new Vector2(0f, 58f);
+            rt.sizeDelta = new Vector2(640f, 52f);
             TextMeshProUGUI tmp = go.GetComponent<TextMeshProUGUI>();
-            tmp.fontSize = 15f;
+            tmp.fontSize = 14f;
             tmp.alignment = TextAlignmentOptions.Center;
             tmp.color = new Color(0.85f, 0.9f, 1f, 0.85f);
             tmp.enableWordWrapping = true;
@@ -155,7 +155,14 @@ public class SettingsPanelBinder : MonoBehaviour
         int voids = ProgressionManager.Instance.GetVoidClears();
         bool cleared = ProgressionManager.Instance.HasClearedDailyToday();
         string status = cleared ? "cleared today" : (streak > 0 ? "at risk" : "ready");
-        return $"Daily streak {streak} · best {best} · Void clears {voids} · {status}";
+        string line = $"Daily streak {streak} · best {best} · Void clears {voids} · {status}";
+        if (DailyChallengeManager.Instance != null)
+        {
+            string upcoming = DailyChallengeManager.Instance.BuildUpcomingModesLine(3);
+            if (!string.IsNullOrEmpty(upcoming))
+                line += "\n" + upcoming;
+        }
+        return line;
     }
 
     private void OpenHowToPlay()

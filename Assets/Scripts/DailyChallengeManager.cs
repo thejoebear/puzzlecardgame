@@ -183,6 +183,24 @@ public class DailyChallengeManager : MonoBehaviour
         }
     }
 
+    /// <summary>Short preview of the next few calendar modes (menu/settings tease).</summary>
+    public string BuildUpcomingModesLine(int days = 3)
+    {
+        var parts = new List<string>();
+        DateTime start = DateTime.Today.AddDays(1);
+        for (int i = 0; i < days; i++)
+        {
+            DateTime d = start.AddDays(i);
+            int ymd = d.Year * 10000 + d.Month * 100 + d.Day;
+            var brief = GetBriefForDate(ymd);
+            string label = brief.IsVoid
+                ? DisplayNameForArchetypeId($"TheVoid.{brief.VoidFlavor}")
+                : DisplayNameForArchetypeId(brief.Archetype.ToString());
+            parts.Add(label);
+        }
+        return parts.Count == 0 ? "" : "Coming up: " + string.Join(" → ", parts);
+    }
+
     public static string DisplayNameForArchetypeId(string id)
     {
         if (string.IsNullOrEmpty(id)) return null;

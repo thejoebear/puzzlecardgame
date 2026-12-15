@@ -172,9 +172,13 @@ public class SolitairePlayState : SolitaireStateBase
         idleTimer = 0f;
         hintedThisIdle = false;
         lastMoveCount = manager.moveCount;
-        // L1 breathes; late campaign nudges sooner when boards are denser
+        // L1 breathes; late campaign nudges sooner; Daily/Void get more think-time
         int idx = manager.levelManager != null ? manager.levelManager.currentLevelIndex : 0;
-        idleHintSeconds = idx == 0 ? 5.0f : (idx >= 10 ? 2.4f : (idx >= 5 ? 3.0f : 3.6f));
+        bool daily = manager.activeLevel != null && manager.activeLevel.isDailyChallenge;
+        bool voidBoard = daily && (manager.activeLevel.isTheVoid || manager.activeLevel.foundationSlots == 0);
+        if (voidBoard) idleHintSeconds = 12f;
+        else if (daily) idleHintSeconds = 10.5f;
+        else idleHintSeconds = idx == 0 ? 5.0f : (idx >= 10 ? 2.4f : (idx >= 5 ? 3.0f : 3.6f));
         manager.StartCoroutine(LevelKickoffToast());
     }
 
@@ -183,6 +187,8 @@ public class SolitairePlayState : SolitaireStateBase
         // Delay past onboarding tips; spotlight bosses, page starts, and first-of-kind lessons
         yield return new WaitForSeconds(1.35f);
         if (manager == null || manager.activeLevel == null || manager.levelManager == null) yield break;
+        // Daily start toast already fired from MainMenuManager — don't double-speak.
+        if (manager.activeLevel.isDailyChallenge) yield break;
         int idx = manager.levelManager.currentLevelIndex;
         LevelData level = manager.activeLevel;
         string name = level.levelName ?? "";
@@ -334,9 +340,13 @@ public class SolitaireWinState : SolitaireStateBase
                     if (!string.IsNullOrEmpty(label))
                         dailySummary = $"{label} cleared · {dailySummary}";
                 }
-                int bonus = dailyResult.streakBonusCoins + dailyResult.milestoneBonusCoins + dailyResult.voidBonusCoins;
+                int bonus = dailyResult.streakBonusCoins + dailyResult.milestoneBonusCoins
+                    + dailyResult.voidBonusCoins + dailyResult.comebackBonusCoins;
                 if (dailyResult.firstClearToday && bonus > 0)
                     coinsEarned += bonus;
+                if (dailyResult.firstClearToday &&
+                    (dailyResult.newBestStreak || dailyResult.milestoneBonusCoins > 0 || dailyResult.wasComeback))
+                    MobileHaptics.Light();
             }
 
             if (AbilitySystem.Instance != null)

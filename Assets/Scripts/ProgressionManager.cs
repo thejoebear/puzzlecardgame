@@ -12,6 +12,7 @@ public struct DailyClearResult
     public int streakBonusCoins;
     public int voidBonusCoins;
     public int milestoneBonusCoins;
+    public int comebackBonusCoins;
     public string summaryLine;
 }
 
@@ -273,8 +274,9 @@ public class ProgressionManager : MonoBehaviour
         else if (result.streak > 0 && result.streak % 7 == 0) result.milestoneBonusCoins = 7;
 
         if (isVoid) result.voidBonusCoins = 5;
+        if (result.wasComeback) result.comebackBonusCoins = 2;
 
-        int bonus = result.streakBonusCoins + result.milestoneBonusCoins + result.voidBonusCoins;
+        int bonus = result.streakBonusCoins + result.milestoneBonusCoins + result.voidBonusCoins + result.comebackBonusCoins;
         if (bonus > 0) AddCoins(bonus);
 
         SaveProgress();
@@ -291,7 +293,7 @@ public class ProgressionManager : MonoBehaviour
         if (r.newBestStreak) line += " · new best!";
         else if (r.bestStreak > r.streak) line += $" (best {r.bestStreak})";
         if (r.isVoid) line += " · Void cleared";
-        int bonus = r.streakBonusCoins + r.milestoneBonusCoins + r.voidBonusCoins;
+        int bonus = r.streakBonusCoins + r.milestoneBonusCoins + r.voidBonusCoins + r.comebackBonusCoins;
         if (r.firstClearToday && bonus > 0) line += $" · +{bonus} streak bonus";
         return line;
     }
