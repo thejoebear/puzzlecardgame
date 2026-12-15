@@ -90,9 +90,9 @@ public class DailyMenuBinder : MonoBehaviour
                 string milestone = NearMilestoneTease(streak);
                 string voidTease = DailyRetentionCopy.UpcomingVoidTease();
                 int hoursLeft = DailyChallengeManager.HoursUntilLocalMidnight();
-                string clock = hoursLeft <= 3
+                string clock = hoursLeft <= 6
                     ? $"{DailyChallengeManager.StreakClockLabel()} left"
-                    : (hoursLeft <= 6 ? $"{hoursLeft}h to midnight" : null);
+                    : null;
 
                 if (brief.IsVoid && !string.IsNullOrEmpty(clock))
                     subtitle = $"{mode} · streak {streak} · {clock} — pure runs";
