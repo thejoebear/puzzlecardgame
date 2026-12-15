@@ -123,15 +123,18 @@ public class VictoryPanelController : MonoBehaviour
         bool isDaily = manager != null && manager.levelManager != null && manager.levelManager.currentLevelIndex < 0;
         string bestLine = CelebrationCopy.BestLine(stars, previousBestStars);
         string thresholdHint = BuildThresholdHint(stars, manager);
+        bool isBoss = IsBossNode(manager);
         string unlockLine = CelebrationCopy.UnlockLine(hasNext, previousBestStars);
         string dailyLine = isDaily ? CelebrationCopy.DailyStampLine(stars) : null;
         string finaleLine = CelebrationCopy.FinaleLine(hasNext, isDaily);
+        string bossLine = CelebrationCopy.BossClearLine(isBoss, stars);
 
         var lines = new System.Collections.Generic.List<string>
         {
             $"{CelebrationCopy.StarGlyphs(stars)}  {CelebrationCopy.StarGrade(stars)}  ·  +{coinsEarned} coins"
         };
         if (!string.IsNullOrEmpty(bestLine)) lines.Add(bestLine);
+        if (!string.IsNullOrEmpty(bossLine)) lines.Add(bossLine);
         if (!string.IsNullOrEmpty(dailyLine)) lines.Add(dailyLine);
         if (!string.IsNullOrEmpty(unlockLine)) lines.Add(unlockLine);
         if (!string.IsNullOrEmpty(finaleLine)) lines.Add(finaleLine);

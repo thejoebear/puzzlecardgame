@@ -96,6 +96,10 @@ public static class CelebrationCopy
     public static string FinaleLine(bool hasNext, bool isDaily) =>
         !hasNext && !isDaily ? "All voyages charted — hunt leftover stars on the map" : null;
 
+    public static string BossClearLine(bool isBoss, int stars) =>
+        !isBoss ? null
+        : (stars >= 3 ? "Constellation apex mastered" : "Constellation apex cleared — stars still to hunt");
+
     public static string LoseStarNudge(int moves, int threeStarMoves, int twoStarMoves)
     {
         if (moves <= threeStarMoves)
