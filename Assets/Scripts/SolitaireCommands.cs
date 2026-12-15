@@ -136,7 +136,8 @@ public class MoveCardCommand : ISolitaireCommand
 
         if (targetPile.type == PileType.Foundation)
         {
-            if (manager.foundationCategories[targetPile.index] == null)
+            bool openedSlot = manager.foundationCategories[targetPile.index] == null;
+            if (openedSlot)
                 manager.foundationCategories[targetPile.index] = cards[0].category;
 
             if (JuiceManager.Instance != null)
@@ -151,8 +152,11 @@ public class MoveCardCommand : ISolitaireCommand
             targetPile.SetHighlight(true, new Color(1f, 0.85f, 0.35f, 0.55f));
             manager.FlashPileHighlight(targetPile, 0.45f);
 
-            // One-away punch: louder land + toast so the clear is telegraphed
             CardCategory? cat = manager.foundationCategories[targetPile.index];
+            if (openedSlot && cat.HasValue)
+                PlayFeedbackToast.Ensure()?.Show($"Foundation: {cat.Value}", 1.2f);
+
+            // One-away punch: louder land + toast so the clear is telegraphed
             if (cat.HasValue
                 && manager.activeCategorySizes != null
                 && manager.activeCategorySizes.TryGetValue(cat.Value, out int need)
