@@ -472,8 +472,7 @@ public class VictoryPanelController : MonoBehaviour
         if (ignition != null)
             delay = ignition.initialDelay + ignition.delayBetweenStars * Mathf.Max(1, stars) + ignition.popDuration * CelebrationCopy.IgnitionPopSettleFactor;
 
-        if (continueGateRoutine != null)
-            StopCoroutine(continueGateRoutine);
+        EnsureContinueReady();
         continueGateRoutine = StartCoroutine(EnableContinueAfterDelay(btn, delay));
     }
 
