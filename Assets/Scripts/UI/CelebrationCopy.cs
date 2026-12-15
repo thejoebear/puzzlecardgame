@@ -120,6 +120,7 @@ public static class CelebrationCopy
 
     public static string DailyWord => "DAILY";
     public static string ApexWord => "APEX";
+    public static string ApexTitle => char.ToUpperInvariant(ApexWord[0]) + ApexWord.Substring(1).ToLowerInvariant();
     public static string SagaWord => "SAGA";
     public static string PerfectWord => "PERFECT";
     public static string ClearedWord => "CLEARED";
@@ -363,8 +364,6 @@ public static class CelebrationCopy
     public static string NextLabel => "NEXT";
 
     public static string NextPrefix => NextLabel + " · ";
-
-    public static string ApexTitle => char.ToUpperInvariant(ApexWord[0]) + ApexWord.Substring(1).ToLowerInvariant();
 
     public static string NextApexLabel => NextPrefix + ApexTitle;
 
