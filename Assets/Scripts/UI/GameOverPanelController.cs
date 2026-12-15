@@ -96,6 +96,18 @@ public class GameOverPanelController : MonoBehaviour
                 recover = canUndo
                     ? "Forge fogged out — Undo or Astral Sight."
                     : (canAbility ? "Mystery Forge — Sight peels fog; Nebula reshuffles." : "Mystery Forge — Restart for a new mist deal.");
+            else if (aid == "TripleVeil")
+                recover = canUndo
+                    ? "Veil stalled — Undo or peel mystery with Sight."
+                    : (canAbility ? "Triple Veil — Sight first, then stack clean." : "Triple Veil — Restart for a clearer fog deal.");
+            else if (aid == "TwinBeams")
+                recover = canUndo
+                    ? "Beams stalled — Undo; two topics leave little slack."
+                    : (canAbility ? "Twin Beams — Pull or Nebula to reopen lanes." : "Twin Beams — Restart for a fresh two-topic deal.");
+            else if (aid == "WideSky")
+                recover = canUndo
+                    ? "Wide Sky stalled — Undo; four topics need tidy stacks."
+                    : (canAbility ? "Wide Sky — Nebula reshuffles the open board." : "Wide Sky — Restart for another open deal.");
             else if (canUndo)
                 recover = "Archive stalled. Undo or spend coins on an ability.";
             else if (canAbility)
