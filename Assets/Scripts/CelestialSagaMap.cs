@@ -190,6 +190,8 @@ public class CelestialSagaMap : MonoBehaviour
                 StartCoroutine(FadeInLine(line, 0.15f + i * 0.04f));
         }
 
+        bool landscape = viewport.x >= viewport.y;
+        float corner = landscape ? 56f : 72f;
         if (nextButton != null)
         {
             int bossIndex = (currentPage * levelsPerPage) + 9;
@@ -199,12 +201,16 @@ public class CelestialSagaMap : MonoBehaviour
             var nextJuice = nextButton.GetComponent<UIButtonJuice>();
             if (nextJuice == null) nextJuice = nextButton.gameObject.AddComponent<UIButtonJuice>();
             nextJuice.SetPulse(canNext);
+            RectTransform nrt = nextButton.transform as RectTransform;
+            if (nrt != null) nrt.anchoredPosition = new Vector2(-corner, corner);
         }
         if (prevButton != null)
         {
             prevButton.interactable = currentPage > 0;
             var prevJuice = prevButton.GetComponent<UIButtonJuice>();
             if (prevJuice != null) prevJuice.SetPulse(false);
+            RectTransform prt = prevButton.transform as RectTransform;
+            if (prt != null) prt.anchoredPosition = new Vector2(corner, corner);
         }
     }
 
