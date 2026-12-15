@@ -796,6 +796,9 @@ if (motion == null) motion = cardObj.AddComponent<CardMotion>();
                             string head = string.IsNullOrEmpty(flavor) ? "Void" : flavor;
                             msg = $"{head} cap {activeTableauCapacity} — clear a pure run!";
                         }
+                        else if (activeLevel != null && activeLevel.isDailyChallenge
+                            && activeLevel.dailyArchetypeId == "CapSqueeze")
+                            msg = $"Cap Squeeze full ({activeTableauCapacity}) — clear space!";
                         else
                             msg = $"Column full ({activeTableauCapacity}) — clear space!";
                         PlayFeedbackToast.Ensure()?.Show(msg, 1.85f);
