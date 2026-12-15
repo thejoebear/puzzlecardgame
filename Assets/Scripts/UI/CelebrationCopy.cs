@@ -712,10 +712,12 @@ public static class CelebrationCopy
     public static string FreshDealTipSentence => LoseRestartNearMissSentence;
     public static string LoseRestartDefaultSentence => RestartTipWord;
 
+    public static bool IsOneCardNearMiss(bool nearMiss, int remaining) => nearMiss && remaining == 1;
+
     /// <summary>Lose title: 1 card → ONE CARD LEFT; near-miss → SO CLOSE; else NO MORE MOVES.</summary>
     public static string LoseTitle(bool nearMiss, int remaining = 0)
     {
-        if (nearMiss && remaining == 1) return LoseTitleOneCard;
+        if (IsOneCardNearMiss(nearMiss, remaining)) return LoseTitleOneCard;
         return nearMiss ? LoseTitleNearMiss : LoseTitleDefault;
     }
 
