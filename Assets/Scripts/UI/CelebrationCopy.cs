@@ -631,8 +631,9 @@ public static class CelebrationCopy
     public static string AnTipWord => "an ";
     public static string OrSpendCoinsOnAbilityPhrase => OrTipWord + SpendTipVerb + " " + CoinsTipWord + " " + OnTipWord + AnTipWord + AbilityWord;
     public static string ThenPhrase => "then ";
+    public static string ToTipWord => "to ";
     public static string LoseGuidanceUndo =>
-        UndoWord + " to " + RewindTipVerb + ", " + OrSpendCoinsOnAbilityPhrase + EmDashSeparator + ThenPhrase + LoseRestartDefaultSentence + " " + OrTipWord + MapLabel + " " + IfNeededPhrase + ".";
+        UndoWord + " " + ToTipWord + RewindTipVerb + ", " + OrSpendCoinsOnAbilityPhrase + EmDashSeparator + ThenPhrase + LoseRestartDefaultSentence + " " + OrTipWord + MapLabel + " " + IfNeededPhrase + ".";
     public static string WellTimedAbilityMightPhrase => "A well-timed " + AbilityWord + " might ";
     public static string FinishItPhrase => "finish it";
     public static string WellTimedAbilityLead => WellTimedAbilityMightPhrase + FinishItPhrase;
@@ -651,7 +652,7 @@ public static class CelebrationCopy
     public static string ToLeavePhrase => "to leave";
     public static string LevelTipWord => "level";
     public static string EarnTipVerb => "earn";
-    public static string EarnAbilityCoinsPhrase => "a " + LevelTipWord + " to " + EarnTipVerb + " " + AbilityWord + " " + CoinsTipWord;
+    public static string EarnAbilityCoinsPhrase => "a " + LevelTipWord + " " + ToTipWord + EarnTipVerb + " " + AbilityWord + " " + CoinsTipWord;
     public static string LoseGuidanceDefault =>
         OutOfPhrase + MovesTipWord + ". " + LoseRestartDefaultSentence + " " + ForANewPhrase + DealWord.ToLowerInvariant() + ", " + OpenTipVerb + MapLabel + " " + ToLeavePhrase + ", " + OrTipWord + ClearGradeWord + " " + EarnAbilityCoinsPhrase + ".";
 
