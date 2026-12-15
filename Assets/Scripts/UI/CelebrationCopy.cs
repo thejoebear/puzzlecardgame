@@ -328,7 +328,8 @@ public static class CelebrationCopy
     /// <summary>Title-case Moves for threshold tips (pairs with MOVES readout).</summary>
     public static string MovesTitle => TitleCaseWord(MovesWord);
     public static string MovesTipWord => MovesWord.ToLowerInvariant();
-    public static string MoveFormatFallback => MovesWord + ": {0}";
+    public static string ReadoutColon => ": ";
+    public static string MoveFormatFallback => MovesWord + ReadoutColon + "{0}";
 
     public const char StarFilledGlyph = '★';
     public const char StarEmptyGlyph = '☆';
@@ -339,7 +340,7 @@ public static class CelebrationCopy
     public static string MoveFormat(int threeStarMoves, int twoStarMoves)
     {
         NormalizeStarBands(ref threeStarMoves, ref twoStarMoves);
-        return $"{MovesWord}: {{0}}{SummarySeparator}{MaxStars}{StarFilledGlyph} {LessEqualGlyph}{threeStarMoves}{SummarySeparator}{TwoStarCount}{StarFilledGlyph} {LessEqualGlyph}{twoStarMoves}";
+        return $"{MovesWord}{ReadoutColon}{{0}}{SummarySeparator}{MaxStars}{StarFilledGlyph} {LessEqualGlyph}{threeStarMoves}{SummarySeparator}{TwoStarCount}{StarFilledGlyph} {LessEqualGlyph}{twoStarMoves}";
     }
 
     public static string StarGlyphs(int stars)
@@ -489,7 +490,9 @@ public static class CelebrationCopy
     public static string CardsTipWord => CardTipWord + "s";
     public static string OneWord => "ONE";
     public static string LeftWord => "LEFT";
-    public static string NoMorePrefix => "NO MORE ";
+    public static string NoCtaWord => "NO";
+    public static string MoreCtaWord => "MORE";
+    public static string NoMorePrefix => NoCtaWord + " " + MoreCtaWord + " ";
     public static string LoseTitleOneCard => OneWord + " " + CardTipWord.ToUpperInvariant() + " " + LeftWord;
     public static string SoWord => "SO";
     public static string CloseWord => "CLOSE";
@@ -499,7 +502,8 @@ public static class CelebrationCopy
     public static string FreshWord => "FRESH";
     public static string DealWord => "DEAL";
     public static string LoseRestartNearMiss => FreshWord + " " + DealWord;
-    public static string LoseRestartDefault => "RESTART";
+    public static string RestartWord => "RESTART";
+    public static string LoseRestartDefault => RestartWord;
     /// <summary>Sentence-case companions for lose guidance tips (buttons stay ALL CAPS).</summary>
     public static string LoseRestartNearMissSentence
     {
@@ -577,7 +581,7 @@ public static class CelebrationCopy
     public static string UnlockedTipWord => "unlocked";
     public static string HeadTipVerb => "head";
     public static string UnlockVoyageLine =>
-        NewWord + " " + VoyageWord.ToLowerInvariant() + " " + UnlockedTipWord + EmDashSeparator + HeadTipVerb + " " + ToThePrefix.TrimEnd().ToLowerInvariant() + " " + MapLabel.ToLowerInvariant();
+        NewWord + " " + VoyageWord.ToLowerInvariant() + " " + UnlockedTipWord + EmDashSeparator + HeadTipVerb + " " + ToCtaWord.ToLowerInvariant() + " " + TheCtaWord.ToLowerInvariant() + " " + MapLabel.ToLowerInvariant();
     /// <summary>Shared leftover-star chase tip for finale map + apex CHASE STARS beats.</summary>
     public static string LeftoverTipWord => "leftover";
     public static string EveryTipWord => "every";
