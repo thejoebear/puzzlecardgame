@@ -633,10 +633,11 @@ public static class CelebrationCopy
     public static string EveryWord => "every";
     public static string EveryTipWord => EveryWord;
     public static string LeftoverStarsChaseTip => ChaseTipVerb + " " + LeftoverTipWord + " " + StarFilledGlyph;
-    public static string FinalePerfectLine => SagaTitle + " " + MasteredTipVerb + EmDashSeparator + EveryTipWord + " " + StarFilledGlyph + " " + ClaimedWord + TipParenOpen + SagaChartedMapLabel + TipParenClose;
-    public static string FinaleLeftoverStarsLine => SagaTitle + " " + ChartedTipVerb + EmDashSeparator + LeftoverStarsChaseTip + TipParenOpen + ChaseMapLabel + TipParenClose;
+    public static string FinalePerfectLine => SagaTitle + " " + MasteredTipVerb + EmDashSeparator + EveryTipWord + " " + StarFilledGlyph + " " + ClaimedWord + EmDashSeparator + ViewTheMapTipSentence;
+    public static string FinaleLeftoverStarsLine => SagaTitle + " " + ChartedTipVerb + EmDashSeparator + LeftoverStarsChaseTip + EmDashSeparator + ChaseOnMapTipSentence;
     public static string BossApexMasteredPrefix => ConstellationWord + " " + ApexTipWord + " " + MasteredTipVerb + " ";
-    public static string BossApexClearedLine => ApexTitle + " " + ClearedTipVerb + EmDashSeparator + LeftoverStarsChaseTip + TipParenOpen + ChaseStarsLabel + TipParenClose;
+    public static string ChaseStarsTipSentence => ChaseTipVerb + " " + StarsTipWord;
+    public static string BossApexClearedLine => ApexTitle + " " + ClearedTipVerb + EmDashSeparator + LeftoverStarsChaseTip + EmDashSeparator + ChaseStarsTipSentence;
 
     /// <summary>Daily stamp: perfect glyphs vs CHASE DAILY invite.</summary>
     public static string DailyStampLine(int stars) =>
