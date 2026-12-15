@@ -1317,19 +1317,15 @@ private IEnumerator FlashResumeFromLoseHud()
     moveCountText.color = CelebrationCopy.ResumeFromLoseHudFlashColor;
     moveCountText.transform.localScale = Vector3.one * CelebrationCopy.ResumeFromLoseHudFlashScale;
     yield return new WaitForSeconds(CelebrationCopy.ResumeFromLoseHudFlashSeconds);
-    if (moveCountText == null)
+    if (moveCountText != null)
+        moveCountText.transform.localScale = Vector3.one;
+    if (moveCountText == null || !(currentState is SolitairePlayState))
     {
-        moveHudFlashRoutine = null;
-        yield break;
-    }
-    // Don't restore chase tint over a fresh lose panel
-    if (!(currentState is SolitairePlayState))
-    {
+        // Scale already reset; skip color restore so a fresh lose panel keeps its own tint
         moveHudFlashRoutine = null;
         yield break;
     }
     moveCountText.color = originalColor;
-    moveCountText.transform.localScale = Vector3.one;
     moveHudFlashRoutine = null;
 }
 
