@@ -129,7 +129,8 @@ public class VictoryPanelController : MonoBehaviour
         string finaleLine = CelebrationCopy.FinaleLine(hasNext, isDaily);
         string bossLine = CelebrationCopy.BossClearLine(isBoss, stars);
 
-        // Cap density: grade + up to 3 context lines (best/boss/daily/unlock/finale/threshold)
+        // Cap density: grade + up to 3 context lines.
+        // Prefer actionable chase tip (threshold) over flavor when space is tight.
         var lines = new System.Collections.Generic.List<string>
         {
             $"{CelebrationCopy.StarGlyphs(stars)}  {CelebrationCopy.StarGrade(stars)}  ·  {CelebrationCopy.CoinsLine(coinsEarned)}"
@@ -140,11 +141,11 @@ public class VictoryPanelController : MonoBehaviour
             lines.Add(line);
         }
         AddCapped(bestLine);
+        AddCapped(thresholdHint);
         AddCapped(bossLine);
         AddCapped(dailyLine);
         AddCapped(unlockLine);
         AddCapped(finaleLine);
-        AddCapped(thresholdHint);
         starRatingText.text = string.Join("\n", lines);
     }
 
