@@ -524,9 +524,10 @@ UnityEngine.UI.Button btn = stockPile.GetComponent<UnityEngine.UI.Button>();
             return;
         }
         
-        // No valid move: juice feedback
+        // No valid move: juice feedback + short tip so double-tap isn't a silent reject
         cardObj.GetComponent<CardMotion>()?.Shake();
         if (AudioManager.Instance != null) AudioManager.Instance.PlayError();
+        PlayFeedbackToast.Ensure()?.Show("No auto-move — drag or draw", 1.1f);
     }
 
     private bool CanMoveToFoundation(CardData cardData, int index)
