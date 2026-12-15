@@ -93,6 +93,9 @@ public static class CelebrationCopy
     public static string UnlockLine(bool hasNext, int previousBestStars) =>
         hasNext && previousBestStars <= 0 ? "New voyage unlocked on the map" : null;
 
+    public static string FinaleLine(bool hasNext, bool isDaily) =>
+        !hasNext && !isDaily ? "All voyages charted — hunt leftover stars on the map" : null;
+
     public static string LoseStarNudge(int moves, int threeStarMoves, int twoStarMoves)
     {
         if (moves <= threeStarMoves)

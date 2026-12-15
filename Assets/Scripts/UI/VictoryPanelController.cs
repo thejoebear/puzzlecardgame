@@ -124,6 +124,7 @@ public class VictoryPanelController : MonoBehaviour
         string thresholdHint = BuildThresholdHint(stars, manager);
         string unlockLine = CelebrationCopy.UnlockLine(hasNext, previousBestStars);
         string dailyLine = isDaily ? CelebrationCopy.DailyStampLine(stars) : null;
+        string finaleLine = CelebrationCopy.FinaleLine(hasNext, isDaily);
 
         var lines = new System.Collections.Generic.List<string>
         {
@@ -132,6 +133,7 @@ public class VictoryPanelController : MonoBehaviour
         if (!string.IsNullOrEmpty(bestLine)) lines.Add(bestLine);
         if (!string.IsNullOrEmpty(dailyLine)) lines.Add(dailyLine);
         if (!string.IsNullOrEmpty(unlockLine)) lines.Add(unlockLine);
+        if (!string.IsNullOrEmpty(finaleLine)) lines.Add(finaleLine);
         if (!string.IsNullOrEmpty(thresholdHint)) lines.Add(thresholdHint);
         starRatingText.text = string.Join("\n", lines);
     }
