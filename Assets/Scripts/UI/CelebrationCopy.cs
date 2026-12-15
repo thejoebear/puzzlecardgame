@@ -563,6 +563,7 @@ public static class CelebrationCopy
     public static string RestartTipWord => TitleCaseWord(RestartWord);
     /// <summary>Sentence-case companions for lose guidance tips (buttons stay ALL CAPS).</summary>
     public static string LoseRestartNearMissSentence => TitleCaseWord(FreshWord) + " " + TitleCaseWord(DealWord);
+    public static string FreshDealTipSentence => LoseRestartNearMissSentence;
     public static string LoseRestartDefaultSentence => RestartTipWord;
 
     /// <summary>Lose title: 1 card → ONE CARD LEFT; near-miss → SO CLOSE; else NO MORE MOVES.</summary>
@@ -847,6 +848,7 @@ public static class CelebrationCopy
     public static string StarNamePrefix => StarTitleWord + " ";
     public static string TitleDashGlyph => "-";
     public static string TitleDashSeparator => " " + TitleDashGlyph + " ";
+    public static string TitleEnDashSeparator => " – ";
     public static string FinalWord => "Final";
     public static string FinalTipWord => FinalWord;
     public static string FinalStarOfConstellationPrefix =>
@@ -867,9 +869,22 @@ public static class CelebrationCopy
             name = name.Substring(colon + 1).Trim();
         else
         {
-            int dash = name.IndexOf(TitleDashSeparator);
-            if (dash >= 0 && dash + TitleDashSeparator.Length < name.Length)
-                name = name.Substring(dash + TitleDashSeparator.Length).Trim();
+            int dashAscii = name.IndexOf(TitleDashSeparator);
+            int dashEn = name.IndexOf(TitleEnDashSeparator);
+            int dash = -1;
+            string dashSep = TitleDashSeparator;
+            if (dashAscii >= 0 && (dashEn < 0 || dashAscii <= dashEn))
+            {
+                dash = dashAscii;
+                dashSep = TitleDashSeparator;
+            }
+            else if (dashEn >= 0)
+            {
+                dash = dashEn;
+                dashSep = TitleEnDashSeparator;
+            }
+            if (dash >= 0 && dash + dashSep.Length < name.Length)
+                name = name.Substring(dash + dashSep.Length).Trim();
         }
 
         if (string.IsNullOrEmpty(name)) return null;
