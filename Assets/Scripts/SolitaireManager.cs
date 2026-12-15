@@ -1353,6 +1353,12 @@ public void UpdateMoveCountText()
             AbilitySystem.Instance.TryTipNebulaForStake();
         }
     }
+    else if (currentStars > lastStarCount)
+    {
+        // Undo restored a star tier — re-arm 2-move / last-move stake warns.
+        stakeWarnedForStars = 0;
+        stakeFinalWarnedForStars = 0;
+    }
     else if (activeLevel != null && currentStars >= 2)
     {
         // Soft warnings before the next star tier (and coin stake) drops.
