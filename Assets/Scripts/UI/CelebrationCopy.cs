@@ -524,18 +524,24 @@ public static class CelebrationCopy
     public static string LoseRestartLabel(bool nearMiss) => nearMiss ? LoseRestartNearMiss : LoseRestartDefault;
 
     public static string MapLabel => "MAP";
-    public static string ToThePrefix => "TO THE ";
-    public static string ViewThePrefix => "VIEW THE ";
+    public static string ToCtaWord => "TO";
+    public static string TheCtaWord => "THE";
+    public static string ViewCtaWord => "VIEW";
+    public static string ToThePrefix => ToCtaWord + " " + TheCtaWord + " ";
+    public static string ViewThePrefix => ViewCtaWord + " " + TheCtaWord + " ";
 
     public static string ToTheMapLabel => ToThePrefix + MapLabel;
 
     /// <summary>Finale CTA when saga is mastered (pairs with HeadlineSagaMastered).</summary>
     public static string SagaChartedMapLabel => ViewThePrefix + MapLabel;
 
+    public static string OnCtaWord => "ON";
     /// <summary>Finale CTA when stars remain (pairs with HeadlineSagaComplete / leftover beat).</summary>
-    public static string ChaseMapLabel => ChaseLabel + " ON " + MapLabel;
+    public static string ChaseMapLabel => ChaseLabel + " " + OnCtaWord + " " + MapLabel;
 
-    public static string KeepGoingLabel => "KEEP GOING";
+    public static string KeepCtaWord => "KEEP";
+    public static string GoingCtaWord => "GOING";
+    public static string KeepGoingLabel => KeepCtaWord + " " + GoingCtaWord;
 
     public static string KeepGoingPrefix => KeepGoingLabel + CtaDotSeparator;
 
