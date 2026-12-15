@@ -32,7 +32,7 @@ MonoBehaviour:
   lockedFoundationSlots: 0
   astralSightCharges: 2
   gravitationalPullCharges: 1
-  nebulaCharges: 1
+  nebulaCharges: 2
   isNebulaNode: 0
   branchFromIndex: -1
   branchOffset: {x: 200, y: 0}
