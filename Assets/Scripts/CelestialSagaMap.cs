@@ -430,7 +430,7 @@ public class CelestialSagaMap : MonoBehaviour
         {
             float t = Mathf.PingPong(Time.time * 1.65f, 1f);
             Color c = line.image.color;
-            c.a = Mathf.Lerp(baseAlpha * 0.38f, Mathf.Min(1f, baseAlpha + 0.24f), t);
+            c.a = Mathf.Lerp(baseAlpha * 0.36f, Mathf.Min(1f, baseAlpha + 0.26f), t);
             line.image.color = c;
             yield return null;
         }

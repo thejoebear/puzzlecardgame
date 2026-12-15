@@ -902,8 +902,8 @@ foundationCategories[index] = null; // Release the slot
                         FlashPileHighlight(lockedPile, 1.55f);
                         var unlockMotion = lockedPile.GetComponent<CardMotion>()
                             ?? lockedPile.gameObject.AddComponent<CardMotion>();
-                        unlockMotion.PopSnap(0.28f);
-                        PlayFeedbackToast.Ensure()?.Show("Foundation unlocked!", 1.8f);
+                        unlockMotion.PopSnap(0.3f);
+                        PlayFeedbackToast.Ensure()?.Show("Foundation unlocked!", 1.9f);
                         ShipLog.Info($"[Unlocking] Foundation Slot {i} has been unlocked by celestial progress!");
                         break;
                     }
@@ -1000,8 +1000,8 @@ foundationCategories[index] = null; // Release the slot
                     FlashPileHighlight(lockedPile, 1.55f);
                     var unlockMotion = lockedPile.GetComponent<CardMotion>()
                         ?? lockedPile.gameObject.AddComponent<CardMotion>();
-                    unlockMotion.PopSnap(0.28f);
-                    PlayFeedbackToast.Ensure()?.Show("Foundation unlocked!", 1.8f);
+                    unlockMotion.PopSnap(0.3f);
+                    PlayFeedbackToast.Ensure()?.Show("Foundation unlocked!", 1.9f);
                     break;
                 }
             }
