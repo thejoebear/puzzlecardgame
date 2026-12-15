@@ -118,7 +118,7 @@ public class CardMotion : MonoBehaviour
     {
         if (!isActiveAndEnabled) return;
         if (juiceCoroutine != null) StopCoroutine(juiceCoroutine);
-        juiceCoroutine = StartCoroutine(PopSnapRoutine(0.22f));
+        juiceCoroutine = StartCoroutine(PopSnapRoutine(0.24f));
     }
 
     /// <summary>Quick Y-squash flip cue when a buried card turns face-up.</summary>
@@ -146,7 +146,7 @@ public class CardMotion : MonoBehaviour
             yield return null;
         }
         transform.localScale = baseScale;
-        yield return PopSnapRoutine(0.15f);
+        yield return PopSnapRoutine(0.17f);
         juiceCoroutine = null;
     }
 
