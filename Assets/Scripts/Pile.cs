@@ -184,7 +184,7 @@ public class Pile : MonoBehaviour
                 }
                 
                 // Add a subtle rotation to the recycle icon
-                silhouetteImage.transform.localRotation = Quaternion.Euler(0, 0, Time.time * 84f);
+                silhouetteImage.transform.localRotation = Quaternion.Euler(0, 0, Time.time * 90f);
             }
             else
             {

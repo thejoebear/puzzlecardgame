@@ -30,7 +30,7 @@ public Deck deck;
     public StarProgressBar starProgressBar;
 
     [Header("Dynamic Spacing")]
-    public float baseCardSpacing = 62f;
+    public float baseCardSpacing = 64f;
     public float minCardSpacing = 17f;
     public float bottomPadding = 20f;
     public float wasteFanSpacing = 68f;
@@ -1198,7 +1198,7 @@ foundationCategories[index] = null; // Release the slot
         }
         else if (!quiet)
         {
-            PlayFeedbackToast.Ensure()?.Show("No moves — Undo or Restart", 1.7f);
+            PlayFeedbackToast.Ensure()?.Show("No moves — Undo or Restart", 1.85f);
         }
     }
 

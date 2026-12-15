@@ -17,8 +17,8 @@ public class StarProgressBar : MonoBehaviour
     [SerializeField] private Color lossFlashColor = new Color(2.0f, 0.0f, 0.0f, 1.0f); // Bright Red
     [SerializeField] private float maxMovesMultiplier = 1.5f;
     [SerializeField] private float oneStarMarkerPosition = 0.95f;
-    [SerializeField] private float starLossAnimationDuration = 0.44f;
-    [SerializeField] private float barFlashDuration = 0.14f;
+    [SerializeField] private float starLossAnimationDuration = 0.46f;
+    [SerializeField] private float barFlashDuration = 0.15f;
     [SerializeField] private float popEffectScale = 1.0f;
 
     private bool[] lastStarStates = new bool[3] { true, true, true };
