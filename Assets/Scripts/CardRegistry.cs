@@ -22,9 +22,7 @@ public class CardRegistry : MonoBehaviour
     public void Register(CardDisplay card)
     {
         if (!activeCards.Contains(card))
-        {
             activeCards.Add(card);
-        }
     }
 
     public void Unregister(CardDisplay card)
@@ -32,8 +30,5 @@ public class CardRegistry : MonoBehaviour
         activeCards.Remove(card);
     }
 
-    public List<CardDisplay> GetAllCards()
-    {
-        return activeCards;
-    }
+    public List<CardDisplay> GetAllCards() => activeCards;
 }

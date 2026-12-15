@@ -8,7 +8,9 @@ public class LineView : MonoBehaviour
 
     private void Awake()
     {
-        if (rectTransform == null) rectTransform = GetComponent<RectTransform>();
-        if (image == null) image = GetComponent<Image>();
+        if (rectTransform == null)
+            rectTransform = GetComponent<RectTransform>();
+        if (image == null)
+            image = GetComponent<Image>();
     }
 }

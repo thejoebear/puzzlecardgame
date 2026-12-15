@@ -46,9 +46,10 @@ public class JuiceManager : MonoBehaviour
         bloom.intensity.Override(start);
     }
 
+    // Signature kept for call sites; saturation flash does not tint by color.
     public void FlashColor(Color color, float duration)
     {
-        // For simple feedback, we could flash a UI overlay or shift saturation
+        _ = color;
         if (colorAdjustments != null) StartCoroutine(SaturationFlashRoutine(duration));
     }
 

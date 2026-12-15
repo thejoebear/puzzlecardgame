@@ -51,7 +51,6 @@ public class BackgroundMusicManager : MonoBehaviour
         if (Instance == null)
         {
             Instance = this;
-            // BackgroundMusicManager should persist along with AudioManager
             DontDestroyOnLoad(gameObject);
             InitializeAudioSources();
         }
@@ -74,7 +73,6 @@ public class BackgroundMusicManager : MonoBehaviour
 
     private void InitializeAudioSources()
     {
-        // Add two separate AudioSources for crossfading
         sourceA = gameObject.AddComponent<AudioSource>();
         sourceB = gameObject.AddComponent<AudioSource>();
 
@@ -85,7 +83,7 @@ public class BackgroundMusicManager : MonoBehaviour
     private void ConfigureAudioSource(AudioSource source)
     {
         source.playOnAwake = false;
-        source.loop = false; // We manage track transitions ourselves via Update and crossfading
+        source.loop = false;
         source.volume = 0f;
     }
 
@@ -114,7 +112,6 @@ public class BackgroundMusicManager : MonoBehaviour
 
         if (shuffle)
         {
-            // Fisher-Yates Shuffle
             for (int i = playOrder.Count - 1; i > 0; i--)
             {
                 int r = Random.Range(0, i + 1);
@@ -124,7 +121,6 @@ public class BackgroundMusicManager : MonoBehaviour
             }
         }
 
-        // Try to sync playOrderIndex with currentTrackIndex if possible
         if (currentTrackIndex != -1)
         {
             playOrderIndex = playOrder.IndexOf(currentTrackIndex);
@@ -141,7 +137,6 @@ public class BackgroundMusicManager : MonoBehaviour
 
         AudioSource activeSource = isSourceAActive ? sourceA : sourceB;
 
-        // If active source has stopped playing and we are not currently crossfading, advance to the next track
         if (!activeSource.isPlaying && crossfadeCoroutine == null)
         {
             PlayNext();
@@ -160,7 +155,6 @@ public class BackgroundMusicManager : MonoBehaviour
             playOrderIndex = 0;
             if (shuffle)
             {
-                // Reshuffle for a new sequence
                 RebuildPlayOrder();
                 playOrderIndex = 0;
             }
@@ -207,8 +201,6 @@ public class BackgroundMusicManager : MonoBehaviour
     {
         if (clip == null) return;
 
-        // Allow direct playback of a custom clip (e.g. dynamic/event-driven triggers)
-        // If it's already in the playlist, align indexes; otherwise, we play it outside the order.
         int index = playlist.IndexOf(clip);
         if (index != -1)
         {
@@ -291,14 +283,5 @@ public class BackgroundMusicManager : MonoBehaviour
         isPaused = false;
         sourceA.UnPause();
         sourceB.UnPause();
-    }
-
-    public string GetCurrentTrackName()
-    {
-        if (currentTrackIndex >= 0 && currentTrackIndex < playlist.Count)
-        {
-            return playlist[currentTrackIndex].name;
-        }
-        return "None";
     }
 }

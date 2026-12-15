@@ -66,11 +66,11 @@ public class CardPool : MonoBehaviour
     {
         if (card == null) return;
 
-        // Strip runtime drag handlers so pooled redeals don't stack components
+        // Strip runtime drag handlers so pooled redeals don't stack components.
         foreach (var drag in card.GetComponents<CardDraggable>())
         {
-            if (Application.isPlaying) Object.Destroy(drag);
-            else Object.DestroyImmediate(drag);
+            if (Application.isPlaying) Destroy(drag);
+            else DestroyImmediate(drag);
         }
 
         CardDisplay display = card.GetComponent<CardDisplay>();

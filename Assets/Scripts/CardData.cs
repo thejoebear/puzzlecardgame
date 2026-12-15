@@ -43,12 +43,4 @@ public class CardData : ScriptableObject
             default: return rank.ToString();
         }
     }
-
-    public bool IsSameColorGroup(CardCategory other)
-    {
-        // Define groups: Science & History (Red?), Geography & Arts (Black?)
-        bool thisInGroup1 = (category == CardCategory.Science || category == CardCategory.History);
-        bool otherInGroup1 = (other == CardCategory.Science || other == CardCategory.History);
-        return thisInGroup1 == otherInGroup1;
-    }
 }
