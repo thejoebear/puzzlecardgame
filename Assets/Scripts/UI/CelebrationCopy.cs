@@ -139,7 +139,7 @@ public static class CelebrationCopy
 
     public static string FirstClearLine => "First clear — ★ claimed";
     public static string MatchedBestLine => "Matched your best";
-    public static string MatchedBestClimbLine => "Matched your best — chase more ★";
+    public static string MatchedBestClimbLine => "Matched your best — chase more " + StarFilledGlyph;
 
     public static string NewBestPrefix => "New best · was ";
     public static string BestRemainsPrefix => "Best remains ";
