@@ -316,6 +316,10 @@ public static class CelebrationCopy
     public const float DailyMapSecondaryAlpha = 0.68f;
     /// <summary>Campaign secondary replay (no chase) sits under NEXT / TO THE MAP.</summary>
     public const float CampaignReplaySecondaryAlpha = 0.78f;
+    /// <summary>Campaign under-perfect: CHASE STARS is an invite, not the primary (NEXT stays louder).</summary>
+    public const float CampaignChaseInviteAlpha = 0.88f;
+    /// <summary>Near-miss lose: MAP egress quieter under FRESH DEAL.</summary>
+    public const float NearMissMapSecondaryAlpha = 0.68f;
 
     public static Color WithLabelAlpha(Color color, float alpha)
     {
@@ -327,10 +331,20 @@ public static class CelebrationCopy
         finaleChaseMap ? CtaChaseColor
         : (dailyChasePrimary ? WithLabelAlpha(CtaSecondaryColor, DailyMapSecondaryAlpha) : CtaPrimaryColor);
 
-    public static Color ReplayCtaColor(bool inviteStarChase, bool dailyChasePrimary) =>
-        (dailyChasePrimary || inviteStarChase)
-            ? CtaChaseColor
-            : WithLabelAlpha(CtaSecondaryColor, CampaignReplaySecondaryAlpha);
+    /// <summary>
+    /// Daily chase primary → full chase gold; finale map chase → replay quiet under CHASE ON MAP;
+    /// campaign invite → soft chase under NEXT; else muted secondary.
+    /// </summary>
+    public static Color ReplayCtaColor(bool inviteStarChase, bool dailyChasePrimary, bool finaleChaseMap = false) =>
+        dailyChasePrimary ? CtaChaseColor
+        : finaleChaseMap ? WithLabelAlpha(CtaSecondaryColor, CampaignReplaySecondaryAlpha)
+        : inviteStarChase ? WithLabelAlpha(CtaChaseColor, CampaignChaseInviteAlpha)
+        : WithLabelAlpha(CtaSecondaryColor, CampaignReplaySecondaryAlpha);
+
+    public static Color LoseMapCtaColor(bool nearMiss) =>
+        nearMiss
+            ? WithLabelAlpha(LoseCtaSecondaryColor, NearMissMapSecondaryAlpha)
+            : LoseCtaSecondaryColor;
 
     public static Color LoseRestartCtaColor(bool nearMiss) =>
         nearMiss ? CtaChaseColor : LoseCtaPrimaryColor;

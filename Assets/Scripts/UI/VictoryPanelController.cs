@@ -457,7 +457,7 @@ public class VictoryPanelController : MonoBehaviour
         if (nextLabel != null)
             nextLabel.color = CelebrationCopy.ContinueCtaColor(finaleChaseMap, dailyChasePrimary);
         if (replayLabel != null)
-            replayLabel.color = CelebrationCopy.ReplayCtaColor(inviteStarChase, dailyChasePrimary);
+            replayLabel.color = CelebrationCopy.ReplayCtaColor(inviteStarChase, dailyChasePrimary, finaleChaseMap);
 
         // Chase invitation: slight preferred-width bump so CHASE STARS / CHASE ON MAP / CHASE DAILY read as real choices.
         // Daily chase already sized CHASE DAILY as primary in PromoteContinueButton — keep that flex.
