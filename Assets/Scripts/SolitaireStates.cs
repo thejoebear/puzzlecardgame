@@ -356,6 +356,13 @@ public class SolitaireWinState : SolitaireStateBase
                 // Toast-only calendar tease after a real clear (celebration panel owned elsewhere).
                 if (dailyResult.firstClearToday && !string.IsNullOrEmpty(dailySummary))
                 {
+                    if (isVoid && ProgressionManager.Instance != null)
+                    {
+                        int voids = ProgressionManager.Instance.GetVoidClears();
+                        if (voids == 3) dailySummary += " · Void Triad!";
+                        else if (voids == 7) dailySummary += " · Void Week!";
+                        else if (voids > 0 && voids % 7 == 0) dailySummary += $" · Void×{voids / 7}!";
+                    }
                     string voidTease = DailyRetentionCopy.UpcomingVoidTease();
                     if (!string.IsNullOrEmpty(voidTease))
                         dailySummary += $" · {voidTease}";
