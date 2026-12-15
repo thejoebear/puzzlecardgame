@@ -14,19 +14,19 @@ public class AdaptiveColumnScaler : MonoBehaviour
     public float horizontalPadding = 80f; // Total L+R padding beyond HLG padding
     public bool useDynamicSpacing = true;
     public float maxScale = 1.0f;
-    public float minScale = 0.48f;
+    public float minScale = 0.5f;
 
     [Header("Landscape / Height")]
-    public float landscapeMinScale = 0.6f;
+    public float landscapeMinScale = 0.62f;
     public float landscapeMaxSpacing = 64f;
     public float portraitSidePadding = 52f;
-    public float landscapeSidePadding = 32f;
-    public float portraitVerticalPadding = 28f;
-    public float landscapeVerticalPadding = 12f;
+    public float landscapeSidePadding = 30f;
+    public float portraitVerticalPadding = 26f;
+    public float landscapeVerticalPadding = 10f;
     public float stockWasteMinSpacing = 18f;
-    public float stockWasteMaxSpacing = 52f;
+    public float stockWasteMaxSpacing = 54f;
     public float foundationMinSpacing = 30f;
-    public float foundationMaxSpacing = 76f;
+    public float foundationMaxSpacing = 78f;
 
     [Header("Optional Alignment")]
     public RectTransform topPilesContainer;
