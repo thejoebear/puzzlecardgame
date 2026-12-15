@@ -179,6 +179,7 @@ public class SolitaireWinState : SolitaireStateBase
         }
 
         int coinsEarned = stars * 5;
+        int previousBestStars = 0;
 
         if (!rewardsGranted && ProgressionManager.Instance != null)
         {
@@ -186,6 +187,7 @@ public class SolitaireWinState : SolitaireStateBase
 
             if (manager.levelManager.currentLevelIndex >= 0)
             {
+                previousBestStars = ProgressionManager.Instance.GetStars(manager.levelManager.currentLevelIndex);
                 ProgressionManager.Instance.UnlockNextLevel(manager.levelManager.currentLevelIndex);
                 ProgressionManager.Instance.SaveStars(manager.levelManager.currentLevelIndex, stars);
             }
@@ -205,7 +207,7 @@ public class SolitaireWinState : SolitaireStateBase
             CelestialVFXManager.Instance.RefreshBackgroundStars();
         }
 
-        manager.ShowVictoryUI(stars, coinsEarned);
+        manager.ShowVictoryUI(stars, coinsEarned, previousBestStars);
     }
 }
 

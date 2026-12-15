@@ -70,6 +70,12 @@ public class GameOverPanelController : MonoBehaviour
 
         if (menuLabel != null)
             menuLabel.text = "MAP";
+
+        // Restart reads as primary recovery; MAP is secondary egress
+        Color primary = new Color(1f, 0.92f, 0.78f, 1f);
+        Color secondary = new Color(0.75f, 0.8f, 0.9f, 0.9f);
+        if (restartLabel != null) restartLabel.color = primary;
+        if (menuLabel != null) menuLabel.color = secondary;
     }
 
     private void WireButtons()
@@ -107,15 +113,16 @@ public class GameOverPanelController : MonoBehaviour
             ? $"Only {remaining} card{(remaining == 1 ? "" : "s")} left on the table. "
             : "";
 
+        string movesLine = manager != null ? $" Ended at {manager.moveCount} moves." : "";
         string starNudge = StarNudge(manager);
 
         if (canUndo)
-            return near + "Undo to rewind, or spend Astral Coins on an ability — then Restart if needed." + starNudge;
+            return near + "Undo to rewind, or spend Astral Coins on an ability — then Restart if needed." + movesLine + starNudge;
 
         if (canAbility)
-            return near + "Spend Astral Coins on Astral Sight, Gravitational Pull, or Nebula — or Restart for a fresh deal." + starNudge;
+            return near + "Spend Astral Coins on Astral Sight, Gravitational Pull, or Nebula — or Restart for a fresh deal." + movesLine + starNudge;
 
-        return near + "Out of moves. Restart for a new solvable deal, or clear a level to earn coins for abilities." + starNudge;
+        return near + "Out of moves. Restart for a new solvable deal, or clear a level to earn coins for abilities." + movesLine + starNudge;
     }
 
     private static string StarNudge(SolitaireManager manager)

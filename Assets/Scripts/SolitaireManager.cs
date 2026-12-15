@@ -889,24 +889,29 @@ foundationCategories[index] = null; // Release the slot
 
     internal int lastStarCount = 3;
 
-    public void ShowVictoryUI(int stars, int coinsEarned)
+    public void ShowVictoryUI(int stars, int coinsEarned, int previousBestStars = 0)
     {
         if (victoryPanel == null) return;
         victoryPanel.SetActive(true);
         
-        // Move Count Rolling Animation
+        // Move Count Rolling Animation — include mastery targets in the label
+        string moveFormat = "MOVES: {0}";
+        if (activeLevel != null)
+            moveFormat = "MOVES: {0}  ·  3★≤" + activeLevel.threeStarMoves + "  ·  2★≤" + activeLevel.twoStarMoves;
+
         MoveCountRoller roller = victoryPanel.GetComponentInChildren<MoveCountRoller>(true);
         if (roller != null)
         {
+            roller.labelFormat = moveFormat;
             roller.RollTo(moveCount);
         }
         else
         {
             TMPro.TextMeshProUGUI moveText = victoryPanel.transform.Find("MoveCountText")?.GetComponent<TMPro.TextMeshProUGUI>();
-            if (moveText != null) moveText.text = $"MOVES: {moveCount}";
+            if (moveText != null) moveText.text = string.Format(moveFormat, moveCount);
         }
 
-        // Coin Display
+        // Coin Display (optional child — star summary also shows coins)
         Transform coinGroup = victoryPanel.transform.Find("CoinsEarnedText");
         if (coinGroup != null)
         {
@@ -922,7 +927,7 @@ foundationCategories[index] = null; // Release the slot
         }
 
         // Headline / star summary / next-level CTA copy + flow (UI text only)
-        VictoryPanelController.AttachAndPresent(victoryPanel, this, stars, coinsEarned);
+        VictoryPanelController.AttachAndPresent(victoryPanel, this, stars, coinsEarned, previousBestStars);
     }
 
     private CardDisplay GetTopCard(Transform pile)

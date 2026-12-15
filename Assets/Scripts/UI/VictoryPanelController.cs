@@ -64,7 +64,7 @@ public class VictoryPanelController : MonoBehaviour
         if (replayButton != null) replayLabel = replayButton.GetComponentInChildren<TextMeshProUGUI>(true);
     }
 
-    public void Present(SolitaireManager manager, int stars, int coinsEarned)
+    public void Present(SolitaireManager manager, int stars, int coinsEarned, int previousBestStars = 0)
     {
         if (titleText == null) Cache();
 
@@ -73,10 +73,11 @@ public class VictoryPanelController : MonoBehaviour
         bool hasNext = HasNextCampaignLevel(manager);
 
         ApplyHeadline(stars, isDaily, isBoss, hasNext);
-        ApplyStarSummary(stars, coinsEarned, manager);
+        ApplyStarSummary(stars, coinsEarned, manager, previousBestStars);
         ApplyContinueCta(manager, isDaily, hasNext);
-        ApplyReplayLabel(isDaily, stars);
+        ApplyReplayLabel(isDaily, stars, previousBestStars);
         PromoteContinueButton();
+        ApplyCtaEmphasis(stars < 3 && !isDaily);
     }
 
     private void ApplyHeadline(int stars, bool isDaily, bool isBoss, bool hasNext)
@@ -106,7 +107,7 @@ public class VictoryPanelController : MonoBehaviour
             : (stars == 2 ? "CONSTELLATION CLEARED" : "VOYAGE COMPLETE");
     }
 
-    private void ApplyStarSummary(int stars, int coinsEarned, SolitaireManager manager)
+    private void ApplyStarSummary(int stars, int coinsEarned, SolitaireManager manager, int previousBestStars)
     {
         if (starRatingText == null) return;
 
@@ -126,11 +127,35 @@ public class VictoryPanelController : MonoBehaviour
             _ => "Complete"
         };
 
+        string bestLine = BuildBestLine(stars, previousBestStars);
         string thresholdHint = BuildThresholdHint(stars, manager);
-        if (!string.IsNullOrEmpty(thresholdHint))
-            starRatingText.text = $"{glyphs}  {grade}  ·  +{coinsEarned} coins\n{thresholdHint}";
-        else
-            starRatingText.text = $"{glyphs}  {grade}  ·  +{coinsEarned} coins";
+
+        var lines = new System.Collections.Generic.List<string>
+        {
+            $"{glyphs}  {grade}  ·  +{coinsEarned} coins"
+        };
+        if (!string.IsNullOrEmpty(bestLine)) lines.Add(bestLine);
+        if (!string.IsNullOrEmpty(thresholdHint)) lines.Add(thresholdHint);
+        starRatingText.text = string.Join("\n", lines);
+    }
+
+    private static string BuildBestLine(int stars, int previousBestStars)
+    {
+        if (previousBestStars <= 0 && stars > 0)
+            return "First clear on this node";
+        if (stars > previousBestStars)
+            return $"New best — was {StarGlyphs(previousBestStars)}";
+        if (stars == previousBestStars && stars > 0)
+            return stars >= 3 ? "Matched your best" : "Matched your best — room to climb";
+        if (stars < previousBestStars)
+            return $"Best remains {StarGlyphs(previousBestStars)} — chase it";
+        return null;
+    }
+
+    private static string StarGlyphs(int stars)
+    {
+        stars = Mathf.Clamp(stars, 0, 3);
+        return new string('★', stars) + new string('☆', 3 - stars);
     }
 
     private static string BuildThresholdHint(int stars, SolitaireManager manager)
@@ -188,12 +213,12 @@ public class VictoryPanelController : MonoBehaviour
         if (nextLabel != null) nextLabel.text = "RETURN TO MAP";
     }
 
-    private void ApplyReplayLabel(bool isDaily, int stars)
+    private void ApplyReplayLabel(bool isDaily, int stars, int previousBestStars)
     {
         if (replayLabel == null) return;
         if (isDaily)
             replayLabel.text = "REPLAY DAILY";
-        else if (stars < 3)
+        else if (stars < 3 || stars < previousBestStars)
             replayLabel.text = "CHASE STARS";
         else
             replayLabel.text = "REPLAY";
@@ -204,6 +229,22 @@ public class VictoryPanelController : MonoBehaviour
         if (nextButton == null || replayButton == null) return;
         // Keep Next as the rightmost / trailing sibling so it reads as the primary CTA
         nextButton.SetAsLastSibling();
+    }
+
+    /// <summary>
+    /// Soft primary/secondary weight via label color only — no scale/VFX (juice owns pops).
+    /// When under 3★, keep Next primary but tint Replay as the star-chase invitation.
+    /// </summary>
+    private void ApplyCtaEmphasis(bool inviteStarChase)
+    {
+        Color primary = new Color(1f, 0.95f, 0.75f, 1f);
+        Color secondary = new Color(0.78f, 0.82f, 0.9f, 0.92f);
+        Color chase = new Color(1f, 0.88f, 0.55f, 1f);
+
+        if (nextLabel != null)
+            nextLabel.color = primary;
+        if (replayLabel != null)
+            replayLabel.color = inviteStarChase ? chase : secondary;
     }
 
     /// <summary>
@@ -272,11 +313,11 @@ public class VictoryPanelController : MonoBehaviour
         return name;
     }
 
-    public static void AttachAndPresent(GameObject panel, SolitaireManager manager, int stars, int coinsEarned)
+    public static void AttachAndPresent(GameObject panel, SolitaireManager manager, int stars, int coinsEarned, int previousBestStars = 0)
     {
         if (panel == null) return;
         VictoryPanelController ctrl = panel.GetComponent<VictoryPanelController>();
         if (ctrl == null) ctrl = panel.AddComponent<VictoryPanelController>();
-        ctrl.Present(manager, stars, coinsEarned);
+        ctrl.Present(manager, stars, coinsEarned, previousBestStars);
     }
 }
