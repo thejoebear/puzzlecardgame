@@ -155,15 +155,15 @@ public class CardMotion : MonoBehaviour
         Vector3 baseScale = transform.localScale;
         if (baseScale == Vector3.zero) baseScale = Vector3.one;
         float elapsed = 0f;
-        float duration = 0.14f;
+        float duration = 0.12f;
         while (elapsed < duration)
         {
             elapsed += Time.deltaTime;
             float t = Mathf.Clamp01(elapsed / duration);
             // Quick up then settle: 1 → 1+strength → 1
-            float bump = t < 0.32f
-                ? Mathf.Lerp(1f, 1f + strength, t / 0.32f)
-                : Mathf.Lerp(1f + strength, 1f, (t - 0.32f) / 0.68f);
+            float bump = t < 0.3f
+                ? Mathf.Lerp(1f, 1f + strength, t / 0.3f)
+                : Mathf.Lerp(1f + strength, 1f, (t - 0.3f) / 0.7f);
             transform.localScale = baseScale * bump;
             yield return null;
         }
