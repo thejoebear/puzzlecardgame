@@ -543,12 +543,15 @@ public static class CelebrationCopy
     public static string MoreCtaWord => "MORE";
     public static string NoMorePrefix => NoCtaWord + " " + MoreCtaWord + " ";
     public static string LoseTitleOneCard => OneWord + " " + CardWord + " " + LeftWord;
+    public static string OneCardLeftTipSentence => OneTipWord + " " + CardTipWord + " " + LeftTipWord;
     public static string SoWord => "SO";
     public static string SoTipWord => SoWord.ToLowerInvariant();
     public static string CloseWord => "CLOSE";
     public static string CloseTipWord => CloseWord.ToLowerInvariant();
     public static string LoseTitleNearMiss => SoWord + " " + CloseWord;
+    public static string SoCloseTipSentence => SoTipWord + " " + CloseTipWord;
     public static string LoseTitleDefault => NoMorePrefix + MovesWord;
+    public static string NoMoreMovesTipSentence => NoCtaWord.ToLowerInvariant() + " " + MoreTipWord + " " + MovesTipWord;
     // Lose titles stay ALL CAPS like victory headlines for panel hierarchy.
     public static string FreshWord => "FRESH";
     public static string FreshTipWord => FreshWord.ToLowerInvariant();
