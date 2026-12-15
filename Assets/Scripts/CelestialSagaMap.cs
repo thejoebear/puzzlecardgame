@@ -156,12 +156,14 @@ public class CelestialSagaMap : MonoBehaviour
             // Hierarchy: constellation name + quiet level span (less chrome clutter than separate HUD)
             constellationTitle.text = $"{cName}\n<size=70%>Levels {startIdx + 1}–{endIdx}</size>";
             bool landscape = viewport.x >= viewport.y;
-            constellationTitle.fontSize = landscape ? 36f : 42f;
+            constellationTitle.fontSize = landscape ? 34f : 40f;
+            constellationTitle.enableWordWrapping = true;
+            constellationTitle.overflowMode = TextOverflowModes.Overflow;
             RectTransform titleRt = constellationTitle.rectTransform;
             if (titleRt != null)
             {
-                titleRt.sizeDelta = new Vector2(landscape ? 780f : 640f, landscape ? 64f : 80f);
-                titleRt.anchoredPosition = new Vector2(0f, landscape ? -22f : -28f);
+                titleRt.sizeDelta = new Vector2(landscape ? 820f : 680f, landscape ? 78f : 92f);
+                titleRt.anchoredPosition = new Vector2(0f, landscape ? -18f : -24f);
             }
         }
 
