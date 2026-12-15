@@ -1476,7 +1476,11 @@ foundationCategories[index] = null; // Release the slot
                 if (!ProgressionManager.Instance.HasSeenTip(tipId))
                 {
                     ProgressionManager.Instance.MarkTipSeen(tipId);
-                    string msg = $"{DailyRetentionCopy.DiesInClock(streak)} — one clear saves it";
+                    string arch = DailyChallengeManager.DisplayNameForArchetypeId(
+                        activeLevel.dailyArchetypeId);
+                    string msg = string.IsNullOrEmpty(arch)
+                        ? $"{DailyRetentionCopy.DiesInClock(streak)} — one clear saves it"
+                        : $"{DailyRetentionCopy.DiesInClock(streak)} — clear {arch}";
                     string voidTease = DailyRetentionCopy.UpcomingVoidTease();
                     // Avoid "dies in Nh · Tight Void tonight" doubling the clock beat on Void day.
                     if (!string.IsNullOrEmpty(voidTease)
