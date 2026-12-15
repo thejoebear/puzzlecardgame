@@ -99,6 +99,7 @@ public class AbilitySystem : MonoBehaviour
             PlayFeedbackToast.Ensure()?.Show(msg, 2.6f);
             if (slot.buttonJuice != null) slot.buttonJuice.Shake();
             if (AudioManager.Instance != null) AudioManager.Instance.PlayError();
+            MobileHaptics.Light();
             return;
         }
 
