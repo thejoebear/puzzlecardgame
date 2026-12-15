@@ -269,8 +269,9 @@ public static class CelebrationCopy
     public static string HeadlineSagaMastered => SagaWord + " " + MasteredWord;
     public static string HeadlineSagaComplete => SagaWord + " " + ChartedWord;
     public static string HeadlinePerfectAlignment => PerfectWord + " " + AlignmentWord;
-    public static string HeadlineConstellationCleared => ConstellationWord.ToUpperInvariant() + " " + ClearedWord;
-    public static string HeadlineVoyageComplete => VoyageWord.ToUpperInvariant() + " " + CompleteWord;
+    public static string HeadlineConstellationCleared => ConstellationCtaWord + " " + ClearedWord;
+    public static string VoyageCtaWord => VoyageWord.ToUpperInvariant();
+    public static string HeadlineVoyageComplete => VoyageCtaWord + " " + CompleteWord;
 
     /// <summary>
     /// Headline priority: daily → apex → saga finale → campaign grade by stars.
@@ -586,7 +587,8 @@ public static class CelebrationCopy
 
     public static string NextApexPrefix => NextApexLabel + CtaDotSeparator;
 
-    public static string NextConstellationLabel => NextLabel + " " + ConstellationWord.ToUpperInvariant();
+    public static string ConstellationCtaWord => ConstellationWord.ToUpperInvariant();
+    public static string NextConstellationLabel => NextLabel + " " + ConstellationCtaWord;
 
     public static string NextConstellationPrefix => NextConstellationLabel + CtaDotSeparator;
 
