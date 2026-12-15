@@ -355,11 +355,11 @@ public class DrawStockCommand : ISolitaireCommand
             cardObj.AddComponent<CardDraggable>();
 
         if (manager.stock.Count == 0)
-            PlayFeedbackToast.Ensure()?.Show("Stock empty — recycle when ready", 1.6f);
+            PlayFeedbackToast.Ensure()?.Show("Stock empty — recycle when ready", 1.4f);
         else if (manager.stock.Count == 1)
-            PlayFeedbackToast.Ensure()?.Show("Last card in stock", 1.2f);
+            PlayFeedbackToast.Ensure()?.Show("Last card in stock", 1.1f);
         else if (manager.stock.Count == 3)
-            PlayFeedbackToast.Ensure()?.Show("Stock running low", 1.2f);
+            PlayFeedbackToast.Ensure()?.Show("Stock running low", 1.1f);
 
         // Soft telegraph: if the drawn card can foundation, gold-flash the slot
         manager.FlashFoundationOpportunity(card);
