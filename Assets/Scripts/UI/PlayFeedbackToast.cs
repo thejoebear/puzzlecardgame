@@ -148,8 +148,8 @@ public class PlayFeedbackToast : MonoBehaviour
         // Stake-loss uses −Nc without the cast parentheses.
         if (m.Contains("(−"))
             return BgNeutral;
-        if (m.StartsWith("+") || m.Contains("banked") || m.Contains("paid off")
-            || m.Contains("wallet ") || m.Contains("ready ("))
+        if (m.StartsWith("+") || m.StartsWith("almost") || m.Contains("banked") || m.Contains("paid off")
+            || m.Contains("wallet ") || m.Contains("ready (") || m.Contains("back in coins"))
             return BgEarn;
         return BgNeutral;
     }
