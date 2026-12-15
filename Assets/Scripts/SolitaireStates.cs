@@ -240,7 +240,7 @@ public class SolitaireWinState : SolitaireStateBase
         if (spent > 0) extras += $" · spent {spent}";
         PlayFeedbackToast.Ensure()?.Show($"{payout} · +{coinsEarned} Astral Coins{extras}", 2.8f);
 
-        // Quiet banked-coins beat when the win didn't need spends.
+        // Quiet banked / net payoff beat after the breakdown toast.
         if (spent <= 0 && coinsEarned > 0)
         {
             PlayFeedbackToast.Ensure()?.Show("Coins banked — abilities ready next deal", 2.0f);
@@ -249,6 +249,11 @@ public class SolitaireWinState : SolitaireStateBase
         {
             PlayFeedbackToast.Ensure()?.Show(
                 $"Abilities paid off — net +{coinsEarned - spent} this deal", 2.2f);
+        }
+        else if (spent > coinsEarned)
+        {
+            PlayFeedbackToast.Ensure()?.Show(
+                "Abilities carried the dig — next clear restocks", 2.2f);
         }
     }
 }

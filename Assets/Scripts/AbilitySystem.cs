@@ -348,17 +348,21 @@ public class AbilitySystem : MonoBehaviour
 
             if (slot.buttonJuice != null)
             {
-                bool shouldPulse = nebulaRunning || (canCast && useful);
-                slot.buttonJuice.SetPulse(shouldPulse);
+                bool nearMiss = !canAfford && useful && wallet > 0 && (cost - wallet) <= 2;
+                bool shouldPulse = nebulaRunning || (canCast && useful) || nearMiss;
                 slot.buttonJuice.SetAffordable(canCast || nebulaRunning);
+                // SetPulse after SetAffordable — unaffordable path clears pulse first.
+                slot.buttonJuice.SetPulse(shouldPulse);
                 if (nebulaRunning)
                     slot.buttonJuice.SetNebulaActiveTint(true);
                 else if (isNebulaSlot)
                     slot.buttonJuice.SetNebulaActiveTint(false);
 
-                // Gently faster pulse when the spend is both affordable and useful.
+                // Faster when ready; slow tease when one category clear away.
                 if (shouldPulse && canCast && useful)
                     slot.buttonJuice.pulseSpeed = 2.8f;
+                else if (nearMiss)
+                    slot.buttonJuice.pulseSpeed = 1.35f;
                 else if (shouldPulse)
                     slot.buttonJuice.pulseSpeed = 2.0f;
             }
