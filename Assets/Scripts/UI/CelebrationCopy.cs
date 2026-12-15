@@ -519,6 +519,7 @@ public static class CelebrationCopy
     // Lose titles stay ALL CAPS like victory headlines for panel hierarchy.
     public static string FreshWord => "FRESH";
     public static string DealWord => "DEAL";
+    public static string DealTipWord => DealWord.ToLowerInvariant();
     public static string LoseRestartNearMiss => FreshWord + " " + DealWord;
     public static string RestartWord => "RESTART";
     public static string LoseRestartDefault => RestartWord;
@@ -603,8 +604,10 @@ public static class CelebrationCopy
     public static string UnlockedTipWord => UnlockedWord;
     public static string HeadWord => "head";
     public static string HeadTipVerb => HeadWord;
+    public static string VoyageTipWord => VoyageWord.ToLowerInvariant();
+    public static string MapTipWord => MapLabel.ToLowerInvariant();
     public static string UnlockVoyageLine =>
-        NewWord + " " + VoyageWord.ToLowerInvariant() + " " + UnlockedTipWord + EmDashSeparator + HeadTipVerb + " " + ToCtaWord.ToLowerInvariant() + " " + TheCtaWord.ToLowerInvariant() + " " + MapLabel.ToLowerInvariant();
+        NewWord + " " + VoyageTipWord + " " + UnlockedTipWord + EmDashSeparator + HeadTipVerb + " " + ToCtaWord.ToLowerInvariant() + " " + TheCtaWord.ToLowerInvariant() + " " + MapTipWord;
     /// <summary>Shared leftover-star chase tip for finale map + apex CHASE STARS beats.</summary>
     public static string LeftoverWord => "leftover";
     public static string LeftoverTipWord => LeftoverWord;
@@ -735,7 +738,8 @@ public static class CelebrationCopy
     public static string OutWord => "Out";
     public static string OutTipWord => OutWord;
     public static string OutOfPhrase => OutTipWord + " " + OfTipWord + " ";
-    public static string ForANewPhrase => ForTipWord + " " + ALowerTipWord + " " + NewWord.ToLowerInvariant() + " ";
+    public static string NewTipWord => NewWord.ToLowerInvariant();
+    public static string ForANewPhrase => ForTipWord + " " + ALowerTipWord + " " + NewTipWord + " ";
     public static string OpenWord => "open";
     public static string OpenTipVerb => OpenWord;
     public static string OpenTipPhrase => OpenTipVerb + " ";
@@ -748,7 +752,7 @@ public static class CelebrationCopy
     public static string EarnAbilityCoinsPhrase =>
         ALowerTipWord + " " + LevelTipWord + " " + ToTipWord + EarnTipVerb + " " + AbilityWord + " " + CoinsTipWord;
     public static string LoseGuidanceDefault =>
-        OutOfPhrase + MovesTipWord + ". " + LoseRestartDefaultSentence + " " + ForANewPhrase + DealWord.ToLowerInvariant() + ", " + OpenTipPhrase + MapLabel + " " + ToLeavePhrase + ", " + OrTipWord + ClearGradeWord + " " + EarnAbilityCoinsPhrase + ".";
+        OutOfPhrase + MovesTipWord + ". " + LoseRestartDefaultSentence + " " + ForANewPhrase + DealTipWord + ", " + OpenTipPhrase + MapLabel + " " + ToLeavePhrase + ", " + OrTipWord + ClearGradeWord + " " + EarnAbilityCoinsPhrase + ".";
 
     public static string OnlyWord => "Only";
     public static string OnlyTipWord => OnlyWord;
