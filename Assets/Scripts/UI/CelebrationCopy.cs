@@ -502,26 +502,23 @@ public static class CelebrationCopy
     /// </summary>
     public static string BestLine(int stars, int previousBestStars, int levelIndex = -1)
     {
-        if (previousBestStars <= 0 && stars > 0)
+        if (IsFirstClear(previousBestStars, stars))
         {
             string line = FirstClearPrefix + StarGlyphs(stars) + FirstClearSuffix;
             if (IsEarlyCampaignKeepGoing(levelIndex))
                 line += EmDashSeparator + KeepGoingTipSentence;
             return line;
         }
-        if (stars > previousBestStars)
+        if (IsNewPersonalBest(stars, previousBestStars))
             return NewBestPrefix + StarGlyphs(previousBestStars)
                 + (InvitesStarChase(stars) ? NewBestSuffix : "");
-        if (stars == previousBestStars && stars > 0)
+        if (IsMatchedBest(stars, previousBestStars))
             return InvitesStarChase(stars) ? MatchedBestClimbLine : MatchedBestLine;
-        if (stars < previousBestStars)
+        if (IsBelowBest(stars, previousBestStars))
             return BestRemainsPrefix + StarGlyphs(previousBestStars) + BestRemainsSuffix;
         return null;
     }
 
-    /// <summary>
-    /// Under-perfect daily or finale: chase-primary continue (CHASE DAILY / CHASE ON MAP) — skip settle gate.
-    /// </summary>
     /// <summary>Under-perfect clear invites CHASE STARS / CHASE DAILY replay emphasis.</summary>
     public static bool InvitesStarChase(int stars) => stars < MaxStars;
 
@@ -538,6 +535,15 @@ public static class CelebrationCopy
     public static bool IsFirstClear(int previousBestStars, int stars) =>
         IsUnchartedVoyage(previousBestStars) && stars > 0;
 
+    public static bool IsNewPersonalBest(int stars, int previousBestStars) =>
+        stars > previousBestStars;
+
+    public static bool IsMatchedBest(int stars, int previousBestStars) =>
+        stars == previousBestStars && stars > 0;
+
+    public static bool IsBelowBest(int stars, int previousBestStars) =>
+        stars < previousBestStars;
+
     /// <summary>Daily ArcHive levels use a negative level index.</summary>
     public static bool IsDailyLevel(int levelIndex) => levelIndex < 0;
 
@@ -547,6 +553,7 @@ public static class CelebrationCopy
     /// <summary>Campaign saga end (not daily, no next voyage).</summary>
     public static bool IsSagaFinale(bool hasNext, bool isDaily) => !hasNext && !isDaily;
 
+    /// <summary>Under-perfect daily or finale: chase-primary continue (CHASE DAILY / CHASE ON MAP) — skip settle gate.</summary>
     public static bool IsChasePrimaryContinue(bool isDaily, bool hasNext, int stars) =>
         InvitesStarChase(stars) && (isDaily || !hasNext);
 
