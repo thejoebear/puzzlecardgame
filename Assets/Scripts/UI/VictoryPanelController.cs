@@ -268,7 +268,7 @@ public class VictoryPanelController : MonoBehaviour
         {
             int nextIdx = manager.levelManager.currentLevelIndex + 1;
             nextName = ShortLevelName(manager, nextIdx);
-            nextIsBoss = nextIdx >= 0 && ((nextIdx + 1) % 10) == 0;
+            nextIsBoss = CelebrationCopy.IsBossIndex(nextIdx);
         }
 
         int levelIndex = manager?.levelManager != null ? manager.levelManager.currentLevelIndex : 0;
@@ -401,10 +401,7 @@ public class VictoryPanelController : MonoBehaviour
     private static bool IsBossNode(SolitaireManager manager)
     {
         if (manager?.levelManager == null) return false;
-        int idx = manager.levelManager.currentLevelIndex;
-        if (idx < 0) return false;
-        // Saga map treats every 10th node (page end) as boss
-        return ((idx + 1) % 10) == 0;
+        return CelebrationCopy.IsBossIndex(manager.levelManager.currentLevelIndex);
     }
 
     private static string ShortLevelName(SolitaireManager manager, int index)

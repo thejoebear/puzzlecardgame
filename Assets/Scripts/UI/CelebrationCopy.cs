@@ -143,6 +143,10 @@ public static class CelebrationCopy
         return near + "Out of moves. Restart for a new solvable deal, or clear a level to earn coins for abilities." + movesLine + starNudge;
     }
 
+    /// <summary>Saga map treats every 10th node (1-based) as boss/apex.</summary>
+    public static bool IsBossIndex(int levelIndex) =>
+        levelIndex >= 0 && ((levelIndex + 1) % 10) == 0;
+
     /// <summary>CTA-friendly short title from LevelData.levelName.</summary>
     public static string ShortLevelTitle(string levelName, int maxLen = 22)
     {
