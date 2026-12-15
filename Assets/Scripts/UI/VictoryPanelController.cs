@@ -38,7 +38,8 @@ public class VictoryPanelController : MonoBehaviour
         EnsureContinueReady();
         ResetContinueMode();
         boundManager = null;
-        // Stop mid-roll move readout / mid-ignition so the next Present starts clean
+        // Stop mid-roll / mid-ignition coroutines so the next Present starts clean.
+        // Visual ignite only — juice owns SFX inside VictoryStarIgnition; we only halt the coroutine.
         MoveCountRoller roller = GetComponentInChildren<MoveCountRoller>(true);
         if (roller != null) roller.StopAllCoroutines();
         VictoryStarIgnition ignition = GetComponentInChildren<VictoryStarIgnition>(true);
