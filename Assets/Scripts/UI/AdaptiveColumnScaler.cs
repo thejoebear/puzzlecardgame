@@ -166,9 +166,9 @@ public class AdaptiveColumnScaler : MonoBehaviour
         if (le == null) return;
 
         if (le.preferredHeight > 0f)
-            le.preferredHeight = landscape ? Mathf.Min(le.preferredHeight, 28f) : Mathf.Max(le.preferredHeight, 104f);
+            le.preferredHeight = landscape ? Mathf.Min(le.preferredHeight, 26f) : Mathf.Max(le.preferredHeight, 102f);
         else if (landscape)
-            le.preferredHeight = 28f;
+            le.preferredHeight = 26f;
     }
 
     private float EstimateTopPilesHeight()
