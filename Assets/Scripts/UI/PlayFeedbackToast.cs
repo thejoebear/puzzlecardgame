@@ -13,9 +13,14 @@ public class PlayFeedbackToast : MonoBehaviour
 
     private TextMeshProUGUI label;
     private CanvasGroup canvasGroup;
+    private UnityEngine.UI.Image background;
     private Coroutine hideRoutine;
     private readonly Queue<(string message, float seconds)> queue = new Queue<(string, float)>();
     private const int MaxQueued = 3;
+    private static readonly Color BgNeutral = new Color(0.05f, 0.08f, 0.16f, 0.88f);
+    private static readonly Color BgRefund = new Color(0.06f, 0.16f, 0.10f, 0.90f);
+    private static readonly Color BgRefuse = new Color(0.18f, 0.07f, 0.08f, 0.90f);
+    private static readonly Color BgEarn = new Color(0.14f, 0.12f, 0.05f, 0.90f);
 
     public static PlayFeedbackToast Ensure()
     {
@@ -42,7 +47,7 @@ public class PlayFeedbackToast : MonoBehaviour
         bgRt.offsetMin = Vector2.zero;
         bgRt.offsetMax = Vector2.zero;
         UnityEngine.UI.Image img = bg.GetComponent<UnityEngine.UI.Image>();
-        img.color = new Color(0.05f, 0.08f, 0.16f, 0.88f);
+        img.color = BgNeutral;
         img.raycastTarget = false;
 
         GameObject textGo = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI));
@@ -64,6 +69,7 @@ public class PlayFeedbackToast : MonoBehaviour
         toast.label = tmp;
         toast.canvasGroup = go.GetComponent<CanvasGroup>();
         toast.canvasGroup.blocksRaycasts = false;
+        toast.background = img;
         Instance = toast;
         go.SetActive(false);
         return toast;
@@ -103,6 +109,8 @@ public class PlayFeedbackToast : MonoBehaviour
     private void ShowImmediate(string message, float seconds)
     {
         label.text = message;
+        if (background != null)
+            background.color = ToneFor(message);
 
         RectTransform rt = transform as RectTransform;
         if (rt != null)
@@ -120,6 +128,19 @@ public class PlayFeedbackToast : MonoBehaviour
 
         if (hideRoutine != null) StopCoroutine(hideRoutine);
         hideRoutine = StartCoroutine(HideAfter(seconds));
+    }
+
+    private static Color ToneFor(string message)
+    {
+        if (string.IsNullOrEmpty(message)) return BgNeutral;
+        string m = message.ToLowerInvariant();
+        if (m.Contains("need ") || m.Contains(" short") || m.Contains("out of"))
+            return BgRefuse;
+        if (m.Contains("refund"))
+            return BgRefund;
+        if (m.StartsWith("+") || m.Contains("banked") || m.Contains("paid off") || m.Contains("stake "))
+            return BgEarn;
+        return BgNeutral;
     }
 
     private IEnumerator HideAfter(float seconds)
