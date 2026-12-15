@@ -69,9 +69,9 @@ public static class CelebrationCopy
         return new string(StarFilledGlyph, stars) + new string(StarEmptyGlyph, MaxStars - stars);
     }
 
-    public static string FirstClearLine => "First clear on this node";
+    public static string FirstClearLine => "First clear — node claimed";
     public static string MatchedBestLine => "Matched your best";
-    public static string MatchedBestClimbLine => "Matched your best — room to climb";
+    public static string MatchedBestClimbLine => "Matched your best — climb for more ★";
 
     public static string NewBestPrefix => "New best — was ";
     public static string BestRemainsPrefix => "Best remains ";
@@ -189,8 +189,8 @@ public static class CelebrationCopy
     /// <summary>0-based level indices that use KEEP GOING CTAs (L1–L4).</summary>
     public const int EarlyCampaignKeepGoingCount = 4;
 
-    public static string DailyStampPerfect => "Daily archive stamped — perfect run";
-    public static string DailyStampDefault => "Daily archive stamped — return tomorrow or chase stars";
+    public static string DailyStampPerfect => "Daily archive stamped — perfect";
+    public static string DailyStampDefault => "Daily archive stamped — return tomorrow or chase ★";
     public static string UnlockVoyageLine => "New voyage unlocked — check the map";
     public static string FinaleLeftoverStarsLine => "Saga charted — hunt leftover stars on the map";
     public static string BossApexMasteredLine => "Constellation apex mastered";
