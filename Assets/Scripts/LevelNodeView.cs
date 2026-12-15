@@ -210,7 +210,7 @@ public class LevelNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
             }
             // Soft breathe on idle current node (skip while hovered/pressed)
             if (targetScale == baseScale)
-                desired = baseScale * (1f + Mathf.Sin(pulseTime * 1.3f) * 0.09f);
+                desired = baseScale * (1f + Mathf.Sin(pulseTime * 1.35f) * 0.095f);
         }
 
         transform.localScale = Vector3.Lerp(transform.localScale, desired, Time.deltaTime * transitionSpeed);
