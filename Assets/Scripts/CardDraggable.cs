@@ -197,7 +197,7 @@ public class CardDraggable : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
         {
             // Smooth return of the entire stack
             transform.SetParent(originalParent, true);
-            motion.MoveTo(originalLocalPos, 0.13f, () => {
+            motion.MoveTo(originalLocalPos, 0.12f, () => {
                 transform.localPosition = originalLocalPos;
                 // Re-parent stack back to the original pile
                 for (int i = 0; i < stackChildren.Count; i++)
