@@ -194,6 +194,7 @@ public class MoveCardCommand : ISolitaireCommand
         }
 
         SolitaireMoveAccounting.RecordExecute(manager, out countedMove, out nebulaWasActive, out nebulaMovesBefore);
+        manager.WarnNearCapacityColumns();
     }
 
     public void Undo()

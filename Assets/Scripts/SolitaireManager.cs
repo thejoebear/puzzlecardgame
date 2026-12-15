@@ -1214,6 +1214,20 @@ foundationCategories[index] = null; // Release the slot
         }
     }
 
+    /// <summary>Orange pulse on columns one card from the level's height cap.</summary>
+    public void WarnNearCapacityColumns()
+    {
+        if (activeTableauCapacity <= 1 || tableauPiles == null || tableaus == null) return;
+        for (int i = 0; i < tableauPiles.Length && i < tableaus.Length; i++)
+        {
+            if (tableaus[i] == null || tableaus[i].Count != activeTableauCapacity - 1) continue;
+            Pile pile = tableauPiles[i].GetComponent<Pile>();
+            if (pile == null) continue;
+            pile.SetHighlight(true, new Color(1f, 0.55f, 0.28f, 0.5f));
+            FlashPileHighlight(pile, 0.9f);
+        }
+    }
+
     private bool MoveToTableauCheck(CardData cardData, int index, int cardsToPlace = 1)
     {
         return SolitaireRules.CanMoveToTableau(cardData, tableaus[index], currentDeckPool, activeTableauCapacity, cardsToPlace);
