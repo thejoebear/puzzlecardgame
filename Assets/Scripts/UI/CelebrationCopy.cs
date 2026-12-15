@@ -178,6 +178,10 @@ public static class CelebrationCopy
         return null;
     }
 
+    /// <summary>
+    /// Continue CTA priority: daily map → finale map → leave apex → approach apex →
+    /// nameless next → early KEEP GOING → ONWARD/NEXT + short title.
+    /// </summary>
     public static string ContinueLabel(bool isDaily, bool isBoss, bool hasNext, int stars, string nextShortName, int levelIndex = 0, bool nextIsBoss = false)
     {
         if (isDaily) return ToTheMapLabel;
