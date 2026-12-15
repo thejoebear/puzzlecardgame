@@ -896,7 +896,7 @@ foundationCategories[index] = null; // Release the slot
         }
     }
 
-    internal int lastStarCount = 3;
+    internal int lastStarCount = CelebrationCopy.MaxStars;
 
     public void ShowVictoryUI(int stars, int coinsEarned, int previousBestStars = 0)
     {
