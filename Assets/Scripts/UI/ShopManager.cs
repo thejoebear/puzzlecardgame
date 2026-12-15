@@ -14,6 +14,17 @@ public class ShopManager : MonoBehaviour
     void OnEnable()
     {
         RefreshUI();
+        // Keep buttons clickable so the Coming Soon toast still teaches the fence.
+        if (!purchasesEnabled && buyButtons != null)
+        {
+            foreach (var btn in buyButtons)
+            {
+                if (btn == null) continue;
+                var label = btn.GetComponentInChildren<TextMeshProUGUI>();
+                if (label != null && label.text.IndexOf("Coming", System.StringComparison.OrdinalIgnoreCase) < 0)
+                    label.text = "Coming Soon";
+            }
+        }
     }
 
     public void RefreshUI()

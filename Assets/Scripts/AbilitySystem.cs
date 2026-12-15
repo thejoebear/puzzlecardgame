@@ -44,6 +44,7 @@ public class AbilitySystem : MonoBehaviour
     private bool shownSightAffordableTip;
     private bool shownPullAffordableTip;
     private bool shownBrokeTipThisDeal;
+    private bool shownFirstNebulaBurnTip;
     private int coinsSpentThisDeal;
     private int lastDisplayedCoins = -1;
     private Coroutine coinPopRoutine;
@@ -110,6 +111,7 @@ public class AbilitySystem : MonoBehaviour
         suppressNebulaConsume = false;
         warnedNebulaLastMove = false;
         shownBrokeTipThisDeal = false;
+        shownFirstNebulaBurnTip = false;
         coinsSpentThisDeal = 0;
         lastUsedSlot = null;
         lastSpentCost = 0;
@@ -117,6 +119,7 @@ public class AbilitySystem : MonoBehaviour
         UpdateUI();
         UpdateHUDCoins();
         TryShowFirstAbilityTip();
+        TryShowMysteriesSightTip();
     }
 
     public int GetCost(AbilityEffect effect)
@@ -225,6 +228,16 @@ public class AbilitySystem : MonoBehaviour
         }
 
         nebulaMovesRemaining--;
+
+        // First free-stack burn teaches that the window is the spend, not the cards.
+        if (!shownFirstNebulaBurnTip
+            && ProgressionManager.Instance != null
+            && !ProgressionManager.Instance.HasSeenTip("tip_nebula_first_burn"))
+        {
+            shownFirstNebulaBurnTip = true;
+            ProgressionManager.Instance.MarkTipSeen("tip_nebula_first_burn");
+            PlayFeedbackToast.Ensure()?.Show("Free stack — no move cost under Nebula", 2.0f);
+        }
 
         if (nebulaMovesRemaining == 2)
             PlayFeedbackToast.Ensure()?.Show("Nebula: 2 free moves left", 1.2f);
@@ -540,6 +553,20 @@ public class AbilitySystem : MonoBehaviour
             StartCoroutine(DeferredToast(
                 $"Almost — {need} more for Nebula", 2.2f, 1.6f));
         }
+    }
+
+    private void TryShowMysteriesSightTip()
+    {
+        if (ProgressionManager.Instance == null) return;
+        if (ProgressionManager.Instance.HasSeenTip("tip_mysteries_sight")) return;
+        if (!BoardHasMysteries()) return;
+
+        int coins = ProgressionManager.Instance.GetCoins();
+        if (coins < AbilityEconomy.SightCostDefault) return;
+
+        ProgressionManager.Instance.MarkTipSeen("tip_mysteries_sight");
+        StartCoroutine(DeferredToast(
+            $"Mysteries on the board — Sight ({AbilityEconomy.SightCostDefault}) reveals them", 2.6f, 2.0f));
     }
 
     private IEnumerator DeferredToast(string message, float seconds, float delay)
