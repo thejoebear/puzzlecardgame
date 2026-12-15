@@ -14,7 +14,7 @@ public enum CardCategory
 public enum AnomalyType
 {
     None,
-    Supernova,  // Reveals neighbors when played
-    Binary,     // Linked to another card
-    Nebula      // Obscured until moved
+    Supernova,
+    Binary,
+    Nebula
 }
