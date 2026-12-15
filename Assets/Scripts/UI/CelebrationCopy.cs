@@ -403,7 +403,7 @@ public static class CelebrationCopy
         {
             string line = FirstClearPrefix + StarGlyphs(stars) + FirstClearSuffix;
             if (levelIndex >= 0 && levelIndex < EarlyCampaignKeepGoingCount)
-                line += EmDashSeparator + KeepGoingLabel;
+                line += EmDashSeparator + KeepGoingTipSentence;
             return line;
         }
         if (stars > previousBestStars)
@@ -574,16 +574,20 @@ public static class CelebrationCopy
     public static string KeepCtaWord => "KEEP";
     public static string GoingCtaWord => "GOING";
     public static string KeepGoingLabel => KeepCtaWord + " " + GoingCtaWord;
+    /// <summary>Sentence-case echo for summary tips (CTA buttons stay KEEP GOING).</summary>
+    public static string KeepGoingTipSentence => TitleCaseWord(KeepCtaWord) + " " + GoingCtaWord.ToLowerInvariant();
 
     public static string KeepGoingPrefix => KeepGoingLabel + CtaDotSeparator;
 
     public static string OnwardWord => "ONWARD";
     public static string OnwardLabel => OnwardWord;
+    public static string OnwardTipWord => TitleCaseWord(OnwardWord);
 
     public static string OnwardPrefix => OnwardLabel + CtaDotSeparator;
 
     public static string NextWord => "NEXT";
     public static string NextLabel => NextWord;
+    public static string NextTipWord => TitleCaseWord(NextWord);
 
     public static string NextPrefix => NextLabel + CtaDotSeparator;
 
