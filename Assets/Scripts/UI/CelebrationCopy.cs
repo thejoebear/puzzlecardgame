@@ -274,13 +274,18 @@ public static class CelebrationCopy
         return ThresholdShaveForTwo(moves, shaveTwo, twoStarMoves);
     }
 
+    public static string LoseTitleOneCard => "ONE CARD LEFT";
     public static string LoseTitleNearMiss => "SO CLOSE";
     public static string LoseTitleDefault => "NO MORE MOVES";
     public static string LoseRestartNearMiss => "FRESH DEAL";
     public static string LoseRestartDefault => "RESTART";
 
-    /// <summary>Lose title: near-miss → SO CLOSE; else NO MORE MOVES.</summary>
-    public static string LoseTitle(bool nearMiss) => nearMiss ? LoseTitleNearMiss : LoseTitleDefault;
+    /// <summary>Lose title: 1 card → ONE CARD LEFT; near-miss → SO CLOSE; else NO MORE MOVES.</summary>
+    public static string LoseTitle(bool nearMiss, int remaining = 0)
+    {
+        if (nearMiss && remaining == 1) return LoseTitleOneCard;
+        return nearMiss ? LoseTitleNearMiss : LoseTitleDefault;
+    }
 
     /// <summary>Lose restart CTA: near-miss → FRESH DEAL; else RESTART.</summary>
     public static string LoseRestartLabel(bool nearMiss) => nearMiss ? LoseRestartNearMiss : LoseRestartDefault;
@@ -361,10 +366,9 @@ public static class CelebrationCopy
     public static string LoseGuidanceDefault =>
         "Out of moves. Restart for a new deal, or clear a level to earn ability coins.";
 
+    /// <summary>Near-miss lead; empty at 1 card so LoseTitleOneCard owns that beat.</summary>
     public static string LoseNearMissLead(int remaining) =>
-        remaining == 1
-            ? "Only 1 card left. "
-            : $"Only {remaining} cards left. ";
+        remaining <= 1 ? "" : $"Only {remaining} cards left. ";
 
     public static string LoseMovesTrail(int moveCount) =>
         moveCount > 0 ? $" Ended at {moveCount} moves." : "";

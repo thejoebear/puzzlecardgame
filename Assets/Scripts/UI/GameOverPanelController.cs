@@ -149,7 +149,7 @@ public class GameOverPanelController : MonoBehaviour
 
         if (titleText != null)
         {
-            titleText.text = CelebrationCopy.LoseTitle(nearMiss);
+            titleText.text = CelebrationCopy.LoseTitle(nearMiss, remaining);
             titleText.color = nearMiss ? CelebrationCopy.CtaChaseColor : CelebrationCopy.TitleDefaultColor;
         }
 
