@@ -69,11 +69,15 @@ public static class CelebrationCopy
         return (stars >= 3 ? OnwardPrefix : NextPrefix) + nextShortName;
     }
 
+    public static string ReplayDailyLabel => "REPLAY DAILY";
+    public static string ChaseStarsLabel => "CHASE STARS";
+    public static string ReplayLabelDefault => "REPLAY";
+
     public static string ReplayLabel(bool isDaily, int stars, int previousBestStars)
     {
-        if (isDaily) return "REPLAY DAILY";
-        if (stars < 3 || stars < previousBestStars) return "CHASE STARS";
-        return "REPLAY";
+        if (isDaily) return ReplayDailyLabel;
+        if (stars < 3 || stars < previousBestStars) return ChaseStarsLabel;
+        return ReplayLabelDefault;
     }
 
     public static string ThresholdHint(int stars, int moves, int threeStarMoves, int twoStarMoves)
