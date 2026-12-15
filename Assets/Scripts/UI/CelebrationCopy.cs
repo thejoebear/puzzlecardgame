@@ -331,13 +331,13 @@ public static class CelebrationCopy
 
     public static string MapLabel => "MAP";
 
-    public static string ToTheMapLabel => "TO THE MAP";
+    public static string ToTheMapLabel => "TO THE " + MapLabel;
 
     /// <summary>Finale CTA when saga is mastered (pairs with HeadlineSagaMastered).</summary>
-    public static string SagaChartedMapLabel => "VIEW THE MAP";
+    public static string SagaChartedMapLabel => "VIEW THE " + MapLabel;
 
     /// <summary>Finale CTA when stars remain (pairs with HeadlineSagaComplete / leftover beat).</summary>
-    public static string ChaseMapLabel => ChaseLabel + " ON MAP";
+    public static string ChaseMapLabel => ChaseLabel + " ON " + MapLabel;
 
     public static string KeepGoingLabel => "KEEP GOING";
 
