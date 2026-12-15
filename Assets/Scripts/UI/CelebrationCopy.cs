@@ -363,14 +363,16 @@ public static class CelebrationCopy
     public static string MoreTipWord => MoreCtaWord.ToLowerInvariant();
     public static string FirstWord => "First";
     public static string NewWord => "New";
-    public static string YourTipWord => "your";
+    public static string YourWord => "your";
+    public static string YourTipWord => YourWord;
     public static string FirstClearPrefix => FirstWord + " " + ClearGradeWord + EmDashSeparator;
     public static string FirstClearSuffix => " " + ClaimedWord;
     public static string MatchedBestLine => MatchedWord + " " + YourTipWord + " " + BestWord;
     public static string MatchedBestClimbLine => MatchedBestLine + EmDashSeparator + ChaseTipVerb + " " + MoreTipWord + " " + StarFilledGlyph;
 
     public static string BestTitle => TitleCaseWord(BestWord);
-    public static string WasTipWord => "was";
+    public static string WasWord => "was";
+    public static string WasTipWord => WasWord;
     public static string NewBestPrefix => NewWord + " " + BestWord + CtaDotSeparator + WasTipWord + " ";
     public static string BestRemainsPrefix => BestTitle + " " + RemainsWord + " ";
     public static string BestRemainsSuffix => EmDashSeparator + ChaseTipVerb + " " + StarFilledGlyph;
@@ -590,18 +592,23 @@ public static class CelebrationCopy
     public static string DailyArchiveStampLead => DailyTitle + " " + ArchiveStampedPhrase;
     public static string TodayWord => "today";
     public static string TomorrowWord => "tomorrow";
-    public static string ReturnTipVerb => "return";
+    public static string ReturnWord => "return";
+    public static string ReturnTipVerb => ReturnWord;
     public static string OrReturnPhrase => OrTipWord + ReturnTipVerb;
     public static string DailyStampReturnTomorrow => TodayWord + " " + OrReturnPhrase + " " + TomorrowWord;
     public static string DailyStampPerfectPrefix => DailyArchiveStampLead + PerfectTipVerb + " ";
     public static string DailyStampDefault => DailyArchiveStampLead + ChaseDailyLabel + " " + DailyStampReturnTomorrow;
-    public static string UnlockedTipWord => "unlocked";
-    public static string HeadTipVerb => "head";
+    public static string UnlockedWord => "unlocked";
+    public static string UnlockedTipWord => UnlockedWord;
+    public static string HeadWord => "head";
+    public static string HeadTipVerb => HeadWord;
     public static string UnlockVoyageLine =>
         NewWord + " " + VoyageWord.ToLowerInvariant() + " " + UnlockedTipWord + EmDashSeparator + HeadTipVerb + " " + ToCtaWord.ToLowerInvariant() + " " + TheCtaWord.ToLowerInvariant() + " " + MapLabel.ToLowerInvariant();
     /// <summary>Shared leftover-star chase tip for finale map + apex CHASE STARS beats.</summary>
-    public static string LeftoverTipWord => "leftover";
-    public static string EveryTipWord => "every";
+    public static string LeftoverWord => "leftover";
+    public static string LeftoverTipWord => LeftoverWord;
+    public static string EveryWord => "every";
+    public static string EveryTipWord => EveryWord;
     public static string LeftoverStarsChaseTip => ChaseTipVerb + " " + LeftoverTipWord + " " + StarFilledGlyph;
     public static string FinalePerfectLine => SagaTitle + " " + MasteredTipVerb + EmDashSeparator + EveryTipWord + " " + StarFilledGlyph + " " + ClaimedWord + TipParenOpen + SagaChartedMapLabel + TipParenClose;
     public static string FinaleLeftoverStarsLine => SagaTitle + " " + ChartedTipVerb + EmDashSeparator + LeftoverStarsChaseTip + TipParenOpen + ChaseMapLabel + TipParenClose;
@@ -793,7 +800,8 @@ public static class CelebrationCopy
     public static string StarNamePrefix => StarTitleWord + " ";
     public static string TitleDashGlyph => "-";
     public static string TitleDashSeparator => " " + TitleDashGlyph + " ";
-    public static string FinalTipWord => "Final";
+    public static string FinalWord => "Final";
+    public static string FinalTipWord => FinalWord;
     public static string FinalStarOfConstellationPrefix =>
         FinalTipWord + " " + StarTitleWord + " " + OfTipWord + " " + ConstellationWord;
     public static string BossName => "Boss";
