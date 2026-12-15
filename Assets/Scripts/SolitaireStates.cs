@@ -143,6 +143,11 @@ public class SolitairePlayState : SolitaireStateBase
 
     public override void Enter()
     {
+        // Daily deal consumes the date-seeded stream through shuffle + mystery rolls; restore now
+        manager.ApplyPendingRngRestore();
+        // Tiny/Void deals can be stuck immediately after the deal animation
+        manager.CheckGameOver();
+
         idleTimer = 0f;
         hintedThisIdle = false;
         lastMoveCount = manager.moveCount;
@@ -244,11 +249,15 @@ public class SolitaireWinState : SolitaireStateBase
     {
         float delay = 0.06f;
         if (CelestialVFXManager.Instance != null) delay = CelestialVFXManager.Instance.winSequenceDelay;
-        yield return new WaitForSeconds(delay);
+        // High-impact a11y: skip long win wait under Reduced Motion (prefs-compatible with juice).
+        delay = AccessibilitySettings.MotionDuration(delay);
+        if (delay > 0f)
+            yield return new WaitForSecondsRealtime(delay);
 
         manager.victoryPanel.SetActive(true);
-        if (manager.winParticles != null) manager.winParticles.Play();
-        
+        if (manager.winParticles != null && !AccessibilitySettings.ReducedMotion)
+            manager.winParticles.Play();
+
         int stars = 0;
         if (manager.activeLevel != null)
         {
@@ -356,6 +365,17 @@ public class SolitaireWinState : SolitaireStateBase
     private IEnumerator DeferredContinueNudge()
     {
         yield return new WaitForSecondsRealtime(0.08f);
+
+        int sessionNew = CollectionManager.Instance != null ? CollectionManager.Instance.GetSessionNewCount() : 0;
+        // First-ever atlas restores: point players at the journal once (in-level toasts already fire per clear).
+        if (sessionNew > 0 && PlayerPrefs.GetInt("AtlasMenuHintShown", 0) == 0)
+        {
+            PlayerPrefs.SetInt("AtlasMenuHintShown", 1);
+            PlayerPrefs.Save();
+            PlayFeedbackToast.Ensure()?.Show("Eternal Atlas unlocked leaves — open it from the main menu.", 2.8f);
+            yield break;
+        }
+
         int idx = manager.levelManager != null ? manager.levelManager.currentLevelIndex : -1;
         if (idx == 0)
             PlayFeedbackToast.Ensure()?.Show("Nice clear — Play continues into Level 2!", 2.8f);
@@ -380,6 +400,9 @@ public class SolitaireGameOverState : SolitaireStateBase
     {
         if (ScreenShake.Instance != null) ScreenShake.Instance.Shake(0.16f, 0.12f);
         PlayFeedbackToast.Ensure()?.Show("No legal moves — recover or restart", 2.0f);
+        if (CelestialVFXManager.Instance != null)
+            CelestialVFXManager.Instance.FadeHUD(1f, 0.2f);
+
         if (manager.gameOverPanel != null && !manager.gameOverPanel.activeSelf)
         {
             manager.gameOverPanel.SetActive(true);

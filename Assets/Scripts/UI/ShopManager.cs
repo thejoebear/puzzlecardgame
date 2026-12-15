@@ -23,9 +23,6 @@ public class ShopManager : MonoBehaviour
         }
     }
 
-    [Tooltip("Cosmetics shop is unfinished — refuse spends so ability coins stay intact.")]
-    public bool purchasesEnabled = false;
-
     void OnEnable()
     {
         if (!MainMenuManager.ShopEnabled)
@@ -33,8 +30,10 @@ public class ShopManager : MonoBehaviour
             gameObject.SetActive(false);
             return;
         }
+        WireBuyButtons();
         RefreshUI();
         // Keep buttons clickable so the Coming Soon toast still teaches the fence.
+        SetButtonsInteractable(true);
         if (!purchasesEnabled && buyButtons != null)
         {
             foreach (var btn in buyButtons)
@@ -47,10 +46,21 @@ public class ShopManager : MonoBehaviour
         }
     }
 
+    private void WireBuyButtons()
+    {
+        if (buyButtons == null) return;
+        for (int i = 0; i < buyButtons.Length; i++)
+        {
+            if (buyButtons[i] == null) continue;
+            int index = i;
+            buyButtons[i].onClick.RemoveAllListeners();
+            buyButtons[i].onClick.AddListener(() => BuyItem(index));
+        }
+    }
+
     public void RefreshUI()
     {
-        if (ProgressionManager.Instance != null && coinText != null)
-        {
+        if (coinText != null && ProgressionManager.Instance != null)
             coinText.text = ProgressionManager.Instance.GetCoins().ToString();
     }
 
@@ -58,10 +68,10 @@ public class ShopManager : MonoBehaviour
     {
         if (!purchasesEnabled)
         {
-            Debug.Log("Shop purchases disabled until cosmetics are wired — Astral Coins stay for abilities.");
             int wallet = ProgressionManager.Instance != null ? ProgressionManager.Instance.GetCoins() : 0;
             PlayFeedbackToast.Ensure()?.Show(
                 $"Shop coming soon — {AbilityEconomy.WalletCue(wallet)} fuels {AbilityEconomy.TierCostsLine()}", 2.2f);
+            if (AudioManager.Instance != null) AudioManager.Instance.PlayError();
             return;
         }
 
@@ -71,12 +81,13 @@ public class ShopManager : MonoBehaviour
         {
             // Stub shop: spend is intentional until real unlocks ship; keep coin HUDs in sync
             RefreshUI();
+            if (AbilitySystem.Instance != null) AbilitySystem.Instance.UpdateHUDCoins();
             if (AudioManager.Instance != null) AudioManager.Instance.PlayLevelWin();
         }
         else
         {
-            Debug.Log("Not enough coins!");
-            PlayFeedbackToast.Ensure()?.Show("Not enough Astral Coins", 1.4f);
+            PlayFeedbackToast.Ensure()?.Show("Not enough Astral Coins.", 1.4f);
+            if (AudioManager.Instance != null) AudioManager.Instance.PlayError();
         }
     }
 

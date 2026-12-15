@@ -30,7 +30,7 @@ Solo project: systems design, content design, Unity implementation, and UI.
 | Saga map | Constellation pages of 10 nodes (ring + centre boss); beat the boss to open the next page |
 | Campaign | 15 authored levels with a modifier spiral (mystery, locks, column caps, anomalies) across two constellation pages |
 | Daily challenge | Date-seeded puzzle for everyone that day; optional Void variant with zero foundations |
-| Eternal Atlas | 9 categories × 13 facts = **117** collectible facts; restoration progress per category |
+| Eternal Atlas | 9 categories × 13 titled facts = **117** collectible leaves; sidebar progress + constellation restore |
 | Economy | Astral Coins: +1 per category clear, 5 per star, +5 first clear, +10 bosses; spent on abilities |
 | Mobile shell | Landscape, safe-area controller, touch drag, undo, hints, battery-saver frame-rate toggle |
 
@@ -78,7 +78,7 @@ New saves start with **5** Astral Coins. Clearing a category mid-hand pays **+1*
 - **Constellation saga map:** pages of 10 levels (9 around a centre boss). Named pages in code include The Silver Veil, Glow of the Ancients, The Celestial Forge, Obsidian Expanse, and Nebula's Whisper. Beat the boss to open the next page.
 - **Campaign levels:** 15 ScriptableObject levels with per-level star targets and modifiers.
 - **Daily Challenge:** seeded from the calendar date. 2–4 random categories, scaled star targets, optional mystery cards / column caps / locked slots, and a 15% chance of **The Void** (zero foundation slots; clear only in the tableau).
-- **Eternal Atlas:** 117 facts across nine categories. Undiscovered entries show as Hidden Archive; each category tracks restoration progress.
+- **Eternal Atlas:** 117 titled trivia leaves across nine categories. Sealed leaves stay dim until a category clears; sidebar shows per-constellation progress, and a full restore gilds the topic.
 - **Astral Coins:** in-game currency only. Earned from stars; spent on abilities.
 
 ---

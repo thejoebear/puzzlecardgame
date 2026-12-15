@@ -28,6 +28,7 @@ public class ParallaxLayer : MonoBehaviour
     {
         if (rectTransform == null) return;
         if (Screen.width <= 0 || Screen.height <= 0) return;
+        if (AccessibilitySettings.ReducedMotion) return;
 
         // Get mouse position in normalized screen space (-1 to 1)
         Vector2 mousePos = Vector2.zero;

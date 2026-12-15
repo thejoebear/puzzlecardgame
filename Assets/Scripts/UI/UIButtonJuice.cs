@@ -98,6 +98,11 @@ public class UIButtonJuice : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     void OnEnable()
     {
         transform.localPosition = originalLocalPos;
+        if (AccessibilitySettings.ReducedMotion)
+        {
+            SetPulse(false);
+            return;
+        }
         if (pulseOnEnable) SetPulse(true);
     }
 
@@ -116,6 +121,7 @@ public class UIButtonJuice : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
 
     public void OnPointerEnter(PointerEventData eventData)
     {
+        if (AccessibilitySettings.ReducedMotion) return;
         isHovered = true;
         DoScale(originalScale * hoverScale);
         if (useColorTint && targetImage != null && isAffordable)
@@ -137,6 +143,7 @@ public class UIButtonJuice : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
 
     public void OnPointerDown(PointerEventData eventData)
     {
+        if (AccessibilitySettings.ReducedMotion) return;
         DoScale(originalScale * clickScale);
     }
 
@@ -147,6 +154,7 @@ public class UIButtonJuice : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
 
     public void SetPulse(bool active)
     {
+        if (active && AccessibilitySettings.ReducedMotion) active = false;
         if (active == isPulsing) return;
         isPulsing = active;
 
@@ -174,6 +182,7 @@ public class UIButtonJuice : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
 
     public void Shake()
     {
+        if (AccessibilitySettings.ReducedMotion) return;
         if (shakeCoroutine != null) StopCoroutine(shakeCoroutine);
         shakeCoroutine = StartCoroutine(ShakeRoutine());
     }

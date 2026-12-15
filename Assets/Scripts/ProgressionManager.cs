@@ -65,6 +65,7 @@ public class ProgressionManager : MonoBehaviour
         if (amount == 0 || currentSave == null) return;
         currentSave.astralCoins = Mathf.Max(0, currentSave.astralCoins + amount);
         SaveProgress();
+        NotifyCoinDisplays();
         ShipLog.Info($"<color=yellow>Astral Coins Added:</color> {amount}. Total: {currentSave.astralCoins}");
     }
 
@@ -75,10 +76,19 @@ public class ProgressionManager : MonoBehaviour
         {
             currentSave.astralCoins -= amount;
             SaveProgress();
+            NotifyCoinDisplays();
             ShipLog.Info($"<color=orange>Astral Coins Spent:</color> {amount}. Remaining: {currentSave.astralCoins}");
             return true;
         }
         return false;
+    }
+
+    private static void NotifyCoinDisplays()
+    {
+        foreach (var display in Object.FindObjectsByType<CoinDisplayUI>(FindObjectsInactive.Exclude))
+            display.Refresh();
+        if (AbilitySystem.Instance != null)
+            AbilitySystem.Instance.UpdateHUDCoins();
     }
 
     public bool IsLevelUnlocked(int index)
@@ -168,13 +178,20 @@ public class ProgressionManager : MonoBehaviour
         return best;
     }
 
+    /// <summary>Settings wipe: clears stars, unlocks, tips, coins. Keeps volume prefs.</summary>
     public void ResetAllProgress()
     {
+        float music = currentSave != null ? currentSave.musicVolume : 0.75f;
+        float sfx = currentSave != null ? currentSave.sfxVolume : 0.75f;
         SaveSystem.ClearSave();
-        currentSave = new SaveData();
+        currentSave = new SaveData
+        {
+            musicVolume = music,
+            sfxVolume = sfx,
+            astralCoins = 5,
+            seenTipIds = new System.Collections.Generic.List<string>()
+        };
         currentSave.levelProgressList.Add(new LevelProgress { levelIndex = 0, isUnlocked = true });
-        currentSave.astralCoins = 5;
-        currentSave.seenTipIds = new System.Collections.Generic.List<string>();
         SaveProgress();
         ShipLog.Info("<color=orange>Progress reset.</color>");
     }

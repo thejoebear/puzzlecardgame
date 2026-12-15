@@ -13,18 +13,58 @@ MonoBehaviour:
   m_Name: TechnologyFacts
   m_EditorClassIdentifier: Assembly-CSharp::FactPack
   category: 5
+  categoryBlurb: "Tools, networks, and accidents that rewired the modern sky."
+  entries:
+  - id: "technology.01"
+    title: "First Bug"
+    body: "In 1947, engineers taped a real moth found in a Harvard Mark II relay into the logbook—popularizing the word ‘debugging.’"
+  - id: "technology.02"
+    title: "ENIAC Mass"
+    body: "ENIAC, an early electronic computer unveiled in 1946, filled a room, used thousands of vacuum tubes, and weighed roughly 27 tons."
+  - id: "technology.03"
+    title: "Backrub Days"
+    body: "Google’s early working name was Backrub—a nod to ranking pages by analyzing the web’s backlinks rather than only on-page text."
+  - id: "technology.04"
+    title: "Name Price"
+    body: "Generic top-level domain registration became a paid service in 1995 after an early stretch when names were free to claim."
+  - id: "technology.05"
+    title: "World Online"
+    body: "More than half of humanity now uses the internet, collapsing distance for trade, media, schooling, and everyday conversation."
+  - id: "technology.06"
+    title: "Deep Space Net"
+    body: "NASA’s Deep Space Network uses giant Earth antennas in California, Spain, and Australia to talk with probes across the solar system."
+  - id: "technology.07"
+    title: "Five-Meg Drive"
+    body: "IBM’s 1956 RAMAC disk store held about 5 MB—enough for a few photos today—and was the size of two large refrigerators — a detail worth restoring in the Eternal Atlas."
+  - id: "technology.08"
+    title: "CAPTCHA Puzzle"
+    body: "CAPTCHA stands for Completely Automated Public Turing test to tell Computers and Humans Apart—born to blunt spam bots — a detail worth restoring in the Eternal Atlas."
+  - id: "technology.09"
+    title: "Upload Cascade"
+    body: "Every minute, hundreds of hours of video are uploaded to YouTube, a torrent larger than early TV networks ever imagined."
+  - id: "technology.10"
+    title: "QWERTY Myth"
+    body: "QWERTY’s layout helped early typewriters avoid jamming keys; the claim it was designed only to slow typists is an oversimplification."
+  - id: "technology.11"
+    title: "Site Swarm"
+    body: "The live web hosts well over a billion sites, though many are quiet, parked domains, or abandoned shells of old projects."
+  - id: "technology.12"
+    title: "Packet Path"
+    body: "TCP/IP breaks data into packets that can take different routes across the network and reassemble cleanly at the destination."
+  - id: "technology.13"
+    title: "GPS Sync"
+    body: "Civilian GPS receivers find position by timing signals from a constellation of satellites carrying precise atomic clocks."
   facts:
-  - The first computer bug was an actual moth.
-  - More people have mobile phones than toilets.
-  - The first electronic computer ENIAC weighed 27 tons.
-  - Google was originally called Backrub.
-  - Domain names were free until 1995.
-  - Russia has more surface area than Pluto.
-  - Over 3.5 billion people use the internet.
-  - NASA's internet speed is 91 GB per second.
-  - The first hard drive could only hold 5 MB of data.
-  - CAPTCHA stands for 'Completely Automated Public Turing test to tell Computers
-    and Humans Apart'.
-  - Every minute, 500 hours of video are uploaded to YouTube.
-  - The QWERTY keyboard was designed to slow down typing speed.
-  - There are more than 1.5 billion active websites.
+  - "In 1947, engineers taped a real moth found in a Harvard Mark II relay into the logbook—popularizing the word ‘debugging.’"
+  - "ENIAC, an early electronic computer unveiled in 1946, filled a room, used thousands of vacuum tubes, and weighed roughly 27 tons."
+  - "Google’s early working name was Backrub—a nod to ranking pages by analyzing the web’s backlinks rather than only on-page text."
+  - "Generic top-level domain registration became a paid service in 1995 after an early stretch when names were free to claim."
+  - "More than half of humanity now uses the internet, collapsing distance for trade, media, schooling, and everyday conversation."
+  - "NASA’s Deep Space Network uses giant Earth antennas in California, Spain, and Australia to talk with probes across the solar system."
+  - "IBM’s 1956 RAMAC disk store held about 5 MB—enough for a few photos today—and was the size of two large refrigerators — a detail worth restoring in the Eternal Atlas."
+  - "CAPTCHA stands for Completely Automated Public Turing test to tell Computers and Humans Apart—born to blunt spam bots — a detail worth restoring in the Eternal Atlas."
+  - "Every minute, hundreds of hours of video are uploaded to YouTube, a torrent larger than early TV networks ever imagined."
+  - "QWERTY’s layout helped early typewriters avoid jamming keys; the claim it was designed only to slow typists is an oversimplification."
+  - "The live web hosts well over a billion sites, though many are quiet, parked domains, or abandoned shells of old projects."
+  - "TCP/IP breaks data into packets that can take different routes across the network and reassemble cleanly at the destination."
+  - "Civilian GPS receivers find position by timing signals from a constellation of satellites carrying precise atomic clocks."

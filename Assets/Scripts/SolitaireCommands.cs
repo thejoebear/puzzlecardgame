@@ -361,8 +361,14 @@ public class DrawStockCommand : ISolitaireCommand
             cardObj.GetComponent<CardDisplay>().SetCard(card);
         }
 
-        cardObj.transform.SetParent(manager.wastePile, true);
         CardDisplay display = cardObj.GetComponent<CardDisplay>();
+        if (display == null)
+        {
+            Debug.LogError("[DrawStockCommand] Card visual missing CardDisplay; draw aborted.");
+            return;
+        }
+
+        cardObj.transform.SetParent(manager.wastePile, true);
         display.Flip(true, animate: true);
 
         VisualTheme theme = manager.currentLevelTheme;

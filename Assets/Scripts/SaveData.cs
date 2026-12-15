@@ -20,4 +20,10 @@ public class SaveData
     public int astralCoins = AbilityEconomy.StarterCoins;
     public float musicVolume = 0.75f;
     public float sfxVolume = 0.75f;
+
+    // Accessibility mirror (PlayerPrefs remain source of truth for juice compatibility).
+    public bool reducedMotion;
+    public bool highContrast;
+    public bool hapticsEnabled = true;
+    public float textScale = 1f;
 }

@@ -844,7 +844,7 @@ ShipLog.Info($"[Completion] Foundation {index} completed category {cat.Value} ({
 
                 if (CollectionManager.Instance != null)
                 {
-                    foreach (var card in foundation) CollectionManager.Instance.DiscoverFact(card.fact);
+                    CollectionManager.Instance.DiscoverCardBatch(foundation, cat);
                 }
 
                 GrantCategoryClearCoins(cat.Value);
@@ -947,7 +947,7 @@ foundationCategories[index] = null; // Release the slot
 
             if (CollectionManager.Instance != null)
             {
-                foreach (var card in tableau) CollectionManager.Instance.DiscoverFact(card.fact);
+                CollectionManager.Instance.DiscoverCardBatch(tableau, cat);
             }
 
             GrantCategoryClearCoins(cat);
@@ -1236,6 +1236,8 @@ foundationCategories[index] = null; // Release the slot
             MobileHaptics.Light();
         }
 
+        EnsureVictoryAtlasLine();
+
         // One-more-level hook: label Next with the upcoming node when campaign continues
         Transform nlBtn = victoryPanel.transform.Find("NextLevelButton");
         if (nlBtn != null && levelManager != null && levelManager.currentLevelIndex >= 0)
@@ -1288,6 +1290,48 @@ foundationCategories[index] = null; // Release the slot
             yield return null;
         }
         target.localScale = baseScale;
+    }
+
+    private void EnsureVictoryAtlasLine()
+    {
+        if (victoryPanel == null || CollectionManager.Instance == null) return;
+
+        Transform existing = victoryPanel.transform.Find("AtlasProgressLine");
+        GameObject go;
+        if (existing != null) go = existing.gameObject;
+        else
+        {
+            go = new GameObject("AtlasProgressLine", typeof(RectTransform), typeof(TMPro.TextMeshProUGUI));
+            go.transform.SetParent(victoryPanel.transform, false);
+            RectTransform rt = go.GetComponent<RectTransform>();
+            rt.anchorMin = new Vector2(0.5f, 0.18f);
+            rt.anchorMax = new Vector2(0.5f, 0.18f);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = new Vector2(640f, 36f);
+            rt.anchoredPosition = Vector2.zero;
+        }
+
+        var tmp = go.GetComponent<TMPro.TextMeshProUGUI>();
+        tmp.fontSize = 18f;
+        tmp.alignment = TMPro.TextAlignmentOptions.Center;
+        tmp.color = new Color(0.78f, 0.88f, 1f, 0.95f);
+        tmp.raycastTarget = false;
+
+        CollectionManager.Instance.GetAtlasTotals(out int collected, out int total);
+        int sessionNew = CollectionManager.Instance.GetSessionNewCount();
+        if (total > 0)
+        {
+            if (sessionNew > 0)
+                tmp.text = $"Eternal Atlas · +{sessionNew} this clear · {collected}/{total} leaves";
+            else
+                tmp.text = $"Eternal Atlas · {collected}/{total} leaves restored";
+        }
+        else
+        {
+            tmp.text = sessionNew > 0
+                ? $"Eternal Atlas · +{sessionNew} leaves this clear"
+                : "Eternal Atlas · open the journal to browse restored leaves";
+        }
     }
 
     private CardDisplay GetTopCard(Transform pile)

@@ -4,6 +4,8 @@ using TMPro;
 
 public class MainMenuManager : MonoBehaviour
 {
+    public static MainMenuManager Instance { get; private set; }
+
     public GameObject mainMenuPanel;
     public GameObject levelSelectPanel;
     public GameObject boardPanel;
@@ -21,21 +23,43 @@ public class MainMenuManager : MonoBehaviour
     private bool settingsControlsWired;
     private bool pauseMenuWired;
 
+    void Awake()
+    {
+        Instance = this;
+    }
+
+    void OnDestroy()
+    {
+        if (Instance == this) Instance = null;
+    }
+
     void Start()
     {
         ApplyBatterySaver(PlayerPrefs.GetInt(BATTERY_SAVER_KEY, 0) == 1);
+        AccessibilityRuntime.Ensure();
         SettingsPanelBinder.AttachTo(settingsPanel);
         PauseController.Attach(this);
+        ChromeSafeAreaBootstrap.EnsureChromeSafeAreas();
+        if (abilityBar != null) ChromeSafeAreaBootstrap.EnsureOn(abilityBar);
+        if (mainMenuPanel != null) ChromeSafeAreaBootstrap.EnsureOn(mainMenuPanel);
+        if (creditsPanel != null) ChromeSafeAreaBootstrap.EnsureOn(creditsPanel);
+        if (levelSelectPanel != null) ChromeSafeAreaBootstrap.EnsureOn(levelSelectPanel);
         HideShopUi();
         CreditsPanelBinder.AttachTo(creditsPanel);
         WirePlayButtonToContinue();
         EnsureConstellationMapButton();
         RefreshVersionFooter();
         RefreshPlayButtonLabel();
+        RefreshAtlasBadge();
         BackToMainMenu();
 
         if (HowToPlayOverlay.ShouldAutoShow())
             HowToPlayOverlay.Ensure()?.Show(markSeen: true);
+    }
+
+    public void RefreshAtlasBadge()
+    {
+        AtlasMenuBadge.Refresh(mainMenuPanel);
     }
 
     /// <summary>
@@ -175,7 +199,11 @@ public class MainMenuManager : MonoBehaviour
 
     public void OpenMenu()
     {
-        if (menuPanel != null) menuPanel.SetActive(true);
+        if (menuPanel != null)
+        {
+            PauseMenuBinder.AttachTo(menuPanel, this);
+            menuPanel.SetActive(true);
+        }
         WirePauseMenuControls();
     }
 
@@ -363,6 +391,7 @@ public class MainMenuManager : MonoBehaviour
         ModifierHud.Instance?.Hide();
         RefreshVersionFooter();
         RefreshPlayButtonLabel();
+        RefreshAtlasBadge();
     }
 
     public void BacktoMainmenu2()

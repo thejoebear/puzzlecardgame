@@ -13,17 +13,58 @@ MonoBehaviour:
   m_Name: LiteratureFacts
   m_EditorClassIdentifier: Assembly-CSharp::FactPack
   category: 7
+  categoryBlurb: "Pages, voices, and inventions that outlive their authors."
+  entries:
+  - id: "literature.01"
+    title: "Not So Elementary"
+    body: "Sherlock Holmes never says ‘Elementary, my dear Watson’ in Conan Doyle’s stories—the line stuck from later plays and films."
+  - id: "literature.02"
+    title: "Teenage Frankenstein"
+    body: "Mary Shelley drafted Frankenstein as a teenager during the stormy ‘year without a summer,’ inventing modern science-fiction horror."
+  - id: "literature.03"
+    title: "Invented Tongues"
+    body: "Tolkien built Elvish languages first; Middle-earth lore grew afterward to give those tongues a history, maps, and a home."
+  - id: "literature.04"
+    title: "Quiet Classic"
+    body: "The Great Gatsby sold modestly in Fitzgerald’s lifetime, then surged into classrooms and canons decades after his death."
+  - id: "literature.05"
+    title: "Wonderland Ban"
+    body: "Alice’s Adventures in Wonderland has faced bans and challenges—including periods in China—for its anarchic dream logic and oddity."
+  - id: "literature.06"
+    title: "Cast of Hundreds"
+    body: "Tolstoy’s War and Peace peopled Napoleonic Russia with a vast web of families, soldiers, balls, and philosophical asides."
+  - id: "literature.07"
+    title: "White Whale Echo"
+    body: "Moby-Dick draws on accounts of Mocha Dick, a real albino sperm whale that fought whaling ships across the South Pacific."
+  - id: "literature.08"
+    title: "Northward Sleep"
+    body: "Charles Dickens reportedly preferred to sleep aligned north–south, one of many meticulous quirks in his working life and travels."
+  - id: "literature.09"
+    title: "Sentence Ocean"
+    body: "Victor Hugo’s Les Misérables includes a legendary sentence that sprawls across hundreds of words without losing its argument."
+  - id: "literature.10"
+    title: "Birth of ‘Nerd’"
+    body: "Dr. Seuss’s If I Ran the Zoo (1950) is an early printed home of the word ‘nerd,’ long before it meant tech culture slang."
+  - id: "literature.11"
+    title: "Queen of Crime"
+    body: "Agatha Christie remains among history’s top-selling novelists, with mysteries translated into dozens of languages worldwide."
+  - id: "literature.12"
+    title: "First Novel Claim"
+    body: "The Tale of Genji (11th-century Japan) is often called the first psychological novel for its intimate courtly interior lives."
+  - id: "literature.13"
+    title: "Nineteen Eighty-Four"
+    body: "George Orwell’s 1984 appeared in 1949, warning of surveillance states, newspeak, and the erasure of inconvenient historical truth."
   facts:
-  - Sherlock Holmes never said 'Elementary, my dear Watson'.
-  - Mary Shelley was 18 when she wrote Frankenstein.
-  - J.R.R. Tolkien invented new languages for his books.
-  - The Great Gatsby sold poorly during F. Scott Fitzgerald's lifetime.
-  - Alice's Adventures in Wonderland was banned in China.
-  - Leo Tolstoy's War and Peace has over 500 characters.
-  - Moby-Dick was based on a real white whale.
-  - Charles Dickens always slept facing north.
-  - "Victor Hugo's Les Mis\xE9rables has one of the longest sentences in literature."
-  - Dr. Seuss invented the word 'nerd'.
-  - Agatha Christie is the best-selling novelist of all time.
-  - The first novel ever written is considered to be 'The Tale of Genji'.
-  - George Orwell's '1984' was published in 1949.
+  - "Sherlock Holmes never says ‘Elementary, my dear Watson’ in Conan Doyle’s stories—the line stuck from later plays and films."
+  - "Mary Shelley drafted Frankenstein as a teenager during the stormy ‘year without a summer,’ inventing modern science-fiction horror."
+  - "Tolkien built Elvish languages first; Middle-earth lore grew afterward to give those tongues a history, maps, and a home."
+  - "The Great Gatsby sold modestly in Fitzgerald’s lifetime, then surged into classrooms and canons decades after his death."
+  - "Alice’s Adventures in Wonderland has faced bans and challenges—including periods in China—for its anarchic dream logic and oddity."
+  - "Tolstoy’s War and Peace peopled Napoleonic Russia with a vast web of families, soldiers, balls, and philosophical asides."
+  - "Moby-Dick draws on accounts of Mocha Dick, a real albino sperm whale that fought whaling ships across the South Pacific."
+  - "Charles Dickens reportedly preferred to sleep aligned north–south, one of many meticulous quirks in his working life and travels."
+  - "Victor Hugo’s Les Misérables includes a legendary sentence that sprawls across hundreds of words without losing its argument."
+  - "Dr. Seuss’s If I Ran the Zoo (1950) is an early printed home of the word ‘nerd,’ long before it meant tech culture slang."
+  - "Agatha Christie remains among history’s top-selling novelists, with mysteries translated into dozens of languages worldwide."
+  - "The Tale of Genji (11th-century Japan) is often called the first psychological novel for its intimate courtly interior lives."
+  - "George Orwell’s 1984 appeared in 1949, warning of surveillance states, newspeak, and the erasure of inconvenient historical truth."
