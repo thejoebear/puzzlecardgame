@@ -5,6 +5,7 @@ public struct DailyClearResult
 {
     public bool firstClearToday;
     public bool isVoid;
+    public bool wasComeback; // cleared after a broken streak (gap > 1 day)
     public int streak;
     public int bestStreak;
     public int streakBonusCoins;
@@ -193,6 +194,7 @@ public class ProgressionManager : MonoBehaviour
 
     public int GetDailyStreak() => currentSave != null ? currentSave.dailyStreak : 0;
     public int GetBestDailyStreak() => currentSave != null ? currentSave.bestDailyStreak : 0;
+    public int GetVoidClears() => currentSave != null ? currentSave.voidClears : 0;
     public bool HasClearedDailyToday()
     {
         if (currentSave == null) return false;
@@ -200,32 +202,57 @@ public class ProgressionManager : MonoBehaviour
     }
 
     /// <summary>
-    /// Records a daily win once per calendar day. Returns bonus coin breakdown for UI.
-    /// Cheap retention: consecutive-day streak coins, milestones at 3/7, Void clear bonus.
+    /// If the player skipped a day, zero the live streak so menu "at risk" isn't a lie.
+    /// Returns true when a previously positive streak was broken this call.
     /// </summary>
-    public DailyClearResult RecordDailyClear(bool isVoid)
+    public bool ExpireBrokenDailyStreak()
+    {
+        if (currentSave == null) return false;
+        int today = DailyChallengeManager.TodayYmd();
+        int yesterday = YesterdayYmd(today);
+        if (currentSave.lastDailyClearYmd == today || currentSave.lastDailyClearYmd == yesterday)
+            return false;
+        if (currentSave.dailyStreak <= 0)
+            return false;
+
+        currentSave.dailyStreak = 0;
+        SaveProgress();
+        return true;
+    }
+
+    /// <summary>
+    /// Records a daily win once per calendar day. Pass <paramref name="clearYmd"/> when the
+    /// board was generated for a specific date (midnight rollover edge case).
+    /// </summary>
+    public DailyClearResult RecordDailyClear(bool isVoid, int clearYmd = 0)
     {
         var result = new DailyClearResult { isVoid = isVoid };
         if (currentSave == null) return result;
 
-        int today = DailyChallengeManager.TodayYmd();
-        if (currentSave.lastDailyClearYmd == today)
+        int day = clearYmd > 0 ? clearYmd : DailyChallengeManager.TodayYmd();
+        if (currentSave.lastDailyClearYmd == day)
         {
             result.firstClearToday = false;
             result.streak = currentSave.dailyStreak;
             result.bestStreak = currentSave.bestDailyStreak;
-            result.summaryLine = $"Streak {result.streak} · already claimed today";
+            result.summaryLine = $"Streak {result.streak} · already claimed for that day";
             return result;
         }
 
         result.firstClearToday = true;
-        int yesterday = YesterdayYmd(today);
-        if (currentSave.lastDailyClearYmd == yesterday)
+        int previousDay = YesterdayYmd(day);
+        if (currentSave.lastDailyClearYmd == previousDay)
+        {
             currentSave.dailyStreak = Mathf.Max(1, currentSave.dailyStreak) + 1;
+            result.wasComeback = false;
+        }
         else
+        {
+            result.wasComeback = currentSave.lastDailyClearYmd > 0 && currentSave.lastDailyClearYmd != day;
             currentSave.dailyStreak = 1;
+        }
 
-        currentSave.lastDailyClearYmd = today;
+        currentSave.lastDailyClearYmd = day;
         if (currentSave.dailyStreak > currentSave.bestDailyStreak)
             currentSave.bestDailyStreak = currentSave.dailyStreak;
 
@@ -249,14 +276,14 @@ public class ProgressionManager : MonoBehaviour
         SaveProgress();
 
         result.summaryLine = BuildDailySummary(result);
-        PlayerPrefs.SetInt("DailyArchive_" + today, 1);
+        PlayerPrefs.SetInt("DailyArchive_" + day, 1);
         PlayerPrefs.Save();
         return result;
     }
 
     private static string BuildDailySummary(DailyClearResult r)
     {
-        string line = $"Daily streak {r.streak}";
+        string line = r.wasComeback ? $"Comeback · streak {r.streak}" : $"Daily streak {r.streak}";
         if (r.bestStreak > r.streak) line += $" (best {r.bestStreak})";
         if (r.isVoid) line += " · Void cleared";
         int bonus = r.streakBonusCoins + r.milestoneBonusCoins + r.voidBonusCoins;

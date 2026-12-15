@@ -107,6 +107,7 @@ public class DailyChallengeManager : MonoBehaviour
         LevelData level = ScriptableObject.CreateInstance<LevelData>();
         level.isDailyChallenge = true;
         level.isTheVoid = brief.IsVoid;
+        level.dailyDateYmd = ymd;
         level.dailyArchetypeId = brief.IsVoid
             ? $"TheVoid.{brief.VoidFlavor}"
             : arch.ToString();
@@ -116,7 +117,20 @@ public class DailyChallengeManager : MonoBehaviour
         if (dailyLevelTemplate != null)
             level.theme = dailyLevelTemplate.theme;
 
+        if (allFactPacks == null || allFactPacks.Count == 0)
+        {
+            ShipLog.Info("<color=orange>Daily Archive:</color> no FactPacks assigned — empty board.");
+            UnityEngine.Random.state = previous;
+            return level;
+        }
+
         ApplyArchetype(level, arch, ymd);
+
+        // Guard: archetype needs at least one category mapping to be playable.
+        if (level.categoryMappings == null || level.categoryMappings.Count == 0)
+        {
+            ShipLog.Info("<color=orange>Daily Archive:</color> archetype produced zero categories.");
+        }
 
         level.constellationShape = GenerateRandomShape(UnityEngine.Random.Range(5, 9));
 

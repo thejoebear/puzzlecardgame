@@ -54,6 +54,8 @@ public int lockedFoundationSlots = 0;
     public bool isTheVoid;
     public string dailyArchetypeId;
     public string dailyBrief;
+    /// <summary>yyyyMMdd the daily was generated for — used if a clear lands after local midnight.</summary>
+    public int dailyDateYmd;
 
     // Helper to get categories list
 public List<CardCategory> GetCategories()

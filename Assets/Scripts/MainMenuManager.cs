@@ -26,6 +26,7 @@ public class MainMenuManager : MonoBehaviour
         ApplyBatterySaver(PlayerPrefs.GetInt(BATTERY_SAVER_KEY, 0) == 1);
         SettingsPanelBinder.AttachTo(settingsPanel);
         PauseController.Attach(this);
+        DailyArchiveNudge.Attach(this);
         HideShopUi();
         CreditsPanelBinder.AttachTo(creditsPanel);
         WirePlayButtonToContinue();

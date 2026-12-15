@@ -13,6 +13,24 @@ public class DailyMenuBinder : MonoBehaviour
 
         string title = "DAILY ARCHIVE";
         string subtitle = "Today's shared puzzle";
+
+        // Expire stale streaks before reading UI state (missed a day → at-risk would lie).
+        bool streakBroken = ProgressionManager.Instance != null
+            && ProgressionManager.Instance.ExpireBrokenDailyStreak();
+        if (streakBroken)
+        {
+            string tipId = "streak_break_" + DailyChallengeManager.TodayYmd();
+            if (ProgressionManager.Instance != null && !ProgressionManager.Instance.HasSeenTip(tipId))
+            {
+                ProgressionManager.Instance.MarkTipSeen(tipId);
+                int best = ProgressionManager.Instance.GetBestDailyStreak();
+                string msg = best > 1
+                    ? $"Streak broken — best was {best}. Clear today to start again."
+                    : "Streak broken — clear today to start again.";
+                PlayFeedbackToast.Ensure()?.Show(msg, 3.4f);
+            }
+        }
+
         int streak = ProgressionManager.Instance != null ? ProgressionManager.Instance.GetDailyStreak() : 0;
         bool cleared = ProgressionManager.Instance != null && ProgressionManager.Instance.HasClearedDailyToday();
 

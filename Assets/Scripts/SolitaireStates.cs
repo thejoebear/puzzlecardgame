@@ -323,7 +323,10 @@ public class SolitaireWinState : SolitaireStateBase
             {
                 bool isVoid = manager.activeLevel != null &&
                     (manager.activeLevel.isTheVoid || manager.activeLevel.foundationSlots == 0);
-                dailyResult = ProgressionManager.Instance.RecordDailyClear(isVoid);
+                int clearYmd = manager.activeLevel != null && manager.activeLevel.dailyDateYmd > 0
+                    ? manager.activeLevel.dailyDateYmd
+                    : 0;
+                dailyResult = ProgressionManager.Instance.RecordDailyClear(isVoid, clearYmd);
                 dailySummary = dailyResult.summaryLine;
                 if (dailyResult.firstClearToday && manager.activeLevel != null)
                 {

@@ -67,6 +67,13 @@ public class SettingsPanelBinder : MonoBehaviour
         if (sfxSlider != null) sfxSlider.SetValueWithoutNotify(sfx);
         if (batteryToggle != null)
             batteryToggle.SetIsOnWithoutNotify(PlayerPrefs.GetInt("BatterySaver", 0) == 1);
+
+        Transform streakBlurb = transform.Find("DailyStreakBlurb");
+        if (streakBlurb != null)
+        {
+            TextMeshProUGUI tmp = streakBlurb.GetComponent<TextMeshProUGUI>();
+            if (tmp != null) tmp.text = BuildDailyStreakLine();
+        }
     }
 
     private void OnMusicChanged(float v)
@@ -99,6 +106,25 @@ public class SettingsPanelBinder : MonoBehaviour
         if (transform.Find("ResetProgressButton") == null)
             CreateTextButton("ResetProgressButton", new Vector2(0.5f, 0.08f), "RESET PROGRESS", ConfirmReset);
 
+        if (transform.Find("DailyStreakBlurb") == null)
+        {
+            GameObject go = new GameObject("DailyStreakBlurb", typeof(RectTransform), typeof(TextMeshProUGUI));
+            go.transform.SetParent(transform, false);
+            RectTransform rt = go.GetComponent<RectTransform>();
+            rt.anchorMin = new Vector2(0.5f, 0f);
+            rt.anchorMax = new Vector2(0.5f, 0f);
+            rt.pivot = new Vector2(0.5f, 0f);
+            rt.anchoredPosition = new Vector2(0f, 56f);
+            rt.sizeDelta = new Vector2(640f, 36f);
+            TextMeshProUGUI tmp = go.GetComponent<TextMeshProUGUI>();
+            tmp.fontSize = 15f;
+            tmp.alignment = TextAlignmentOptions.Center;
+            tmp.color = new Color(0.85f, 0.9f, 1f, 0.85f);
+            tmp.enableWordWrapping = true;
+            tmp.raycastTarget = false;
+            tmp.text = BuildDailyStreakLine();
+        }
+
         if (transform.Find("PrivacyBlurb") == null)
         {
             GameObject go = new GameObject("PrivacyBlurb", typeof(RectTransform), typeof(TextMeshProUGUI));
@@ -117,6 +143,19 @@ public class SettingsPanelBinder : MonoBehaviour
             tmp.raycastTarget = false;
             tmp.text = "Privacy: no ads, no tracking, no account. Progress stays on this device.\nSupport: " + CreditsPanelBinder.SupportHandle;
         }
+    }
+
+    private static string BuildDailyStreakLine()
+    {
+        if (ProgressionManager.Instance == null)
+            return "Daily Archive streak: —";
+        ProgressionManager.Instance.ExpireBrokenDailyStreak();
+        int streak = ProgressionManager.Instance.GetDailyStreak();
+        int best = ProgressionManager.Instance.GetBestDailyStreak();
+        int voids = ProgressionManager.Instance.GetVoidClears();
+        bool cleared = ProgressionManager.Instance.HasClearedDailyToday();
+        string status = cleared ? "cleared today" : (streak > 0 ? "at risk" : "ready");
+        return $"Daily streak {streak} · best {best} · Void clears {voids} · {status}";
     }
 
     private void OpenHowToPlay()
