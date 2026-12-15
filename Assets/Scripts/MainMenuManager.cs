@@ -252,7 +252,11 @@ public class MainMenuManager : MonoBehaviour
         if (menuPanel != null) menuPanel.SetActive(false);
         HideShopUi();
 
-        if (boardPanel != null) boardPanel.SetActive(true);
+        if (boardPanel != null)
+        {
+            boardPanel.SetActive(true);
+            LandscapePlayChrome.EnsureOn(boardPanel);
+        }
         if (abilityBar != null) abilityBar.SetActive(true);
 
         if (solitaireManager != null)
@@ -269,7 +273,11 @@ public class MainMenuManager : MonoBehaviour
         if (menuPanel != null) menuPanel.SetActive(false);
         HideShopUi();
 
-        if (boardPanel != null) boardPanel.SetActive(true);
+        if (boardPanel != null)
+        {
+            boardPanel.SetActive(true);
+            LandscapePlayChrome.EnsureOn(boardPanel);
+        }
         if (abilityBar != null) abilityBar.SetActive(true);
 
         if (DailyChallengeManager.Instance != null && solitaireManager != null)

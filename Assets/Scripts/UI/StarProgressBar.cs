@@ -24,6 +24,8 @@ public class StarProgressBar : MonoBehaviour
     private bool[] lastStarStates = new bool[3] { true, true, true };
     private Coroutine[] activeStarRoutines = new Coroutine[3];
     private RectTransform[] starTextRectTransforms;
+    private Coroutine warnPulseRoutine;
+    private int lastWarnedThreshold = -1;
 
     private void OnEnable()
     {
@@ -50,6 +52,8 @@ public class StarProgressBar : MonoBehaviour
     /// </summary>
     public void UpdateProgress(int moves, int threeStar, int twoStar)
     {
+        if (moves <= 0) lastWarnedThreshold = -1;
+
         float maxMovesForBar = twoStar * maxMovesMultiplier;
         float progress = Mathf.Clamp01((float)moves / maxMovesForBar);
 
@@ -63,6 +67,38 @@ public class StarProgressBar : MonoBehaviour
 
         UpdateStarVisuals(currentStates);
         UpdateMarkerPositions(threeStar, twoStar, maxMovesForBar);
+        WarnNearThreshold(moves, threeStar, twoStar);
+    }
+
+    private void WarnNearThreshold(int moves, int threeStar, int twoStar)
+    {
+        // Pulse the fill when within 3 moves of losing a star tier
+        int threshold = -1;
+        if (moves > 0 && moves == threeStar - 2) threshold = threeStar;
+        else if (moves > 0 && moves == twoStar - 2) threshold = twoStar;
+        if (threshold < 0 || threshold == lastWarnedThreshold) return;
+        lastWarnedThreshold = threshold;
+        if (warnPulseRoutine != null) StopCoroutine(warnPulseRoutine);
+        warnPulseRoutine = StartCoroutine(WarnPulseRoutine());
+    }
+
+    private IEnumerator WarnPulseRoutine()
+    {
+        if (fillImage == null) yield break;
+        Color baseColor = fillImage.color;
+        for (int i = 0; i < 2; i++)
+        {
+            float elapsed = 0f;
+            while (elapsed < 0.22f)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                float t = Mathf.PingPong(elapsed * 4f, 1f);
+                fillImage.color = Color.Lerp(baseColor, lossFlashColor, t * 0.55f);
+                yield return null;
+            }
+        }
+        fillImage.color = baseColor;
+        warnPulseRoutine = null;
     }
 
     /// <summary>
