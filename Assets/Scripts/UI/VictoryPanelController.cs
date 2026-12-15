@@ -124,10 +124,28 @@ public class VictoryPanelController : MonoBehaviour
         }
 
         nextButton = FindDeep("NextLevelButton", "ButtonContainer/NextLevelButton");
-        if (nextButton != null) nextLabel = nextButton.GetComponentInChildren<TextMeshProUGUI>(true);
+        if (nextButton != null)
+        {
+            nextLabel = nextButton.GetComponentInChildren<TextMeshProUGUI>(true);
+            PrepareCtaLabel(nextLabel);
+        }
 
         replayButton = FindDeep("PlayAgainButton", "ButtonContainer/PlayAgainButton");
-        if (replayButton != null) replayLabel = replayButton.GetComponentInChildren<TextMeshProUGUI>(true);
+        if (replayButton != null)
+        {
+            replayLabel = replayButton.GetComponentInChildren<TextMeshProUGUI>(true);
+            PrepareCtaLabel(replayLabel);
+        }
+    }
+
+    private static void PrepareCtaLabel(TextMeshProUGUI label)
+    {
+        if (label == null) return;
+        label.enableAutoSizing = true;
+        label.fontSizeMin = 14f;
+        label.fontSizeMax = Mathf.Max(label.fontSizeMax, 28f);
+        label.overflowMode = TextOverflowModes.Ellipsis;
+        label.enableWordWrapping = false;
     }
 
     private Transform FindDeep(params string[] paths)

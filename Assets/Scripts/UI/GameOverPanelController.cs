@@ -101,6 +101,7 @@ public class GameOverPanelController : MonoBehaviour
         if (restart != null)
         {
             restartLabel = restart.GetComponentInChildren<TextMeshProUGUI>(true);
+            PrepareCtaLabel(restartLabel);
             restartButton = restart.GetComponent<Button>();
         }
 
@@ -108,8 +109,19 @@ public class GameOverPanelController : MonoBehaviour
         if (menu != null)
         {
             menuLabel = menu.GetComponentInChildren<TextMeshProUGUI>(true);
+            PrepareCtaLabel(menuLabel);
             menuButton = menu.GetComponent<Button>();
         }
+    }
+
+    private static void PrepareCtaLabel(TextMeshProUGUI label)
+    {
+        if (label == null) return;
+        label.enableAutoSizing = true;
+        label.fontSizeMin = 14f;
+        label.fontSizeMax = Mathf.Max(label.fontSizeMax, 28f);
+        label.overflowMode = TextOverflowModes.Ellipsis;
+        label.enableWordWrapping = false;
     }
 
     private Transform FindDeep(params string[] paths)
