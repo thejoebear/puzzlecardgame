@@ -108,3 +108,6 @@ InitTestScene*.unity*
 
 # Unity Editor crash/autosave recovery scenes
 /[Aa]ssets/_Recovery/
+
+# Unity AI Toolkit generation cache (prompts/previews; not runtime assets)
+/GeneratedAssets/
