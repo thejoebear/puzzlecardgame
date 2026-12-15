@@ -94,12 +94,13 @@ public class LandscapePlayChrome : MonoBehaviour
             if (le != null)
                 le.preferredHeight = landscape ? landscapeHeaderHeight : portraitHeaderHeight;
 
-            // Tighten action button cluster spacing in landscape
+            // Tighten action button cluster spacing / size in landscape
             Transform action = headerBar.Find("ActionGroup");
             if (action != null)
             {
                 HorizontalLayoutGroup hlg = action.GetComponent<HorizontalLayoutGroup>();
                 if (hlg != null) hlg.spacing = landscape ? 12f : 25f;
+                action.localScale = Vector3.one * (landscape ? 0.88f : 1f);
             }
 
             // Shrink move-count type so the header band can stay shorter
