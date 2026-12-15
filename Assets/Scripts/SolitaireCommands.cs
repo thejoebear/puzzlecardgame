@@ -153,18 +153,22 @@ public class MoveCardCommand : ISolitaireCommand
             manager.FlashPileHighlight(targetPile, 0.45f);
 
             CardCategory? cat = manager.foundationCategories[targetPile.index];
-            if (openedSlot && cat.HasValue)
-                PlayFeedbackToast.Ensure()?.Show($"Foundation: {cat.Value}", 1.2f);
-
-            // One-away punch: louder land + toast so the clear is telegraphed
+            // One-away punch wins over open-slot toast when a 2-card category opens
             if (cat.HasValue
                 && manager.activeCategorySizes != null
-                && manager.activeCategorySizes.TryGetValue(cat.Value, out int need)
-                && manager.foundations[targetPile.index].Count == need - 1)
+                && manager.activeCategorySizes.TryGetValue(cat.Value, out int need))
             {
-                CardDisplay top = manager.FindCardDisplay(cards[cards.Count - 1]);
-                top?.GetComponent<CardMotion>()?.PopSnap(0.22f);
-                PlayFeedbackToast.Ensure()?.Show("One more to clear!", 1.35f);
+                int have = manager.foundations[targetPile.index].Count;
+                if (have == need - 1)
+                {
+                    CardDisplay top = manager.FindCardDisplay(cards[cards.Count - 1]);
+                    top?.GetComponent<CardMotion>()?.PopSnap(0.22f);
+                    PlayFeedbackToast.Ensure()?.Show("One more to clear!", 1.35f);
+                }
+                else if (openedSlot)
+                {
+                    PlayFeedbackToast.Ensure()?.Show($"Foundation: {cat.Value}", 1.2f);
+                }
             }
         }
 
