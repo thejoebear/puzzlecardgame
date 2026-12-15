@@ -513,13 +513,17 @@ public static class CelebrationCopy
     public static string CardTipWord => CardWord.ToLowerInvariant();
     public static string CardsTipWord => CardTipWord + "s";
     public static string OneWord => "ONE";
+    public static string OneTipWord => OneWord.ToLowerInvariant();
     public static string LeftWord => "LEFT";
+    public static string LeftTipWord => LeftWord.ToLowerInvariant();
     public static string NoCtaWord => "NO";
     public static string MoreCtaWord => "MORE";
     public static string NoMorePrefix => NoCtaWord + " " + MoreCtaWord + " ";
     public static string LoseTitleOneCard => OneWord + " " + CardWord + " " + LeftWord;
     public static string SoWord => "SO";
+    public static string SoTipWord => SoWord.ToLowerInvariant();
     public static string CloseWord => "CLOSE";
+    public static string CloseTipWord => CloseWord.ToLowerInvariant();
     public static string LoseTitleNearMiss => SoWord + " " + CloseWord;
     public static string LoseTitleDefault => NoMorePrefix + MovesWord;
     // Lose titles stay ALL CAPS like victory headlines for panel hierarchy.
@@ -530,6 +534,7 @@ public static class CelebrationCopy
     public static string LoseRestartNearMiss => FreshWord + " " + DealWord;
     public static string RestartWord => "RESTART";
     public static string LoseRestartDefault => RestartWord;
+    public static string RestartTipWord => TitleCaseWord(RestartWord);
     /// <summary>Sentence-case companions for lose guidance tips (buttons stay ALL CAPS).</summary>
     public static string LoseRestartNearMissSentence
     {
@@ -541,7 +546,7 @@ public static class CelebrationCopy
             return string.Join(" ", parts);
         }
     }
-    public static string LoseRestartDefaultSentence => TitleCaseWord(LoseRestartDefault);
+    public static string LoseRestartDefaultSentence => RestartTipWord;
 
     /// <summary>Lose title: 1 card → ONE CARD LEFT; near-miss → SO CLOSE; else NO MORE MOVES.</summary>
     public static string LoseTitle(bool nearMiss, int remaining = 0)
@@ -764,7 +769,6 @@ public static class CelebrationCopy
 
     public static string OnlyWord => "Only";
     public static string OnlyTipWord => OnlyWord;
-    public static string LeftTipWord => LeftWord.ToLowerInvariant();
     /// <summary>Near-miss lead; empty at 1 card so LoseTitleOneCard owns that beat.</summary>
     public static string LoseNearMissLead(int remaining) =>
         remaining <= 1 ? "" : OnlyTipWord + " " + remaining + " " + CardsTipWord + " " + LeftTipWord + ". ";
