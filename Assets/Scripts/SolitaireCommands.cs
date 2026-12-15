@@ -99,7 +99,7 @@ public class MoveCardCommand : ISolitaireCommand
                 if (motion == null) motion = display.gameObject.AddComponent<CardMotion>();
 
                 bool toFoundation = targetPile.type == PileType.Foundation;
-                motion.MoveTo(targetLocalPos, toFoundation ? 0.065f : 0.11f, () =>
+                motion.MoveTo(targetLocalPos, toFoundation ? 0.06f : 0.1f, () =>
                 {
                     if (display != null)
                     {
