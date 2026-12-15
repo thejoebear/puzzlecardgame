@@ -19,7 +19,7 @@ public class Pile : MonoBehaviour
 
     [Header("Refinement")]
     public float pulseSpeed = 2.0f;
-    public float minHighlightAlpha = 0.3f;
+    public float minHighlightAlpha = 0.36f;
     public float maxHighlightAlpha = 0.92f;
     public float silhouetteAlpha = 0.32f;
     public GameObject deckThicknessVisual; // New: Container for "fake" card layers to show depth
@@ -86,8 +86,8 @@ public class Pile : MonoBehaviour
         // Aura pulse — amp when one card from clear so the finish reads
         if (auraImage != null && auraImage.gameObject.activeSelf)
         {
-            float speed = nearCompleteAura ? auraPulseSpeed * 3.6f : auraPulseSpeed;
-            float amp = nearCompleteAura ? 0.14f : 0.05f;
+            float speed = nearCompleteAura ? auraPulseSpeed * 3.9f : auraPulseSpeed;
+            float amp = nearCompleteAura ? 0.16f : 0.055f;
             float pulse = Mathf.PingPong(Time.time * speed, amp);
             auraImage.transform.localScale = Vector3.one * (baseAuraScale + pulse);
 
