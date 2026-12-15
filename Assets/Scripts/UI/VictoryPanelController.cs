@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
@@ -121,6 +122,7 @@ public class VictoryPanelController : MonoBehaviour
         ApplyReplayLabel(isDaily, stars, previousBestStars);
         PromoteContinueButton();
         ApplyCtaEmphasis(stars < 3 && !isDaily);
+        GateContinueUntilStarsSettle(stars);
     }
 
     private void ApplyHeadline(int stars, bool isDaily, bool isBoss, bool hasNext)
@@ -225,6 +227,31 @@ public class VictoryPanelController : MonoBehaviour
             nextLabel.color = primary;
         if (replayLabel != null)
             replayLabel.color = inviteStarChase ? chase : secondary;
+    }
+
+    /// <summary>
+    /// Let star ignition read before the continue CTA accepts input (flow only).
+    /// </summary>
+    private void GateContinueUntilStarsSettle(int stars)
+    {
+        if (nextButton == null) return;
+        Button btn = nextButton.GetComponent<Button>();
+        if (btn == null) return;
+
+        VictoryStarIgnition ignition = GetComponentInChildren<VictoryStarIgnition>(true);
+        float delay = 0.35f;
+        if (ignition != null)
+            delay = ignition.initialDelay + ignition.delayBetweenStars * Mathf.Max(1, stars) + ignition.popDuration * 0.5f;
+
+        StopCoroutine(nameof(EnableContinueAfterDelay));
+        StartCoroutine(EnableContinueAfterDelay(btn, delay));
+    }
+
+    private IEnumerator EnableContinueAfterDelay(Button btn, float delay)
+    {
+        btn.interactable = false;
+        yield return new WaitForSeconds(Mathf.Clamp(delay, 0.2f, 2.5f));
+        if (btn != null) btn.interactable = true;
     }
 
     /// <summary>
