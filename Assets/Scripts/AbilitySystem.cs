@@ -781,12 +781,25 @@ public class AbilitySystem : MonoBehaviour
         if (manager.activeLevel == null) return;
 
         int levelIndex = manager.levelManager != null ? manager.levelManager.currentLevelIndex : -2;
+        bool isCampaign = levelIndex >= 0;
         bool boss = AbilityEconomy.IsBossLevel(manager.activeLevel.levelName, levelIndex);
+        int prevBest = (isCampaign && ProgressionManager.Instance != null)
+            ? ProgressionManager.Instance.GetStars(levelIndex)
+            : 0;
+        bool firstClear = !isCampaign || prevBest <= 0;
+
         if (boss && !ProgressionManager.Instance.HasSeenTip("tip_boss_stake"))
         {
             ProgressionManager.Instance.MarkTipSeen("tip_boss_stake");
             StartCoroutine(DeferredToast(
                 $"Boss clear pays +{AbilityEconomy.BossBonus} Astral Coins on top of stars", 2.8f, 2.2f));
+        }
+        else if (firstClear && isCampaign
+            && !ProgressionManager.Instance.HasSeenTip("tip_first_clear_stake"))
+        {
+            ProgressionManager.Instance.MarkTipSeen("tip_first_clear_stake");
+            StartCoroutine(DeferredToast(
+                $"First clear pays +{AbilityEconomy.FirstClearBonus} Astral Coins on top of stars", 2.6f, 2.2f));
         }
 
         if (ProgressionManager.Instance.HasSeenTip("tip_stake_hud")) return;
