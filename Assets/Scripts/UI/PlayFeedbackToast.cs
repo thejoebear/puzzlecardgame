@@ -92,19 +92,19 @@ public class PlayFeedbackToast : MonoBehaviour
     private IEnumerator ShowThenHide(float seconds)
     {
         float t = 0f;
-        while (t < 0.12f)
+        while (t < 0.1f)
         {
             t += Time.unscaledDeltaTime;
-            canvasGroup.alpha = Mathf.Clamp01(t / 0.12f);
+            canvasGroup.alpha = Mathf.Clamp01(t / 0.1f);
             yield return null;
         }
         canvasGroup.alpha = 1f;
         yield return new WaitForSecondsRealtime(seconds);
         t = 0f;
-        while (t < 0.22f)
+        while (t < 0.18f)
         {
             t += Time.unscaledDeltaTime;
-            canvasGroup.alpha = Mathf.Lerp(1f, 0f, t / 0.22f);
+            canvasGroup.alpha = Mathf.Lerp(1f, 0f, t / 0.18f);
             yield return null;
         }
         gameObject.SetActive(false);
