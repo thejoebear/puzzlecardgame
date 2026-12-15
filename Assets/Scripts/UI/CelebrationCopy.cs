@@ -560,7 +560,8 @@ public static class CelebrationCopy
     public static string DailyArchiveStampLead => DailyTitle + " " + ArchiveStampedPhrase;
     public static string TodayWord => "today";
     public static string TomorrowWord => "tomorrow";
-    public static string OrReturnPhrase => "or return";
+    public static string ReturnTipVerb => "return";
+    public static string OrReturnPhrase => OrTipWord + ReturnTipVerb;
     public static string DailyStampReturnTomorrow => TodayWord + " " + OrReturnPhrase + " " + TomorrowWord;
     public static string DailyStampPerfectPrefix => DailyArchiveStampLead + PerfectTipVerb + " ";
     public static string DailyStampDefault => DailyArchiveStampLead + ChaseDailyLabel + " " + DailyStampReturnTomorrow;
