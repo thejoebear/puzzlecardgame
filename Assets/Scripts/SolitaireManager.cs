@@ -182,7 +182,7 @@ if (motion == null) motion = cardObj.AddComponent<CardMotion>();
                 bool dealtFaceUp = faceUp;
                 motion.MoveTo(targetLocalPos, dealDur, () =>
                 {
-                    if (dealtFaceUp) dealtDisplay?.GetComponent<CardMotion>()?.PopSnap(0.17f);
+                    if (dealtFaceUp) dealtDisplay?.GetComponent<CardMotion>()?.PopSnap(0.18f);
                 }, Quaternion.identity, Vector3.one);
                 if (AudioManager.Instance != null) AudioManager.Instance.PlayCardFlick();
                 
@@ -1130,8 +1130,8 @@ foundationCategories[index] = null; // Release the slot
             // Soft pulse so the continue CTA reads as the victory climax
             var juice = nlBtn.GetComponent<UIButtonJuice>();
             if (juice == null) juice = nlBtn.gameObject.AddComponent<UIButtonJuice>();
-            juice.pulseScaleAmount = 0.235f;
-            juice.pulseSpeed = 4.25f;
+            juice.pulseScaleAmount = 0.24f;
+            juice.pulseSpeed = 4.3f;
             juice.SetPulse(true);
         }
     }
@@ -1789,7 +1789,7 @@ internal float GetWasteFanSpacing()
             fan = Mathf.Max(fan * 0.55f, Mathf.Clamp(rt.rect.width * 0.22f, 28f, 52f));
     }
     if (Screen.width > Screen.height)
-        fan = Mathf.Clamp(Mathf.Max(fan, 48f), 48f, 72f);
+        fan = Mathf.Clamp(Mathf.Max(fan, 50f), 50f, 74f);
     else
         fan = Mathf.Clamp(fan, 36f, 66f);
     return fan;

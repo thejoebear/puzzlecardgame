@@ -96,7 +96,7 @@ public class AdaptiveColumnScaler : MonoBehaviour
         // Height budget: top piles + tableau flexible area. Prefer shrinking scale over crushing cards.
         float topHeight = EstimateTopPilesHeight();
         float heightBudget = Mathf.Max(180f, availableHeight - topHeight - vertPad * 2f - 10f);
-        float heightScale = Mathf.Clamp(heightBudget / 430f, scaleFloor, maxScale);
+        float heightScale = Mathf.Clamp(heightBudget / 420f, scaleFloor, maxScale);
 
         float widthScale = 1f;
         if (baseNeededWidth > availableWidth)
@@ -222,7 +222,7 @@ public class AdaptiveColumnScaler : MonoBehaviour
         // Shorter top band in landscape to free tableau height
         LayoutElement topLe = topPilesContainer.GetComponent<LayoutElement>();
         if (topLe != null)
-            topLe.preferredHeight = landscape ? 66f : 136f;
+            topLe.preferredHeight = landscape ? 64f : 134f;
     }
 
     private void SyncStockWasteAndFoundations(bool landscape, float scale)
@@ -272,8 +272,8 @@ public class AdaptiveColumnScaler : MonoBehaviour
                 float room = landscape ? foundationMaxSpacing : (foundationMinSpacing + 24f);
                 spacing = Mathf.Lerp(foundationMinSpacing, room, Mathf.Clamp01(scale));
                 // Fewer slots → open the gaps so two foundations don't look stranded left
-                if (activeFoundations <= 2) spacing = Mathf.Max(spacing, landscape ? 72f : 80f);
-                else if (activeFoundations == 3) spacing = Mathf.Max(spacing, landscape ? 48f : 56f);
+                if (activeFoundations <= 2) spacing = Mathf.Max(spacing, landscape ? 76f : 84f);
+                else if (activeFoundations == 3) spacing = Mathf.Max(spacing, landscape ? 50f : 58f);
                 fg.spacing = spacing;
             }
             else spacing = foundationMinSpacing;

@@ -99,7 +99,7 @@ public class MoveCardCommand : ISolitaireCommand
                 if (motion == null) motion = display.gameObject.AddComponent<CardMotion>();
 
                 bool toFoundation = targetPile.type == PileType.Foundation;
-                motion.MoveTo(targetLocalPos, toFoundation ? 0.09f : 0.15f, () =>
+                motion.MoveTo(targetLocalPos, toFoundation ? 0.08f : 0.14f, () =>
                 {
                     if (display != null)
                     {
@@ -347,7 +347,7 @@ public class DrawStockCommand : ISolitaireCommand
             motion.MoveTo(targetPos, 0.14f, () =>
             {
                 // Draw should feel like a fresh opportunity, not a dead flick
-                motion.PopSnap(0.3f);
+                motion.PopSnap(0.32f);
             }, Quaternion.identity, Vector3.one);
         }
 
