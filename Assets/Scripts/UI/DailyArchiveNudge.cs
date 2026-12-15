@@ -8,6 +8,7 @@ public class DailyArchiveNudge : MonoBehaviour
 {
     private const int MiddayHourLocal = 12;    // noon — week+ streaks only
     private const int AfternoonHourLocal = 17; // 5pm — soft warn for long streaks
+    private const int DuskHourLocal = 19;      // 7pm — rising anxiety
     private const int EveningHourLocal = 21;   // 9pm — last chance
 
     public static void Attach(MainMenuManager menu)
@@ -60,6 +61,22 @@ public class DailyArchiveNudge : MonoBehaviour
             ProgressionManager.Instance.MarkTipSeen(tipId);
 
             PlayFeedbackToast.Ensure()?.Show(DailyRetentionCopy.LastChanceToast(streak, mode), 4.2f);
+            MobileHaptics.Light();
+            return;
+        }
+
+        // Dusk warn (streak ≥ 4) — clock gets louder.
+        if (hour >= DuskHourLocal && streak >= 4)
+        {
+            string tipId = "daily_dusk_" + DailyChallengeManager.TodayYmd();
+            if (ProgressionManager.Instance.HasSeenTip(tipId)) return;
+            ProgressionManager.Instance.MarkTipSeen(tipId);
+
+            string clock = DailyChallengeManager.StreakClockLabel();
+            string msg = !string.IsNullOrEmpty(voidEve)
+                ? $"Dusk — {DailyRetentionCopy.DiesInClock(streak)}. {voidEve} tomorrow after {mode}."
+                : $"Dusk — {DailyRetentionCopy.DiesInClock(streak)}. Clear {mode} tonight.";
+            PlayFeedbackToast.Ensure()?.Show(msg, 3.8f);
             MobileHaptics.Light();
             return;
         }
