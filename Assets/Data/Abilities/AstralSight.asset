@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: AstralSight
   m_EditorClassIdentifier: Assembly-CSharp::AstralSightAbility
   abilityName: Astral Sight
-  description: Permanently reveals all hidden mystery cards currently on the board.
+  description: Cheap info tool. Permanently reveals every mystery card still hidden on the board. Refunds if none remain.
   icon: {fileID: 0}
   coinCost: 3
   castHint: Astral Sight — mysteries revealed
