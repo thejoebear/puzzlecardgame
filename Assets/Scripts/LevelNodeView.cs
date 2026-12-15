@@ -200,17 +200,17 @@ public class LevelNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
         Vector3 desired = targetScale;
         if (isPulsing)
         {
-            pulseTime += Time.deltaTime * 4.0f;
+            pulseTime += Time.deltaTime * 4.2f;
             if (glowImage != null)
             {
-                float alpha = 0.48f + Mathf.PingPong(pulseTime, 0.52f);
+                float alpha = 0.46f + Mathf.PingPong(pulseTime, 0.54f);
                 Color c = glowImage.color;
                 c.a = alpha;
                 glowImage.color = c;
             }
             // Soft breathe on idle current node (skip while hovered/pressed)
             if (targetScale == baseScale)
-                desired = baseScale * (1f + Mathf.Sin(pulseTime * 1.25f) * 0.085f);
+                desired = baseScale * (1f + Mathf.Sin(pulseTime * 1.3f) * 0.09f);
         }
 
         transform.localScale = Vector3.Lerp(transform.localScale, desired, Time.deltaTime * transitionSpeed);

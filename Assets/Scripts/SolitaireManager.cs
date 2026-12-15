@@ -1280,7 +1280,7 @@ foundationCategories[index] = null; // Release the slot
         if (wastePile != null)
         {
             CardDisplay tip = GetTopCard(wastePile);
-            tip?.GetComponent<CardMotion>()?.PopSnap(0.18f);
+            tip?.GetComponent<CardMotion>()?.PopSnap(0.2f);
         }
         // Also nudge a foundation-ready tableau top so goals stay visible when waste is stuck
         if (tableauPiles != null && foundationPiles != null)
@@ -1294,7 +1294,7 @@ foundationCategories[index] = null; // Release the slot
                 {
                     if (!foundationPiles[f].gameObject.activeSelf) continue;
                     if (!CanMoveToFoundation(top.cardData, f)) continue;
-                    top.GetComponent<CardMotion>()?.PopSnap(0.14f);
+                    top.GetComponent<CardMotion>()?.PopSnap(0.15f);
                     nudged = true;
                     break;
                 }

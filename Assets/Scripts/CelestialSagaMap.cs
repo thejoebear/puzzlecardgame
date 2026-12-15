@@ -408,10 +408,10 @@ public class CelestialSagaMap : MonoBehaviour
         c.a = 0f;
         title.color = c;
         float elapsed = 0f;
-        while (elapsed < 0.24f && title != null)
+        while (elapsed < 0.22f && title != null)
         {
             elapsed += Time.deltaTime;
-            c.a = Mathf.Clamp01(elapsed / 0.24f);
+            c.a = Mathf.Clamp01(elapsed / 0.22f);
             title.color = c;
             yield return null;
         }
