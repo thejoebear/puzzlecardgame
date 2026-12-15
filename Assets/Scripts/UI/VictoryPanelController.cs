@@ -56,7 +56,7 @@ public class VictoryPanelController : MonoBehaviour
             RectTransform rt = stars as RectTransform;
             if (rt != null)
             {
-                rt.sizeDelta = new Vector2(Mathf.Max(rt.sizeDelta.x, 560f), Mathf.Max(rt.sizeDelta.y, 110f));
+                rt.sizeDelta = new Vector2(Mathf.Max(rt.sizeDelta.x, 560f), Mathf.Max(rt.sizeDelta.y, 130f));
                 // Sit just under the title / above buttons without fighting aura art
                 if (Mathf.Approximately(rt.anchoredPosition.x, 0f) && Mathf.Abs(rt.anchoredPosition.y) < 1f)
                     rt.anchoredPosition = new Vector2(0f, -56f);
