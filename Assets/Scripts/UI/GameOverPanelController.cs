@@ -136,8 +136,14 @@ public class GameOverPanelController : MonoBehaviour
         string movesLine = manager != null ? $" Ended at {manager.moveCount} moves." : "";
         string starNudge = StarNudge(manager);
 
+        if (canUndo && nearMiss)
+            return near + "Hit Undo on the HUD — you can still salvage this clear." + movesLine + starNudge;
+
         if (canUndo)
             return near + "Undo to rewind, or spend Astral Coins on an ability — then Restart if needed." + movesLine + starNudge;
+
+        if (canAbility && nearMiss)
+            return near + "A well-timed ability might finish it — or take a Fresh Deal." + movesLine + starNudge;
 
         if (canAbility)
             return near + "Spend Astral Coins on Astral Sight, Gravitational Pull, or Nebula — or Restart for a fresh deal." + movesLine + starNudge;

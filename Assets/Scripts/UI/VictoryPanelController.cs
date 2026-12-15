@@ -101,19 +101,19 @@ public class VictoryPanelController : MonoBehaviour
 
         if (isDaily)
         {
-            titleText.text = stars >= 3 ? "DAILY PERFECT" : "DAILY CLEARED";
+            titleText.text = stars >= 3 ? "DAILY PERFECT" : (stars == 2 ? "DAILY CLEARED" : "DAILY SURVIVED");
             return;
         }
 
         if (isBoss)
         {
-            titleText.text = stars >= 3 ? "APEX ALIGNED" : "APEX CLEARED";
+            titleText.text = stars >= 3 ? "APEX ALIGNED" : (stars == 2 ? "APEX CLEARED" : "APEX SURVIVED");
             return;
         }
 
         if (!hasNext)
         {
-            titleText.text = "SAGA COMPLETE";
+            titleText.text = stars >= 3 ? "SAGA MASTERED" : "SAGA COMPLETE";
             return;
         }
 
