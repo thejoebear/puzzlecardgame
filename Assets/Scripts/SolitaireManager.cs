@@ -1729,9 +1729,11 @@ internal float GetVerticalSpacing(int cardCount, float containerHeight)
         floor = Mathf.Max(floor, 17f);
     // Short stacks: don't crush the only cards you can see
     if (cardCount <= 3)
-        floor = Mathf.Max(floor, baseCardSpacing * 0.58f);
+        floor = Mathf.Max(floor, baseCardSpacing * 0.6f);
     else if (cardCount <= 5)
-        floor = Mathf.Max(floor, baseCardSpacing * 0.42f);
+        floor = Mathf.Max(floor, baseCardSpacing * 0.45f);
+    else if (cardCount <= 7)
+        floor = Mathf.Max(floor, baseCardSpacing * 0.36f);
 
     return Mathf.Clamp(spacing, floor, baseCardSpacing);
 }
