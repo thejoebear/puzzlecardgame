@@ -249,5 +249,25 @@ public class SolitaireGameOverState : SolitaireStateBase
         {
             manager.gameOverPanel.SetActive(true);
         }
+
+        // Soft economy nudge: if they can still afford a cast, abilities are the recovery lever.
+        manager.StartCoroutine(DeferredAbilityRecoveryTip());
+    }
+
+    private IEnumerator DeferredAbilityRecoveryTip()
+    {
+        yield return new WaitForSecondsRealtime(0.8f);
+        if (AbilitySystem.Instance == null || ProgressionManager.Instance == null) yield break;
+
+        int coins = ProgressionManager.Instance.GetCoins();
+        string tip = null;
+
+        // Point at the strongest spend they can still afford.
+        if (coins >= 8) tip = "Stuck? Nebula (8) buys free stacks to dig out";
+        else if (coins >= 5) tip = "Stuck? Gravitational Pull (5) may clear a path";
+        else if (coins >= 3) tip = "Stuck? Astral Sight (3) can reveal mysteries";
+
+        if (tip != null)
+            PlayFeedbackToast.Ensure()?.Show(tip, 3.0f);
     }
 }
