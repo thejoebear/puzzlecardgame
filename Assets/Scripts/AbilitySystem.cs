@@ -161,8 +161,10 @@ public class AbilitySystem : MonoBehaviour
                 warnedNebulaLastMove = false;
                 if (AudioManager.Instance != null) AudioManager.Instance.TransitionToCosmic(true, 1.5f);
                 int moves = nebulaMovesRemaining > 0 ? nebulaMovesRemaining : 5;
-                PlayFeedbackToast.Ensure()?.Show(
-                    $"Nebula — free stacks for {moves} moves (no move cost)", 2.0f);
+                string nebulaMsg = $"Nebula — free stacks for {moves} moves (no move cost)";
+                if (manager != null && manager.lastStarCount >= 2)
+                    nebulaMsg += $" · guards {manager.lastStarCount}★ stake";
+                PlayFeedbackToast.Ensure()?.Show(nebulaMsg, 2.2f);
                 TryMarkFirstCastTip("tip_cast_nebula");
                 StartCoroutine(FlashNebulaBoardHint());
             }
