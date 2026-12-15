@@ -33,7 +33,7 @@ public Deck deck;
     public float baseCardSpacing = 44f;
     public float minCardSpacing = 15f;
     public float bottomPadding = 28f;
-    public float wasteFanSpacing = 28f;
+    public float wasteFanSpacing = 30f;
     [Tooltip("Extra bottom pad in portrait so long stacks clear the home indicator.")]
     public float portraitBottomPadding = 36f;
 
