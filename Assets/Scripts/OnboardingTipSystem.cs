@@ -69,18 +69,10 @@ public class OnboardingTipSystem : MonoBehaviour
         }
         else if (level.isDailyChallenge)
         {
-            string eve = DailyChallengeManager.TomorrowVoidShortLabel();
-            if (!string.IsNullOrEmpty(eve))
-                TryShow("tip_void_eve_" + DailyChallengeManager.TodayYmd(),
-                    $"Void eve — clear today's Archive. {eve} lands tomorrow (no foundations; Pull sealed).");
-            else
-            {
-                int days = DailyChallengeManager.DaysUntilNextVoid();
-                string next = days > 1 && days <= 3 ? DailyChallengeManager.NextVoidShortLabel() : null;
-                if (!string.IsNullOrEmpty(next))
-                    TryShow("tip_void_soon_" + DailyChallengeManager.TodayYmd(),
-                        $"{next} in {days}d — keep your streak alive until then.");
-            }
+            string voidTease = DailyRetentionCopy.UpcomingVoidTease();
+            if (!string.IsNullOrEmpty(voidTease))
+                TryShow("tip_void_soon_" + DailyChallengeManager.TodayYmd(),
+                    $"{voidTease} — clear today's Archive to keep the streak (Void: no foundations; Pull sealed).");
 
             if (ProgressionManager.Instance != null
                 && !ProgressionManager.Instance.HasClearedDailyToday()
