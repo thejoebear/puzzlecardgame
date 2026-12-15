@@ -33,7 +33,7 @@ public Deck deck;
     public float baseCardSpacing = 44f;
     public float minCardSpacing = 15f;
     public float bottomPadding = 28f;
-    public float wasteFanSpacing = 30f;
+    public float wasteFanSpacing = 32f;
     [Tooltip("Extra bottom pad in portrait so long stacks clear the home indicator.")]
     public float portraitBottomPadding = 30f;
 
@@ -1739,7 +1739,7 @@ internal float GetWasteFanSpacing()
             fan = Mathf.Clamp(rt.rect.width * 0.18f, 22f, 40f);
     }
     if (Screen.width > Screen.height)
-        fan = Mathf.Clamp(Mathf.Max(fan, 28f), 28f, 44f);
+        fan = Mathf.Clamp(Mathf.Max(fan, 30f), 30f, 46f);
     return fan;
 }
 
