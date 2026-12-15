@@ -170,7 +170,9 @@ public class VictoryPanelController : MonoBehaviour
         ApplyContinueCta(manager, isDaily, hasNext, stars);
         ApplyReplayLabel(isDaily, stars, previousBestStars);
         PromoteContinueButton();
-        ApplyCtaEmphasis(stars < CelebrationCopy.MaxStars);
+        bool inviteStarChase = stars < CelebrationCopy.MaxStars;
+        bool finaleChaseMap = !hasNext && !isDaily && inviteStarChase;
+        ApplyCtaEmphasis(inviteStarChase, finaleChaseMap);
         GateContinueUntilStarsSettle(stars);
     }
 
@@ -342,14 +344,14 @@ public class VictoryPanelController : MonoBehaviour
     /// Soft primary/secondary weight via label color only — no scale/VFX (juice owns pops).
     /// When under 3★, keep Next primary but tint Replay as the star-chase invitation.
     /// </summary>
-    private void ApplyCtaEmphasis(bool inviteStarChase)
+    private void ApplyCtaEmphasis(bool inviteStarChase, bool finaleChaseMap = false)
     {
         if (nextLabel != null)
-            nextLabel.color = CelebrationCopy.CtaPrimaryColor;
+            nextLabel.color = finaleChaseMap ? CelebrationCopy.CtaChaseColor : CelebrationCopy.CtaPrimaryColor;
         if (replayLabel != null)
             replayLabel.color = inviteStarChase ? CelebrationCopy.CtaChaseColor : CelebrationCopy.CtaSecondaryColor;
 
-        // Chase invitation: slight preferred-width bump so CHASE STARS reads as a real choice
+        // Chase invitation: slight preferred-width bump so CHASE STARS / CHASE ON MAP read as real choices
         if (replayButton != null)
         {
             LayoutElement replayLe = replayButton.GetComponent<LayoutElement>();
@@ -357,6 +359,15 @@ public class VictoryPanelController : MonoBehaviour
             {
                 float chaseWidth = CelebrationCopy.ReplayCtaPreferredWidth + (inviteStarChase ? CelebrationCopy.ChaseCtaWidthBump : 0f);
                 replayLe.preferredWidth = Mathf.Max(replayLe.preferredWidth, chaseWidth);
+            }
+        }
+        if (finaleChaseMap && nextButton != null)
+        {
+            LayoutElement nextLe = nextButton.GetComponent<LayoutElement>();
+            if (nextLe != null)
+            {
+                float chaseWidth = CelebrationCopy.NextCtaPreferredWidth + CelebrationCopy.ChaseCtaWidthBump;
+                nextLe.preferredWidth = Mathf.Max(nextLe.preferredWidth, chaseWidth);
             }
         }
     }
