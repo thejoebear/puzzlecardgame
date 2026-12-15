@@ -258,7 +258,7 @@ public class MoveCardCommand : ISolitaireCommand
         if (cards.Count > 0)
         {
             CardDisplay rewind = manager.FindCardDisplay(cards[cards.Count - 1]);
-            rewind?.GetComponent<CardMotion>()?.PopSnap(0.14f);
+            rewind?.GetComponent<CardMotion>()?.PopSnap(0.16f);
         }
 
         if (targetPile.type == PileType.Foundation)
@@ -346,7 +346,7 @@ public class DrawStockCommand : ISolitaireCommand
             motion.MoveTo(targetPos, 0.16f, () =>
             {
                 // Draw should feel like a fresh opportunity, not a dead flick
-                motion.PopSnap(0.18f);
+                motion.PopSnap(0.2f);
             }, Quaternion.identity, Vector3.one);
         }
 
