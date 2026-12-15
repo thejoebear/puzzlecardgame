@@ -766,7 +766,7 @@ UnityEngine.UI.Button btn = stockPile.GetComponent<UnityEngine.UI.Button>();
                     {
                         if (!nextDisplay.IsFaceUp)
                         {
-                            nextDisplay.Flip(true);
+                            nextDisplay.Flip(true, animate: true);
                             if (lastChild.GetComponent<CardDraggable>() == null)
                                 lastChild.gameObject.AddComponent<CardDraggable>();
                         }

@@ -329,7 +329,7 @@ public class DrawStockCommand : ISolitaireCommand
 
         cardObj.transform.SetParent(manager.wastePile, true);
         CardDisplay display = cardObj.GetComponent<CardDisplay>();
-        display.Flip(true);
+        display.Flip(true, animate: true);
 
         VisualTheme theme = manager.currentLevelTheme;
         if (theme == null && manager.activeLevel != null)
