@@ -26,7 +26,7 @@ public class CelestialSagaMap : MonoBehaviour
     [Tooltip("Minimum gap between node centers as a fraction of the shorter ellipse radius.")]
     public float minNodeClearance = 0.5f;
     public float landscapeWiden = 2.1f;
-    public float portraitWiden = 1.64f;
+    public float portraitWiden = 1.66f;
     public float edgeMargin = 62f;
 
     private SolitaireLevelManager levelManager;
@@ -324,9 +324,9 @@ public class CelestialSagaMap : MonoBehaviour
         if (view.rectTransform != null)
         {
             bool landscape = lastOrientationSign >= 0;
-            float boss = landscape ? 180f : 190f;
-            float current = landscape ? 166f : 176f;
-            float rest = landscape ? 130f : 140f;
+            float boss = landscape ? 182f : 192f;
+            float current = landscape ? 168f : 178f;
+            float rest = landscape ? 132f : 142f;
             float size = isBoss ? boss : (isCurrent ? current : rest);
             view.rectTransform.sizeDelta = new Vector2(size, size);
         }
@@ -364,8 +364,8 @@ public class CelestialSagaMap : MonoBehaviour
         bool isRevealed = cachedProg != null && cachedProg.IsLevelUnlocked(fromIndex) && cachedProg.IsLevelUnlocked(toIndex);
         bool leadsToCurrent = cachedProg != null && cachedProg.IsLevelUnlocked(toIndex) && cachedProg.GetStars(toIndex) == 0;
         float thickness = intoBoss
-            ? (landscape ? 10f : 10.5f)
-            : (leadsToCurrent ? (landscape ? 10f : 10.5f) : (landscape ? 7f : 7.5f));
+            ? (landscape ? 10.5f : 11f)
+            : (leadsToCurrent ? (landscape ? 10.5f : 11f) : (landscape ? 7.5f : 8f));
         lineView.rectTransform.sizeDelta = new Vector2(drawDist, thickness);
         lineView.rectTransform.localRotation = Quaternion.Euler(0, 0, angle);
 
