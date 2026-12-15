@@ -625,7 +625,8 @@ public static class CelebrationCopy
         HitTipVerb + " " + UndoWord + " on the " + HudWord + EmDashSeparator + YouCanStillPhrase + SalvageTipVerb + " " + ThisTipWord + ".";
     public static string IfNeededPhrase => "if needed";
     public static string AbilityWord => "ability";
-    public static string OrSpendCoinsOnAbilityPhrase => "or spend coins on an " + AbilityWord;
+    public static string CoinsTipWord => "coins";
+    public static string OrSpendCoinsOnAbilityPhrase => "or spend " + CoinsTipWord + " on an " + AbilityWord;
     public static string ThenPhrase => "then ";
     public static string LoseGuidanceUndo =>
         UndoWord + " to " + RewindTipVerb + ", " + OrSpendCoinsOnAbilityPhrase + EmDashSeparator + ThenPhrase + LoseRestartDefaultSentence + " " + OrTipWord + MapLabel + " " + IfNeededPhrase + ".";
@@ -638,14 +639,14 @@ public static class CelebrationCopy
     public static string AbilityAstralSight => "Astral Sight";
     public static string AbilityGravitationalPull => "Gravitational Pull";
     public static string AbilityNebula => "Nebula";
-    public static string SpendCoinsOnPhrase => "Spend coins on ";
+    public static string SpendCoinsOnPhrase => "Spend " + CoinsTipWord + " on ";
     public static string LoseGuidanceAbility =>
         SpendCoinsOnPhrase + AbilityAstralSight + ", " + AbilityGravitationalPull + ", " + OrTipWord + AbilityNebula + EmDashSeparator + OrTipWord + LoseRestartDefaultSentence + SlashSeparator + MapLabel + ".";
     public static string OutOfPhrase => "Out of ";
     public static string ForANewPhrase => "for a new ";
     public static string OpenTipVerb => "open ";
     public static string ToLeavePhrase => "to leave";
-    public static string EarnAbilityCoinsPhrase => "a level to earn " + AbilityWord + " coins";
+    public static string EarnAbilityCoinsPhrase => "a level to earn " + AbilityWord + " " + CoinsTipWord;
     public static string LoseGuidanceDefault =>
         OutOfPhrase + MovesTipWord + ". " + LoseRestartDefaultSentence + " " + ForANewPhrase + DealWord.ToLowerInvariant() + ", " + OpenTipVerb + MapLabel + " " + ToLeavePhrase + ", " + OrTipWord + ClearGradeWord + " " + EarnAbilityCoinsPhrase + ".";
 
