@@ -795,10 +795,22 @@ if (motion == null) motion = cardObj.AddComponent<CardMotion>();
                                 activeLevel != null ? activeLevel.dailyArchetypeId : null);
                             string head = string.IsNullOrEmpty(flavor) ? "Void" : flavor;
                             msg = $"{head} cap {activeTableauCapacity} — clear a pure run!";
+                            if (ProgressionManager.Instance != null
+                                && !ProgressionManager.Instance.HasClearedDailyToday()
+                                && ProgressionManager.Instance.GetDailyStreak() > 0
+                                && DailyChallengeManager.HoursUntilLocalMidnight() <= 6)
+                                msg += $" · {DailyRetentionCopy.DiesInClock(ProgressionManager.Instance.GetDailyStreak())}";
                         }
                         else if (activeLevel != null && activeLevel.isDailyChallenge
                             && activeLevel.dailyArchetypeId == "CapSqueeze")
+                        {
                             msg = $"Cap Squeeze full ({activeTableauCapacity}) — clear space!";
+                            if (ProgressionManager.Instance != null
+                                && !ProgressionManager.Instance.HasClearedDailyToday()
+                                && ProgressionManager.Instance.GetDailyStreak() > 0
+                                && DailyChallengeManager.HoursUntilLocalMidnight() <= 6)
+                                msg += $" · {DailyRetentionCopy.AtRiskClock(ProgressionManager.Instance.GetDailyStreak())}";
+                        }
                         else
                             msg = $"Column full ({activeTableauCapacity}) — clear space!";
                         PlayFeedbackToast.Ensure()?.Show(msg, 1.85f);
