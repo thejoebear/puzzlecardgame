@@ -403,10 +403,7 @@ public class VictoryPanelController : MonoBehaviour
         CelebrationCopy.ApplyCtaRowLayout(row);
 
         // Prefer a wider Next slot; bump when the label is a long NEXT CONSTELLATION · name
-        float nextWidth = CelebrationCopy.NextCtaPreferredWidth;
-        if (nextLabel != null && !string.IsNullOrEmpty(nextLabel.text)
-            && nextLabel.text.Length > CelebrationCopy.ShortLevelTitleMaxLen)
-            nextWidth += CelebrationCopy.ChaseCtaWidthBump;
+        float nextWidth = CelebrationCopy.NextCtaWidthForLabel(nextLabel != null ? nextLabel.text : null);
         CelebrationCopy.ApplyCtaLayoutElement(nextButton.gameObject, nextWidth, CelebrationCopy.NextCtaFlexibleWidth);
         CelebrationCopy.ApplyCtaLayoutElement(replayButton.gameObject, CelebrationCopy.ReplayCtaPreferredWidth, CelebrationCopy.ReplayCtaFlexibleWidth);
     }
@@ -438,15 +435,11 @@ public class VictoryPanelController : MonoBehaviour
         // Chase invitation: slight preferred-width bump so CHASE STARS / CHASE ON MAP / CHASE DAILY read as real choices
         if (replayButton != null)
         {
-            float chaseWidth = CelebrationCopy.ReplayCtaPreferredWidth
-                + ((inviteStarChase || dailyChasePrimary) ? CelebrationCopy.ChaseCtaWidthBump : 0f);
+            float chaseWidth = CelebrationCopy.ReplayCtaWidth(inviteStarChase || dailyChasePrimary);
             CelebrationCopy.ApplyCtaLayoutElement(replayButton.gameObject, chaseWidth, CelebrationCopy.ReplayCtaFlexibleWidth);
         }
         if (finaleChaseMap && nextButton != null)
-        {
-            float chaseWidth = CelebrationCopy.NextCtaPreferredWidth + CelebrationCopy.ChaseCtaWidthBump;
-            CelebrationCopy.ApplyCtaLayoutElement(nextButton.gameObject, chaseWidth, CelebrationCopy.NextCtaFlexibleWidth);
-        }
+            CelebrationCopy.ApplyCtaLayoutElement(nextButton.gameObject, CelebrationCopy.NextCtaChaseWidth, CelebrationCopy.NextCtaFlexibleWidth);
     }
 
     /// <summary>

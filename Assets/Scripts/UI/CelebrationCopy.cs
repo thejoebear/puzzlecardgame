@@ -234,6 +234,17 @@ public static class CelebrationCopy
     public const float ReplayCtaPreferredWidth = 160f;
     public const float RestartCtaPreferredWidth = 200f;
     public const float MapCtaPreferredWidth = 140f;
+
+    public static float NextCtaWidthForLabel(string label) =>
+        NextCtaPreferredWidth + ((!string.IsNullOrEmpty(label) && label.Length > ShortLevelTitleMaxLen) ? ChaseCtaWidthBump : 0f);
+
+    public static float NextCtaChaseWidth => NextCtaPreferredWidth + ChaseCtaWidthBump;
+
+    public static float ReplayCtaWidth(bool chaseInvite) =>
+        ReplayCtaPreferredWidth + (chaseInvite ? ChaseCtaWidthBump : 0f);
+
+    public static float RestartCtaWidth(bool nearMiss) =>
+        RestartCtaPreferredWidth + (nearMiss ? NearMissRestartWidthBump : 0f);
     public const float NextCtaFlexibleWidth = 1.15f;
     public const float ReplayCtaFlexibleWidth = 1f;
     public const float RestartCtaFlexibleWidth = 1.15f;

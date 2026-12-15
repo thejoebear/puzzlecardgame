@@ -174,8 +174,10 @@ public class GameOverPanelController : MonoBehaviour
         if (restartButton != null)
         {
             restartButton.transform.SetAsLastSibling();
-            float restartWidth = CelebrationCopy.RestartCtaPreferredWidth + (nearMiss ? CelebrationCopy.NearMissRestartWidthBump : 0f);
-            CelebrationCopy.ApplyCtaLayoutElement(restartButton.gameObject, restartWidth, CelebrationCopy.RestartCtaFlexibleWidth);
+            CelebrationCopy.ApplyCtaLayoutElement(
+                restartButton.gameObject,
+                CelebrationCopy.RestartCtaWidth(nearMiss),
+                CelebrationCopy.RestartCtaFlexibleWidth);
         }
 
         if (menuButton != null)
