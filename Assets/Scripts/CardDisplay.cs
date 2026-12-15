@@ -33,7 +33,7 @@ public TextMeshProUGUI categoryText;
     public void SetLift(float lift)
     {
         float baseDistance = 2f;
-        float maxDistance = Screen.width > Screen.height ? 22f : 16f;
+        float maxDistance = Screen.width > Screen.height ? 24f : 17f;
         float currentDistance = Mathf.Lerp(baseDistance, maxDistance, lift);
 
         if (shadows != null)
