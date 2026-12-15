@@ -35,7 +35,9 @@ public class EternalAtlasUI : MonoBehaviour
     private readonly Dictionary<FactPack, Button> sidebarButtons = new Dictionary<FactPack, Button>();
     private Coroutine revealRoutine;
     private TextMeshProUGUI summaryLabel;
+    private TextMeshProUGUI emptyCoachLabel;
     private VerticalLayoutGroup factsLayout;
+    private ScrollRect factsScroll;
 
     void Awake()
     {
@@ -274,7 +276,8 @@ public class EternalAtlasUI : MonoBehaviour
                 selectedPack.GetBody(i),
                 discovered,
                 isNew,
-                false);
+                false,
+                selectedPack.category);
 
             if (animateNew && isNew)
                 newViews.Add(view);
@@ -300,7 +303,8 @@ public class EternalAtlasUI : MonoBehaviour
                     selectedPack.GetBody(idx),
                     discovered,
                     isNew,
-                    true);
+                    true,
+                    selectedPack.category);
                 idx++;
             }
         }
@@ -313,23 +317,36 @@ public class EternalAtlasUI : MonoBehaviour
                 : $"Restoration {collected}/{total} · {Mathf.RoundToInt(percent * 100f)}%";
         }
 
-        if (progressFill != null) progressFill.fillAmount = percent;
+        if (progressFill != null)
+        {
+            progressFill.fillAmount = percent;
+            progressFill.color = fullyRestored
+                ? new Color(1f, 0.84f, 0.35f, 1f)
+                : AtlasCategoryPalette.For(selectedPack.category);
+        }
 
         if (categoryTitleText != null)
         {
             categoryTitleText.color = fullyRestored
                 ? new Color(1f, 0.84f, 0.35f)
-                : new Color(0.92f, 0.95f, 1f);
+                : Color.Lerp(new Color(0.92f, 0.95f, 1f), AtlasCategoryPalette.For(selectedPack.category), 0.35f);
         }
 
+        UpdateEmptyCoach(collected, total);
         UpdateGlobalSummary();
 
         if (animateNew && newViews.Count > 0)
             revealRoutine = StartCoroutine(AnimateNewEntries(newViews));
+        else
+            ScrollFactsToTop();
     }
 
     private IEnumerator AnimateNewEntries(List<AtlasFactEntryView> views)
     {
+        yield return null; // let layout rebuild
+        if (views.Count > 0 && views[0] != null)
+            ScrollToEntry(views[0].transform as RectTransform);
+
         for (int i = 0; i < views.Count; i++)
         {
             if (views[i] != null)
@@ -337,6 +354,85 @@ public class EternalAtlasUI : MonoBehaviour
         }
 
         revealRoutine = null;
+    }
+
+    private void EnsureFactsScroll()
+    {
+        if (factsScroll != null || factsContent == null) return;
+        factsScroll = factsContent.GetComponentInParent<ScrollRect>();
+    }
+
+    private void ScrollFactsToTop()
+    {
+        EnsureFactsScroll();
+        if (factsScroll != null)
+            factsScroll.verticalNormalizedPosition = 1f;
+    }
+
+    private void ScrollToEntry(RectTransform entry)
+    {
+        EnsureFactsScroll();
+        if (factsScroll == null || entry == null || factsScroll.content == null) return;
+
+        Canvas.ForceUpdateCanvases();
+        float contentHeight = factsScroll.content.rect.height;
+        float viewportHeight = factsScroll.viewport != null ? factsScroll.viewport.rect.height : 0f;
+        if (contentHeight <= viewportHeight || contentHeight <= 0.01f)
+        {
+            factsScroll.verticalNormalizedPosition = 1f;
+            return;
+        }
+
+        float entryY = Mathf.Abs(entry.anchoredPosition.y);
+        float norm = 1f - Mathf.Clamp01(entryY / (contentHeight - viewportHeight));
+        factsScroll.verticalNormalizedPosition = norm;
+    }
+
+    private void UpdateEmptyCoach(int collected, int total)
+    {
+        EnsureEmptyCoach();
+        if (emptyCoachLabel == null) return;
+
+        if (collected <= 0 && total > 0)
+        {
+            emptyCoachLabel.gameObject.SetActive(true);
+            emptyCoachLabel.text = "No leaves restored yet — clear a full category on the board to illuminate this archive.";
+        }
+        else
+        {
+            emptyCoachLabel.gameObject.SetActive(false);
+        }
+    }
+
+    private void EnsureEmptyCoach()
+    {
+        if (emptyCoachLabel != null || progressText == null) return;
+
+        Transform parent = progressText.transform.parent;
+        if (parent == null) return;
+
+        Transform existing = parent.Find("AtlasEmptyCoach");
+        GameObject go;
+        if (existing != null) go = existing.gameObject;
+        else
+        {
+            go = new GameObject("AtlasEmptyCoach", typeof(RectTransform), typeof(TextMeshProUGUI));
+            go.transform.SetParent(parent, false);
+            RectTransform rt = go.GetComponent<RectTransform>();
+            RectTransform progressRt = progressText.rectTransform;
+            rt.anchorMin = progressRt.anchorMin;
+            rt.anchorMax = progressRt.anchorMax;
+            rt.pivot = progressRt.pivot;
+            rt.sizeDelta = new Vector2(Mathf.Max(280f, progressRt.sizeDelta.x), 40f);
+            rt.anchoredPosition = progressRt.anchoredPosition + new Vector2(0f, -28f);
+        }
+
+        emptyCoachLabel = go.GetComponent<TextMeshProUGUI>();
+        emptyCoachLabel.fontSize = 14f;
+        emptyCoachLabel.color = new Color(0.72f, 0.78f, 0.9f, 0.85f);
+        emptyCoachLabel.alignment = TextAlignmentOptions.Left;
+        emptyCoachLabel.enableWordWrapping = true;
+        emptyCoachLabel.raycastTarget = false;
     }
 
     private void EnsureFactsLayout()

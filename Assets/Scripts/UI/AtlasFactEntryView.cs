@@ -130,15 +130,16 @@ public class AtlasFactEntryView : MonoBehaviour
         return tmp;
     }
 
-    public void Apply(int index, string title, string body, bool discovered, bool isNew, bool categoryComplete)
+    public void Apply(int index, string title, string body, bool discovered, bool isNew, bool categoryComplete, CardCategory category = CardCategory.Science)
     {
         EnsureLayout();
 
+        Color catInk = AtlasCategoryPalette.For(category);
         string leaf = $"LEAF {(index + 1):00}";
         if (indexLabel != null)
         {
             indexLabel.text = leaf;
-            indexLabel.color = discovered ? (isNew ? NewGlow : RevealedTitle) : HiddenInk;
+            indexLabel.color = discovered ? (isNew ? NewGlow : catInk) : HiddenInk;
         }
 
         if (discovered)
@@ -146,7 +147,7 @@ public class AtlasFactEntryView : MonoBehaviour
             if (titleLabel != null)
             {
                 titleLabel.text = string.IsNullOrEmpty(title) ? leaf : title;
-                titleLabel.color = isNew ? NewGlow : RevealedTitle;
+                titleLabel.color = isNew ? NewGlow : Color.Lerp(RevealedTitle, catInk, 0.55f);
             }
 
             if (bodyLabel != null)
@@ -156,7 +157,11 @@ public class AtlasFactEntryView : MonoBehaviour
             }
 
             if (accentBar != null)
-                accentBar.color = isNew ? AccentNew : (categoryComplete ? AccentComplete : AccentRevealed);
+            {
+                if (isNew) accentBar.color = AccentNew;
+                else if (categoryComplete) accentBar.color = AccentComplete;
+                else accentBar.color = catInk;
+            }
         }
         else
         {
@@ -173,7 +178,7 @@ public class AtlasFactEntryView : MonoBehaviour
             }
 
             if (accentBar != null)
-                accentBar.color = AccentHidden;
+                accentBar.color = AtlasCategoryPalette.Dim(category, 0.28f);
         }
 
         if (canvasGroup != null)
