@@ -154,8 +154,18 @@ public class GameOverPanelController : MonoBehaviour
     private IEnumerator EnableRestartAfterBeat(Button btn, float delay)
     {
         btn.interactable = false;
+        Color labelColor = restartLabel != null ? restartLabel.color : Color.white;
+        if (restartLabel != null)
+        {
+            Color dim = labelColor;
+            dim.a = 0.45f;
+            restartLabel.color = dim;
+        }
+
         yield return new WaitForSeconds(delay);
+
         if (btn != null) btn.interactable = true;
+        if (restartLabel != null) restartLabel.color = labelColor;
         restartGateRoutine = null;
     }
 
