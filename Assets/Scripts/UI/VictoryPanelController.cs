@@ -468,8 +468,16 @@ public class VictoryPanelController : MonoBehaviour
     private static void HideNamedPanel(string panelName)
     {
         if (string.IsNullOrEmpty(panelName)) return;
-        GameObject panel = GameObject.Find(panelName);
-        if (panel != null) panel.SetActive(false);
+        // Include inactive: journal may sit under a disabled canvas branch after board hide
+        Transform[] all = Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        for (int i = 0; i < all.Length; i++)
+        {
+            Transform t = all[i];
+            if (t == null || t.name != panelName) continue;
+            if (!t.gameObject.scene.IsValid()) continue;
+            t.gameObject.SetActive(false);
+            return;
+        }
     }
 
     private static bool HasNextCampaignLevel(SolitaireManager manager)
