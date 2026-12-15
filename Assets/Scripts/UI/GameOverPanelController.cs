@@ -186,8 +186,8 @@ public class GameOverPanelController : MonoBehaviour
         Color labelColor = restartLabel != null ? restartLabel.color : Color.white;
         CelebrationCopy.SetLabelAlpha(restartLabel, CelebrationCopy.GateDimAlpha);
 
-        // Realtime so a future juice pause (timeScale) cannot stall Restart forever
-        yield return new WaitForSecondsRealtime(Mathf.Clamp(
+        // Scaled WaitForSeconds — same clock as the rest of board/UI timing
+        yield return new WaitForSeconds(Mathf.Clamp(
             delay,
             CelebrationCopy.LoseRestartGateMinSeconds,
             CelebrationCopy.LoseRestartGateMaxSeconds));
