@@ -148,8 +148,8 @@ public class CardDraggable : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
         
         // Smoothly update velocity for tilt
         velocityX = Mathf.Lerp(velocityX, delta.x / Time.deltaTime, Time.deltaTime * 10f);
-        float tiltScale = Screen.width > Screen.height ? 0.016f : 0.012f;
-        float tiltMax = Screen.width > Screen.height ? 48f : 40f;
+        float tiltScale = Screen.width > Screen.height ? 0.017f : 0.013f;
+        float tiltMax = Screen.width > Screen.height ? 50f : 42f;
         float tilt = -velocityX * tiltScale;
         transform.localRotation = Quaternion.Euler(0, 0, Mathf.Clamp(tilt, -tiltMax, tiltMax));
 
