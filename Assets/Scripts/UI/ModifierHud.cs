@@ -89,7 +89,7 @@ public class ModifierHud : MonoBehaviour
             {
                 bool landscape = Screen.width > Screen.height;
                 // Single compact strip — stay out of the tableau
-                rt.anchoredPosition = landscape ? new Vector2(6f, -34f) : new Vector2(10f, -66f);
+                rt.anchoredPosition = landscape ? new Vector2(6f, -32f) : new Vector2(10f, -64f);
                 rt.sizeDelta = new Vector2(landscape ? 640f : 560f, landscape ? 22f : 30f);
                 if (label != null)
                 {
