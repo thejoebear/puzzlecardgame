@@ -915,7 +915,18 @@ foundationCategories[index] = null; // Release the slot
                 AbilitySystem.Instance.UpdateHUDCoins();
         }
 
-        PlayFeedbackToast.Ensure()?.Show($"+{drip} Astral Coins · category cleared", 1.1f);
+        bool firstDrip = ProgressionManager.Instance != null
+            && !ProgressionManager.Instance.HasSeenTip("tip_category_drip");
+        if (firstDrip && ProgressionManager.Instance != null)
+        {
+            ProgressionManager.Instance.MarkTipSeen("tip_category_drip");
+            PlayFeedbackToast.Ensure()?.Show(
+                $"+{drip} Astral Coin · clears fund abilities mid-hand", 2.2f);
+        }
+        else
+        {
+            PlayFeedbackToast.Ensure()?.Show($"+{drip} Astral Coins · category cleared", 1.1f);
+        }
     }
 
     public void ShowVictoryUI(int stars, int coinsEarned)
