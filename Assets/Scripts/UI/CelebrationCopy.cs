@@ -1057,15 +1057,20 @@ public static class CelebrationCopy
         string name = StripTitleLead(levelName);
         if (string.IsNullOrEmpty(name)) return null;
 
-        if (IsNumberedPrefix(name, LevelNamePrefix))
-            name = ApplyNumberedVoyagePrefix(name, LevelNamePrefix);
-        else if (IsNumberedPrefix(name, StarNamePrefix))
-            name = ApplyNumberedVoyagePrefix(name, StarNamePrefix);
-        else if (IsFinalStarTitle(name) || IsBossLevelName(name))
-            name = ConstellationApexShort;
-
+        name = MapShortLevelName(name);
         name = TruncateTitle(name, maxLen);
         return string.IsNullOrEmpty(name) ? null : name;
+    }
+
+    public static string MapShortLevelName(string name)
+    {
+        if (IsNumberedPrefix(name, LevelNamePrefix))
+            return ApplyNumberedVoyagePrefix(name, LevelNamePrefix);
+        if (IsNumberedPrefix(name, StarNamePrefix))
+            return ApplyNumberedVoyagePrefix(name, StarNamePrefix);
+        if (IsFinalStarTitle(name) || IsBossLevelName(name))
+            return ConstellationApexShort;
+        return name;
     }
 
     public static bool NeedsTitleTruncation(string name, int maxLen) =>
