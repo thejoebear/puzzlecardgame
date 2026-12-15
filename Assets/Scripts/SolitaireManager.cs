@@ -195,7 +195,7 @@ if (motion == null) motion = cardObj.AddComponent<CardMotion>();
 
         // Let the last glide land before reflow so columns don't snap mid-flight
         int settleIdx = levelManager != null ? levelManager.currentLevelIndex : 0;
-        float settleWait = settleIdx == 0 ? 0.14f : (settleIdx >= 10 ? 0.08f : 0.16f);
+        float settleWait = settleIdx == 0 ? 0.12f : (settleIdx >= 10 ? 0.07f : 0.14f);
         yield return new WaitForSeconds(settleWait);
         RefreshAllPileLayouts();
 
@@ -666,7 +666,7 @@ UnityEngine.UI.Button btn = stockPile.GetComponent<UnityEngine.UI.Button>();
         {
             var stockMotion = stockPile.GetComponent<CardMotion>();
             if (stockMotion == null) stockMotion = stockPile.gameObject.AddComponent<CardMotion>();
-            stockMotion.PopSnap(0.3f);
+            stockMotion.PopSnap(0.32f);
             Pile stock = stockPile.GetComponent<Pile>();
             if (stock != null)
             {
@@ -1130,8 +1130,8 @@ foundationCategories[index] = null; // Release the slot
             // Soft pulse so the continue CTA reads as the victory climax
             var juice = nlBtn.GetComponent<UIButtonJuice>();
             if (juice == null) juice = nlBtn.gameObject.AddComponent<UIButtonJuice>();
-            juice.pulseScaleAmount = 0.225f;
-            juice.pulseSpeed = 4.15f;
+            juice.pulseScaleAmount = 0.23f;
+            juice.pulseSpeed = 4.2f;
             juice.SetPulse(true);
         }
     }
@@ -1280,7 +1280,7 @@ foundationCategories[index] = null; // Release the slot
         if (wastePile != null)
         {
             CardDisplay tip = GetTopCard(wastePile);
-            tip?.GetComponent<CardMotion>()?.PopSnap(0.3f);
+            tip?.GetComponent<CardMotion>()?.PopSnap(0.32f);
         }
         // Also nudge a foundation-ready tableau top so goals stay visible when waste is stuck
         if (tableauPiles != null && foundationPiles != null)

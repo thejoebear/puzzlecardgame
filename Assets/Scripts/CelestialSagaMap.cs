@@ -26,7 +26,7 @@ public class CelestialSagaMap : MonoBehaviour
     [Tooltip("Minimum gap between node centers as a fraction of the shorter ellipse radius.")]
     public float minNodeClearance = 0.5f;
     public float landscapeWiden = 2.02f;
-    public float portraitWiden = 1.6f;
+    public float portraitWiden = 1.62f;
     public float edgeMargin = 66f;
 
     private SolitaireLevelManager levelManager;
@@ -220,8 +220,8 @@ public class CelestialSagaMap : MonoBehaviour
             nextButton.interactable = canNext;
             var nextJuice = nextButton.GetComponent<UIButtonJuice>();
             if (nextJuice == null) nextJuice = nextButton.gameObject.AddComponent<UIButtonJuice>();
-            nextJuice.pulseScaleAmount = 0.19f;
-            nextJuice.pulseSpeed = 3.7f;
+            nextJuice.pulseScaleAmount = 0.2f;
+            nextJuice.pulseSpeed = 3.8f;
             nextJuice.SetPulse(canNext);
             RectTransform nrt = nextButton.transform as RectTransform;
             if (nrt != null) nrt.anchoredPosition = new Vector2(-corner, corner);

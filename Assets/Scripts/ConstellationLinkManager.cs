@@ -47,7 +47,7 @@ public class ConstellationLinkManager : MonoBehaviour
 
     private void Update()
     {
-        float pulse = 0.56f + Mathf.PingPong(Time.time * 3.8f, 0.44f);
+        float pulse = 0.58f + Mathf.PingPong(Time.time * 4.0f, 0.42f);
         foreach (var link in activeLinks)
         {
             if (link != null)
