@@ -75,11 +75,11 @@ public class PlayFeedbackToast : MonoBehaviour
         if (rt != null)
         {
             bool landscape = Screen.width > Screen.height;
-            float yAnchor = landscape ? 0.18f : 0.12f;
+            float yAnchor = landscape ? 0.2f : 0.13f;
             rt.anchorMin = new Vector2(0.5f, yAnchor);
             rt.anchorMax = new Vector2(0.5f, yAnchor);
-            rt.sizeDelta = new Vector2(landscape ? 640f : 720f, landscape ? 56f : 64f);
-            if (label != null) label.fontSize = landscape ? 20f : 22f;
+            rt.sizeDelta = new Vector2(landscape ? 620f : 700f, landscape ? 52f : 60f);
+            if (label != null) label.fontSize = landscape ? 19f : 21f;
         }
 
         gameObject.SetActive(true);
