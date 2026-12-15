@@ -33,7 +33,7 @@ public Deck deck;
     public float baseCardSpacing = 102f;
     public float minCardSpacing = 17f;
     public float bottomPadding = 20f;
-    public float wasteFanSpacing = 96f;
+    public float wasteFanSpacing = 100f;
     [Tooltip("Extra bottom pad in portrait so long stacks clear the home indicator.")]
     public float portraitBottomPadding = 24f;
 
@@ -1130,8 +1130,8 @@ foundationCategories[index] = null; // Release the slot
             // Soft pulse so the continue CTA reads as the victory climax
             var juice = nlBtn.GetComponent<UIButtonJuice>();
             if (juice == null) juice = nlBtn.gameObject.AddComponent<UIButtonJuice>();
-            juice.pulseScaleAmount = 0.28f;
-            juice.pulseSpeed = 4.7f;
+            juice.pulseScaleAmount = 0.285f;
+            juice.pulseSpeed = 4.75f;
             juice.SetPulse(true);
         }
     }
@@ -1836,7 +1836,7 @@ public void RefreshPileVisuals(PileType type, int index)
                 int fanRelativeIndex = Mathf.Max(0, cardIndex - fanStartIndex);
                 // Lift the top waste card a hair so the playable tip reads in the fan
                 bool topOfFan = cardIndex == totalCards - 1;
-                Vector3 fanPos = new Vector3(fanRelativeIndex * GetWasteFanSpacing(), topOfFan ? 28f : 0f, 0);
+                Vector3 fanPos = new Vector3(fanRelativeIndex * GetWasteFanSpacing(), topOfFan ? 30f : 0f, 0);
                 // Older fan cards slide into place; newest stays instant so DrawStock can read its target
                 CardMotion wasteMotion = child.GetComponent<CardMotion>();
                 bool isNewest = cardIndex == totalCards - 1;

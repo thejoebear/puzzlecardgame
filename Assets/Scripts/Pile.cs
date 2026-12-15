@@ -118,7 +118,7 @@ public class Pile : MonoBehaviour
         nearCompleteAura = currentCount >= targetCount - 1 && currentCount < targetCount;
         auraBaseColor = color;
         Color auraColor = color;
-        auraColor.a = nearCompleteAura ? 0.84f : 0.46f;
+        auraColor.a = nearCompleteAura ? 0.88f : 0.48f;
         auraImage.color = auraColor;
         
         float progress = (float)currentCount / targetCount;
