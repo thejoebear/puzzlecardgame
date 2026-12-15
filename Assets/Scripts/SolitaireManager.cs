@@ -30,8 +30,8 @@ public Deck deck;
     public StarProgressBar starProgressBar;
 
     [Header("Dynamic Spacing")]
-    public float baseCardSpacing = 42f;
-    public float minCardSpacing = 14f;
+    public float baseCardSpacing = 44f;
+    public float minCardSpacing = 15f;
     public float bottomPadding = 28f;
     public float wasteFanSpacing = 28f;
     [Tooltip("Extra bottom pad in portrait so long stacks clear the home indicator.")]
@@ -1233,6 +1233,7 @@ foundationCategories[index] = null; // Release the slot
     public void SoftIdleHint()
     {
         ShowHint(quiet: true);
+        WarnNearCapacityColumns();
         GameObject hintBtn = GameObject.Find("HintButton");
         if (hintBtn != null)
         {
@@ -1664,7 +1665,7 @@ internal float GetVerticalSpacing(int cardCount, float containerHeight)
     float floor = minCardSpacing;
     // Landscape phones: keep a higher floor so ranks stay glanceable under chrome
     if (Screen.width > Screen.height)
-        floor = Mathf.Max(floor, 15f);
+        floor = Mathf.Max(floor, 16f);
 
     return Mathf.Clamp(spacing, floor, baseCardSpacing);
 }
