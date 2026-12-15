@@ -1142,7 +1142,7 @@ foundationCategories[index] = null; // Release the slot
 
     public void ShowHint(bool quiet = false)
     {
-        float hold = quiet ? 2.05f : 1.25f;
+        float hold = quiet ? 2.15f : 1.3f;
         // 1. Foundation: waste first (recent draw), then tableau tops
         if (TryHintFoundation(GetTopCard(wastePile), hold)) return;
 

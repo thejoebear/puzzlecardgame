@@ -26,7 +26,7 @@ public class AdaptiveColumnScaler : MonoBehaviour
     public float stockWasteMinSpacing = 20f;
     public float stockWasteMaxSpacing = 58f;
     public float foundationMinSpacing = 34f;
-    public float foundationMaxSpacing = 80f;
+    public float foundationMaxSpacing = 84f;
 
     [Header("Optional Alignment")]
     public RectTransform topPilesContainer;
