@@ -586,14 +586,10 @@ public static class CelebrationCopy
         if (!hasNext) return FinaleContinueLabel(stars);
         // Leaving an apex node opens the next constellation page
         if (isBoss)
-            return HasNextShortName(nextShortName)
-                ? NextConstellationPrefix + nextShortName
-                : NextConstellationLabel;
+            return BossLeaveContinueLabel(nextShortName);
         // Approaching an apex node
         if (nextIsBoss)
-            return HasNextShortName(nextShortName)
-                ? NextApexPrefix + nextShortName
-                : NextApexLabel;
+            return BossApproachContinueLabel(nextShortName);
         if (!HasNextShortName(nextShortName)) return NextVoyageLabel;
         // Early campaign mirrors first-session "keep going" energy without juice pulses
         if (IsEarlyCampaignKeepGoing(levelIndex))
@@ -606,6 +602,12 @@ public static class CelebrationCopy
 
     public static string FinaleContinueLabel(int stars) =>
         InvitesStarChase(stars) ? ChaseMapLabel : SagaChartedMapLabel;
+
+    public static string BossLeaveContinueLabel(string nextShortName) =>
+        HasNextShortName(nextShortName) ? NextConstellationPrefix + nextShortName : NextConstellationLabel;
+
+    public static string BossApproachContinueLabel(string nextShortName) =>
+        HasNextShortName(nextShortName) ? NextApexPrefix + nextShortName : NextApexLabel;
 
     public static string ChaseLabel => "CHASE";
     /// <summary>Sentence-case chase verb for summary tips (pairs with ChaseLabel CTAs).</summary>
