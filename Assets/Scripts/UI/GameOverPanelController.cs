@@ -219,11 +219,9 @@ public class GameOverPanelController : MonoBehaviour
         }
 
         // Brief beat so SO CLOSE / guidance can be read before tapping Restart
+        // (EnsureRestartReady already cleared any prior gate at ShowGuidance start)
         if (restartButton != null)
-        {
-            if (restartGateRoutine != null) StopCoroutine(restartGateRoutine);
             restartGateRoutine = StartCoroutine(EnableRestartAfterBeat(restartButton, CelebrationCopy.LoseRestartGateSeconds));
-        }
     }
 
     private IEnumerator EnableRestartAfterBeat(Button btn, float delay)
