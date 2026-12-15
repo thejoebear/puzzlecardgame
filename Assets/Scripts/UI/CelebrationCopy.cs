@@ -225,6 +225,7 @@ public static class CelebrationCopy
     public static string EmDashSeparator => " — ";
     /// <summary>Slash separator for lose guidance CTA pairs (Fresh Deal / MAP).</summary>
     public static string SlashSeparator => " / ";
+    public static string SentencePeriod => ".";
     public static string OrWord => "or";
     public static string OrTipWord => OrWord + " ";
     /// <summary>Paren wrappers for tip CTA echoes e.g. (CHASE ON MAP).</summary>
@@ -676,9 +677,9 @@ public static class CelebrationCopy
     public static string LoseStarNudgeLead => " " + StillTipWord + " " + InsideTipWord + " " + TheTipWord + " ";
     public static string LoseStarNudgeLineSuffix => " " + LineTipWord;
     public static string LoseStarNudgeThree(int threeStarMoves) =>
-        LoseStarNudgeLead + MaxStars + StarFilledGlyph + LoseStarNudgeLineSuffix + LessEqualCap(threeStarMoves) + ".";
+        LoseStarNudgeLead + MaxStars + StarFilledGlyph + LoseStarNudgeLineSuffix + LessEqualCap(threeStarMoves) + SentencePeriod;
     public static string LoseStarNudgeTwo(int twoStarMoves) =>
-        LoseStarNudgeLead + TwoStarCount + StarFilledGlyph + LoseStarNudgeLineSuffix + LessEqualCap(twoStarMoves) + ".";
+        LoseStarNudgeLead + TwoStarCount + StarFilledGlyph + LoseStarNudgeLineSuffix + LessEqualCap(twoStarMoves) + SentencePeriod;
 
     public static string LoseStarNudge(int moves, int threeStarMoves, int twoStarMoves)
     {
@@ -707,7 +708,7 @@ public static class CelebrationCopy
     public static string ThisWord => "this";
     public static string ThisTipWord => ThisWord;
     public static string LoseGuidanceUndoNearMiss =>
-        HitTipVerb + " " + UndoWord + " " + OnTipWord + TheTipWord + " " + HudWord + EmDashSeparator + YouCanStillPhrase + SalvageTipVerb + " " + ThisTipWord + ".";
+        HitTipVerb + " " + UndoWord + " " + OnTipWord + TheTipWord + " " + HudWord + EmDashSeparator + YouCanStillPhrase + SalvageTipVerb + " " + ThisTipWord + SentencePeriod;
     public static string IfWord => "if";
     public static string IfTipWord => IfWord;
     public static string NeededWord => "needed";
@@ -726,7 +727,7 @@ public static class CelebrationCopy
     public static string ThenPhrase => ThenTipWord + " ";
     public static string ToTipWord => ToCtaWord.ToLowerInvariant() + " ";
     public static string LoseGuidanceUndo =>
-        UndoWord + " " + ToTipWord + RewindTipVerb + ", " + OrSpendCoinsOnAbilityPhrase + EmDashSeparator + ThenPhrase + LoseRestartDefaultSentence + " " + OrTipWord + MapLabel + " " + IfNeededPhrase + ".";
+        UndoWord + " " + ToTipWord + RewindTipVerb + ", " + OrSpendCoinsOnAbilityPhrase + EmDashSeparator + ThenPhrase + LoseRestartDefaultSentence + " " + OrTipWord + MapLabel + " " + IfNeededPhrase + SentencePeriod;
     public static string ATipWord => "A ";
     public static string ALowerTipWord => ATipWord.Trim().ToLowerInvariant();
     public static string WellWord => "well";
@@ -750,7 +751,7 @@ public static class CelebrationCopy
     public static string TakeTipPhrase => TakeTipVerb + " ";
     public static string TakeAPhrase => TakeTipPhrase + ALowerTipWord;
     public static string LoseGuidanceAbilityNearMiss =>
-        WellTimedAbilityLead + EmDashSeparator + OrTipWord + TakeAPhrase + " " + LoseRestartNearMissSentence + SlashSeparator + MapLabel + ".";
+        WellTimedAbilityLead + EmDashSeparator + OrTipWord + TakeAPhrase + " " + LoseRestartNearMissSentence + SlashSeparator + MapLabel + SentencePeriod;
     public static string SightAbilityWord => "Sight";
     public static string AbilityAstralSight => AstralWord + " " + SightAbilityWord;
     public static string GravitationalAbilityWord => "Gravitational";
@@ -760,7 +761,7 @@ public static class CelebrationCopy
     public static string AbilityNebula => NebulaWord;
     public static string SpendCoinsOnPhrase => TitleCaseWord(SpendTipVerb) + " " + CoinsTipWord + " " + OnTipWord;
     public static string LoseGuidanceAbility =>
-        SpendCoinsOnPhrase + AbilityAstralSight + ", " + AbilityGravitationalPull + ", " + OrTipWord + AbilityNebula + EmDashSeparator + OrTipWord + LoseRestartDefaultSentence + SlashSeparator + MapLabel + ".";
+        SpendCoinsOnPhrase + AbilityAstralSight + ", " + AbilityGravitationalPull + ", " + OrTipWord + AbilityNebula + EmDashSeparator + OrTipWord + LoseRestartDefaultSentence + SlashSeparator + MapLabel + SentencePeriod;
     public static string OutWord => "Out";
     public static string OutTipWord => OutWord;
     public static string OutOfPhrase => OutTipWord + " " + OfTipWord + " ";
@@ -778,20 +779,19 @@ public static class CelebrationCopy
     public static string EarnAbilityCoinsPhrase =>
         ALowerTipWord + " " + LevelTipWord + " " + ToTipWord + EarnTipVerb + " " + AbilityWord + " " + CoinsTipWord;
     public static string LoseGuidanceDefault =>
-        OutOfPhrase + MovesTipWord + ". " + LoseRestartDefaultSentence + " " + ForANewPhrase + DealTipWord + ", " + OpenTipPhrase + MapLabel + " " + ToLeavePhrase + ", " + OrTipWord + ClearGradeWord + " " + EarnAbilityCoinsPhrase + ".";
+        OutOfPhrase + MovesTipWord + SentencePeriod + " " + LoseRestartDefaultSentence + " " + ForANewPhrase + DealTipWord + ", " + OpenTipPhrase + MapLabel + " " + ToLeavePhrase + ", " + OrTipWord + ClearGradeWord + " " + EarnAbilityCoinsPhrase + SentencePeriod;
 
     public static string OnlyWord => "Only";
     public static string OnlyTipWord => OnlyWord;
     /// <summary>Near-miss lead; empty at 1 card so LoseTitleOneCard owns that beat.</summary>
     public static string LoseNearMissLead(int remaining) =>
-        remaining <= 1 ? "" : OnlyTipWord + " " + remaining + " " + CardsTipWord + " " + LeftTipWord + ". ";
+        remaining <= 1 ? "" : OnlyTipWord + " " + remaining + " " + CardsTipWord + " " + LeftTipWord + SentencePeriod + " ";
 
     public static string EndedWord => "Ended";
     public static string EndedTipWord => EndedWord;
     public static string AtWord => "at";
     public static string AtTipWord => AtWord;
     public static string EndedAtPhrase => " " + EndedTipWord + " " + AtTipWord + " ";
-    public static string SentencePeriod => ".";
     public static string LoseMovesTrail(int moveCount) =>
         moveCount > 0 ? EndedAtPhrase + moveCount + " " + MovesTipWord + SentencePeriod : "";
 
