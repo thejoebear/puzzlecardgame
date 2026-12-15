@@ -119,12 +119,14 @@ public static class CelebrationCopy
     }
 
     public static string ReplayDailyLabel => "REPLAY DAILY";
+    public static string ChaseDailyLabel => "CHASE DAILY";
     public static string ChaseStarsLabel => "CHASE STARS";
     public static string ReplayLabelDefault => "REPLAY";
 
     public static string ReplayLabel(bool isDaily, int stars, int previousBestStars)
     {
-        if (isDaily) return ReplayDailyLabel;
+        if (isDaily)
+            return stars < MaxStars ? ChaseDailyLabel : ReplayDailyLabel;
         if (stars < MaxStars || stars < previousBestStars) return ChaseStarsLabel;
         return ReplayLabelDefault;
     }
