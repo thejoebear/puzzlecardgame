@@ -1472,7 +1472,7 @@ public void UpdateMoveCountText()
         if (currentState is SolitairePlayState)
         {
             string msg = currentStars == 2 ? "3★ slipped — still chasing 2★" : "2★ slipped — finish strong for 1★";
-            PlayFeedbackToast.Ensure()?.Show(msg, 1.55f);
+            PlayFeedbackToast.Ensure()?.Show(msg, 1.4f);
         }
     }
     else if (currentState is SolitairePlayState && activeLevel != null && currentStars == 3)
