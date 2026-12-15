@@ -33,11 +33,13 @@ public class Pile : MonoBehaviour
     public bool isLocked = false;
     private GameObject lockOverlay;
     private Sprite originalSilhouette;
+    private SolitaireManager cachedManager;
 
     private void Start()
     {
         if (silhouetteImage != null) originalSilhouette = silhouetteImage.sprite;
         if (auraImage != null) auraImage.gameObject.SetActive(false);
+        cachedManager = FindAnyObjectByType<SolitaireManager>();
     }
 
     private float baseAuraScale = 1.0f;
@@ -89,7 +91,8 @@ public class Pile : MonoBehaviour
     {
         if (type != PileType.Stock) return;
 
-        var manager = FindAnyObjectByType<SolitaireManager>();
+        if (cachedManager == null) cachedManager = FindAnyObjectByType<SolitaireManager>();
+        var manager = cachedManager;
         int cardCount = 0;
         if (manager != null && manager.stock != null)
         {
