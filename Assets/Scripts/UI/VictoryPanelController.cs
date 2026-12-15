@@ -370,7 +370,7 @@ public class VictoryPanelController : MonoBehaviour
     /// </summary>
     private IEnumerator RevealSummaryTipsAfterBeat(string immediateSummary, string fullSummary, float delay)
     {
-        yield return new WaitForSeconds(CelebrationCopy.ClampContinueGateSeconds(delay));
+        yield return new WaitForSeconds(CelebrationCopy.ClampSummaryTipRevealSeconds(delay));
         if (starRatingText == null || string.IsNullOrEmpty(fullSummary))
         {
             summaryTipRevealRoutine = null;

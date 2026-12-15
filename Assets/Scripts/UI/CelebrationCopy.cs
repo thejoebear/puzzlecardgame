@@ -209,7 +209,7 @@ public static class CelebrationCopy
 
     /// <summary>Tip reveal starts after ignition settle + buffer (no overlap with star pops).</summary>
     public static float SummaryTipRevealFromIgnition(float initialDelay, float delayBetweenStars, float popDuration, int stars) =>
-        ClampContinueGateSeconds(
+        ClampSummaryTipRevealSeconds(
             ContinueGateDelayFromIgnition(initialDelay, delayBetweenStars, popDuration, stars)
             + SummaryTipRevealBufferSeconds);
 
@@ -272,9 +272,14 @@ public static class CelebrationCopy
     public const float ContinueGateMinSeconds = 0.2f;
     public const float ContinueGateMaxSeconds = 2.5f;
     public const float ContinueGateFallbackSeconds = 0.35f;
+    /// <summary>Tip reveal may run slightly past continue-gate max (settle + buffer).</summary>
+    public const float SummaryTipRevealMaxSeconds = 2.8f;
 
     public static float ClampContinueGateSeconds(float delay) =>
         Mathf.Clamp(delay, ContinueGateMinSeconds, ContinueGateMaxSeconds);
+
+    public static float ClampSummaryTipRevealSeconds(float delay) =>
+        Mathf.Clamp(delay, ContinueGateMinSeconds, SummaryTipRevealMaxSeconds);
 
     public static float ClampLoseRestartGateSeconds(float delay) =>
         Mathf.Clamp(delay, LoseRestartGateMinSeconds, LoseRestartGateMaxSeconds);
@@ -1205,13 +1210,21 @@ public static class CelebrationCopy
     public static string ResolveLoseMovesTrail(bool nearMiss, int moveCount, string starNudge) =>
         nearMiss && !string.IsNullOrEmpty(starNudge) ? "" : LoseMovesTrail(moveCount);
 
+    /// <summary>Daily near-miss: soft chase echo so FRESH DEAL pairs with victory CHASE DAILY language.</summary>
+    public static string DailyNearMissChaseEcho =>
+        " " + ChaseDailyTipSentence + TipParenOpen + ChaseDailyLabel + TipParenClose + SentencePeriod;
+
+    public static string ResolveDailyNearMissChaseEcho(bool isDaily, bool nearMiss) =>
+        isDaily && nearMiss ? DailyNearMissChaseEcho : "";
+
     public static string LoseSubtext(
         bool canUndo, bool canAbility, int remaining, bool nearMiss, int moveCount, string starNudge, bool isDaily = false)
     {
         return ResolveLoseNearLead(nearMiss, remaining, isDaily)
             + SelectLoseGuidance(canUndo, canAbility, nearMiss, isDaily)
             + ResolveLoseMovesTrail(nearMiss, moveCount, starNudge)
-            + (starNudge ?? "");
+            + (starNudge ?? "")
+            + ResolveDailyNearMissChaseEcho(isDaily, nearMiss);
     }
 
     /// <summary>Saga map treats every page-end node as boss/apex.</summary>
