@@ -1084,11 +1084,11 @@ foundationCategories[index] = null; // Release the slot
         }
 
         string starLine = stars >= 3 ? "Perfect clear — 3★!" : (stars == 2 ? "Solid clear — 2★" : "Cleared — 1★");
-        PlayFeedbackToast.Ensure()?.Show($"{starLine}  ·  +{coinsEarned} coins", 2.4f);
+        PlayFeedbackToast.Ensure()?.Show($"{starLine}  ·  +{coinsEarned} coins", 2.2f);
         if (stars >= 3)
         {
-            if (CelestialJuiceManager.Instance != null) CelestialJuiceManager.Instance.PulseBloom(3.4f, 0.55f);
-            if (ScreenShake.Instance != null) ScreenShake.Instance.Shake(0.2f, 0.14f);
+            if (CelestialJuiceManager.Instance != null) CelestialJuiceManager.Instance.PulseBloom(3.5f, 0.5f);
+            if (ScreenShake.Instance != null) ScreenShake.Instance.Shake(0.18f, 0.12f);
             MobileHaptics.Light();
         }
 
