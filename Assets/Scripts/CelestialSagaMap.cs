@@ -21,11 +21,11 @@ public class CelestialSagaMap : MonoBehaviour
     private int currentPage = 0;
 
     [Header("Layout Settings")]
-    public float nodeSpacing = 376f;
+    public float nodeSpacing = 380f;
     public Vector2 centerOffset = new Vector2(0, -2f);
     [Tooltip("Minimum gap between node centers as a fraction of the shorter ellipse radius.")]
     public float minNodeClearance = 0.5f;
-    public float landscapeWiden = 2.22f;
+    public float landscapeWiden = 2.24f;
     public float portraitWiden = 1.72f;
     public float edgeMargin = 62f;
 
@@ -220,8 +220,8 @@ public class CelestialSagaMap : MonoBehaviour
             nextButton.interactable = canNext;
             var nextJuice = nextButton.GetComponent<UIButtonJuice>();
             if (nextJuice == null) nextJuice = nextButton.gameObject.AddComponent<UIButtonJuice>();
-            nextJuice.pulseScaleAmount = 0.27f;
-            nextJuice.pulseSpeed = 4.5f;
+            nextJuice.pulseScaleAmount = 0.28f;
+            nextJuice.pulseSpeed = 4.6f;
             nextJuice.SetPulse(canNext);
             RectTransform nrt = nextButton.transform as RectTransform;
             if (nrt != null) nrt.anchoredPosition = new Vector2(-corner, corner);
