@@ -181,8 +181,8 @@ public class AbilitySystem : MonoBehaviour
             if (AudioManager.Instance != null) AudioManager.Instance.PlayError();
 
             int shortfall = Mathf.Max(0, cost - wallet);
-            if (shortfall > 0 && shortfall <= 2 && wallet > 0)
-                PlayFeedbackToast.Ensure()?.Show($"Need {cost} — {shortfall} short (have {wallet})", 1.6f);
+            if (wallet > 0)
+                PlayFeedbackToast.Ensure()?.Show($"Need {cost} — have {wallet} ({shortfall} short)", 1.6f);
             else
                 PlayFeedbackToast.Ensure()?.Show($"Need {cost} Astral Coins", 1.4f);
         }
