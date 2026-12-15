@@ -133,7 +133,7 @@ public class SolitairePlayState : SolitaireStateBase
     private float idleTimer;
     private int lastMoveCount;
     private bool hintedThisIdle;
-    private const float IdleHintSeconds = 9f;
+    private float idleHintSeconds = 9f;
 
     public SolitairePlayState(SolitaireManager manager) : base(manager) { }
 
@@ -142,6 +142,9 @@ public class SolitairePlayState : SolitaireStateBase
         idleTimer = 0f;
         hintedThisIdle = false;
         lastMoveCount = manager.moveCount;
+        // Give Level 1 more breathe room before soft nudges
+        int idx = manager.levelManager != null ? manager.levelManager.currentLevelIndex : 0;
+        idleHintSeconds = idx == 0 ? 14f : 9f;
         manager.StartCoroutine(LevelKickoffToast());
     }
 
@@ -176,7 +179,7 @@ public class SolitairePlayState : SolitaireStateBase
         }
 
         idleTimer += Time.deltaTime;
-        if (!hintedThisIdle && idleTimer >= IdleHintSeconds)
+        if (!hintedThisIdle && idleTimer >= idleHintSeconds)
         {
             hintedThisIdle = true;
             manager.SoftIdleHint();
