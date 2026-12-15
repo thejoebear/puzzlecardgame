@@ -117,7 +117,7 @@ public class CardDraggable : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
         }
 
         canvasGroup.blocksRaycasts = false;
-        canvasGroup.alpha = 0.9f;
+        canvasGroup.alpha = 0.94f; // Stay readable while lifted — don't ghost the ranks
         lastMousePos = eventData.position;
         velocityX = 0;
 
