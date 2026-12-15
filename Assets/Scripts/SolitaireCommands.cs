@@ -258,7 +258,7 @@ public class MoveCardCommand : ISolitaireCommand
         if (cards.Count > 0)
         {
             CardDisplay rewind = manager.FindCardDisplay(cards[cards.Count - 1]);
-            rewind?.GetComponent<CardMotion>()?.PopSnap(0.12f);
+            rewind?.GetComponent<CardMotion>()?.PopSnap(0.14f);
         }
 
         if (targetPile.type == PileType.Foundation)
