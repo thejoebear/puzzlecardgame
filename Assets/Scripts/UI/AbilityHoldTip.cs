@@ -50,6 +50,9 @@ public class AbilityHoldTip : MonoBehaviour, IPointerDownHandler, IPointerUpHand
             ? effect.description
             : effect.GetCastMessage();
 
+        if (body != null)
+            body = body.Replace('\n', ' ').Replace('\r', ' ').Trim();
+
         // Keep it short for the toast strip.
         if (body != null && body.Length > 90)
             body = body.Substring(0, 87) + "…";
