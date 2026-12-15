@@ -186,14 +186,8 @@ public class SolitaireWinState : SolitaireStateBase
         int prevStars = 0;
         int starImprove = 0;
 
-        if (manager.activeLevel != null && !string.IsNullOrEmpty(manager.activeLevel.levelName))
-        {
-            string name = manager.activeLevel.levelName;
-            bossNode = name.IndexOf("Boss", System.StringComparison.OrdinalIgnoreCase) >= 0
-                || name.IndexOf("Final Star", System.StringComparison.OrdinalIgnoreCase) >= 0
-                || name.IndexOf("Apex", System.StringComparison.OrdinalIgnoreCase) >= 0
-                || (levelIndex >= 0 && (levelIndex % 10) == 9);
-        }
+        string levelName = manager.activeLevel != null ? manager.activeLevel.levelName : null;
+        bossNode = AbilityEconomy.IsBossLevel(levelName, levelIndex);
 
         if (levelIndex >= 0 && ProgressionManager.Instance != null)
         {

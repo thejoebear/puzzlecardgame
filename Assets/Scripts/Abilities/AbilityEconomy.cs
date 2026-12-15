@@ -39,4 +39,13 @@ public static class AbilityEconomy
     }
 
     public static string CoinWord(int amount) => amount == 1 ? "Astral Coin" : "Astral Coins";
+
+    public static bool IsBossLevel(string levelName, int levelIndex)
+    {
+        if (levelIndex >= 0 && (levelIndex % 10) == 9) return true;
+        if (string.IsNullOrEmpty(levelName)) return false;
+        return levelName.IndexOf("Boss", System.StringComparison.OrdinalIgnoreCase) >= 0
+            || levelName.IndexOf("Final Star", System.StringComparison.OrdinalIgnoreCase) >= 0
+            || levelName.IndexOf("Apex", System.StringComparison.OrdinalIgnoreCase) >= 0;
+    }
 }

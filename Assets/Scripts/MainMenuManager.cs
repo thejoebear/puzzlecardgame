@@ -31,8 +31,14 @@ public class MainMenuManager : MonoBehaviour
     public void OpenShop()
     {
         if (shopPanel != null) shopPanel.SetActive(true);
-        // Unfinished cosmetics: remind that Astral Coins stay for abilities.
-        PlayFeedbackToast.Ensure()?.Show("Shop coming soon — coins stay for abilities", 2.2f);
+        // Unfinished cosmetics: remind once that Astral Coins stay for abilities.
+        if (ProgressionManager.Instance == null
+            || !ProgressionManager.Instance.HasSeenTip("tip_shop_fence"))
+        {
+            if (ProgressionManager.Instance != null)
+                ProgressionManager.Instance.MarkTipSeen("tip_shop_fence");
+            PlayFeedbackToast.Ensure()?.Show("Shop coming soon — coins stay for abilities", 2.2f);
+        }
         ShopManager shop = shopPanel != null ? shopPanel.GetComponentInChildren<ShopManager>(true) : null;
         if (shop != null) shop.RefreshUI();
     }

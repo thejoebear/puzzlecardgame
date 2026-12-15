@@ -899,15 +899,23 @@ foundationCategories[index] = null; // Release the slot
     internal int lastStarCount = 3;
 
     /// <summary>Compact live stake for the move HUD — honest on revisits.</summary>
-    private static string FormatStakeLabel(int currentStars, int prevBest, bool isCampaign, int stake)
+    private static string FormatStakeLabel(int currentStars, int prevBest, bool isCampaign, int stake, bool bossNode, bool firstClear)
     {
-        if (!isCampaign || prevBest <= 0)
-            return $"{stake}c @{currentStars}★";
+        int shown = stake;
+        if (bossNode) shown += AbilityEconomy.BossBonus;
+        if (firstClear && isCampaign) shown += AbilityEconomy.FirstClearBonus;
 
-        int gained = Mathf.Max(0, currentStars - prevBest);
-        if (gained > 0)
-            return $"{stake}c improve";
-        return $"{stake}c revisit";
+        string core;
+        if (!isCampaign || prevBest <= 0)
+            core = $"{shown}c @{currentStars}★";
+        else
+        {
+            int gained = Mathf.Max(0, currentStars - prevBest);
+            core = gained > 0 ? $"{shown}c improve" : $"{shown}c revisit";
+        }
+
+        if (bossNode) core += "+boss";
+        return core;
     }
 
     /// <summary>
@@ -1246,15 +1254,19 @@ public void UpdateMoveCountText()
     int prevBest = (isCampaign && ProgressionManager.Instance != null)
         ? ProgressionManager.Instance.GetStars(levelIndex)
         : 0;
-    // Live stake matches StarPayout (revisit consolation / improve), not raw 5×stars.
+    bool firstClear = !isCampaign || prevBest <= 0;
+    string levelName = activeLevel != null ? activeLevel.levelName : null;
+    bool bossNode = AbilityEconomy.IsBossLevel(levelName, levelIndex);
+    // Live stake matches win pacing (revisit / improve / first-clear / boss).
     int stake = AbilityEconomy.StarPayout(currentStars, prevBest, isCampaign);
-    string stakeLabel = FormatStakeLabel(currentStars, prevBest, isCampaign, stake);
+    int fullStake = AbilityEconomy.WinPayout(currentStars, prevBest, isCampaign, bossNode, out _);
+    string stakeLabel = FormatStakeLabel(currentStars, prevBest, isCampaign, stake, bossNode, firstClear);
 
     if (currentStars < lastStarCount)
     {
         if (moveCountText != null) StartCoroutine(FlashMoveCountRed());
         string grade = currentStars == 2 ? "2★" : "1★";
-        PlayFeedbackToast.Ensure()?.Show($"{grade} now — win pays {stake} coins", 1.6f);
+        PlayFeedbackToast.Ensure()?.Show($"{grade} now — win pays {fullStake} coins", 1.6f);
     }
     lastStarCount = currentStars;
 
