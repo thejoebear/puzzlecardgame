@@ -206,6 +206,7 @@ public class MainMenuManager : MonoBehaviour
         if (levelSelectPanel != null)
         {
             levelSelectPanel.SetActive(true);
+            EnsureSafeArea(levelSelectPanel);
 
             CelestialSagaMap saga = levelSelectPanel.GetComponentInChildren<CelestialSagaMap>(true);
             if (saga != null)
@@ -218,6 +219,14 @@ public class MainMenuManager : MonoBehaviour
                 if (orrery != null && orrery.enabled) orrery.InitializeOrrery();
             }
         }
+    }
+
+    private static void EnsureSafeArea(GameObject host)
+    {
+        if (host == null) return;
+        if (host.GetComponent<SafeAreaController>() == null
+            && host.GetComponentInChildren<SafeAreaController>(true) == null)
+            host.AddComponent<SafeAreaController>();
     }
 
     /// <summary>Alias for PlayCampaign — furthest unlocked level; map via Map button.</summary>
@@ -256,6 +265,7 @@ public class MainMenuManager : MonoBehaviour
         {
             boardPanel.SetActive(true);
             LandscapePlayChrome.EnsureOn(boardPanel);
+            EnsureSafeArea(boardPanel);
         }
         if (abilityBar != null) abilityBar.SetActive(true);
 
@@ -277,6 +287,7 @@ public class MainMenuManager : MonoBehaviour
         {
             boardPanel.SetActive(true);
             LandscapePlayChrome.EnsureOn(boardPanel);
+            EnsureSafeArea(boardPanel);
         }
         if (abilityBar != null) abilityBar.SetActive(true);
 
