@@ -1294,8 +1294,8 @@ foundationCategories[index] = null; // Release the slot
             if (tableaus[i] == null || tableaus[i].Count != activeTableauCapacity - 1) continue;
             Pile pile = tableauPiles[i].GetComponent<Pile>();
             if (pile == null) continue;
-            pile.SetHighlight(true, new Color(1f, 0.55f, 0.28f, 0.55f));
-            FlashPileHighlight(pile, 1.05f);
+            pile.SetHighlight(true, new Color(1f, 0.55f, 0.28f, 0.62f));
+            FlashPileHighlight(pile, 1.15f);
         }
     }
 
