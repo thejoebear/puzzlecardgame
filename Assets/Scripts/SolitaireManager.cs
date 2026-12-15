@@ -1440,9 +1440,18 @@ foundationCategories[index] = null; // Release the slot
             int hours = DailyChallengeManager.HoursUntilLocalMidnight();
             if (streak > 0 && hours <= 3)
             {
-                PlayFeedbackToast.Ensure()?.Show(
-                    $"{DailyRetentionCopy.DiesInClock(streak)} — one clear saves it", 1.7f);
+                string msg = $"{DailyRetentionCopy.DiesInClock(streak)} — one clear saves it";
+                string voidTease = DailyRetentionCopy.UpcomingVoidTease();
+                if (!string.IsNullOrEmpty(voidTease))
+                    msg += $" · {voidTease}";
+                PlayFeedbackToast.Ensure()?.Show(msg, 1.7f);
                 MobileHaptics.Light();
+            }
+            else if (nearCap > 0 && activeTableauCapacity > 1 && streak > 0)
+            {
+                // Cap-pressure archive days: remind the streak while flashing columns.
+                PlayFeedbackToast.Ensure()?.Show(
+                    $"Column nearly full · {DailyRetentionCopy.AtRiskClock(streak)}", 1.5f);
             }
         }
         // Soft pop on the waste tip so the playable card reads without a toast
