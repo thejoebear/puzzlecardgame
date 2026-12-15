@@ -127,6 +127,12 @@ public static class CelebrationCopy
     public static bool IsNearMiss(int remaining) =>
         remaining > 0 && remaining <= NearMissRemainingCards;
 
+    public static int RemainingCards(int totalCards, int completedCards)
+    {
+        if (totalCards <= 0) return 0;
+        return Mathf.Max(0, totalCards - completedCards);
+    }
+
     /// <summary>Fallback coins needed before lose guidance mentions ability spend (overridden by AbilitySystem.chargeCost when present).</summary>
     public const int AbilityAffordCoinThreshold = 5;
 

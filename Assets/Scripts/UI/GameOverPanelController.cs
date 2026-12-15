@@ -126,7 +126,9 @@ public class GameOverPanelController : MonoBehaviour
         if (abilities != null && abilities.chargeCost > 0)
             abilityCost = abilities.chargeCost;
         bool canAbility = CelebrationCopy.CanAffordAbility(coins, abilityCost);
-        int remaining = RemainingCards(manager);
+        int remaining = CelebrationCopy.RemainingCards(
+            manager != null ? manager.totalCardsInCurrentGame : 0,
+            manager != null ? manager.completedCardsCount : 0);
         bool nearMiss = CelebrationCopy.IsNearMiss(remaining);
 
         if (titleText != null)
@@ -253,12 +255,6 @@ public class GameOverPanelController : MonoBehaviour
             mgr.ReturnToMap();
         else
             VictoryPanelController.OpenSagaMap(null);
-    }
-
-    private static int RemainingCards(SolitaireManager manager)
-    {
-        if (manager == null || manager.totalCardsInCurrentGame <= 0) return 0;
-        return Mathf.Max(0, manager.totalCardsInCurrentGame - manager.completedCardsCount);
     }
 
     public static void AttachAndShow(GameObject panel, SolitaireManager manager)
