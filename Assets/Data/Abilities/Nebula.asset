@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Nebula
   m_EditorClassIdentifier: Assembly-CSharp::NebulaAbility
   abilityName: Nebula
-  description: "Bends cosmic laws for 5 moves: moves do not increase your counter, and you can stack and move any cards together on the tableau!"
+  description: "5 free-stack moves: ignore topic rules and skip the move counter. Stock draws and Pull do not burn the window."
   icon: {fileID: 0}
   coinCost: 8
   castHint: Nebula — free stacks, no move cost

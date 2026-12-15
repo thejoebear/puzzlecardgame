@@ -211,6 +211,9 @@ public class AbilitySystem : MonoBehaviour
 
         nebulaMovesRemaining--;
 
+        if (nebulaMovesRemaining == 2)
+            PlayFeedbackToast.Ensure()?.Show("Nebula: 2 free moves left", 1.2f);
+
         if (nebulaMovesRemaining == 1 && !warnedNebulaLastMove)
         {
             warnedNebulaLastMove = true;
