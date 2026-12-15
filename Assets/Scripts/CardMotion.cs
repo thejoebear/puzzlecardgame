@@ -118,7 +118,7 @@ public class CardMotion : MonoBehaviour
     {
         if (!isActiveAndEnabled) return;
         if (juiceCoroutine != null) StopCoroutine(juiceCoroutine);
-        juiceCoroutine = StartCoroutine(PopSnapRoutine(0.64f));
+        juiceCoroutine = StartCoroutine(PopSnapRoutine(0.66f));
     }
 
     /// <summary>Quick Y-squash flip cue when a buried card turns face-up.</summary>
