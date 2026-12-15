@@ -159,7 +159,7 @@ public class SettingsPanelBinder : MonoBehaviour
         if (!cleared && streak > 0)
         {
             int hours = DailyChallengeManager.HoursUntilLocalMidnight();
-            if (hours <= 6) line += $" · {hours}h to midnight";
+            if (hours <= 6) line += $" · {DailyChallengeManager.StreakClockLabel()} to midnight";
         }
         int daysToVoid = DailyChallengeManager.DaysUntilNextVoid();
         string voidEve = daysToVoid == 1 ? DailyChallengeManager.TomorrowVoidShortLabel() : null;

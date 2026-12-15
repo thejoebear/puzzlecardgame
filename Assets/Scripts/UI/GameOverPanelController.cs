@@ -82,12 +82,27 @@ public class GameOverPanelController : MonoBehaviour
 
         if (isDaily)
         {
-            if (canUndo)
-                subText.text = "Archive stalled. Undo or spend coins on an ability." + anxiety;
+            string aid = manager.activeLevel != null ? manager.activeLevel.dailyArchetypeId : null;
+            string recover;
+            if (aid == "CapSqueeze")
+                recover = canUndo
+                    ? "Cap Squeeze stalled — Undo before the column fills."
+                    : (canAbility ? "Cap Squeeze — Nebula or Sight, then carve space." : "Cap Squeeze — Restart for a leaner deal.");
+            else if (aid == "LockArchive")
+                recover = canUndo
+                    ? "Locks jammed the Archive — Undo or clear a category."
+                    : (canAbility ? "Lock Archive — Pull/Sight to pry a slot open." : "Lock Archive — Restart for a fresh lock layout.");
+            else if (aid == "MysteryForge")
+                recover = canUndo
+                    ? "Forge fogged out — Undo or Astral Sight."
+                    : (canAbility ? "Mystery Forge — Sight peels fog; Nebula reshuffles." : "Mystery Forge — Restart for a new mist deal.");
+            else if (canUndo)
+                recover = "Archive stalled. Undo or spend coins on an ability.";
             else if (canAbility)
-                subText.text = "Sight, Pull, or Nebula — or Restart for a fresh deal." + anxiety;
+                recover = "Sight, Pull, or Nebula — or Restart for a fresh deal.";
             else
-                subText.text = "Out of moves on today's puzzle. Restart for a new deal." + anxiety;
+                recover = "Out of moves on today's puzzle. Restart for a new deal.";
+            subText.text = recover + anxiety;
             return;
         }
 
