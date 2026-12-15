@@ -99,14 +99,14 @@ public class MoveCardCommand : ISolitaireCommand
                 if (motion == null) motion = display.gameObject.AddComponent<CardMotion>();
 
                 bool toFoundation = targetPile.type == PileType.Foundation;
-                motion.MoveTo(targetLocalPos, toFoundation ? 0.18f : 0.24f, () =>
+                motion.MoveTo(targetLocalPos, toFoundation ? 0.15f : 0.22f, () =>
                 {
                     if (display != null)
                     {
                         display.transform.SetParent(targetPile.transform, true);
                         display.transform.localPosition = targetLocalPos;
                         // Land juice: foundation snaps feel punchier than tableau parks
-                        display.GetComponent<CardMotion>()?.PopSnap(toFoundation ? 0.18f : 0.1f);
+                        display.GetComponent<CardMotion>()?.PopSnap(toFoundation ? 0.2f : 0.1f);
                     }
                     if (AudioManager.Instance != null) AudioManager.Instance.PlayCardSnap();
                 }, Quaternion.identity, Vector3.one);
