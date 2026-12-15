@@ -29,6 +29,8 @@ public class AbilitySystem : MonoBehaviour
     [Header("State")]
     public bool isNebulaActive = false;
     public int nebulaMovesRemaining = 0;
+    /// <summary>Full free-stack window length for this Nebula cast (status strip accent).</summary>
+    public int nebulaWindowSize = AbilityEconomy.NebulaMovesDefault;
 
     /// <summary>
     /// When true, card moves (e.g. Gravitational Pull auto-sorts) do not burn the Nebula window.
@@ -111,6 +113,7 @@ public class AbilitySystem : MonoBehaviour
     {
         isNebulaActive = false;
         nebulaMovesRemaining = 0;
+        nebulaWindowSize = AbilityEconomy.NebulaMovesDefault;
         suppressNebulaConsume = false;
         warnedNebulaLastMove = false;
         shownBrokeTipThisDeal = false;
@@ -197,6 +200,7 @@ public class AbilitySystem : MonoBehaviour
                 warnedNebulaLastMove = false;
                 if (AudioManager.Instance != null) AudioManager.Instance.TransitionToCosmic(true, 1.5f);
                 int moves = nebulaMovesRemaining > 0 ? nebulaMovesRemaining : AbilityEconomy.NebulaMovesDefault;
+                nebulaWindowSize = moves;
                 int walletAfter = ProgressionManager.Instance != null
                     ? ProgressionManager.Instance.GetCoins()
                     : 0;
@@ -534,7 +538,8 @@ public class AbilitySystem : MonoBehaviour
         int protectStars = 0;
         if (isNebulaActive && manager != null)
             protectStake = manager.GetCurrentWinStake(out protectStars);
-        NebulaStatusHud.Ensure()?.Refresh(isNebulaActive, nebulaMovesRemaining, protectStake, protectStars);
+        NebulaStatusHud.Ensure()?.Refresh(
+            isNebulaActive, nebulaMovesRemaining, protectStake, protectStars, nebulaWindowSize);
     }
 
     private bool BoardHasMysteries()

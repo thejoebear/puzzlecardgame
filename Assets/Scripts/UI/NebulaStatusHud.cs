@@ -81,7 +81,7 @@ public class NebulaStatusHud : MonoBehaviour
     private int lastMoves = -1;
     private int lastProtectStake = -1;
 
-    public void Refresh(bool active, int movesRemaining, int protectStake = 0, int protectStars = 0)
+    public void Refresh(bool active, int movesRemaining, int protectStake = 0, int protectStars = 0, int windowSize = 0)
     {
         if (!active || movesRemaining <= 0)
         {
@@ -90,6 +90,8 @@ public class NebulaStatusHud : MonoBehaviour
             gameObject.SetActive(false);
             return;
         }
+
+        int window = windowSize > 0 ? windowSize : AbilityEconomy.NebulaMovesDefault;
 
         bool landscape = Screen.width > Screen.height;
         RectTransform rt = transform as RectTransform;
@@ -125,7 +127,7 @@ public class NebulaStatusHud : MonoBehaviour
         if (accent != null)
         {
             RectTransform accentRt = accent.rectTransform;
-            float frac = Mathf.Clamp01(movesRemaining / (float)AbilityEconomy.NebulaMovesDefault);
+            float frac = Mathf.Clamp01(movesRemaining / (float)window);
             accentRt.sizeDelta = new Vector2(6f + 40f * frac, 0f);
             accent.color = movesRemaining <= 1
                 ? new Color(1f, 0.55f, 0.75f, 1f)
