@@ -485,7 +485,7 @@ UnityEngine.UI.Button btn = stockPile.GetComponent<UnityEngine.UI.Button>();
                 {
                     Pile targetPile = foundationPiles[i].GetComponent<Pile>();
                     // Double-tap auto-foundation should feel intentional
-                    cardObj.GetComponent<CardMotion>()?.PopSnap(0.14f);
+                    cardObj.GetComponent<CardMotion>()?.PopSnap(0.16f);
                     solitaireHistory.PushAndExecute(new MoveCardCommand(this, stackData, sourcePile, targetPile));
                     return;
                 }
@@ -519,7 +519,7 @@ UnityEngine.UI.Button btn = stockPile.GetComponent<UnityEngine.UI.Button>();
         if (pick >= 0)
         {
             Pile targetPile = tableauPiles[pick].GetComponent<Pile>();
-            cardObj.GetComponent<CardMotion>()?.PopSnap(0.08f);
+            cardObj.GetComponent<CardMotion>()?.PopSnap(0.1f);
             solitaireHistory.PushAndExecute(new MoveCardCommand(this, stackData, sourcePile, targetPile, true));
             return;
         }
@@ -527,7 +527,7 @@ UnityEngine.UI.Button btn = stockPile.GetComponent<UnityEngine.UI.Button>();
         // No valid move: juice feedback + short tip so double-tap isn't a silent reject
         cardObj.GetComponent<CardMotion>()?.Shake();
         if (AudioManager.Instance != null) AudioManager.Instance.PlayError();
-        PlayFeedbackToast.Ensure()?.Show("No auto-move — drag or draw", 1.1f);
+        PlayFeedbackToast.Ensure()?.Show("No auto-move — drag or draw", 1.0f);
     }
 
     private bool CanMoveToFoundation(CardData cardData, int index)
