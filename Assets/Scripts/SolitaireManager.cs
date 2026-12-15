@@ -1027,8 +1027,13 @@ foundationCategories[index] = null; // Release the slot
                     label.text = $"NEXT: {name}";
                 }
                 else
-                    label.text = "NEXT LEVEL";
+                    label.text = "MAP";
             }
+
+            // Soft pulse so the continue CTA reads as the victory climax
+            var juice = nlBtn.GetComponent<UIButtonJuice>();
+            if (juice == null) juice = nlBtn.gameObject.AddComponent<UIButtonJuice>();
+            juice.SetPulse(true);
         }
     }
 
@@ -1315,6 +1320,11 @@ public void UpdateMoveCountText()
     if (currentStars < lastStarCount)
     {
         if (moveCountText != null) StartCoroutine(FlashMoveCountRed());
+        if (currentState is SolitairePlayState)
+        {
+            string msg = currentStars == 2 ? "3★ slipped — still chasing 2★" : "2★ slipped — finish strong for 1★";
+            PlayFeedbackToast.Ensure()?.Show(msg, 1.8f);
+        }
     }
     lastStarCount = currentStars;
 
