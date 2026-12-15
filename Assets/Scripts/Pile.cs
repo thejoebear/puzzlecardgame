@@ -239,7 +239,7 @@ public class Pile : MonoBehaviour
             countText.text = hasCards ? cardCount.ToString() : "↻";
             if (!hasCards && canReshuffle)
             {
-                float pulse = 1f + Mathf.PingPong(Time.time * 2.35f, 0.22f);
+                float pulse = 1f + Mathf.PingPong(Time.time * 2.5f, 0.24f);
                 countText.transform.localScale = Vector3.one * pulse;
                 countText.color = new Color(0.75f, 1f, 0.9f, 1f);
             }
