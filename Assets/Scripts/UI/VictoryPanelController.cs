@@ -252,8 +252,18 @@ public class VictoryPanelController : MonoBehaviour
     private IEnumerator EnableContinueAfterDelay(Button btn, float delay)
     {
         btn.interactable = false;
+        Color labelColor = nextLabel != null ? nextLabel.color : Color.white;
+        if (nextLabel != null)
+        {
+            Color dim = labelColor;
+            dim.a = 0.45f;
+            nextLabel.color = dim;
+        }
+
         yield return new WaitForSeconds(Mathf.Clamp(delay, 0.2f, 2.5f));
+
         if (btn != null) btn.interactable = true;
+        if (nextLabel != null) nextLabel.color = labelColor;
         continueGateRoutine = null;
     }
 
