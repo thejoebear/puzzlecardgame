@@ -14,7 +14,7 @@ public class LevelNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
 
     [Header("Interaction Settings")]
     public float hoverScale = 1.12f;
-    public float pressScale = 0.88f;
+    public float pressScale = 0.86f;
     public float transitionSpeed = 16f;
 
     private Vector3 targetScale = Vector3.one;

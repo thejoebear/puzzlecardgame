@@ -374,7 +374,7 @@ public class CelestialSagaMap : MonoBehaviour
             if (isRevealed && leadsToCurrent)
             {
                 rgb = new Color(0.8f, 0.98f, 1f, 1f);
-                targetA = 0.95f;
+                targetA = 0.98f;
             }
             else if (isRevealed)
             {
