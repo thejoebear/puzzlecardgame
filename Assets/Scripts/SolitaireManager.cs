@@ -1670,6 +1670,8 @@ foundationCategories[index] = null; // Release the slot
                 string voidTease = DailyRetentionCopy.UpcomingVoidTease();
                 if (!string.IsNullOrEmpty(voidTease))
                     fresh += $" · {voidTease}";
+                if (streak > 0 && DailyChallengeManager.HoursUntilLocalMidnight() <= 3)
+                    MobileHaptics.Light();
             }
         }
         PlayFeedbackToast.Ensure()?.Show(fresh, 1.5f);

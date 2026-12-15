@@ -198,6 +198,12 @@ public class DailyChallengeManager : MonoBehaviour
         return new DailyBrief(arch, $"Daily · {titlePrefix} · {dateLabel}", one, false, ymd);
     }
 
+    /// <summary>True when today is Void or tomorrow is Void (eve pressure).</summary>
+    public static bool IsVoidCalendarPressure(int fromYmd = 0)
+    {
+        return DaysUntilNextVoid(fromYmd) <= 1;
+    }
+
     /// <summary>0 = today is Void; otherwise days until the next Void calendar beat.</summary>
     public static int DaysUntilNextVoid(int fromYmd = 0)
     {

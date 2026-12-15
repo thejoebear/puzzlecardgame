@@ -54,7 +54,7 @@ public class DailyArchiveNudge : MonoBehaviour
         int hour = System.DateTime.Now.Hour;
         string mode = DailyRetentionCopy.ModeLabelToday();
         string voidTease = DailyRetentionCopy.UpcomingVoidTease();
-        bool voidPressure = DailyChallengeManager.DaysUntilNextVoid() <= 1;
+        bool voidPressure = DailyChallengeManager.IsVoidCalendarPressure();
 
         // Evening last-chance (streak ≥ 3, or ≥ 2 on Void eve / Void day).
         if (hour >= EveningHourLocal && (streak >= 3 || (streak >= 2 && voidPressure)))
