@@ -34,7 +34,7 @@ public class VictoryStarIgnition : MonoBehaviour
 
     private IEnumerator IgniteRoutine(int starCount)
     {
-        yield return new WaitForSeconds(initialDelay);
+        yield return new WaitForSecondsRealtime(initialDelay);
 
         for (int i = 0; i < starIcons.Length; i++)
         {
@@ -58,7 +58,7 @@ public class VictoryStarIgnition : MonoBehaviour
                 starIcons[i].color = inactiveColor;
             }
 
-            yield return new WaitForSeconds(delayBetweenStars);
+            yield return new WaitForSecondsRealtime(delayBetweenStars);
         }
     }
 
@@ -75,7 +75,7 @@ public class VictoryStarIgnition : MonoBehaviour
         // Scale pop animation
         while (elapsed < popDuration)
         {
-            elapsed += Time.deltaTime;
+            elapsed += Time.unscaledDeltaTime;
             float t = elapsed / popDuration;
             
             // Elastic pop curve
