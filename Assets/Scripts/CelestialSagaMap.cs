@@ -242,7 +242,7 @@ public class CelestialSagaMap : MonoBehaviour
         bool landscape = viewport.x >= viewport.y;
 
         // Landscape phones: less chrome tax so the ellipse doesn't squash into the boss
-        float titleTax = landscape ? 14f : 40f;
+        float titleTax = landscape ? 12f : 38f;
         float margin = landscape ? Mathf.Max(44f, edgeMargin * 0.6f) : edgeMargin;
         float usableW = Mathf.Max(280f, viewport.x - margin * 2f);
         float usableH = Mathf.Max(240f, viewport.y - margin * 2f - titleTax);
@@ -324,9 +324,9 @@ public class CelestialSagaMap : MonoBehaviour
         if (view.rectTransform != null)
         {
             bool landscape = lastOrientationSign >= 0;
-            float boss = landscape ? 184f : 194f;
-            float current = landscape ? 170f : 180f;
-            float rest = landscape ? 134f : 144f;
+            float boss = landscape ? 186f : 196f;
+            float current = landscape ? 172f : 182f;
+            float rest = landscape ? 136f : 146f;
             float size = isBoss ? boss : (isCurrent ? current : rest);
             view.rectTransform.sizeDelta = new Vector2(size, size);
         }

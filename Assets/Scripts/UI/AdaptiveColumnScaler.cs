@@ -222,7 +222,7 @@ public class AdaptiveColumnScaler : MonoBehaviour
         // Shorter top band in landscape to free tableau height
         LayoutElement topLe = topPilesContainer.GetComponent<LayoutElement>();
         if (topLe != null)
-            topLe.preferredHeight = landscape ? 58f : 128f;
+            topLe.preferredHeight = landscape ? 56f : 126f;
     }
 
     private void SyncStockWasteAndFoundations(bool landscape, float scale)
@@ -249,7 +249,7 @@ public class AdaptiveColumnScaler : MonoBehaviour
             {
                 LayoutElement wasteLe = stockGroup.GetChild(1).GetComponent<LayoutElement>();
                 if (wasteLe != null)
-                    wasteLe.preferredWidth = landscape ? 320f : 324f;
+                    wasteLe.preferredWidth = landscape ? 328f : 332f;
             }
         }
 

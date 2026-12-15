@@ -72,7 +72,7 @@ public class ConstellationLinkManager : MonoBehaviour
         
         rt.localPosition = p1 + direction * 0.5f;
         // Landscape: thinner links so they don't obscure ranks in compressed columns
-        float thickness = Screen.width > Screen.height ? 7.5f : 10.5f;
+        float thickness = Screen.width > Screen.height ? 8f : 11f;
         rt.sizeDelta = new Vector2(distance, thickness);
         
         float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
