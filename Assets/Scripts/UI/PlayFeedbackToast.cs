@@ -124,10 +124,24 @@ public class PlayFeedbackToast : MonoBehaviour
         }
 
         gameObject.SetActive(true);
-        canvasGroup.alpha = 1f;
+        canvasGroup.alpha = 0f;
 
         if (hideRoutine != null) StopCoroutine(hideRoutine);
-        hideRoutine = StartCoroutine(HideAfter(seconds));
+        hideRoutine = StartCoroutine(ShowThenHide(seconds));
+    }
+
+    private IEnumerator ShowThenHide(float seconds)
+    {
+        float fadeIn = 0.12f;
+        float t = 0f;
+        while (t < fadeIn)
+        {
+            t += Time.unscaledDeltaTime;
+            canvasGroup.alpha = Mathf.Clamp01(t / fadeIn);
+            yield return null;
+        }
+        canvasGroup.alpha = 1f;
+        yield return HideAfter(seconds);
     }
 
     private static Color ToneFor(string message)
@@ -138,7 +152,8 @@ public class PlayFeedbackToast : MonoBehaviour
             return BgRefuse;
         if (m.Contains("refund"))
             return BgRefund;
-        if (m.StartsWith("+") || m.Contains("banked") || m.Contains("paid off") || m.Contains("stake "))
+        if (m.StartsWith("+") || m.Contains("banked") || m.Contains("paid off")
+            || m.Contains("stake ") || m.Contains("wallet ") || m.Contains("moves to keep"))
             return BgEarn;
         return BgNeutral;
     }

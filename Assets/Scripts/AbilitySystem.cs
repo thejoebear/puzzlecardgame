@@ -508,7 +508,7 @@ public class AbilitySystem : MonoBehaviour
 
         ProgressionManager.Instance.MarkTipSeen("tip_abilities_economy");
         PlayFeedbackToast.Ensure()?.Show(
-            "Astral Coins fuel abilities — Sight is cheap, Nebula is premium", 3.4f);
+            $"Astral Coins fuel abilities — Sight {AbilityEconomy.SightCostDefault} / Pull {AbilityEconomy.PullCostDefault} / Nebula {AbilityEconomy.NebulaCostDefault}", 3.4f);
     }
 
     private void TryShowSightAffordableTip(int previousCoins, int coins)

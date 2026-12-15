@@ -58,6 +58,7 @@ public class ProgressionManager : MonoBehaviour
 
     public void AddCoins(int amount)
     {
+        if (amount <= 0) return;
         currentSave.astralCoins += amount;
         SaveProgress();
         Debug.Log($"<color=yellow>Astral Coins Added:</color> {amount}. Total: {currentSave.astralCoins}");
@@ -65,6 +66,7 @@ public class ProgressionManager : MonoBehaviour
 
     public bool SpendCoins(int amount)
     {
+        if (amount <= 0) return false;
         if (currentSave.astralCoins >= amount)
         {
             currentSave.astralCoins -= amount;

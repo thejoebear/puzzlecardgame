@@ -999,7 +999,10 @@ foundationCategories[index] = null; // Release the slot
             TMPro.TextMeshProUGUI coinText = coinGroup.GetComponentInChildren<TMPro.TextMeshProUGUI>();
             if (coinText != null)
             {
-                coinText.text = $"+{coinsEarned} {AbilityEconomy.CoinWord(coinsEarned)}";
+                int spent = AbilitySystem.Instance != null ? AbilitySystem.Instance.CoinsSpentThisDeal : 0;
+                string line = $"+{coinsEarned} {AbilityEconomy.CoinWord(coinsEarned)}";
+                if (spent > 0) line += $" · spent {spent}";
+                coinText.text = line;
                 StartCoroutine(PopVictoryCoins(coinText.transform));
             }
         }
