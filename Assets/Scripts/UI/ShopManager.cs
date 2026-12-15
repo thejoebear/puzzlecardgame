@@ -30,8 +30,21 @@ public class ShopManager : MonoBehaviour
             gameObject.SetActive(false);
             return;
         }
+        WireBuyButtons();
         RefreshUI();
         SetButtonsInteractable(purchasesEnabled);
+    }
+
+    private void WireBuyButtons()
+    {
+        if (buyButtons == null) return;
+        for (int i = 0; i < buyButtons.Length; i++)
+        {
+            if (buyButtons[i] == null) continue;
+            int index = i;
+            buyButtons[i].onClick.RemoveAllListeners();
+            buyButtons[i].onClick.AddListener(() => BuyItem(index));
+        }
     }
 
     public void RefreshUI()
@@ -53,7 +66,9 @@ public class ShopManager : MonoBehaviour
 
         if (ProgressionManager.Instance != null && ProgressionManager.Instance.SpendCoins(costs[index]))
         {
+            // Stub shop: spend is intentional until real unlocks ship; keep coin HUDs in sync
             RefreshUI();
+            if (AbilitySystem.Instance != null) AbilitySystem.Instance.UpdateHUDCoins();
             if (AudioManager.Instance != null) AudioManager.Instance.PlayLevelWin();
         }
         else

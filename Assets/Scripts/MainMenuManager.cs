@@ -18,6 +18,7 @@ public class MainMenuManager : MonoBehaviour
     private const string BATTERY_SAVER_KEY = "BatterySaver";
     /// <summary>Unfinished cosmetics shop stays hidden for v1 App Store.</summary>
     public const bool ShopEnabled = false;
+    private bool settingsControlsWired;
 
     void Start()
     {
@@ -134,6 +135,7 @@ public class MainMenuManager : MonoBehaviour
             SettingsPanelBinder.AttachTo(settingsPanel);
             settingsPanel.SetActive(true);
         }
+        WireSettingsControls();
     }
 
     public void OpenShop()
@@ -197,6 +199,49 @@ public class MainMenuManager : MonoBehaviour
     private void ApplyBatterySaver(bool isOn)
     {
         Application.targetFrameRate = isOn ? 30 : 60;
+    }
+
+    /// <summary>Prefab listeners are empty — bind Music/SFX/Battery at runtime once.</summary>
+    private void WireSettingsControls()
+    {
+        if (settingsControlsWired || settingsPanel == null) return;
+        settingsControlsWired = true;
+
+        foreach (var slider in settingsPanel.GetComponentsInChildren<Slider>(true))
+        {
+            if (slider == null) continue;
+            string n = slider.name;
+            if (n.IndexOf("Music", System.StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                float v = AudioManager.Instance != null ? AudioManager.Instance.GetMusicVolume() : 0.75f;
+                slider.SetValueWithoutNotify(v);
+                slider.onValueChanged.RemoveAllListeners();
+                slider.onValueChanged.AddListener(vol =>
+                {
+                    if (AudioManager.Instance != null) AudioManager.Instance.SetMusicVolume(vol);
+                });
+            }
+            else if (n.IndexOf("SFX", System.StringComparison.OrdinalIgnoreCase) >= 0
+                     || n.IndexOf("Sound", System.StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                float v = AudioManager.Instance != null ? AudioManager.Instance.GetSFXVolume() : 0.75f;
+                slider.SetValueWithoutNotify(v);
+                slider.onValueChanged.RemoveAllListeners();
+                slider.onValueChanged.AddListener(vol =>
+                {
+                    if (AudioManager.Instance != null) AudioManager.Instance.SetSFXVolume(vol);
+                });
+            }
+        }
+
+        foreach (var toggle in settingsPanel.GetComponentsInChildren<Toggle>(true))
+        {
+            if (toggle == null) continue;
+            if (toggle.name.IndexOf("Battery", System.StringComparison.OrdinalIgnoreCase) < 0) continue;
+            toggle.SetIsOnWithoutNotify(PlayerPrefs.GetInt(BATTERY_SAVER_KEY, 0) == 1);
+            toggle.onValueChanged.RemoveAllListeners();
+            toggle.onValueChanged.AddListener(ToggleBatterySaver);
+        }
     }
 
     public void OpenLevelSelect()

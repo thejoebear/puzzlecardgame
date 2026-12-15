@@ -59,5 +59,14 @@ public static class SaveSystem
         {
             Debug.LogError($"[SaveSystem] Failed to clear save: {e.Message}");
         }
+
+        // Atlas facts live in PlayerPrefs — wipe with the save blob
+        if (CollectionManager.Instance != null)
+            CollectionManager.Instance.ClearAllDiscoveries();
+        else
+        {
+            PlayerPrefs.DeleteKey("DiscoveredFacts");
+            PlayerPrefs.Save();
+        }
     }
 }

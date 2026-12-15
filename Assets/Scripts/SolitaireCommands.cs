@@ -58,6 +58,7 @@ public class MoveCardCommand : ISolitaireCommand
     private int nebulaMovesBefore;
     private List<CardData> pileCardsSnapshot;
     private bool executed;
+    public bool WasExecuted => executed;
 
     public MoveCardCommand(SolitaireManager manager, List<CardData> cards, Pile source, Pile target, bool offset = false)
     {
@@ -348,6 +349,7 @@ public class DrawStockCommand : ISolitaireCommand
     private bool nebulaWasActive;
     private int nebulaMovesBefore;
     private bool executed;
+    public bool WasExecuted => executed;
 
     public DrawStockCommand(SolitaireManager manager, CardData card)
     {
@@ -452,27 +454,31 @@ public class ResetStockCommand : ISolitaireCommand
     private SolitaireManager manager;
     private List<CardData> wasteSnapshot;
     private List<CardData> stockSnapshot;
-    private bool countedMove;
-    private bool nebulaWasActive;
-    private int nebulaMovesBefore;
+    private bool executed;
+    public bool WasExecuted => executed;
 
     public ResetStockCommand(SolitaireManager manager)
     {
         this.manager = manager;
-        this.wasteSnapshot = new List<CardData>(manager.waste);
-        this.stockSnapshot = new List<CardData>(manager.stock);
+        this.wasteSnapshot = manager.waste != null ? new List<CardData>(manager.waste) : new List<CardData>();
+        this.stockSnapshot = manager.stock != null ? new List<CardData>(manager.stock) : new List<CardData>();
     }
 
     public void Execute()
     {
+        if (manager.stock == null || manager.waste == null) return;
+
         manager.stock.AddRange(manager.waste);
         manager.waste.Clear();
+        executed = true;
 
-        SolitaireMoveAccounting.RecordExecute(manager, out countedMove, out nebulaWasActive, out nebulaMovesBefore);
+        // Recycle is not a board move — do not burn Nebula charges or inflate star move count
     }
 
     public void Undo()
     {
+        if (!executed) return;
+
         manager.CancelStockReset();
 
         manager.stock.Clear();
@@ -481,6 +487,5 @@ public class ResetStockCommand : ISolitaireCommand
         manager.waste.AddRange(wasteSnapshot);
 
         manager.RebuildWasteVisuals(wasteSnapshot);
-        SolitaireMoveAccounting.RecordUndo(manager, countedMove, nebulaWasActive, nebulaMovesBefore);
     }
 }
