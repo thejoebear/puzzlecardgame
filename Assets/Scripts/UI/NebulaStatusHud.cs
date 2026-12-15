@@ -93,10 +93,11 @@ public class NebulaStatusHud : MonoBehaviour
         RectTransform rt = transform as RectTransform;
         if (rt != null)
         {
-            float y = landscape ? 0.90f : 0.93f;
+            // Sit under typical top HUD / above the board; leave room for notches.
+            float y = landscape ? 0.88f : 0.91f;
             rt.anchorMin = new Vector2(0.5f, y);
             rt.anchorMax = new Vector2(0.5f, y);
-            rt.sizeDelta = new Vector2(landscape ? 380f : 420f, landscape ? 36f : 40f);
+            rt.sizeDelta = new Vector2(landscape ? 400f : 440f, landscape ? 36f : 40f);
             if (label != null) label.fontSize = landscape ? 16f : 18f;
         }
 
