@@ -15,4 +15,6 @@ MonoBehaviour:
   abilityName: Nebula
   description: "Bends cosmic laws for 5 moves: moves do not increase your counter, and you can stack and move any cards together on the tableau!"
   icon: {fileID: 0}
+  coinCost: 8
+  castHint: Nebula — free stacks, no move cost
   movesCount: 5

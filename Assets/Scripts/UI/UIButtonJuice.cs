@@ -26,12 +26,37 @@ public class UIButtonJuice : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     private Coroutine pulseCoroutine;
     private bool isPulsing = false;
     private bool isHovered = false;
+    private bool isAffordable = true;
 
     void Awake()
     {
         originalScale = transform.localScale;
         targetImage = GetComponent<Image>();
         if (targetImage != null) originalColor = targetImage.color;
+    }
+
+    /// <summary>
+    /// Dim unaffordable ability buttons so coin cost affordance reads at a glance.
+    /// </summary>
+    public void SetAffordable(bool affordable)
+    {
+        isAffordable = affordable;
+        if (targetImage == null) return;
+
+        if (affordable)
+        {
+            if (!isHovered) targetImage.color = originalColor;
+        }
+        else
+        {
+            Color dim = originalColor;
+            dim.a = Mathf.Min(originalColor.a, 0.45f);
+            dim.r *= 0.55f;
+            dim.g *= 0.55f;
+            dim.b *= 0.65f;
+            targetImage.color = dim;
+            SetPulse(false);
+        }
     }
 
     void OnEnable()
@@ -50,7 +75,7 @@ public class UIButtonJuice : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     {
         isHovered = true;
         DoScale(originalScale * hoverScale);
-        if (useColorTint && targetImage != null)
+        if (useColorTint && targetImage != null && isAffordable)
         {
             targetImage.color = originalColor * hoverBrightenFactor;
         }
@@ -62,7 +87,8 @@ public class UIButtonJuice : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
         DoScale(originalScale);
         if (useColorTint && targetImage != null)
         {
-            targetImage.color = originalColor;
+            if (isAffordable) targetImage.color = originalColor;
+            else SetAffordable(false);
         }
     }
 

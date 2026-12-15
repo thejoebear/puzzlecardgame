@@ -178,23 +178,46 @@ public class SolitaireWinState : SolitaireStateBase
             else stars = 1;
         }
 
+        // Base: 5 coins per star. Mastery still pays best; first clear + boss keep abilities funded.
         int coinsEarned = stars * 5;
+        int levelIndex = manager.levelManager != null ? manager.levelManager.currentLevelIndex : -2;
+        bool firstClear = false;
+        bool bossNode = false;
+
+        if (manager.activeLevel != null && !string.IsNullOrEmpty(manager.activeLevel.levelName))
+        {
+            string name = manager.activeLevel.levelName;
+            bossNode = name.IndexOf("Boss", System.StringComparison.OrdinalIgnoreCase) >= 0
+                || name.IndexOf("Final Star", System.StringComparison.OrdinalIgnoreCase) >= 0
+                || name.IndexOf("Apex", System.StringComparison.OrdinalIgnoreCase) >= 0
+                || (levelIndex >= 0 && (levelIndex % 10) == 9);
+        }
+
+        if (bossNode) coinsEarned += 10;
+
+        if (levelIndex >= 0 && ProgressionManager.Instance != null)
+            firstClear = ProgressionManager.Instance.GetStars(levelIndex) <= 0;
+
+        // First campaign clear bonus ≈ one Sight cast so early levels teach spending.
+        if (firstClear && levelIndex >= 0) coinsEarned += 5;
 
         if (!rewardsGranted && ProgressionManager.Instance != null)
         {
             rewardsGranted = true;
 
-            if (manager.levelManager.currentLevelIndex >= 0)
+            if (levelIndex >= 0)
             {
-                ProgressionManager.Instance.UnlockNextLevel(manager.levelManager.currentLevelIndex);
-                ProgressionManager.Instance.SaveStars(manager.levelManager.currentLevelIndex, stars);
+                ProgressionManager.Instance.UnlockNextLevel(levelIndex);
+                ProgressionManager.Instance.SaveStars(levelIndex, stars);
             }
 
             // Grant coins for campaign and daily wins (daily previously showed coins without awarding them)
             ProgressionManager.Instance.AddCoins(coinsEarned);
+            if (AbilitySystem.Instance != null)
+                AbilitySystem.Instance.UpdateHUDCoins();
         }
 
-        if (manager.levelManager.currentLevelIndex == -1)
+        if (levelIndex == -1)
         {
             PlayerPrefs.SetInt("DailyArchive_" + DateTime.Today.ToString("yyyyMMdd"), 1);
             PlayerPrefs.Save();
@@ -206,6 +229,13 @@ public class SolitaireWinState : SolitaireStateBase
         }
 
         manager.ShowVictoryUI(stars, coinsEarned);
+
+        // Readable payout breakdown so reward pacing feels intentional.
+        string payout = stars == 3 ? "3★" : (stars == 2 ? "2★" : "1★");
+        string extras = "";
+        if (bossNode) extras += " · boss +10";
+        if (firstClear && levelIndex >= 0) extras += " · first clear +5";
+        PlayFeedbackToast.Ensure()?.Show($"{payout} · +{coinsEarned} Astral Coins{extras}", 2.8f);
     }
 }
 

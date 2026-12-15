@@ -7,6 +7,7 @@ public class AstralSightAbility : AbilityEffect
     public override void Execute(SolitaireManager manager, AbilitySystem system)
     {
         bool revealedAny = false;
+        int revealed = 0;
 
         if (CardRegistry.Instance != null)
         {
@@ -16,6 +17,7 @@ public class AstralSightAbility : AbilityEffect
                 {
                     display.RevealMystery();
                     revealedAny = true;
+                    revealed++;
                     if (CelestialVFXManager.Instance != null)
                     {
                         CelestialVFXManager.Instance.PlayFocusEffect(display.transform.position);
@@ -28,6 +30,13 @@ public class AstralSightAbility : AbilityEffect
         {
             system.RefundLastAbility();
             if (AudioManager.Instance != null) AudioManager.Instance.PlayError();
+        }
+        else
+        {
+            // Override generic cast toast with a concrete payoff.
+            PlayFeedbackToast.Ensure()?.Show(
+                revealed == 1 ? "Astral Sight — 1 mystery revealed" : $"Astral Sight — {revealed} mysteries revealed",
+                1.5f);
         }
     }
 }

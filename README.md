@@ -25,13 +25,13 @@ Solo project: systems design, content design, Unity implementation, and UI.
 | --- | --- |
 | Core rules | Category-based tableau and foundation stacking; same-category drag stacks; empty tableaus accept any card |
 | Solvable deals | Every deal is shuffled until `SolitaireSolver` finds a solvable layout (up to 5,000 tries) |
-| Abilities | Astral Sight, Gravitational Pull, and Nebula, each spending 5 Astral Coins (refunded if the cast does nothing) |
+| Abilities | Astral Sight (3), Gravitational Pull (5), and Nebula (8) Astral Coins — failed casts refund |
 | Mystery cards | Face-up cards with identity hidden until revealed (used in campaign levels and daily) |
 | Saga map | Constellation pages of 10 nodes (ring + centre boss); beat the boss to open the next page |
 | Campaign | 15 authored levels with star move targets, foundation slots, optional locks and column caps |
 | Daily challenge | Date-seeded puzzle for everyone that day; optional Void variant with zero foundations |
 | Eternal Atlas | 9 categories × 13 facts = **117** collectible facts; restoration progress per category |
-| Economy | Astral Coins: 5 per star on wins; spent on abilities (in-game only) |
+| Economy | Astral Coins: 5 per star, +5 first clear, +10 bosses; spent on abilities (in-game only) |
 | Mobile shell | Landscape, safe-area controller, touch drag, undo, hints, battery-saver frame-rate toggle |
 
 ---
@@ -61,13 +61,15 @@ Stars: 3 / 2 / 1 from finishing under the level's three-star and two-star move t
 
 ## Abilities (Astral Coins)
 
-Each use costs **5 Astral Coins**. Failed casts refund.
+Costs are tiered so info stays cheap and Nebula stays a deliberate spend. Failed casts refund.
 
-| Ability | What it does |
-| --- | --- |
-| **Astral Sight** | Reveals every mystery card still hidden on the board |
-| **Gravitational Pull** | Auto-moves every currently legal top card from waste and tableaus into foundations, looping until nothing else fits |
-| **Nebula** | For 5 moves, stacking and drag rules ignore category so you can reorganize freely |
+| Ability | Cost | What it does |
+| --- | --- | --- |
+| **Astral Sight** | 3 | Reveals every mystery card still hidden on the board |
+| **Gravitational Pull** | 5 | Auto-moves every currently legal top card from waste and tableaus into foundations, looping until nothing else fits |
+| **Nebula** | 8 | For 5 moves, stacking and drag rules ignore category; those moves do not add to the move counter |
+
+New saves start with **5** Astral Coins. Wins pay **5 per star**, plus **+5** on a campaign level's first clear and **+10** on boss nodes.
 
 ---
 

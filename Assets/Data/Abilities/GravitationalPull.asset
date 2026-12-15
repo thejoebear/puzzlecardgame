@@ -15,3 +15,5 @@ MonoBehaviour:
   abilityName: Gravitational Pull
   description: Automatically pulls all eligible cards from the board into the foundations.
   icon: {fileID: 0}
+  coinCost: 5
+  castHint: Gravitational Pull — legal tops sorted

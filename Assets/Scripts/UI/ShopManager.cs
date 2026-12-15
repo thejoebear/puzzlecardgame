@@ -8,6 +8,9 @@ public class ShopManager : MonoBehaviour
     public Button[] buyButtons;
     public int[] costs = { 50, 100, 200 }; // Costs for some hypothetical unlocks
 
+    [Tooltip("Cosmetics shop is unfinished — refuse spends so ability coins stay intact.")]
+    public bool purchasesEnabled = false;
+
     void OnEnable()
     {
         RefreshUI();
@@ -15,7 +18,7 @@ public class ShopManager : MonoBehaviour
 
     public void RefreshUI()
     {
-        if (ProgressionManager.Instance != null)
+        if (ProgressionManager.Instance != null && coinText != null)
         {
             coinText.text = ProgressionManager.Instance.GetCoins().ToString();
         }
@@ -23,20 +26,25 @@ public class ShopManager : MonoBehaviour
 
     public void BuyItem(int index)
     {
+        if (!purchasesEnabled)
+        {
+            Debug.Log("Shop purchases disabled until cosmetics are wired — Astral Coins stay for abilities.");
+            PlayFeedbackToast.Ensure()?.Show("Shop coming soon — coins stay for abilities", 2.0f);
+            return;
+        }
+
         if (index < 0 || index >= costs.Length) return;
 
         if (ProgressionManager.Instance != null && ProgressionManager.Instance.SpendCoins(costs[index]))
         {
             Debug.Log($"Bought item {index}!");
-            // Implementation of what was bought would go here
-            // e.g., unlocking a permanent perk
             RefreshUI();
             if (AudioManager.Instance != null) AudioManager.Instance.PlayLevelWin();
         }
         else
         {
             Debug.Log("Not enough coins!");
-            // Shake or feedback
+            PlayFeedbackToast.Ensure()?.Show("Not enough Astral Coins", 1.4f);
         }
     }
 }

@@ -8,6 +8,7 @@ public class GravitationalPullAbility : AbilityEffect
     {
         bool movedAny = false;
         bool foundInLoop = true;
+        int pulled = 0;
 
         while (foundInLoop)
         {
@@ -21,6 +22,7 @@ public class GravitationalPullAbility : AbilityEffect
                 {
                     movedAny = true;
                     foundInLoop = true;
+                    pulled++;
                     continue;
                 }
             }
@@ -35,6 +37,7 @@ public class GravitationalPullAbility : AbilityEffect
                     {
                         movedAny = true;
                         foundInLoop = true;
+                        pulled++;
                         break;
                     }
                 }
@@ -45,6 +48,9 @@ public class GravitationalPullAbility : AbilityEffect
         {
             if (AudioManager.Instance != null) AudioManager.Instance.PlayCelestialCleanup();
             if (CelestialVFXManager.Instance != null) CelestialVFXManager.Instance.PlayGravityEffect(manager.stockPile.position);
+            PlayFeedbackToast.Ensure()?.Show(
+                pulled == 1 ? "Gravitational Pull — 1 card sorted" : $"Gravitational Pull — {pulled} cards sorted",
+                1.5f);
         }
         else
         {
