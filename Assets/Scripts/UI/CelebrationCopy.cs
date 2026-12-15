@@ -52,8 +52,11 @@ public static class CelebrationCopy
         };
     }
 
+    public static string CoinSingular => "+1 Astral coin";
+    public static string CoinsPluralFormat => "+{0} Astral coins";
+
     public static string CoinsLine(int coinsEarned) =>
-        coinsEarned == 1 ? "+1 Astral coin" : $"+{coinsEarned} Astral coins";
+        coinsEarned == 1 ? CoinSingular : string.Format(CoinsPluralFormat, coinsEarned);
 
     public static string MoveFormatFallback => "MOVES: {0}";
 
