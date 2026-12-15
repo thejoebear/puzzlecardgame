@@ -999,12 +999,15 @@ public static class CelebrationCopy
         return LoseGuidanceDefault;
     }
 
+    public static string ResolveLoseNearLead(bool nearMiss, int remaining) =>
+        nearMiss ? LoseNearMissLead(remaining) : "";
+
     public static string LoseSubtext(bool canUndo, bool canAbility, int remaining, bool nearMiss, int moveCount, string starNudge)
     {
-        string near = nearMiss ? LoseNearMissLead(remaining) : "";
-        string movesLine = LoseMovesTrail(moveCount);
-        starNudge ??= "";
-        return near + SelectLoseGuidance(canUndo, canAbility, nearMiss) + movesLine + starNudge;
+        return ResolveLoseNearLead(nearMiss, remaining)
+            + SelectLoseGuidance(canUndo, canAbility, nearMiss)
+            + LoseMovesTrail(moveCount)
+            + (starNudge ?? "");
     }
 
     /// <summary>Saga map treats every page-end node as boss/apex.</summary>
