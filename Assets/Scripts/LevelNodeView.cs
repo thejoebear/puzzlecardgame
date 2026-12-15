@@ -164,7 +164,10 @@ public class LevelNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
         }
 
         label.enableAutoSizing = false;
-        label.fontSize = emphasized ? 16f : (compact ? 13f : 14f);
+        bool landscape = Screen.width > Screen.height;
+        label.fontSize = emphasized
+            ? (landscape ? 15f : 16f)
+            : (compact ? (landscape ? 12f : 13f) : (landscape ? 13f : 14f));
         label.characterSpacing = compact ? -2f : 0f;
         label.alignment = TextAlignmentOptions.Center;
         label.raycastTarget = false;

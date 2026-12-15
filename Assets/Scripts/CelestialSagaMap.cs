@@ -178,7 +178,7 @@ public class CelestialSagaMap : MonoBehaviour
                 string toastName = (currentPage < constellationNames.Length)
                     ? constellationNames[currentPage]
                     : $"Constellation {currentPage + 1}";
-                PlayFeedbackToast.Ensure()?.Show(toastName, 1.6f);
+                PlayFeedbackToast.Ensure()?.Show(toastName, 1.4f);
             }
         }
 
@@ -322,9 +322,9 @@ public class CelestialSagaMap : MonoBehaviour
         if (view.rectTransform != null)
         {
             bool landscape = lastOrientationSign >= 0;
-            float boss = landscape ? 108f : 118f;
-            float current = landscape ? 96f : 104f;
-            float rest = landscape ? 80f : 88f;
+            float boss = landscape ? 104f : 118f;
+            float current = landscape ? 92f : 104f;
+            float rest = landscape ? 76f : 88f;
             float size = isBoss ? boss : (isCurrent ? current : rest);
             view.rectTransform.sizeDelta = new Vector2(size, size);
         }
