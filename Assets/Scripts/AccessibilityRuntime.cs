@@ -20,7 +20,10 @@ public class AccessibilityRuntime : MonoBehaviour
         "HowToPlayOverlay",
         "LevelSelectPanel",
         "JournalPanel",
-        "AbilityBar"
+        "AbilityBar",
+        // End-of-run panels: high-impact contrast for continue/retry CTAs
+        "VictoryPanel",
+        "GameOverPanel"
     };
 
     private readonly Dictionary<int, float> _baseFontSizes = new Dictionary<int, float>();

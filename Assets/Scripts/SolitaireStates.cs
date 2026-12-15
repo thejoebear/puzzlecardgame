@@ -267,7 +267,10 @@ public class SolitaireWinState : SolitaireStateBase
     {
         float delay = 0.06f;
         if (CelestialVFXManager.Instance != null) delay = CelestialVFXManager.Instance.winSequenceDelay;
-        yield return new WaitForSeconds(delay);
+        // High-impact a11y: skip long win wait under Reduced Motion (prefs-compatible with juice).
+        delay = AccessibilitySettings.MotionDuration(delay);
+        if (delay > 0f)
+            yield return new WaitForSecondsRealtime(delay);
 
         // Restart/menu StopAllCoroutines usually cancels this; still guard leave-to-menu / new deal
         if (manager == null || manager.victoryPanel == null) yield break;
@@ -278,7 +281,8 @@ public class SolitaireWinState : SolitaireStateBase
             CelestialVFXManager.Instance.FadeHUD(1f, 0.25f);
 
         manager.victoryPanel.SetActive(true);
-        if (manager.winParticles != null) manager.winParticles.Play();
+        if (manager.winParticles != null && !AccessibilitySettings.ReducedMotion)
+            manager.winParticles.Play();
 
         int stars = 0;
         if (manager.activeLevel != null)

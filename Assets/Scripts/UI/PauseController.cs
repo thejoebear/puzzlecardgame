@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.EventSystems;
 
 /// <summary>
 /// Freezes gameplay while the in-run MENU (or settings opened over it) is up.
@@ -11,10 +12,12 @@ public class PauseController : MonoBehaviour
     public GameObject settingsPanel;
     private bool pausedByUi;
     private bool musicPausedByUs;
+    private bool settingsWasOpen;
 
     void Update()
     {
         HandleBackGesture();
+        RestoreFocusAfterSettingsClose();
 
         bool shouldPause = IsPauseSurfaceOpen();
         if (shouldPause == pausedByUi) return;
@@ -38,6 +41,35 @@ public class PauseController : MonoBehaviour
                 musicPausedByUs = false;
             }
         }
+    }
+
+    private void RestoreFocusAfterSettingsClose()
+    {
+        bool settingsOpen = settingsPanel != null && settingsPanel.activeInHierarchy;
+        if (settingsWasOpen && !settingsOpen && menuPanel != null && menuPanel.activeInHierarchy)
+        {
+            var focus = menuPanel.GetComponent<PauseMenuFocusOrder>();
+            if (focus != null) focus.Apply();
+            else if (EventSystem.current != null)
+            {
+                Transform resume = FindDeep(menuPanel.transform, "ResumeButton");
+                if (resume != null)
+                    EventSystem.current.SetSelectedGameObject(resume.gameObject);
+            }
+        }
+        settingsWasOpen = settingsOpen;
+    }
+
+    private static Transform FindDeep(Transform root, string name)
+    {
+        if (root == null) return null;
+        if (root.name == name) return root;
+        for (int i = 0; i < root.childCount; i++)
+        {
+            Transform found = FindDeep(root.GetChild(i), name);
+            if (found != null) return found;
+        }
+        return null;
     }
 
     private bool IsPauseSurfaceOpen()
