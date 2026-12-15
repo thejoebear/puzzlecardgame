@@ -679,22 +679,30 @@ public static class CelebrationCopy
         NormalizeStarBands(ref threeStarMoves, ref twoStarMoves);
 
         if (IsTwoStarClear(stars))
-        {
-            int shave = moves - threeStarMoves;
-            if (IsAtOrUnderBand(shave)) return ThresholdTwoStarBand(moves);
-            if (IsOneMoveShave(shave)) return ThresholdShaveOneForThree(moves);
-            return ThresholdShaveForThree(moves, shave, threeStarMoves);
-        }
+            return SelectTwoStarThresholdHint(moves, threeStarMoves);
 
-        int shaveTwo = moves - twoStarMoves;
-        if (IsAtOrUnderBand(shaveTwo)) return ThresholdEdgeOfTwo(moves, twoStarMoves);
-        if (IsOneMoveShave(shaveTwo)) return ThresholdShaveOneForTwo(moves);
-        return ThresholdShaveForTwo(moves, shaveTwo, twoStarMoves);
+        return SelectOneStarThresholdHint(moves, twoStarMoves);
     }
 
     public static bool IsAtOrUnderBand(int shave) => shave <= 0;
 
     public static bool IsOneMoveShave(int shave) => shave == 1;
+
+    public static string SelectTwoStarThresholdHint(int moves, int threeStarMoves)
+    {
+        int shave = moves - threeStarMoves;
+        if (IsAtOrUnderBand(shave)) return ThresholdTwoStarBand(moves);
+        if (IsOneMoveShave(shave)) return ThresholdShaveOneForThree(moves);
+        return ThresholdShaveForThree(moves, shave, threeStarMoves);
+    }
+
+    public static string SelectOneStarThresholdHint(int moves, int twoStarMoves)
+    {
+        int shaveTwo = moves - twoStarMoves;
+        if (IsAtOrUnderBand(shaveTwo)) return ThresholdEdgeOfTwo(moves, twoStarMoves);
+        if (IsOneMoveShave(shaveTwo)) return ThresholdShaveOneForTwo(moves);
+        return ThresholdShaveForTwo(moves, shaveTwo, twoStarMoves);
+    }
 
     public static string CardWord => "CARD";
     public static string CardTipWord => CardWord.ToLowerInvariant();
