@@ -112,24 +112,7 @@ public class GameOverPanelController : MonoBehaviour
         }
     }
 
-    private Transform FindDeep(params string[] paths)
-    {
-        foreach (string path in paths)
-        {
-            if (string.IsNullOrEmpty(path)) continue;
-            Transform t = transform.Find(path);
-            if (t != null) return t;
-        }
-        if (paths.Length == 0) return null;
-        string leaf = paths[0];
-        int slash = leaf.LastIndexOf('/');
-        if (slash >= 0) leaf = leaf.Substring(slash + 1);
-        foreach (var t in GetComponentsInChildren<Transform>(true))
-        {
-            if (t.name == leaf) return t;
-        }
-        return null;
-    }
+    private Transform FindDeep(params string[] paths) => CelebrationCopy.FindDeep(this, paths);
 
     public void ShowGuidance(SolitaireManager manager)
     {

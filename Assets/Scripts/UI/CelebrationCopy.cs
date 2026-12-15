@@ -21,6 +21,28 @@ public static class CelebrationCopy
         label.alignment = TextAlignmentOptions.Center;
     }
 
+    /// <summary>Find a child by path candidates, then by leaf name (includes inactive).</summary>
+    public static Transform FindDeep(Component root, params string[] paths)
+    {
+        if (root == null) return null;
+        Transform transform = root.transform;
+        foreach (string path in paths)
+        {
+            if (string.IsNullOrEmpty(path)) continue;
+            Transform t = transform.Find(path);
+            if (t != null) return t;
+        }
+        if (paths.Length == 0) return null;
+        string leaf = paths[0];
+        int slash = leaf.LastIndexOf('/');
+        if (slash >= 0) leaf = leaf.Substring(slash + 1);
+        foreach (var t in root.GetComponentsInChildren<Transform>(true))
+        {
+            if (t.name == leaf) return t;
+        }
+        return null;
+    }
+
     #region Tuning — stars, gates, layout, typography, color
     public const int MaxStars = 3;
     public const int TwoStarCount = 2;
