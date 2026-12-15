@@ -451,11 +451,14 @@ public static class CelebrationCopy
     }
 
     public static string MoveTipWord => MoveWord.ToLowerInvariant();
-    public static string ShaveTipVerb => "shave";
+    public static string ShaveWord => "shave";
+    public static string ShaveTipVerb => ShaveWord;
     public static string ForWord => "for";
     public static string ForTipWord => ForWord;
-    public static string BandTipWord => "band";
-    public static string EdgeTipWord => "edge";
+    public static string BandWord => "band";
+    public static string BandTipWord => BandWord;
+    public static string EdgeWord => "edge";
+    public static string EdgeTipWord => EdgeWord;
     public static string OfWord => "of";
     public static string OfTipWord => OfWord;
     public static string EdgeTipPhrase => OnTipWord + TheTipWord + " " + EdgeTipWord + " " + OfTipWord;
@@ -715,7 +718,8 @@ public static class CelebrationCopy
     public static string LoseGuidanceDefault =>
         OutOfPhrase + MovesTipWord + ". " + LoseRestartDefaultSentence + " " + ForANewPhrase + DealWord.ToLowerInvariant() + ", " + OpenTipPhrase + MapLabel + " " + ToLeavePhrase + ", " + OrTipWord + ClearGradeWord + " " + EarnAbilityCoinsPhrase + ".";
 
-    public static string OnlyTipWord => "Only";
+    public static string OnlyWord => "Only";
+    public static string OnlyTipWord => OnlyWord;
     public static string LeftTipWord => LeftWord.ToLowerInvariant();
     /// <summary>Near-miss lead; empty at 1 card so LoseTitleOneCard owns that beat.</summary>
     public static string LoseNearMissLead(int remaining) =>
