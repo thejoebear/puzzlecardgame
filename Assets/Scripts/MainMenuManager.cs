@@ -84,6 +84,8 @@ public class MainMenuManager : MonoBehaviour
         var juice = play.GetComponent<UIButtonJuice>();
         if (juice == null) juice = play.gameObject.AddComponent<UIButtonJuice>();
         juice.SetPulse(true);
+        juice.pulseScaleAmount = 0.07f;
+        juice.pulseSpeed = 2.4f;
     }
 
     private void EnsureConstellationMapButton()
@@ -125,6 +127,8 @@ public class MainMenuManager : MonoBehaviour
         int index = ProgressionManager.Instance != null ? ProgressionManager.Instance.GetContinueLevelIndex() : 0;
         if (index <= 0)
             label.text = "PLAY";
+        else if (index >= 9 && index % 10 == 9)
+            label.text = $"CONTINUE · BOSS L{index + 1}";
         else
             label.text = $"CONTINUE · L{index + 1}";
     }
@@ -224,6 +228,7 @@ public class MainMenuManager : MonoBehaviour
         if (levelSelectPanel != null)
         {
             levelSelectPanel.SetActive(true);
+            EnsureSafeArea(levelSelectPanel);
 
             CelestialSagaMap saga = levelSelectPanel.GetComponentInChildren<CelestialSagaMap>(true);
             if (saga != null)
@@ -236,6 +241,14 @@ public class MainMenuManager : MonoBehaviour
                 if (orrery != null && orrery.enabled) orrery.InitializeOrrery();
             }
         }
+    }
+
+    private static void EnsureSafeArea(GameObject host)
+    {
+        if (host == null) return;
+        if (host.GetComponent<SafeAreaController>() == null
+            && host.GetComponentInChildren<SafeAreaController>(true) == null)
+            host.AddComponent<SafeAreaController>();
     }
 
     /// <summary>Alias for PlayCampaign — furthest unlocked level; map via Map button.</summary>
@@ -271,7 +284,12 @@ public class MainMenuManager : MonoBehaviour
         if (menuPanel != null) menuPanel.SetActive(false);
         HideShopUi();
 
-        if (boardPanel != null) boardPanel.SetActive(true);
+        if (boardPanel != null)
+        {
+            boardPanel.SetActive(true);
+            LandscapePlayChrome.EnsureOn(boardPanel);
+            EnsureSafeArea(boardPanel);
+        }
         if (abilityBar != null) abilityBar.SetActive(true);
 
         if (solitaireManager != null)
@@ -288,7 +306,12 @@ public class MainMenuManager : MonoBehaviour
         if (menuPanel != null) menuPanel.SetActive(false);
         HideShopUi();
 
-        if (boardPanel != null) boardPanel.SetActive(true);
+        if (boardPanel != null)
+        {
+            boardPanel.SetActive(true);
+            LandscapePlayChrome.EnsureOn(boardPanel);
+            EnsureSafeArea(boardPanel);
+        }
         if (abilityBar != null) abilityBar.SetActive(true);
 
         if (DailyChallengeManager.Instance != null && solitaireManager != null)

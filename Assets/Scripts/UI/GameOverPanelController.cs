@@ -1,5 +1,6 @@
 using UnityEngine;
 using TMPro;
+using System.Collections;
 
 /// <summary>
 /// Softens game-over with actionable guidance (undo / abilities / restart).
@@ -33,7 +34,11 @@ public class GameOverPanelController : MonoBehaviour
         bool canAbility = coins >= 5;
 
         if (titleText != null)
+        {
             titleText.text = "NO MORE MOVES";
+            LandscapePanelFit.EnsureOn(gameObject);
+            StartCoroutine(PopTitle(titleText.transform));
+        }
 
         if (subText == null) return;
 
@@ -44,8 +49,28 @@ public class GameOverPanelController : MonoBehaviour
         else
             subText.text = "Out of moves. Restart for a new solvable deal, or earn coins on wins to unlock abilities.";
 
-        // Point the player at the best recovery action
-        HighlightRecoveryButton(canUndo ? "UndoButton" : "RestartButton");
+        // Point at the best recovery: Undo → Abilities → Restart
+        if (canUndo)
+            HighlightRecoveryButton("UndoButton");
+        else if (canAbility)
+            PulseAbilityBar();
+        HighlightRecoveryButton("RestartButton");
+    }
+
+    private static void PulseAbilityBar()
+    {
+        GameObject bar = GameObject.Find("AbilityBar");
+        if (bar == null) return;
+        foreach (var juice in bar.GetComponentsInChildren<UIButtonJuice>(true))
+            juice.SetPulse(true);
+        // Also pulse any bare Buttons that lack juice yet
+        foreach (var btn in bar.GetComponentsInChildren<UnityEngine.UI.Button>(true))
+        {
+            if (!btn.interactable) continue;
+            var juice = btn.GetComponent<UIButtonJuice>();
+            if (juice == null) juice = btn.gameObject.AddComponent<UIButtonJuice>();
+            juice.SetPulse(true);
+        }
     }
 
     private static void HighlightRecoveryButton(string buttonName)
@@ -58,9 +83,28 @@ public class GameOverPanelController : MonoBehaviour
         juice.SetPulse(true);
     }
 
+    private IEnumerator PopTitle(Transform title)
+    {
+        if (title == null) yield break;
+        Vector3 baseScale = Vector3.one;
+        title.localScale = baseScale * 0.72f;
+        float elapsed = 0f;
+        while (elapsed < 0.28f)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            float t = Mathf.Clamp01(elapsed / 0.28f);
+            float s = Mathf.Lerp(0.72f, 1.1f, t);
+            if (t > 0.7f) s = Mathf.Lerp(1.1f, 1f, (t - 0.7f) / 0.3f);
+            title.localScale = baseScale * s;
+            yield return null;
+        }
+        title.localScale = baseScale;
+    }
+
     public static void AttachAndShow(GameObject panel, SolitaireManager manager)
     {
         if (panel == null) return;
+        LandscapePanelFit.EnsureOn(panel);
         GameOverPanelController ctrl = panel.GetComponent<GameOverPanelController>();
         if (ctrl == null) ctrl = panel.AddComponent<GameOverPanelController>();
         ctrl.ShowGuidance(manager);

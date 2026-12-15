@@ -8,9 +8,9 @@ public class MoveCountRoller : MonoBehaviour
     public TextMeshProUGUI moveText;
 
     [Header("Animation Settings")]
-    public float rollDuration = 0.95f;
-    public float finalPopAmount = 1.18f;
-    public float popDuration = 0.28f;
+    public float rollDuration = 0.52f;
+    public float finalPopAmount = 1.28f;
+    public float popDuration = 0.18f;
     public string labelFormat = "MOVES: {0}";
 
     public void RollTo(int targetValue)

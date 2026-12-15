@@ -18,10 +18,10 @@ public class Pile : MonoBehaviour
     public TMPro.TextMeshProUGUI countText;
 
     [Header("Refinement")]
-    public float pulseSpeed = 1.5f;
-    public float minHighlightAlpha = 0.18f;
-    public float maxHighlightAlpha = 0.62f;
-    public float silhouetteAlpha = 0.25f;
+    public float pulseSpeed = 1.8f;
+    public float minHighlightAlpha = 0.28f;
+    public float maxHighlightAlpha = 0.8f;
+    public float silhouetteAlpha = 0.32f;
     public GameObject deckThicknessVisual; // New: Container for "fake" card layers to show depth
     public Sprite recycleSprite; // New: Icon for when stock is empty
 
@@ -37,15 +37,42 @@ public class Pile : MonoBehaviour
 
     private void Start()
     {
-        if (silhouetteImage != null) originalSilhouette = silhouetteImage.sprite;
+        if (silhouetteImage != null)
+        {
+            originalSilhouette = silhouetteImage.sprite;
+            ApplySilhouetteAlpha();
+        }
         if (auraImage != null) auraImage.gameObject.SetActive(false);
         cachedManager = FindAnyObjectByType<SolitaireManager>();
     }
 
+    private void ApplySilhouetteAlpha()
+    {
+        if (silhouetteImage == null) return;
+        Color c = silhouetteImage.color;
+        // Foundations need a stronger empty-slot cue in landscape; stock recycle uses its own tint
+        float a = silhouetteAlpha;
+        if (type == PileType.Foundation)
+            a = Screen.width > Screen.height ? 0.46f : 0.38f;
+        else if (type == PileType.Tableau)
+            a = Screen.width > Screen.height ? 0.3f : 0.26f;
+        c.a = a;
+        silhouetteImage.color = c;
+    }
+
     private float baseAuraScale = 1.0f;
+    private bool nearCompleteAura;
+    private Color auraBaseColor = Color.white;
+    private int lastScreenW = -1;
 
     private void Update()
     {
+        if (lastScreenW != Screen.width)
+        {
+            lastScreenW = Screen.width;
+            ApplySilhouetteAlpha();
+        }
+
         // ... (existing highlight logic)
         if (highlightImage != null && highlightImage.gameObject.activeSelf)
         {
@@ -56,11 +83,20 @@ public class Pile : MonoBehaviour
             highlightImage.color = c;
         }
 
-        // Aura pulse logic
+        // Aura pulse — amp when one card from clear so the finish reads
         if (auraImage != null && auraImage.gameObject.activeSelf)
         {
-            float pulse = Mathf.PingPong(Time.time * auraPulseSpeed, 0.05f); // Very gentle pulse
+            float speed = nearCompleteAura ? auraPulseSpeed * 3.6f : auraPulseSpeed;
+            float amp = nearCompleteAura ? 0.14f : 0.05f;
+            float pulse = Mathf.PingPong(Time.time * speed, amp);
             auraImage.transform.localScale = Vector3.one * (baseAuraScale + pulse);
+
+            if (nearCompleteAura)
+            {
+                Color c = auraBaseColor;
+                c.a = Mathf.Lerp(0.3f, 0.52f, Mathf.PingPong(Time.time * 2.6f, 1f));
+                auraImage.color = c;
+            }
         }
 
         UpdateStockVisuals();
@@ -71,19 +107,22 @@ public class Pile : MonoBehaviour
     {
         if (auraImage == null) return;
         
-        if (currentCount == 0)
+        if (currentCount == 0 || targetCount <= 0)
         {
             auraImage.gameObject.SetActive(false);
+            nearCompleteAura = false;
             return;
         }
 
         auraImage.gameObject.SetActive(true);
+        nearCompleteAura = currentCount >= targetCount - 1 && currentCount < targetCount;
+        auraBaseColor = color;
         Color auraColor = color;
-        auraColor.a = 0.2f; 
+        auraColor.a = nearCompleteAura ? 0.44f : 0.22f;
         auraImage.color = auraColor;
         
         float progress = (float)currentCount / targetCount;
-        baseAuraScale = 1.0f + (progress * 0.1f); 
+        baseAuraScale = 1.0f + (progress * (nearCompleteAura ? 0.22f : 0.11f));
         auraImage.transform.localScale = Vector3.one * baseAuraScale;
     }
 
@@ -111,7 +150,7 @@ public class Pile : MonoBehaviour
         if (deckThicknessVisual != null)
         {
             deckThicknessVisual.SetActive(cardCount > 1);
-            float thicknessScale = Mathf.Min(2.0f, 1f + (cardCount * 0.025f));
+            float thicknessScale = Mathf.Min(2.2f, 1f + (cardCount * 0.03f));
             deckThicknessVisual.transform.localScale = new Vector3(1, thicknessScale, 1);
         }
 
@@ -145,7 +184,7 @@ public class Pile : MonoBehaviour
                 }
                 
                 // Add a subtle rotation to the recycle icon
-                silhouetteImage.transform.localRotation = Quaternion.Euler(0, 0, Time.time * 50f);
+                silhouetteImage.transform.localRotation = Quaternion.Euler(0, 0, Time.time * 60f);
             }
             else
             {
@@ -194,7 +233,21 @@ public class Pile : MonoBehaviour
         countText.gameObject.SetActive(hasCards || canReshuffle);
         if (hasCards || canReshuffle)
         {
-            countText.text = cardCount.ToString();
+            // Landscape: slightly smaller so the stock badge doesn't dominate the top band
+            bool landscape = Screen.width > Screen.height;
+            countText.fontSize = landscape ? 24f : 30f;
+            countText.text = hasCards ? cardCount.ToString() : "↻";
+            if (!hasCards && canReshuffle)
+            {
+                float pulse = 1f + Mathf.PingPong(Time.time * 2.1f, 0.18f);
+                countText.transform.localScale = Vector3.one * pulse;
+                countText.color = new Color(0.75f, 1f, 0.9f, 1f);
+            }
+            else
+            {
+                countText.transform.localScale = Vector3.one;
+                countText.color = Color.white;
+            }
         }
     }
 
@@ -251,8 +304,9 @@ public class Pile : MonoBehaviour
                 GameObject lockIcon = new GameObject("Icon", typeof(RectTransform), typeof(TMPro.TextMeshProUGUI));
                 lockIcon.transform.SetParent(lockOverlay.transform, false);
                 TMPro.TextMeshProUGUI tmp = lockIcon.GetComponent<TMPro.TextMeshProUGUI>();
-                tmp.text = "LOCKED";
-                tmp.fontSize = 12;
+                tmp.text = "LOCK";
+                tmp.fontSize = Screen.width > Screen.height ? 12f : 14f;
+                tmp.fontStyle = TMPro.FontStyles.Bold;
                 tmp.alignment = TMPro.TextAlignmentOptions.Center;
                 tmp.color = new Color(1f, 0.84f, 0f); // Gold
 }

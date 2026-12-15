@@ -30,12 +30,12 @@ public Deck deck;
     public StarProgressBar starProgressBar;
 
     [Header("Dynamic Spacing")]
-    public float baseCardSpacing = 42f;
-    public float minCardSpacing = 14f;
-    public float bottomPadding = 28f;
-    public float wasteFanSpacing = 28f;
+    public float baseCardSpacing = 46f;
+    public float minCardSpacing = 16f;
+    public float bottomPadding = 26f;
+    public float wasteFanSpacing = 34f;
     [Tooltip("Extra bottom pad in portrait so long stacks clear the home indicator.")]
-    public float portraitBottomPadding = 36f;
+    public float portraitBottomPadding = 28f;
 
     public Transform completedPile;
 
@@ -174,8 +174,10 @@ cardObj.transform.localScale = Vector3.zero; // Start small
 if (motion == null) motion = cardObj.AddComponent<CardMotion>();
                 
                 // Glide to position with scale-up and rotation reset
-                bool firstLevel = levelManager != null && levelManager.currentLevelIndex == 0;
-                float dealDur = firstLevel ? 0.26f : 0.32f;
+                int levelIdx = levelManager != null ? levelManager.currentLevelIndex : 0;
+                bool firstLevel = levelIdx == 0;
+                bool lateCampaign = levelIdx >= 10;
+                float dealDur = firstLevel ? 0.24f : (lateCampaign ? 0.22f : 0.28f);
                 CardDisplay dealtDisplay = display;
                 bool dealtFaceUp = faceUp;
                 motion.MoveTo(targetLocalPos, dealDur, () =>
@@ -187,13 +189,26 @@ if (motion == null) motion = cardObj.AddComponent<CardMotion>();
                 if (faceUp && cardObj.GetComponent<CardDraggable>() == null)
                     cardObj.AddComponent<CardDraggable>();
                 
-                yield return new WaitForSeconds(firstLevel ? 0.04f : 0.05f);
+                yield return new WaitForSeconds(firstLevel ? 0.035f : (lateCampaign ? 0.025f : 0.04f));
             }
         }
 
-        // Settle stagger after deal motions using final container height
-        yield return null;
+        // Let the last glide land before reflow so columns don't snap mid-flight
+        int settleIdx = levelManager != null ? levelManager.currentLevelIndex : 0;
+        float settleWait = settleIdx == 0 ? 0.24f : (settleIdx >= 10 ? 0.18f : 0.28f);
+        yield return new WaitForSeconds(settleWait);
         RefreshAllPileLayouts();
+
+        // Soft settle pop on each face-up column top — deal feels finished, not abrupt
+        for (int i = 0; i < tableauPiles.Length; i++)
+        {
+            if (tableauPiles[i] == null || tableaus[i] == null || tableaus[i].Count == 0) continue;
+            CardDisplay top = FindCardDisplay(tableaus[i][tableaus[i].Count - 1]);
+            if (top != null && top.IsFaceUp)
+                top.GetComponent<CardMotion>()?.PopSnap(0.13f);
+            yield return new WaitForSecondsRealtime(0.015f);
+        }
+
         ChangeState(new SolitairePlayState(this));
     }
 
@@ -337,7 +352,8 @@ UnityEngine.UI.Button btn = stockPile.GetComponent<UnityEngine.UI.Button>();
                 rt.sizeDelta = Vector2.zero;
 
                 UnityEngine.UI.Image img = sil.GetComponent<UnityEngine.UI.Image>();
-                img.color = new Color(1, 1, 1, 0.3f); // Faint white
+                float silA = p.type == PileType.Foundation ? 0.36f : 0.28f;
+                img.color = new Color(1, 1, 1, silA);
                 img.raycastTarget = false;
                 
                 p.silhouetteImage = img;
@@ -392,29 +408,29 @@ UnityEngine.UI.Button btn = stockPile.GetComponent<UnityEngine.UI.Button>();
     {
         if (cardData == null) return;
 
-        Color highlightColor = Color.yellow;
-        if (currentLevelTheme != null) highlightColor = currentLevelTheme.primaryUIColor;
-        // Slightly stronger on landscape so legal drops read at arm's length
-        highlightColor.a = Screen.width > Screen.height ? 0.62f : 0.5f;
+        bool landscape = Screen.width > Screen.height;
+        Color foundationColor = new Color(1f, 0.85f, 0.35f, landscape ? 0.78f : 0.58f);
+        Color tableauColor = Color.yellow;
+        if (currentLevelTheme != null) tableauColor = currentLevelTheme.primaryUIColor;
+        tableauColor.a = landscape ? 0.72f : 0.52f;
 
-        // Check Foundations (single cards only)
+        // Foundations read gold (goal); tableaus use theme color
         if (cardsToPlace <= 1)
         {
             for (int i = 0; i < foundationPiles.Length; i++)
             {
                 if (foundationPiles[i].gameObject.activeSelf && CanMoveToFoundation(cardData, i))
                 {
-                    foundationPiles[i].GetComponent<Pile>()?.SetHighlight(true, highlightColor);
+                    foundationPiles[i].GetComponent<Pile>()?.SetHighlight(true, foundationColor);
                 }
             }
         }
 
-        // Check Tableaus
         for (int i = 0; i < tableauPiles.Length; i++)
         {
             if (MoveToTableauCheck(cardData, i, cardsToPlace))
             {
-                tableauPiles[i].GetComponent<Pile>()?.SetHighlight(true, highlightColor);
+                tableauPiles[i].GetComponent<Pile>()?.SetHighlight(true, tableauColor);
             }
         }
     }
@@ -468,29 +484,50 @@ UnityEngine.UI.Button btn = stockPile.GetComponent<UnityEngine.UI.Button>();
                 if (foundationPiles[i].gameObject.activeSelf && CanMoveToFoundation(cardData, i))
                 {
                     Pile targetPile = foundationPiles[i].GetComponent<Pile>();
+                    // Double-tap auto-foundation should feel intentional
+                    cardObj.GetComponent<CardMotion>()?.PopSnap(0.16f);
                     solitaireHistory.PushAndExecute(new MoveCardCommand(this, stackData, sourcePile, targetPile));
                     return;
                 }
             }
         }
 
-        // 2. Try Tableau slots
+        // 2. Prefer tableau moves that reveal a buried card, then any legal park
+        int revealTarget = -1;
+        int anyTarget = -1;
         for (int i = 0; i < tableauPiles.Length; i++)
         {
-            if (MoveToTableauCheck(cardData, i, stackData.Count))
+            if (sourcePile.type == PileType.Tableau && sourcePile.index == i) continue;
+            if (!MoveToTableauCheck(cardData, i, stackData.Count)) continue;
+            anyTarget = i;
+            if (sourcePile.type == PileType.Tableau && sourcePile.index >= 0 && sourcePile.index < tableaus.Length)
             {
-                // Prevent moving to itself
-                if (sourcePile.type == PileType.Tableau && sourcePile.index == i) continue;
-
-                Pile targetPile = tableauPiles[i].GetComponent<Pile>();
-                solitaireHistory.PushAndExecute(new MoveCardCommand(this, stackData, sourcePile, targetPile, true));
-                return;
+                var col = tableaus[sourcePile.index];
+                int moved = stackData.Count;
+                int remain = col.Count - moved;
+                if (remain > 0)
+                {
+                    // Face-down under the stack means this auto-move reveals
+                    CardDisplay buried = FindCardDisplay(col[remain - 1]);
+                    if (buried != null && !buried.IsFaceUp) revealTarget = i;
+                }
             }
+            if (revealTarget >= 0) break;
+        }
+
+        int pick = revealTarget >= 0 ? revealTarget : anyTarget;
+        if (pick >= 0)
+        {
+            Pile targetPile = tableauPiles[pick].GetComponent<Pile>();
+            cardObj.GetComponent<CardMotion>()?.PopSnap(0.1f);
+            solitaireHistory.PushAndExecute(new MoveCardCommand(this, stackData, sourcePile, targetPile, true));
+            return;
         }
         
-        // No valid move: juice feedback
+        // No valid move: juice feedback + short tip so double-tap isn't a silent reject
         cardObj.GetComponent<CardMotion>()?.Shake();
         if (AudioManager.Instance != null) AudioManager.Instance.PlayError();
+        PlayFeedbackToast.Ensure()?.Show("No auto-move — drag or draw", 1.0f);
     }
 
     private bool CanMoveToFoundation(CardData cardData, int index)
@@ -520,6 +557,12 @@ UnityEngine.UI.Button btn = stockPile.GetComponent<UnityEngine.UI.Button>();
         {
             solitaireHistory.PushAndExecute(new ResetStockCommand(this));
             resetStockCoroutine = StartCoroutine(ResetStockRoutine());
+        }
+        else
+        {
+            // Dead click — soft reject so the stock doesn't feel broken
+            stockPile?.GetComponent<CardMotion>()?.Shake();
+            if (AudioManager.Instance != null) AudioManager.Instance.PlayError();
         }
     }
 
@@ -623,7 +666,7 @@ UnityEngine.UI.Button btn = stockPile.GetComponent<UnityEngine.UI.Button>();
         {
             var stockMotion = stockPile.GetComponent<CardMotion>();
             if (stockMotion == null) stockMotion = stockPile.gameObject.AddComponent<CardMotion>();
-            stockMotion.PopSnap(0.12f);
+            stockMotion.PopSnap(0.18f);
             Pile stock = stockPile.GetComponent<Pile>();
             if (stock != null)
             {
@@ -632,7 +675,7 @@ UnityEngine.UI.Button btn = stockPile.GetComponent<UnityEngine.UI.Button>();
             }
         }
         if (recycled > 0)
-            PlayFeedbackToast.Ensure()?.Show("Stock refreshed", 1.4f);
+            PlayFeedbackToast.Ensure()?.Show($"Stock refreshed — {recycled} cards", 1.5f);
 
         isResetting = false;
         resetStockCoroutine = null;
@@ -677,7 +720,7 @@ UnityEngine.UI.Button btn = stockPile.GetComponent<UnityEngine.UI.Button>();
                         || tableaus[targetPile.index][tableaus[targetPile.index].Count - 1].category == cardData.category
                         || (AbilitySystem.Instance != null && AbilitySystem.Instance.isNebulaActive);
                     if (catOk)
-                        PlayFeedbackToast.Ensure()?.Show($"Column full ({activeTableauCapacity}) — clear space!", 2.0f);
+                        PlayFeedbackToast.Ensure()?.Show($"Column full ({activeTableauCapacity}) — clear space!", 1.7f);
                 }
                 break;
         }
@@ -723,7 +766,7 @@ UnityEngine.UI.Button btn = stockPile.GetComponent<UnityEngine.UI.Button>();
                     {
                         if (!nextDisplay.IsFaceUp)
                         {
-                            nextDisplay.Flip(true);
+                            nextDisplay.Flip(true, animate: true);
                             if (lastChild.GetComponent<CardDraggable>() == null)
                                 lastChild.gameObject.AddComponent<CardDraggable>();
                         }
@@ -818,7 +861,7 @@ ShipLog.Info($"[Completion] Foundation {index} completed category {cat.Value} ({
                             card.SetParent(completedPile, true);
                             CardMotion cm = card.GetComponent<CardMotion>();
                             if (cm == null) cm = card.gameObject.AddComponent<CardMotion>();
-                            StartCoroutine(DelayedMoveToCompleted(cm, i * 0.05f));
+                            StartCoroutine(DelayedMoveToCompleted(cm, i * 0.035f));
                         }
                     }
                 }
@@ -834,15 +877,16 @@ foundationCategories[index] = null; // Release the slot
                 }
 
                 // Clear juice: punchier than a normal move — this is the mid-run dopamine beat
-                if (ScreenShake.Instance != null) ScreenShake.Instance.Shake(0.18f, 0.14f);
-                if (CelestialJuiceManager.Instance != null) CelestialJuiceManager.Instance.PulseBloom(2.4f, 0.45f);
+                if (ScreenShake.Instance != null) ScreenShake.Instance.Shake(0.16f, 0.12f);
+                if (CelestialJuiceManager.Instance != null) CelestialJuiceManager.Instance.PulseBloom(2.6f, 0.38f);
+                MobileHaptics.Light();
                 if (!isFinalPile)
                 {
                     int remaining = totalCardsInCurrentGame - completedCardsCount;
                     string clearMsg = remaining <= 8
-                        ? $"{cat.Value} cleared — finish them!"
-                        : $"{cat.Value} cleared — constellation grows!";
-                    PlayFeedbackToast.Ensure()?.Show(clearMsg, 2.4f);
+                        ? $"{cat.Value} cleared — {remaining} left, finish them!"
+                        : $"{cat.Value} cleared — {remaining} cards remain";
+                    PlayFeedbackToast.Ensure()?.Show(clearMsg, 2.1f);
                 }
 
                 CheckWinCondition();
@@ -854,7 +898,9 @@ foundationCategories[index] = null; // Release the slot
                     if (lockedPile != null && lockedPile.isLocked)
                     {
                         lockedPile.SetLocked(false);
-                        PlayFeedbackToast.Ensure()?.Show("Foundation unlocked!", 2.0f);
+                        lockedPile.SetHighlight(true, new Color(0.85f, 1f, 0.55f, 0.78f));
+                        FlashPileHighlight(lockedPile, 1.25f);
+                        PlayFeedbackToast.Ensure()?.Show("Foundation unlocked!", 1.5f);
                         ShipLog.Info($"[Unlocking] Foundation Slot {i} has been unlocked by celestial progress!");
                         break;
                     }
@@ -913,7 +959,7 @@ foundationCategories[index] = null; // Release the slot
                         card.SetParent(completedPile, true);
                         CardMotion cm = card.GetComponent<CardMotion>();
                         if (cm == null) cm = card.gameObject.AddComponent<CardMotion>();
-                        StartCoroutine(DelayedMoveToCompleted(cm, i * 0.05f));
+                        StartCoroutine(DelayedMoveToCompleted(cm, i * 0.035f));
                     }
                 }
             }
@@ -927,15 +973,16 @@ foundationCategories[index] = null; // Release the slot
                 categoryParticles.Play();
             }
 
-            if (ScreenShake.Instance != null) ScreenShake.Instance.Shake(0.18f, 0.14f);
-            if (CelestialJuiceManager.Instance != null) CelestialJuiceManager.Instance.PulseBloom(2.4f, 0.45f);
+            if (ScreenShake.Instance != null) ScreenShake.Instance.Shake(0.16f, 0.12f);
+            if (CelestialJuiceManager.Instance != null) CelestialJuiceManager.Instance.PulseBloom(2.6f, 0.38f);
+            MobileHaptics.Light();
             if (!isFinal)
             {
                 int remaining = totalCardsInCurrentGame - completedCardsCount;
                 string clearMsg = remaining <= 8
-                    ? $"{cat} cleared — finish them!"
-                    : $"{cat} cleared in the columns!";
-                PlayFeedbackToast.Ensure()?.Show(clearMsg, 2.4f);
+                    ? $"{cat} cleared in columns — {remaining} left!"
+                    : $"{cat} cleared in columns — {remaining} remain";
+                PlayFeedbackToast.Ensure()?.Show(clearMsg, 2.1f);
             }
 
             CheckWinCondition();
@@ -946,7 +993,9 @@ foundationCategories[index] = null; // Release the slot
                 if (lockedPile != null && lockedPile.isLocked)
                 {
                     lockedPile.SetLocked(false);
-                    PlayFeedbackToast.Ensure()?.Show("Foundation unlocked!", 2.0f);
+                    lockedPile.SetHighlight(true, new Color(0.85f, 1f, 0.55f, 0.78f));
+                    FlashPileHighlight(lockedPile, 1.25f);
+                    PlayFeedbackToast.Ensure()?.Show("Foundation unlocked!", 1.5f);
                     break;
                 }
             }
@@ -958,7 +1007,7 @@ foundationCategories[index] = null; // Release the slot
         yield return new WaitForSeconds(delay);
         if (cm != null && cm.gameObject.activeInHierarchy)
         {
-            cm.MoveTo(Vector3.zero, 0.5f, () => {
+            cm.MoveTo(Vector3.zero, 0.38f, () => {
                 if (cm != null) cm.gameObject.SetActive(false); // Hide after reaching
             }, Quaternion.identity, Vector3.one);
         }
@@ -1001,6 +1050,7 @@ foundationCategories[index] = null; // Release the slot
     {
         if (victoryPanel == null) return;
         victoryPanel.SetActive(true);
+        LandscapePanelFit.EnsureOn(victoryPanel);
         
         // Move Count Rolling Animation
         MoveCountRoller roller = victoryPanel.GetComponentInChildren<MoveCountRoller>(true);
@@ -1019,7 +1069,11 @@ foundationCategories[index] = null; // Release the slot
         if (coinGroup != null)
         {
             TMPro.TextMeshProUGUI coinText = coinGroup.GetComponentInChildren<TMPro.TextMeshProUGUI>();
-            if (coinText != null) coinText.text = $"+{coinsEarned}";
+            if (coinText != null)
+            {
+                coinText.text = $"+{coinsEarned}";
+                StartCoroutine(PopVictoryCoin(coinText.transform));
+            }
         }
 
         // Star Ignition Animation
@@ -1030,7 +1084,13 @@ foundationCategories[index] = null; // Release the slot
         }
 
         string starLine = stars >= 3 ? "Perfect clear — 3★!" : (stars == 2 ? "Solid clear — 2★" : "Cleared — 1★");
-        PlayFeedbackToast.Ensure()?.Show($"{starLine}  ·  +{coinsEarned} coins", 2.8f);
+        PlayFeedbackToast.Ensure()?.Show($"{starLine}  ·  +{coinsEarned} coins", 2.4f);
+        if (stars >= 3)
+        {
+            if (CelestialJuiceManager.Instance != null) CelestialJuiceManager.Instance.PulseBloom(3.4f, 0.55f);
+            if (ScreenShake.Instance != null) ScreenShake.Instance.Shake(0.2f, 0.14f);
+            MobileHaptics.Light();
+        }
 
         EnsureVictoryAtlasLine();
 
@@ -1044,10 +1104,20 @@ foundationCategories[index] = null; // Release the slot
             {
                 if (nextIdx < levelManager.levels.Count && levelManager.levels[nextIdx] != null)
                 {
-                    string name = levelManager.levels[nextIdx].levelName;
+                    LevelData next = levelManager.levels[nextIdx];
+                    string name = next.levelName;
                     if (!string.IsNullOrEmpty(name) && name.Contains(":"))
                         name = name.Substring(name.IndexOf(':') + 1).Trim();
-                    label.text = $"NEXT: {name}";
+                    bool nextIsBoss = nextIdx % 10 == 9
+                        || (!string.IsNullOrEmpty(next.levelName)
+                            && next.levelName.IndexOf("Boss", System.StringComparison.OrdinalIgnoreCase) >= 0);
+                    bool opensNewPage = nextIdx > 0 && nextIdx % 10 == 0;
+                    if (opensNewPage)
+                        label.text = $"NEXT PAGE: {name}";
+                    else if (nextIsBoss)
+                        label.text = $"BOSS: {name}";
+                    else
+                        label.text = $"NEXT: {name}";
                 }
                 else
                     label.text = "MAP";
@@ -1056,6 +1126,8 @@ foundationCategories[index] = null; // Release the slot
             // Soft pulse so the continue CTA reads as the victory climax
             var juice = nlBtn.GetComponent<UIButtonJuice>();
             if (juice == null) juice = nlBtn.gameObject.AddComponent<UIButtonJuice>();
+            juice.pulseScaleAmount = 0.08f;
+            juice.pulseSpeed = 2.5f;
             juice.SetPulse(true);
         }
     }
@@ -1114,16 +1186,17 @@ foundationCategories[index] = null; // Release the slot
 
     public void ShowHint(bool quiet = false)
     {
+        float hold = quiet ? 1.9f : 1.2f;
         // 1. Foundation: waste first (recent draw), then tableau tops
-        if (TryHintFoundation(GetTopCard(wastePile))) return;
+        if (TryHintFoundation(GetTopCard(wastePile), hold)) return;
 
         for (int i = 0; i < tableauPiles.Length; i++)
         {
-            if (TryHintFoundation(GetTopCard(tableauPiles[i]))) return;
+            if (TryHintFoundation(GetTopCard(tableauPiles[i]), hold)) return;
         }
 
         // 2. Prefer tableau moves that reveal a face-down card
-        if (TryHintTableau(preferReveal: true)) return;
+        if (TryHintTableau(preferReveal: true, hold)) return;
 
         // 3. Waste → tableau
         CardDisplay wasteDisplay = GetTopCard(wastePile);
@@ -1133,49 +1206,55 @@ foundationCategories[index] = null; // Release the slot
             {
                 if (MoveToTableauCheck(wasteDisplay.cardData, k, 1))
                 {
-                    FlashHint(wasteDisplay.gameObject, tableauPiles[k]);
+                    FlashHint(wasteDisplay.gameObject, tableauPiles[k], hold);
                     return;
                 }
             }
         }
 
         // 4. Any other consolidating tableau move
-        if (TryHintTableau(preferReveal: false)) return;
+        if (TryHintTableau(preferReveal: false, hold)) return;
 
         // 5. Draw / recycle stock
-        if (stockPile != null)
+        bool canDraw = stock != null && stock.Count > 0;
+        bool canRecycle = !canDraw && waste != null && waste.Count > 0;
+        if (stockPile != null && (canDraw || canRecycle))
         {
             Pile stockVisual = stockPile.GetComponent<Pile>();
             if (stockVisual != null)
             {
                 stockVisual.SetHighlight(true, new Color(1f, 0.9f, 0.4f, 0.55f));
-                FlashPileHighlight(stockVisual, quiet ? 1.4f : 1.1f);
+                FlashPileHighlight(stockVisual, hold);
             }
             stockPile.GetComponent<CardMotion>()?.Shake();
             if (!quiet)
             {
                 PlayFeedbackToast.Ensure()?.Show(
-                    this.stock != null && this.stock.Count > 0 ? "Draw from the stock." : "Recycle the waste into the stock.",
+                    canDraw ? "Draw from the stock." : "Recycle the waste into the stock.",
                     2.2f);
             }
         }
+        else if (!quiet)
+        {
+            PlayFeedbackToast.Ensure()?.Show("No moves — Undo or Restart", 1.7f);
+        }
     }
 
-    private bool TryHintFoundation(CardDisplay display)
+    private bool TryHintFoundation(CardDisplay display, float holdSeconds = 1.1f)
     {
         if (display == null) return false;
         for (int f = 0; f < foundationPiles.Length; f++)
         {
             if (foundationPiles[f].gameObject.activeSelf && CanMoveToFoundation(display.cardData, f))
             {
-                FlashHint(display.gameObject, foundationPiles[f]);
+                FlashHint(display.gameObject, foundationPiles[f], holdSeconds);
                 return true;
             }
         }
         return false;
     }
 
-    private bool TryHintTableau(bool preferReveal)
+    private bool TryHintTableau(bool preferReveal, float holdSeconds = 1.1f)
     {
         for (int i = 0; i < tableauPiles.Length; i++)
         {
@@ -1209,14 +1288,14 @@ foundationCategories[index] = null; // Release the slot
                 if (!MoveToTableauCheck(bottomFaceUp.cardData, k, stack.Count)) continue;
                 if (tableaus[k].Count == 0 && !reveals) continue; // empty parking without reveal is weak
 
-                FlashHint(bottomFaceUp.gameObject, tableauPiles[k]);
+                FlashHint(bottomFaceUp.gameObject, tableauPiles[k], holdSeconds);
                 return true;
             }
         }
         return false;
     }
 
-    private void FlashHint(GameObject cardObj, Transform target)
+    private void FlashHint(GameObject cardObj, Transform target, float holdSeconds = 1.1f)
     {
         if (cardObj == null || target == null) return;
         cardObj.GetComponent<CardMotion>()?.Shake();
@@ -1224,7 +1303,7 @@ foundationCategories[index] = null; // Release the slot
         if (pile != null)
         {
             pile.SetHighlight(true, new Color(1f, 0.9f, 0.4f, 0.55f));
-            FlashPileHighlight(pile, 1.1f);
+            FlashPileHighlight(pile, holdSeconds);
         }
         if (CelestialVFXManager.Instance != null)
             CelestialVFXManager.Instance.ShowStarlightPath(cardObj.transform.position, target.position);
@@ -1234,12 +1313,49 @@ foundationCategories[index] = null; // Release the slot
     public void SoftIdleHint()
     {
         ShowHint(quiet: true);
+        WarnNearCapacityColumns();
+        // Soft pop on the waste tip so the playable card reads without a toast
+        if (wastePile != null)
+        {
+            CardDisplay tip = GetTopCard(wastePile);
+            tip?.GetComponent<CardMotion>()?.PopSnap(0.08f);
+        }
         GameObject hintBtn = GameObject.Find("HintButton");
         if (hintBtn != null)
         {
             var juice = hintBtn.GetComponent<UIButtonJuice>();
             if (juice == null) juice = hintBtn.AddComponent<UIButtonJuice>();
             juice.SetPulse(true);
+        }
+    }
+
+    /// <summary>Orange pulse on columns one card from the level's height cap.</summary>
+    public void WarnNearCapacityColumns()
+    {
+        if (activeTableauCapacity <= 1 || tableauPiles == null || tableaus == null) return;
+        for (int i = 0; i < tableauPiles.Length && i < tableaus.Length; i++)
+        {
+            if (tableaus[i] == null || tableaus[i].Count != activeTableauCapacity - 1) continue;
+            Pile pile = tableauPiles[i].GetComponent<Pile>();
+            if (pile == null) continue;
+            pile.SetHighlight(true, new Color(1f, 0.55f, 0.28f, 0.62f));
+            FlashPileHighlight(pile, 1.15f);
+        }
+    }
+
+    /// <summary>After a stock draw, gold-flash a legal foundation so the opportunity reads.</summary>
+    public void FlashFoundationOpportunity(CardData card)
+    {
+        if (card == null || foundationPiles == null) return;
+        for (int i = 0; i < foundationPiles.Length; i++)
+        {
+            if (!foundationPiles[i].gameObject.activeSelf) continue;
+            if (!CanMoveToFoundation(card, i)) continue;
+            Pile pile = foundationPiles[i].GetComponent<Pile>();
+            if (pile == null) continue;
+            pile.SetHighlight(true, new Color(1f, 0.85f, 0.35f, 0.65f));
+            FlashPileHighlight(pile, 0.8f);
+            break;
         }
     }
 
@@ -1274,7 +1390,8 @@ foundationCategories[index] = null; // Release the slot
 
     public void RestartRound()
     {
-        PlayFeedbackToast.Ensure()?.Show("Fresh deal", 1.2f);
+        PlayFeedbackToast.Ensure()?.Show("Fresh deal — same stars", 1.2f);
+        lastStarCount = 3;
         // Daily/custom levels use index -1; keep the same LevelData instead of falling into Free Play
         if (levelManager != null && levelManager.currentLevelIndex < 0 && activeLevel != null)
             InitializeGame(activeLevel);
@@ -1379,7 +1496,10 @@ public void UpdateMoveCountText()
     {
         int remaining = totalCardsInCurrentGame - completedCardsCount;
         int inStock = stock != null ? stock.Count : 0;
-        totalCardsText.text = $"Cards: {remaining} / {totalCardsInCurrentGame} (Stock: {inStock})";
+        if (Screen.width > Screen.height)
+            totalCardsText.text = $"{remaining}/{totalCardsInCurrentGame} · stock {inStock}";
+        else
+            totalCardsText.text = $"Cards: {remaining} / {totalCardsInCurrentGame} (Stock: {inStock})";
     }
 
     int currentStars = 3;
@@ -1396,13 +1516,22 @@ public void UpdateMoveCountText()
         if (currentState is SolitairePlayState)
         {
             string msg = currentStars == 2 ? "3★ slipped — still chasing 2★" : "2★ slipped — finish strong for 1★";
-            PlayFeedbackToast.Ensure()?.Show(msg, 1.8f);
+            PlayFeedbackToast.Ensure()?.Show(msg, 1.55f);
         }
     }
-    else if (currentState is SolitairePlayState && activeLevel != null && currentStars == 3
-             && moveCount == Mathf.Max(1, activeLevel.threeStarMoves - 2))
+    else if (currentState is SolitairePlayState && activeLevel != null && currentStars == 3)
     {
-        PlayFeedbackToast.Ensure()?.Show("3★ on the line — two moves of slack", 1.6f);
+        int slack = activeLevel.threeStarMoves - moveCount;
+        if (slack == 2)
+        {
+            PlayFeedbackToast.Ensure()?.Show("3★ on the line — two moves of slack", 1.4f);
+            if (moveCountText != null) StartCoroutine(FlashMoveCountAmber());
+        }
+        else if (slack == 1)
+        {
+            PlayFeedbackToast.Ensure()?.Show("Last move for 3★", 1.25f);
+            if (moveCountText != null) StartCoroutine(FlashMoveCountAmber());
+        }
     }
     lastStarCount = currentStars;
 
@@ -1410,7 +1539,12 @@ public void UpdateMoveCountText()
     {
         if (activeLevel != null)
         {
-            moveCountText.text = $"Moves: {moveCount}  ·  3★≤{activeLevel.threeStarMoves}  2★≤{activeLevel.twoStarMoves}";
+            bool landscape = Screen.width > Screen.height;
+            // Landscape: compact so the header band stays thin; show live star tier
+            if (landscape)
+                moveCountText.text = $"{moveCount}  ·  {currentStars}★  ·  3★{activeLevel.threeStarMoves}  2★{activeLevel.twoStarMoves}";
+            else
+                moveCountText.text = $"Moves: {moveCount}  ·  3★≤{activeLevel.threeStarMoves}  2★≤{activeLevel.twoStarMoves}";
         }
         else
         {
@@ -1508,33 +1642,68 @@ public bool CheckForPossibleMoves()
     return false;
 }
 
+private IEnumerator PopVictoryCoin(Transform coin)
+{
+    if (coin == null) yield break;
+    Vector3 baseScale = Vector3.one;
+    coin.localScale = Vector3.zero;
+    float elapsed = 0f;
+    while (elapsed < 0.34f)
+    {
+        elapsed += Time.unscaledDeltaTime;
+        float t = Mathf.Clamp01(elapsed / 0.34f);
+        // Overshoot pop
+        float s = t < 0.6f ? Mathf.Lerp(0f, 1.3f, t / 0.6f) : Mathf.Lerp(1.3f, 1f, (t - 0.6f) / 0.4f);
+        coin.localScale = baseScale * s;
+        yield return null;
+    }
+    coin.localScale = baseScale;
+}
+
 private IEnumerator FlashMoveCountRed()
+{
+    yield return FlashMoveCountColor(new Color(1f, 0.35f, 0.35f, 1f), 0.36f, 0.2f);
+}
+
+private IEnumerator FlashMoveCountAmber()
+{
+    yield return FlashMoveCountColor(new Color(1f, 0.78f, 0.35f, 1f), 0.3f, 0.14f);
+}
+
+private IEnumerator FlashMoveCountColor(Color flash, float duration, float scaleAmp)
 {
     if (moveCountText == null) yield break;
     Color originalColor = moveCountText.color;
-    moveCountText.color = Color.red;
-    // Simple scale pop
+    moveCountText.color = flash;
     Vector3 originalScale = moveCountText.transform.localScale;
-    moveCountText.transform.localScale = originalScale * 1.2f;
-    
-    yield return new WaitForSeconds(0.3f);
-    
+    float elapsed = 0f;
+    while (elapsed < duration)
+    {
+        elapsed += Time.unscaledDeltaTime;
+        float t = Mathf.PingPong(elapsed * 6f, 1f);
+        moveCountText.transform.localScale = originalScale * (1f + t * scaleAmp);
+        yield return null;
+    }
     moveCountText.color = originalColor;
     moveCountText.transform.localScale = originalScale;
 }
 
 public void Undo()
 {
-    if (solitaireHistory == null || !solitaireHistory.CanUndo) return;
+    if (solitaireHistory == null || !solitaireHistory.CanUndo)
+    {
+        PlayFeedbackToast.Ensure()?.Show("Nothing to undo", 1.0f);
+        return;
+    }
     solitaireHistory.Undo();
     // Soft settle so rewind reads as intentional, not a teleport
     RefreshAllPileLayouts();
     if (wastePile != null)
     {
         CardDisplay top = GetTopCard(wastePile);
-        top?.GetComponent<CardMotion>()?.PopSnap(0.08f);
+        top?.GetComponent<CardMotion>()?.PopSnap(0.13f);
     }
-    PlayFeedbackToast.Ensure()?.Show("Undone", 0.9f);
+    PlayFeedbackToast.Ensure()?.Show("Undone", 0.65f);
 }
 
 public CardDisplay FindCardDisplay(CardData data)
@@ -1601,9 +1770,16 @@ internal float GetVerticalSpacing(int cardCount, float containerHeight)
     float spacing = availableHeight / (cardCount - 1);
 
     float floor = minCardSpacing;
-    // Landscape phones: keep a slightly higher floor so ranks stay glanceable
+    // Landscape phones: keep a higher floor so ranks stay glanceable under chrome
     if (Screen.width > Screen.height)
-        floor = Mathf.Max(floor, 12f);
+        floor = Mathf.Max(floor, 17f);
+    // Short stacks: don't crush the only cards you can see
+    if (cardCount <= 3)
+        floor = Mathf.Max(floor, baseCardSpacing * 0.6f);
+    else if (cardCount <= 5)
+        floor = Mathf.Max(floor, baseCardSpacing * 0.45f);
+    else if (cardCount <= 7)
+        floor = Mathf.Max(floor, baseCardSpacing * 0.36f);
 
     return Mathf.Clamp(spacing, floor, baseCardSpacing);
 }
@@ -1617,8 +1793,8 @@ internal float GetWasteFanSpacing()
         if (rt != null && rt.rect.width > 1f)
             fan = Mathf.Clamp(rt.rect.width * 0.18f, 22f, 40f);
     }
-    if (Screen.width > Screen.height)
-        fan = Mathf.Max(fan, 26f);
+        if (Screen.width > Screen.height)
+        fan = Mathf.Clamp(Mathf.Max(fan, 32f), 32f, 48f);
     return fan;
 }
 
@@ -1630,7 +1806,7 @@ public void FlashPileHighlight(Pile pile, float seconds)
 
     private System.Collections.IEnumerator FlashPileHighlightRoutine(Pile pile, float seconds)
     {
-        yield return new WaitForSeconds(seconds);
+        yield return new WaitForSecondsRealtime(seconds);
         if (pile != null) pile.SetHighlight(false);
     }
 
@@ -1661,7 +1837,30 @@ public void RefreshPileVisuals(PileType type, int index)
             {
                 int fanStartIndex = Mathf.Max(0, totalCards - 3);
                 int fanRelativeIndex = Mathf.Max(0, cardIndex - fanStartIndex);
-                child.localPosition = new Vector3(fanRelativeIndex * GetWasteFanSpacing(), 0, 0);
+                // Lift the top waste card a hair so the playable tip reads in the fan
+                bool topOfFan = cardIndex == totalCards - 1;
+                Vector3 fanPos = new Vector3(fanRelativeIndex * GetWasteFanSpacing(), topOfFan ? 7f : 0f, 0);
+                // Older fan cards slide into place; newest stays instant so DrawStock can read its target
+                CardMotion wasteMotion = child.GetComponent<CardMotion>();
+                bool isNewest = cardIndex == totalCards - 1;
+                if (!isNewest && Application.isPlaying && wasteMotion != null && !wasteMotion.IsMoving
+                    && (child.localPosition - fanPos).sqrMagnitude > 0.25f)
+                {
+                    wasteMotion.MoveTo(fanPos, 0.1f, null, Quaternion.identity, Vector3.one);
+                }
+                else if (wasteMotion == null || !wasteMotion.IsMoving || isNewest)
+                {
+                    child.localPosition = fanPos;
+                }
+            }
+            else if (type == PileType.Foundation)
+            {
+                // Micro stack depth so foundation progress reads without covering ranks
+                    float depth = Mathf.Min(cardIndex, 8) * 2.8f;
+                Vector3 depthPos = new Vector3(depth * 0.48f, depth * 0.38f, 0f);
+                CardMotion foundationMotion = child.GetComponent<CardMotion>();
+                if (foundationMotion == null || !foundationMotion.IsMoving)
+                    child.localPosition = depthPos;
             }
             else
             {

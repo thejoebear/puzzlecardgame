@@ -8,7 +8,11 @@ public static class MobileHaptics
 {
     public static void Light()
     {
-        // Reserved for a future Core Haptics / UIImpactFeedbackStyleLight binding.
+        // Category clears / meaningful beats — still no per-card spam.
+#if UNITY_ANDROID && !UNITY_EDITOR
+        Handheld.Vibrate();
+#endif
+        // iOS: reserved for Core Haptics / UIImpactFeedbackStyleLight (review-safe).
     }
 
     public static void WinCelebration()

@@ -13,9 +13,9 @@ public class LevelNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     public GameObject[] starIndicators;
 
     [Header("Interaction Settings")]
-    public float hoverScale = 1.1f;
-    public float pressScale = 0.9f;
-    public float transitionSpeed = 10f;
+    public float hoverScale = 1.12f;
+    public float pressScale = 0.88f;
+    public float transitionSpeed = 16f;
 
     private Vector3 targetScale = Vector3.one;
 
@@ -44,7 +44,7 @@ public class LevelNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
         isPulsing = isCurrent;
 
         // Scale boss / current nodes for hierarchy; keep base for hover restore
-        baseScale = isBoss ? Vector3.one * 1.35f : (isCurrent ? Vector3.one * 1.12f : Vector3.one);
+        baseScale = isBoss ? Vector3.one * 1.4f : (isCurrent ? Vector3.one * 1.14f : Vector3.one);
         targetScale = baseScale;
 
         if (!isUnlocked)
@@ -114,6 +114,7 @@ public class LevelNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
 
         if (starIndicators != null)
         {
+            float starScale = Screen.width > Screen.height ? 0.9f : 1f;
             for (int i = 0; i < starIndicators.Length; i++)
             {
                 bool active = i < stars;
@@ -121,11 +122,12 @@ public class LevelNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
                 {
                     // If turning on, trigger pop
                     starIndicators[i].SetActive(true);
-                    StartCoroutine(PopStar(starIndicators[i].transform, i * 0.1f));
+                    StartCoroutine(PopStar(starIndicators[i].transform, i * 0.07f, starScale));
                 }
                 else
                 {
                     starIndicators[i].SetActive(active);
+                    if (active) starIndicators[i].transform.localScale = Vector3.one * starScale;
                 }
             }
         }
@@ -154,53 +156,64 @@ public class LevelNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
         if (labelRt != null)
         {
             // Sit closer under the star so landscape ellipses stay readable
-            labelRt.anchoredPosition = new Vector2(0f, compact ? -18f : -24f);
+            bool multiLine = label.text != null && label.text.IndexOf('\n') >= 0;
+            labelRt.anchoredPosition = new Vector2(0f, compact ? -14f : (multiLine ? -26f : -20f));
             labelRt.sizeDelta = emphasized
-                ? new Vector2(160f, 56f)
-                : (compact ? new Vector2(72f, 28f) : new Vector2(140f, 40f));
+                ? new Vector2(172f, multiLine ? 62f : 50f)
+                : (compact ? new Vector2(72f, 28f) : new Vector2(144f, 38f));
         }
 
         label.enableAutoSizing = false;
-        label.fontSize = emphasized ? 17f : (compact ? 14f : 15f);
+        bool landscape = Screen.width > Screen.height;
+        label.fontSize = emphasized
+            ? (landscape ? 15f : 16f)
+            : (compact ? (landscape ? 12f : 13f) : (landscape ? 13f : 14f));
         label.characterSpacing = compact ? -2f : 0f;
+        label.alignment = TextAlignmentOptions.Center;
         label.raycastTarget = false;
     }
 
-    private System.Collections.IEnumerator PopStar(Transform star, float delay)
+    private System.Collections.IEnumerator PopStar(Transform star, float delay, float endScale = 1f)
     {
         star.localScale = Vector3.zero;
         yield return new WaitForSeconds(delay);
         
         float elapsed = 0;
-        float duration = 0.3f;
+        float duration = 0.24f;
         while (elapsed < duration)
         {
             elapsed += Time.deltaTime;
             float t = elapsed / duration;
-            // Overshoot curve: 0 -> 1.2 -> 1.0
+            // Overshoot curve: 0 -> 1.25 -> 1.0
             float s = 0;
-            if (t < 0.7f) s = Mathf.Lerp(0, 1.2f, t / 0.7f);
-            else s = Mathf.Lerp(1.2f, 1.0f, (t - 0.7f) / 0.3f);
+            if (t < 0.65f) s = Mathf.Lerp(0, 1.25f * endScale, t / 0.65f);
+            else s = Mathf.Lerp(1.25f * endScale, endScale, (t - 0.65f) / 0.35f);
             
             star.localScale = Vector3.one * s;
             yield return null;
         }
-        star.localScale = Vector3.one;
+        star.localScale = Vector3.one * endScale;
     }
 
     private void Update()
-{
-        // Smooth scaling
-        transform.localScale = Vector3.Lerp(transform.localScale, targetScale, Time.deltaTime * transitionSpeed);
-
-        if (isPulsing && glowImage != null)
+    {
+        Vector3 desired = targetScale;
+        if (isPulsing)
         {
-            pulseTime += Time.deltaTime * 3f;
-            float alpha = 0.5f + Mathf.PingPong(pulseTime, 0.5f);
-            Color c = glowImage.color;
-            c.a = alpha;
-            glowImage.color = c;
+            pulseTime += Time.deltaTime * 3.4f;
+            if (glowImage != null)
+            {
+                float alpha = 0.5f + Mathf.PingPong(pulseTime, 0.5f);
+                Color c = glowImage.color;
+                c.a = alpha;
+                glowImage.color = c;
+            }
+            // Soft breathe on idle current node (skip while hovered/pressed)
+            if (targetScale == baseScale)
+                desired = baseScale * (1f + Mathf.Sin(pulseTime * 0.95f) * 0.045f);
         }
+
+        transform.localScale = Vector3.Lerp(transform.localScale, desired, Time.deltaTime * transitionSpeed);
     }
 
     public void OnPointerEnter(PointerEventData eventData)

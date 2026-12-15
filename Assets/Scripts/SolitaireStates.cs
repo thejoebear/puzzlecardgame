@@ -143,28 +143,46 @@ public class SolitairePlayState : SolitaireStateBase
         idleTimer = 0f;
         hintedThisIdle = false;
         lastMoveCount = manager.moveCount;
-        // Give Level 1 more breathe room before soft nudges
+        // L1 breathes; late campaign nudges sooner when boards are denser
         int idx = manager.levelManager != null ? manager.levelManager.currentLevelIndex : 0;
-        idleHintSeconds = idx == 0 ? 14f : 9f;
+        idleHintSeconds = idx == 0 ? 12.5f : (idx >= 10 ? 7f : (idx >= 5 ? 7.8f : 8.5f));
         manager.StartCoroutine(LevelKickoffToast());
     }
 
     private IEnumerator LevelKickoffToast()
     {
-        // Delay past onboarding tips; only spotlight boss / page-start beats
-        yield return new WaitForSeconds(2.0f);
+        // Delay past onboarding tips; spotlight bosses, page starts, and first-of-kind lessons
+        yield return new WaitForSeconds(1.65f);
         if (manager == null || manager.activeLevel == null || manager.levelManager == null) yield break;
         int idx = manager.levelManager.currentLevelIndex;
-        string name = manager.activeLevel.levelName ?? "";
+        LevelData level = manager.activeLevel;
+        string name = level.levelName ?? "";
         bool boss = idx >= 0 && ((idx % 10) == 9
             || name.IndexOf("Boss", System.StringComparison.OrdinalIgnoreCase) >= 0);
+        bool apex = idx == 14
+            || name.IndexOf("Apex", System.StringComparison.OrdinalIgnoreCase) >= 0;
         bool pageStart = idx == 0 || idx == 10;
-        if (!boss && !pageStart) yield break;
+        bool firstMystery = idx == 1 && level.useMysteryCards;
+        bool firstLock = level.lockedFoundationSlots > 0 && idx == 3;
+        bool vaultLesson = idx == 6 && level.lockedFoundationSlots >= 2;
+        bool firstCap = idx == 2 && level.tableauCapacity > 0;
+        bool nebula = level.isNebulaNode;
+        if (!boss && !apex && !pageStart && !firstMystery && !firstLock && !vaultLesson && !firstCap && !nebula) yield break;
         int colon = name.IndexOf(':');
         if (colon > 0 && colon < name.Length - 1)
             name = name.Substring(colon + 1).Trim();
         if (string.IsNullOrEmpty(name)) yield break;
-        PlayFeedbackToast.Ensure()?.Show(boss ? $"Boss — {name}" : name, 2.0f);
+
+        string msg;
+        if (boss) msg = $"Boss — {name}";
+        else if (apex) msg = $"Apex — {name}";
+        else if (firstMystery) msg = "Mystery cards — peek with a flip";
+        else if (firstCap) msg = $"Column cap {level.tableauCapacity} — plan ahead";
+        else if (firstLock) msg = "Locked foundations — clear to unlock";
+        else if (vaultLesson) msg = "Two locks — clear categories to open them";
+        else if (nebula) msg = $"Nebula — {name}";
+        else msg = name;
+        PlayFeedbackToast.Ensure()?.Show(msg, 2.0f);
     }
 
     public override void Update()
@@ -277,7 +295,7 @@ public class SolitaireWinState : SolitaireStateBase
 
     private IEnumerator DeferredContinueNudge()
     {
-        yield return new WaitForSecondsRealtime(2.4f);
+        yield return new WaitForSecondsRealtime(1.9f);
 
         int sessionNew = CollectionManager.Instance != null ? CollectionManager.Instance.GetSessionNewCount() : 0;
         // First-ever atlas restores: point players at the journal once (in-level toasts already fire per clear).
@@ -285,21 +303,23 @@ public class SolitaireWinState : SolitaireStateBase
         {
             PlayerPrefs.SetInt("AtlasMenuHintShown", 1);
             PlayerPrefs.Save();
-            PlayFeedbackToast.Ensure()?.Show("Eternal Atlas unlocked leaves — open it from the main menu.", 3.2f);
+            PlayFeedbackToast.Ensure()?.Show("Eternal Atlas unlocked leaves — open it from the main menu.", 2.8f);
             yield break;
         }
 
         int idx = manager.levelManager != null ? manager.levelManager.currentLevelIndex : -1;
         if (idx == 0)
-            PlayFeedbackToast.Ensure()?.Show("Nice clear — Play continues into Level 2!", 3.0f);
+            PlayFeedbackToast.Ensure()?.Show("Nice clear — Play continues into Level 2!", 2.6f);
         else if (idx > 0 && idx < 9)
-            PlayFeedbackToast.Ensure()?.Show("Constellation grows. One more level?", 2.6f);
+            PlayFeedbackToast.Ensure()?.Show("Constellation grows. One more level?", 2.2f);
         else if (idx == 9)
-            PlayFeedbackToast.Ensure()?.Show("Boss down — the next map page awaits!", 3.0f);
+            PlayFeedbackToast.Ensure()?.Show("Boss down — the next map page awaits!", 2.7f);
         else if (idx == 10)
-            PlayFeedbackToast.Ensure()?.Show("New constellation — keep going!", 2.6f);
+            PlayFeedbackToast.Ensure()?.Show("New constellation — keep going!", 2.2f);
+        else if (idx > 10 && idx < 14)
+            PlayFeedbackToast.Ensure()?.Show("Keep climbing — Apex awaits!", 2.2f);
         else if (idx == 14)
-            PlayFeedbackToast.Ensure()?.Show("Apex cleared — hunt leftover stars on the map!", 3.0f);
+            PlayFeedbackToast.Ensure()?.Show("Apex cleared — hunt leftover stars on the map!", 2.7f);
     }
 }
 
@@ -309,6 +329,8 @@ public class SolitaireGameOverState : SolitaireStateBase
 
     public override void Enter()
     {
+        if (ScreenShake.Instance != null) ScreenShake.Instance.Shake(0.12f, 0.1f);
+        PlayFeedbackToast.Ensure()?.Show("No legal moves — recover or restart", 1.7f);
         if (manager.gameOverPanel != null && !manager.gameOverPanel.activeSelf)
         {
             manager.gameOverPanel.SetActive(true);
