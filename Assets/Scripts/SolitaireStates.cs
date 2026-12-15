@@ -176,6 +176,12 @@ public class SolitairePlayState : SolitaireStateBase
             lastMoveCount = manager.moveCount;
             idleTimer = 0f;
             hintedThisIdle = false;
+            GameObject hintBtn = GameObject.Find("HintButton");
+            if (hintBtn != null)
+            {
+                var juice = hintBtn.GetComponent<UIButtonJuice>();
+                if (juice != null) juice.SetPulse(false);
+            }
             return;
         }
 
