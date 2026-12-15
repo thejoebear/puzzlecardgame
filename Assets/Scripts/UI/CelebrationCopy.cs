@@ -602,6 +602,7 @@ public static class CelebrationCopy
 
     public static string ConstellationCtaWord => ConstellationWord.ToUpperInvariant();
     public static string NextConstellationLabel => NextLabel + " " + ConstellationCtaWord;
+    public static string NextConstellationTipSentence => NextTipWord + " " + ConstellationTipWord;
 
     public static string NextConstellationPrefix => NextConstellationLabel + CtaDotSeparator;
 
@@ -657,7 +658,7 @@ public static class CelebrationCopy
     public static string BossClearLine(bool isBoss, int stars) =>
         !isBoss ? null
         : (stars >= MaxStars
-            ? BossApexMasteredPrefix + StarGlyphs(MaxStars) + EmDashSeparator + NextConstellationLabel
+            ? BossApexMasteredPrefix + StarGlyphs(MaxStars) + EmDashSeparator + NextConstellationTipSentence
             : BossApexClearedLine);
 
     public static string StillWord => "Still";
