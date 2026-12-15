@@ -127,21 +127,7 @@ public class PlayFeedbackToast : MonoBehaviour
         canvasGroup.alpha = 0f;
 
         if (hideRoutine != null) StopCoroutine(hideRoutine);
-        hideRoutine = StartCoroutine(ShowThenHide(seconds));
-    }
-
-    private IEnumerator ShowThenHide(float seconds)
-    {
-        float fadeIn = 0.12f;
-        float t = 0f;
-        while (t < fadeIn)
-        {
-            t += Time.unscaledDeltaTime;
-            canvasGroup.alpha = Mathf.Clamp01(t / fadeIn);
-            yield return null;
-        }
-        canvasGroup.alpha = 1f;
-        yield return HideAfter(seconds);
+        hideRoutine = StartCoroutine(HideAfter(seconds));
     }
 
     private static Color ToneFor(string message)
@@ -160,8 +146,20 @@ public class PlayFeedbackToast : MonoBehaviour
 
     private IEnumerator HideAfter(float seconds)
     {
-        yield return new WaitForSecondsRealtime(seconds);
+        // Fade in, dwell, fade out — single coroutine so queue handoff can't stop itself.
+        float fadeIn = 0.12f;
         float t = 0f;
+        while (t < fadeIn)
+        {
+            t += Time.unscaledDeltaTime;
+            canvasGroup.alpha = Mathf.Clamp01(t / fadeIn);
+            yield return null;
+        }
+        canvasGroup.alpha = 1f;
+
+        yield return new WaitForSecondsRealtime(seconds);
+
+        t = 0f;
         while (t < 0.35f)
         {
             t += Time.unscaledDeltaTime;
