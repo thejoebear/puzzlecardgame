@@ -271,7 +271,7 @@ public class VictoryPanelController : MonoBehaviour
         // Perfect → primary gold; incomplete apex → chase tint; else white
         if (stars >= CelebrationCopy.MaxStars)
             titleText.color = CtaPrimaryColor;
-        else if (isBoss || (stars < CelebrationCopy.MaxStars && !isDaily))
+        else if (stars < CelebrationCopy.MaxStars)
             titleText.color = CtaChaseColor;
         else
             titleText.color = TitleDefaultColor;
