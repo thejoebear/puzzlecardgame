@@ -70,7 +70,7 @@ public class LandscapePlayChrome : MonoBehaviour
 
             LayoutElement le = abilityBar.GetComponent<LayoutElement>();
             if (le != null)
-                le.preferredHeight = landscape ? landscapeAbilityHeight + 20f : portraitAbilityHeight + 40f;
+                le.preferredHeight = landscape ? landscapeAbilityHeight + 16f : portraitAbilityHeight + 36f;
 
             // Slightly tighter ability button cluster in landscape
             HorizontalLayoutGroup hlg = abilityBar.GetComponent<HorizontalLayoutGroup>();
