@@ -132,8 +132,8 @@ public static class CelebrationCopy
     public static string HeadlineSagaMastered => SagaWord + " MASTERED";
     public static string HeadlineSagaComplete => SagaWord + " CHARTED";
     public static string HeadlinePerfectAlignment => PerfectWord + " ALIGNMENT";
-    public static string HeadlineConstellationCleared => "CONSTELLATION " + ClearedWord;
-    public static string HeadlineVoyageComplete => "VOYAGE COMPLETE";
+    public static string HeadlineConstellationCleared => ConstellationWord.ToUpperInvariant() + " " + ClearedWord;
+    public static string HeadlineVoyageComplete => VoyageWord.ToUpperInvariant() + " COMPLETE";
 
     /// <summary>
     /// Headline priority: daily → apex → saga finale → campaign grade by stars.
@@ -368,7 +368,7 @@ public static class CelebrationCopy
 
     public static string NextConstellationPrefix => NextConstellationLabel + " · ";
 
-    public static string NextVoyageLabel => NextPrefix + "Voyage";
+    public static string NextVoyageLabel => NextPrefix + VoyageWord;
 
     public static string DailyStampPerfectPrefix => "Daily archive stamped — perfect ";
     public static string DailyStampDefault => "Daily archive stamped — " + ChaseDailyLabel + " today or return tomorrow";
@@ -459,9 +459,13 @@ public static class CelebrationCopy
 
     public static string TruncationEllipsis => "…";
 
-    public static string VoyagePrefix => "Voyage ";
+    public static string VoyageWord => "Voyage";
 
-    public static string ConstellationApexShort => "Constellation Apex";
+    public static string VoyagePrefix => VoyageWord + " ";
+
+    public static string ConstellationWord => "Constellation";
+
+    public static string ConstellationApexShort => ConstellationWord + " Apex";
 
     /// <summary>CTA-friendly short title from LevelData.levelName.</summary>
     public static string ShortLevelTitle(string levelName, int maxLen = ShortLevelTitleMaxLen)
