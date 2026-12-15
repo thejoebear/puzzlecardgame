@@ -48,11 +48,12 @@ public class AstralSightAbility : AbilityEffect
             int cost = system != null ? system.GetCost(this) : GetCoinCost();
             int wallet = ProgressionManager.Instance != null ? ProgressionManager.Instance.GetCoins() : 0;
             string walletCue = AbilityEconomy.WalletCue(wallet);
+            string spend = AbilityEconomy.SpendCue(cost);
             string msg = first
-                ? $"Astral Sight (−{cost}) — mysteries stay revealed for this deal · {walletCue}"
+                ? $"Astral Sight {spend} — mysteries stay revealed for this deal · {walletCue}"
                 : (revealed == 1
-                    ? $"Astral Sight (−{cost}) — 1 mystery revealed · {walletCue}"
-                    : $"Astral Sight (−{cost}) — {revealed} mysteries revealed · {walletCue}");
+                    ? $"Sight {spend} — 1 mystery revealed · {walletCue}"
+                    : $"Sight {spend} — {revealed} mysteries revealed · {walletCue}");
             PlayFeedbackToast.Ensure()?.Show(msg, first ? 2.2f : 1.5f);
 
             // Soft follow-up: board is open — Pull can clean legal tops.

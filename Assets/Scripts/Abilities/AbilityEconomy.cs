@@ -85,6 +85,9 @@ public static class AbilityEconomy
         return effect.DisplayName;
     }
 
+    /// <summary>Cast spend marker using the unicode minus used by toast tone detection.</summary>
+    public static string SpendCue(int cost) => $"(−{cost})";
+
     public static bool IsBossLevel(string levelName, int levelIndex)
     {
         if (levelIndex >= 0 && (levelIndex % 10) == 9) return true;

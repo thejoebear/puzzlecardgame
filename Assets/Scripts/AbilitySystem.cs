@@ -176,7 +176,7 @@ public class AbilitySystem : MonoBehaviour
                     ? ProgressionManager.Instance.GetCoins()
                     : 0;
                 string nebulaMsg =
-                    $"Nebula (−{cost}) — free stacks for {moves} moves · {AbilityEconomy.WalletCue(walletAfter)}";
+                    $"Nebula {AbilityEconomy.SpendCue(cost)} — free stacks for {moves} moves · {AbilityEconomy.WalletCue(walletAfter)}";
                 if (manager != null)
                 {
                     int stakeNow = manager.GetCurrentWinStake(out int starsNow);

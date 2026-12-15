@@ -67,19 +67,20 @@ public class GravitationalPullAbility : AbilityEffect
             int cost = system != null ? system.GetCost(this) : GetCoinCost();
             int wallet = ProgressionManager.Instance != null ? ProgressionManager.Instance.GetCoins() : 0;
             string walletCue = AbilityEconomy.WalletCue(wallet);
+            string spend = AbilityEconomy.SpendCue(cost);
             string msg;
             if (first)
-                msg = $"Gravitational Pull (−{cost}) — auto-sorts every legal top card · {walletCue}";
+                msg = $"Gravitational Pull {spend} — auto-sorts every legal top card · {walletCue}";
             else if (duringNebula)
                 msg = pulled == 1
-                    ? $"Pull + Nebula (−{cost}) — 1 sorted (window kept) · {walletCue}"
-                    : $"Pull + Nebula (−{cost}) — {pulled} sorted (window kept) · {walletCue}";
+                    ? $"Pull + Nebula {spend} — 1 sorted (window kept) · {walletCue}"
+                    : $"Pull + Nebula {spend} — {pulled} sorted (window kept) · {walletCue}";
             else if (pulled >= 3)
-                msg = $"Gravitational Pull (−{cost}) — {pulled} cards swept · {walletCue}";
+                msg = $"Pull {spend} — {pulled} cards swept · {walletCue}";
             else
                 msg = pulled == 1
-                    ? $"Gravitational Pull (−{cost}) — 1 card sorted · {walletCue}"
-                    : $"Gravitational Pull (−{cost}) — {pulled} cards sorted · {walletCue}";
+                    ? $"Pull {spend} — 1 card sorted · {walletCue}"
+                    : $"Pull {spend} — {pulled} cards sorted · {walletCue}";
             PlayFeedbackToast.Ensure()?.Show(msg, first || duringNebula || pulled >= 3 ? 2.2f : 1.5f);
         }
         else
