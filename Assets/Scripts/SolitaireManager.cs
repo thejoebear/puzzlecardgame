@@ -914,6 +914,7 @@ foundationCategories[index] = null; // Release the slot
             core = gained > 0 ? $"{shown}c improve" : $"{shown}c revisit";
         }
 
+        if (firstClear && isCampaign) core += " · first";
         if (bossNode) core += " · boss";
         return core;
     }

@@ -197,6 +197,8 @@ public class AbilitySystem : MonoBehaviour
             }
             else
                 PlayFeedbackToast.Ensure()?.Show($"{abilityName}: need {cost} Astral Coins", 1.5f, urgent: true);
+
+            TryShowFirstRefuseTip(shortfall);
         }
     }
 
@@ -591,6 +593,17 @@ public class AbilitySystem : MonoBehaviour
         ProgressionManager.Instance.MarkTipSeen("tip_mysteries_sight");
         StartCoroutine(DeferredToast(
             $"Mysteries on the board — Sight ({AbilityEconomy.SightCostDefault}) reveals them", 2.6f, 2.0f));
+    }
+
+    private void TryShowFirstRefuseTip(int shortfall)
+    {
+        if (ProgressionManager.Instance == null) return;
+        if (ProgressionManager.Instance.HasSeenTip("tip_first_refuse")) return;
+        ProgressionManager.Instance.MarkTipSeen("tip_first_refuse");
+        string follow = shortfall <= 2 && shortfall > 0
+            ? "Category clears pay +1 mid-hand — abilities stay fundable"
+            : "Wins and category clears restock Astral Coins";
+        StartCoroutine(DeferredToast(follow, 2.4f, 1.8f));
     }
 
     private IEnumerator DeferredToast(string message, float seconds, float delay)
