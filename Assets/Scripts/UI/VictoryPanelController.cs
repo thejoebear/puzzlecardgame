@@ -247,7 +247,10 @@ public class VictoryPanelController : MonoBehaviour
         string bestLine = CelebrationCopy.BestLine(stars, previousBestStars);
         string thresholdHint = BuildThresholdHint(stars, manager);
         bool isBoss = IsBossNode(manager);
-        string unlockLine = CelebrationCopy.UnlockLine(hasNext, previousBestStars);
+        // FirstClearLine already signals a new voyage claim; skip UnlockVoyageLine echo
+        string unlockLine = bestLine == CelebrationCopy.FirstClearLine
+            ? null
+            : CelebrationCopy.UnlockLine(hasNext, previousBestStars);
         string dailyLine = isDaily ? CelebrationCopy.DailyStampLine(stars) : null;
         string finaleLine = CelebrationCopy.FinaleLine(hasNext, isDaily, stars);
         // Saga-end finale beat owns leftover/perfect copy; skip apex boss line to avoid double chase
@@ -256,7 +259,7 @@ public class VictoryPanelController : MonoBehaviour
             : null;
 
         // Cap density: grade + up to 3 context lines.
-        // Prefer actionable chase tip (threshold) over flavor when space is tight.
+        // Order: best → threshold → boss → daily → unlock → finale (threshold preferred over flavor).
         var lines = new System.Collections.Generic.List<string>
         {
             CelebrationCopy.GradeSummaryLine(stars, coinsEarned)
