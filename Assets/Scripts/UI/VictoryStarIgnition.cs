@@ -5,8 +5,7 @@ using System.Collections;
 public class VictoryStarIgnition : MonoBehaviour
 {
     [Header("Components")]
-    public Image[] starIcons; // Array of 3 star icons
-    public GameObject sparklePrefab; // Optional sparkle effect
+    public Image[] starIcons;
 
     [Header("Visual Settings")]
     public Color inactiveColor = new Color(0.2f, 0.2f, 0.2f, 0.6f);
