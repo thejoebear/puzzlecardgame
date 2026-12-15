@@ -236,6 +236,8 @@ public class GameOverPanelController : MonoBehaviour
     private IEnumerator EnableRestartAfterBeat(Button btn, float delay)
     {
         btn.interactable = false;
+        // MAP stays available during the brief Restart gate for egress
+        if (menuButton != null) menuButton.interactable = true;
         Color labelColor = restartLabel != null ? restartLabel.color : Color.white;
         if (restartLabel != null)
         {
