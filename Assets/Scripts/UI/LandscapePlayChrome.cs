@@ -76,6 +76,16 @@ public class LandscapePlayChrome : MonoBehaviour
             HorizontalLayoutGroup hlg = abilityBar.GetComponent<HorizontalLayoutGroup>();
             if (hlg == null) hlg = abilityBar.GetComponentInChildren<HorizontalLayoutGroup>();
             if (hlg != null) hlg.spacing = landscape ? 10f : 18f;
+
+            float btnScale = landscape ? 0.9f : 1f;
+            for (int i = 0; i < abilityBar.childCount; i++)
+            {
+                Transform child = abilityBar.GetChild(i);
+                if (child.GetComponent<UnityEngine.UI.Button>() == null
+                    && child.GetComponentInChildren<UnityEngine.UI.Button>() == null)
+                    continue;
+                child.localScale = Vector3.one * btnScale;
+            }
         }
 
         if (headerBar != null)
