@@ -39,6 +39,7 @@ public class AbilitySystem : MonoBehaviour
     private bool shownFirstAbilityTip;
     private bool shownNebulaAffordableTip;
     private bool shownSightAffordableTip;
+    private bool shownPullAffordableTip;
     private int lastDisplayedCoins = -1;
     private Coroutine coinPopRoutine;
 
@@ -74,6 +75,7 @@ public class AbilitySystem : MonoBehaviour
 
         UpdateUI();
         TryShowSightAffordableTip(previousCoins, coins);
+        TryShowPullAffordableTip(previousCoins, coins);
         TryShowNebulaAffordableTip(coins);
         lastDisplayedCoins = coins;
     }
@@ -406,6 +408,27 @@ public class AbilitySystem : MonoBehaviour
         }
 
         shownSightAffordableTip = true;
+    }
+
+    private void TryShowPullAffordableTip(int previousCoins, int coins)
+    {
+        if (shownPullAffordableTip) return;
+        if (coins < AbilityEconomy.PullCostDefault) return;
+
+        bool crossed = previousCoins >= 0
+            && previousCoins < AbilityEconomy.PullCostDefault
+            && coins >= AbilityEconomy.PullCostDefault;
+
+        if (crossed
+            && ProgressionManager.Instance != null
+            && !ProgressionManager.Instance.HasSeenTip("tip_pull_affordable"))
+        {
+            ProgressionManager.Instance.MarkTipSeen("tip_pull_affordable");
+            PlayFeedbackToast.Ensure()?.Show(
+                $"Pull ready ({AbilityEconomy.PullCostDefault}) — auto-sort legal tops", 2.4f);
+        }
+
+        shownPullAffordableTip = true;
     }
 
     private void TryShowNebulaAffordableTip(int coins)

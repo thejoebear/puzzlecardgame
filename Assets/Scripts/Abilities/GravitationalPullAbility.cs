@@ -63,12 +63,19 @@ public class GravitationalPullAbility : AbilityEffect
             if (first && ProgressionManager.Instance != null)
                 ProgressionManager.Instance.MarkTipSeen("tip_cast_pull");
 
-            string msg = first
-                ? "Gravitational Pull — auto-sorts every legal top card"
-                : (pulled == 1
+            bool duringNebula = system != null && system.isNebulaActive;
+            string msg;
+            if (first)
+                msg = "Gravitational Pull — auto-sorts every legal top card";
+            else if (duringNebula)
+                msg = pulled == 1
+                    ? "Pull + Nebula — 1 sorted (window kept)"
+                    : $"Pull + Nebula — {pulled} sorted (window kept)";
+            else
+                msg = pulled == 1
                     ? "Gravitational Pull — 1 card sorted"
-                    : $"Gravitational Pull — {pulled} cards sorted");
-            PlayFeedbackToast.Ensure()?.Show(msg, first ? 2.2f : 1.5f);
+                    : $"Gravitational Pull — {pulled} cards sorted";
+            PlayFeedbackToast.Ensure()?.Show(msg, first || duringNebula ? 2.2f : 1.5f);
         }
         else
         {
