@@ -347,6 +347,8 @@ public class DrawStockCommand : ISolitaireCommand
 
         if (manager.stock.Count == 0)
             PlayFeedbackToast.Ensure()?.Show("Stock empty — recycle when ready", 1.6f);
+        else if (manager.stock.Count == 3)
+            PlayFeedbackToast.Ensure()?.Show("Stock running low", 1.2f);
 
         SolitaireMoveAccounting.RecordExecute(manager, out countedMove, out nebulaWasActive, out nebulaMovesBefore);
     }

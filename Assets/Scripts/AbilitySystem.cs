@@ -119,6 +119,10 @@ public class AbilitySystem : MonoBehaviour
                 if (CelestialJuiceManager.Instance != null) CelestialJuiceManager.Instance.SetNebulaJuice(false, 2.0f);
                 PlayFeedbackToast.Ensure()?.Show("Nebula fades — rules return", 1.8f);
             }
+            else if (nebulaMovesRemaining == 1)
+            {
+                PlayFeedbackToast.Ensure()?.Show("Nebula: one free move left", 1.4f);
+            }
             UpdateUI();
         }
     }
