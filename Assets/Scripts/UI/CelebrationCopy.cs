@@ -1064,13 +1064,18 @@ public static class CelebrationCopy
         else if (IsFinalStarTitle(name) || IsBossLevelName(name))
             name = ConstellationApexShort;
 
-        if (NeedsTitleTruncation(name, maxLen))
-            name = name.Substring(0, maxLen - TruncationEllipsis.Length).TrimEnd() + TruncationEllipsis;
+        name = TruncateTitle(name, maxLen);
         return string.IsNullOrEmpty(name) ? null : name;
     }
 
     public static bool NeedsTitleTruncation(string name, int maxLen) =>
         !string.IsNullOrEmpty(name) && name.Length > maxLen;
+
+    public static string TruncateTitle(string name, int maxLen)
+    {
+        if (!NeedsTitleTruncation(name, maxLen)) return name;
+        return name.Substring(0, maxLen - TruncationEllipsis.Length).TrimEnd() + TruncationEllipsis;
+    }
 
     public static bool IsNumberedPrefix(string name, string prefix) =>
         !string.IsNullOrEmpty(name) && !string.IsNullOrEmpty(prefix)
