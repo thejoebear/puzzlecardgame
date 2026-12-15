@@ -51,10 +51,10 @@ public class GameOverPanelController : MonoBehaviour
 
         // Point at the best recovery: Undo → Abilities → Restart
         if (canUndo)
-            HighlightRecoveryButton("UndoButton", 0.13f, 3.1f);
+            HighlightRecoveryButton("UndoButton", 0.14f, 3.2f);
         else if (canAbility)
             PulseAbilityBar();
-        HighlightRecoveryButton("RestartButton", canUndo ? 0.09f : 0.13f, canUndo ? 2.5f : 3.1f);
+        HighlightRecoveryButton("RestartButton", canUndo ? 0.1f : 0.14f, canUndo ? 2.6f : 3.2f);
     }
 
     private static void PulseAbilityBar()
