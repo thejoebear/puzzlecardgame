@@ -178,7 +178,7 @@ public class CelestialSagaMap : MonoBehaviour
                 string toastName = (currentPage < constellationNames.Length)
                     ? constellationNames[currentPage]
                     : $"Constellation {currentPage + 1}";
-                PlayFeedbackToast.Ensure()?.Show(toastName, 1.4f);
+                PlayFeedbackToast.Ensure()?.Show(toastName, 1.55f);
             }
         }
 
@@ -406,10 +406,10 @@ public class CelestialSagaMap : MonoBehaviour
         c.a = 0f;
         title.color = c;
         float elapsed = 0f;
-        while (elapsed < 0.28f && title != null)
+        while (elapsed < 0.24f && title != null)
         {
             elapsed += Time.deltaTime;
-            c.a = Mathf.Clamp01(elapsed / 0.28f);
+            c.a = Mathf.Clamp01(elapsed / 0.24f);
             title.color = c;
             yield return null;
         }
@@ -426,9 +426,9 @@ public class CelestialSagaMap : MonoBehaviour
         yield return new WaitForSeconds(0.32f);
         while (line != null && line.image != null && line.gameObject.activeInHierarchy)
         {
-            float t = Mathf.PingPong(Time.time * 1.3f, 1f);
+            float t = Mathf.PingPong(Time.time * 1.45f, 1f);
             Color c = line.image.color;
-            c.a = Mathf.Lerp(baseAlpha * 0.45f, Mathf.Min(1f, baseAlpha + 0.16f), t);
+            c.a = Mathf.Lerp(baseAlpha * 0.42f, Mathf.Min(1f, baseAlpha + 0.2f), t);
             line.image.color = c;
             yield return null;
         }
