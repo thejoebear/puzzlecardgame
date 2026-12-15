@@ -104,8 +104,8 @@ public static class CelebrationCopy
     public static int StarsFromMoves(int moves, int threeStarMoves, int twoStarMoves)
     {
         NormalizeStarBands(ref threeStarMoves, ref twoStarMoves);
-        if (moves <= threeStarMoves) return MaxStars;
-        if (moves <= twoStarMoves) return TwoStarCount;
+        if (IsWithinThreeStarBand(moves, threeStarMoves)) return MaxStars;
+        if (IsWithinTwoStarBand(moves, twoStarMoves)) return TwoStarCount;
         return OneStarCount;
     }
 
@@ -870,12 +870,16 @@ public static class CelebrationCopy
     public static string LoseStarNudgeTwo(int twoStarMoves) =>
         LoseStarNudgeLead + TwoStarCount + StarFilledGlyph + LoseStarNudgeLineSuffix + LessEqualCap(twoStarMoves) + SentencePeriod;
 
+    public static bool IsWithinThreeStarBand(int moves, int threeStarMoves) => moves <= threeStarMoves;
+
+    public static bool IsWithinTwoStarBand(int moves, int twoStarMoves) => moves <= twoStarMoves;
+
     public static string LoseStarNudge(int moves, int threeStarMoves, int twoStarMoves)
     {
         NormalizeStarBands(ref threeStarMoves, ref twoStarMoves);
-        if (moves <= threeStarMoves)
+        if (IsWithinThreeStarBand(moves, threeStarMoves))
             return LoseStarNudgeThree(threeStarMoves);
-        if (moves <= twoStarMoves)
+        if (IsWithinTwoStarBand(moves, twoStarMoves))
             return LoseStarNudgeTwo(twoStarMoves);
         return "";
     }
