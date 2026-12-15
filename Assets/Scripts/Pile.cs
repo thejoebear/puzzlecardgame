@@ -86,8 +86,8 @@ public class Pile : MonoBehaviour
         // Aura pulse — amp when one card from clear so the finish reads
         if (auraImage != null && auraImage.gameObject.activeSelf)
         {
-            float speed = nearCompleteAura ? auraPulseSpeed * 5.8f : auraPulseSpeed;
-            float amp = nearCompleteAura ? 0.36f : 0.13f;
+            float speed = nearCompleteAura ? auraPulseSpeed * 6.2f : auraPulseSpeed;
+            float amp = nearCompleteAura ? 0.38f : 0.14f;
             float pulse = Mathf.PingPong(Time.time * speed, amp);
             auraImage.transform.localScale = Vector3.one * (baseAuraScale + pulse);
 

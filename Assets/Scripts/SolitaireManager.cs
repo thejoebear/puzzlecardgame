@@ -195,7 +195,7 @@ if (motion == null) motion = cardObj.AddComponent<CardMotion>();
 
         // Let the last glide land before reflow so columns don't snap mid-flight
         int settleIdx = levelManager != null ? levelManager.currentLevelIndex : 0;
-        float settleWait = settleIdx == 0 ? 0.12f : (settleIdx >= 10 ? 0.07f : 0.14f);
+        float settleWait = settleIdx == 0 ? 0.1f : (settleIdx >= 10 ? 0.06f : 0.12f);
         yield return new WaitForSeconds(settleWait);
         RefreshAllPileLayouts();
 
@@ -1130,8 +1130,8 @@ foundationCategories[index] = null; // Release the slot
             // Soft pulse so the continue CTA reads as the victory climax
             var juice = nlBtn.GetComponent<UIButtonJuice>();
             if (juice == null) juice = nlBtn.gameObject.AddComponent<UIButtonJuice>();
-            juice.pulseScaleAmount = 0.25f;
-            juice.pulseSpeed = 4.4f;
+            juice.pulseScaleAmount = 0.255f;
+            juice.pulseSpeed = 4.45f;
             juice.SetPulse(true);
         }
     }
@@ -1280,7 +1280,7 @@ foundationCategories[index] = null; // Release the slot
         if (wastePile != null)
         {
             CardDisplay tip = GetTopCard(wastePile);
-            tip?.GetComponent<CardMotion>()?.PopSnap(0.34f);
+            tip?.GetComponent<CardMotion>()?.PopSnap(0.36f);
         }
         // Empty stock + waste: pulse recycle so the reshuffle read isn't buried
         if (stockPile != null && stock != null && stock.Count == 0 && waste != null && waste.Count > 0)
@@ -1789,7 +1789,7 @@ internal float GetWasteFanSpacing()
             fan = Mathf.Max(fan * 0.55f, Mathf.Clamp(rt.rect.width * 0.22f, 28f, 52f));
     }
     if (Screen.width > Screen.height)
-        fan = Mathf.Clamp(Mathf.Max(fan, 52f), 52f, 76f);
+        fan = Mathf.Clamp(Mathf.Max(fan, 54f), 54f, 78f);
     else
         fan = Mathf.Clamp(fan, 36f, 66f);
     return fan;
