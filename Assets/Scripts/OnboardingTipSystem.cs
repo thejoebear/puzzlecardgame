@@ -51,7 +51,19 @@ public class OnboardingTipSystem : MonoBehaviour
         if (level.useAnomalies)
             TryShow("tip_anomaly", "Anomaly cards trigger special effects when sorted.");
         if (level.isTheVoid || level.foundationSlots == 0)
-            TryShow("tip_void", "The Void: no foundations. Build a full category run at the bottom of a column to clear — Nebula helps reshuffle under the height cap.");
+        {
+            string voidTip = "The Void: no foundations. Build a full category run at the bottom of a column to clear — Nebula reshuffles; Pull stays sealed.";
+            if (!string.IsNullOrEmpty(level.dailyArchetypeId))
+            {
+                if (level.dailyArchetypeId.EndsWith(".Fog"))
+                    voidTip = "Fog Void: thick mystery and no foundations. Astral Sight peels the fog; clear pure column runs.";
+                else if (level.dailyArchetypeId.EndsWith(".Deep"))
+                    voidTip = "Deep Void: four topics, no foundations. Lean on Nebula to reshuffle under the column cap.";
+                else if (level.dailyArchetypeId.EndsWith(".Tight"))
+                    voidTip = "Tight Void: brutal column caps and no foundations. Pure runs only — plan every stack.";
+            }
+            TryShow("tip_void", voidTip);
+        }
         if (level.levelName != null &&
             (level.levelName.IndexOf("Boss", System.StringComparison.OrdinalIgnoreCase) >= 0
              || level.levelName.IndexOf("Final Star", System.StringComparison.OrdinalIgnoreCase) >= 0

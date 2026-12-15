@@ -25,20 +25,30 @@ public class DailyChallengeManager : MonoBehaviour
         TheVoid = 6
     }
 
+    /// <summary>Sub-flavors on Void days so every seventh day still feels distinct.</summary>
+    public enum VoidVariant
+    {
+        Tight = 0,
+        Fog = 1,
+        Deep = 2
+    }
+
     public readonly struct DailyBrief
     {
         public readonly DailyArchetype Archetype;
         public readonly string Title;
         public readonly string OneLiner;
         public readonly bool IsVoid;
+        public readonly VoidVariant VoidFlavor;
         public readonly int DateYmd;
 
-        public DailyBrief(DailyArchetype archetype, string title, string oneLiner, bool isVoid, int dateYmd)
+        public DailyBrief(DailyArchetype archetype, string title, string oneLiner, bool isVoid, int dateYmd, VoidVariant voidFlavor = VoidVariant.Tight)
         {
             Archetype = archetype;
             Title = title;
             OneLiner = oneLiner;
             IsVoid = isVoid;
+            VoidFlavor = voidFlavor;
             DateYmd = dateYmd;
         }
     }
@@ -97,14 +107,16 @@ public class DailyChallengeManager : MonoBehaviour
         LevelData level = ScriptableObject.CreateInstance<LevelData>();
         level.isDailyChallenge = true;
         level.isTheVoid = brief.IsVoid;
-        level.dailyArchetypeId = arch.ToString();
+        level.dailyArchetypeId = brief.IsVoid
+            ? $"TheVoid.{brief.VoidFlavor}"
+            : arch.ToString();
         level.dailyBrief = brief.OneLiner;
         level.levelName = brief.Title;
 
         if (dailyLevelTemplate != null)
             level.theme = dailyLevelTemplate.theme;
 
-        ApplyArchetype(level, arch);
+        ApplyArchetype(level, arch, ymd);
 
         level.constellationShape = GenerateRandomShape(UnityEngine.Random.Range(5, 9));
 
@@ -150,12 +162,44 @@ public class DailyChallengeManager : MonoBehaviour
                     "Heavy mystery plus a soft column squeeze.", false, ymd);
             case DailyArchetype.TheVoid:
             default:
-                return new DailyBrief(arch, $"Daily · The Void · {dateLabel}",
-                    "No foundations. Clear pure category runs in the columns — under pressure.", true, ymd);
+            {
+                VoidVariant flavor = PickVoidVariant(ymd);
+                return DescribeVoid(flavor, dateLabel, ymd);
+            }
         }
     }
 
-    private void ApplyArchetype(LevelData level, DailyArchetype arch)
+    public static VoidVariant PickVoidVariant(int ymd)
+    {
+        // Same calendar index as PickArchetype; each Void occurrence advances Tight → Fog → Deep.
+        int y = ymd / 10000;
+        int m = (ymd / 100) % 100;
+        int d = ymd % 100;
+        int rotation = new DateTime(y, m, d).DayOfYear + y * 3;
+        int voidOccurrence = rotation / 7;
+        int v = voidOccurrence % 3;
+        if (v < 0) v += 3;
+        return (VoidVariant)v;
+    }
+
+    private static DailyBrief DescribeVoid(VoidVariant flavor, string dateLabel, int ymd)
+    {
+        switch (flavor)
+        {
+            case VoidVariant.Fog:
+                return new DailyBrief(DailyArchetype.TheVoid, $"Daily · Fog Void · {dateLabel}",
+                    "No foundations. Thick mystery fog — Astral Sight is your lantern.", true, ymd, flavor);
+            case VoidVariant.Deep:
+                return new DailyBrief(DailyArchetype.TheVoid, $"Daily · Deep Void · {dateLabel}",
+                    "No foundations. Four topics under a lean column cap — Nebula to reshuffle.", true, ymd, flavor);
+            case VoidVariant.Tight:
+            default:
+                return new DailyBrief(DailyArchetype.TheVoid, $"Daily · Tight Void · {dateLabel}",
+                    "No foundations. Brutal column caps — pure runs or bust.", true, ymd, flavor);
+        }
+    }
+
+    private void ApplyArchetype(LevelData level, DailyArchetype arch, int ymd)
     {
         switch (arch)
         {
@@ -220,31 +264,55 @@ public class DailyChallengeManager : MonoBehaviour
                 break;
 
             case DailyArchetype.TheVoid:
-                ApplyVoidPackage(level);
+                ApplyVoidPackage(level, PickVoidVariant(ymd));
                 break;
         }
     }
 
     /// <summary>
-    /// Void tension: zero foundations, always-on column cap scaled to deck size,
-    /// mystery fog, lean gravitational pull (foundations are gone), extra Nebula for reshuffles.
+    /// Void tension: zero foundations + flavor-specific pressure (Tight / Fog / Deep).
+    /// Gravitational Pull is sealed at runtime (no foundations to pull into).
     /// </summary>
-    private void ApplyVoidPackage(LevelData level)
+    private void ApplyVoidPackage(LevelData level, VoidVariant flavor)
     {
-        BuildCategories(level, 3, 7, 11);
-        int totalCards = 0;
-        foreach (var m in level.categoryMappings) totalCards += m.cardCount;
-
         level.foundationSlots = 0;
         level.lockedFoundationSlots = 0;
-        // Tight but fair: leave room for a full category run (~pack size) plus a little slack.
-        int avgPack = Mathf.Max(7, totalCards / Mathf.Max(1, level.categoryMappings.Count));
-        level.tableauCapacity = Mathf.Clamp(avgPack + UnityEngine.Random.Range(1, 3), 8, 12);
 
-        SetMystery(level, chance: UnityEngine.Random.Range(0.22f, 0.36f), enabled: true);
-        // Tableau-only clears burn moves — slightly looser star bands than campaign peers.
-        SetStars(level, 5.0f, 7.2f);
-        SetCharges(level, sight: 3, pull: 0, nebula: 3);
+        switch (flavor)
+        {
+            case VoidVariant.Fog:
+                BuildCategories(level, 3, 7, 11);
+                level.tableauCapacity = Mathf.Clamp(AvgPackSize(level) + 2, 9, 13);
+                SetMystery(level, chance: UnityEngine.Random.Range(0.38f, 0.52f), enabled: true);
+                SetStars(level, 5.1f, 7.3f);
+                SetCharges(level, sight: 4, pull: 0, nebula: 2);
+                break;
+
+            case VoidVariant.Deep:
+                BuildCategories(level, 4, 6, 10);
+                level.tableauCapacity = Mathf.Clamp(AvgPackSize(level) + 1, 8, 11);
+                SetMystery(level, chance: UnityEngine.Random.Range(0.18f, 0.28f), enabled: true);
+                SetStars(level, 5.2f, 7.5f);
+                SetCharges(level, sight: 2, pull: 0, nebula: 4);
+                break;
+
+            case VoidVariant.Tight:
+            default:
+                BuildCategories(level, 3, 7, 11);
+                // Brutal cap: barely more than one full category run.
+                level.tableauCapacity = Mathf.Clamp(AvgPackSize(level), 7, 10);
+                SetMystery(level, chance: UnityEngine.Random.Range(0.15f, 0.25f), enabled: UnityEngine.Random.value > 0.35f);
+                SetStars(level, 5.0f, 7.2f);
+                SetCharges(level, sight: 2, pull: 0, nebula: 3);
+                break;
+        }
+    }
+
+    private static int AvgPackSize(LevelData level)
+    {
+        int totalCards = 0;
+        foreach (var m in level.categoryMappings) totalCards += m.cardCount;
+        return Mathf.Max(7, totalCards / Mathf.Max(1, level.categoryMappings.Count));
     }
 
     private void BuildCategories(LevelData level, int numCats, int minCount, int maxCountExclusive)

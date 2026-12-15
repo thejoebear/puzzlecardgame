@@ -33,14 +33,42 @@ public class GameOverPanelController : MonoBehaviour
         int coins = ProgressionManager.Instance != null ? ProgressionManager.Instance.GetCoins() : 0;
         bool canAbility = coins >= 5;
 
+        bool isDaily = manager != null && manager.activeLevel != null && manager.activeLevel.isDailyChallenge;
+        bool isVoid = manager != null && manager.activeLevel != null &&
+            (manager.activeLevel.isTheVoid || manager.activeLevel.foundationSlots == 0);
+
         if (titleText != null)
         {
-            titleText.text = "NO MORE MOVES";
+            if (isVoid) titleText.text = "VOID JAMMED";
+            else if (isDaily) titleText.text = "ARCHIVE STALLED";
+            else titleText.text = "NO MORE MOVES";
             LandscapePanelFit.EnsureOn(gameObject);
             StartCoroutine(PopTitle(titleText.transform));
         }
 
         if (subText == null) return;
+
+        if (isVoid)
+        {
+            if (canUndo)
+                subText.text = "Columns locked up. Undo, spend coins on Nebula or Astral Sight — Pull stays sealed in the Void.";
+            else if (canAbility)
+                subText.text = "No foundations here. Nebula reshuffles stacks; Astral Sight peels mystery — then Restart if needed.";
+            else
+                subText.text = "The Void ate your moves. Restart for a fresh solvable deal — streak waits for a clear.";
+            return;
+        }
+
+        if (isDaily)
+        {
+            if (canUndo)
+                subText.text = "Daily Archive stalled. Undo or spend coins on an ability — streak waits for a clear.";
+            else if (canAbility)
+                subText.text = "Spend Astral Coins on Sight, Pull, or Nebula — or Restart. First clear today keeps your streak.";
+            else
+                subText.text = "Out of moves on today's puzzle. Restart for a new deal — streak waits for a clear.";
+            return;
+        }
 
         if (canUndo)
             subText.text = "Try Undo to rewind, or spend Astral Coins on an ability — then Restart if needed.";

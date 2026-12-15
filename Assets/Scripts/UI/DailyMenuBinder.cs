@@ -19,17 +19,27 @@ public class DailyMenuBinder : MonoBehaviour
         if (DailyChallengeManager.Instance != null)
         {
             var brief = DailyChallengeManager.Instance.GetTodayBrief();
-            title = brief.IsVoid ? "DAILY · THE VOID" : "DAILY ARCHIVE";
+            title = brief.IsVoid ? VoidTitle(brief.VoidFlavor) : "DAILY ARCHIVE";
             if (cleared)
             {
                 var tomorrow = DailyChallengeManager.Instance.GetBriefForDate(TomorrowYmd());
-                string nextLabel = tomorrow.IsVoid ? "The Void" : ShortArchetypeLabel(tomorrow.Archetype);
+                string nextLabel = tomorrow.IsVoid
+                    ? VoidShortLabel(tomorrow.VoidFlavor)
+                    : ShortArchetypeLabel(tomorrow.Archetype);
                 subtitle = streak > 1
                     ? $"Cleared · streak {streak} · tomorrow: {nextLabel}"
                     : $"Cleared · tomorrow: {nextLabel}";
             }
+            else if (streak > 0)
+            {
+                // Soft retention hook — streak breaks at local midnight if uncleared.
+                string mode = brief.IsVoid
+                    ? VoidShortLabel(brief.VoidFlavor)
+                    : ShortArchetypeLabel(brief.Archetype);
+                subtitle = $"Streak {streak} at risk · {mode}";
+            }
             else if (brief.IsVoid)
-                subtitle = "No foundations — column clears only";
+                subtitle = $"{VoidShortLabel(brief.VoidFlavor)} — column clears only";
             else
                 subtitle = ShortArchetypeLabel(brief.Archetype);
         }
@@ -54,6 +64,26 @@ public class DailyMenuBinder : MonoBehaviour
             case DailyChallengeManager.DailyArchetype.MysteryForge: return "Mystery Forge";
             case DailyChallengeManager.DailyArchetype.TheVoid: return "The Void";
             default: return "Today's puzzle";
+        }
+    }
+
+    private static string VoidTitle(DailyChallengeManager.VoidVariant flavor)
+    {
+        switch (flavor)
+        {
+            case DailyChallengeManager.VoidVariant.Fog: return "DAILY · FOG VOID";
+            case DailyChallengeManager.VoidVariant.Deep: return "DAILY · DEEP VOID";
+            default: return "DAILY · TIGHT VOID";
+        }
+    }
+
+    private static string VoidShortLabel(DailyChallengeManager.VoidVariant flavor)
+    {
+        switch (flavor)
+        {
+            case DailyChallengeManager.VoidVariant.Fog: return "Fog Void";
+            case DailyChallengeManager.VoidVariant.Deep: return "Deep Void";
+            default: return "Tight Void";
         }
     }
 
