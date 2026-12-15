@@ -30,7 +30,7 @@ public Deck deck;
     public StarProgressBar starProgressBar;
 
     [Header("Dynamic Spacing")]
-    public float baseCardSpacing = 92f;
+    public float baseCardSpacing = 94f;
     public float minCardSpacing = 17f;
     public float bottomPadding = 20f;
     public float wasteFanSpacing = 84f;
@@ -1130,8 +1130,8 @@ foundationCategories[index] = null; // Release the slot
             // Soft pulse so the continue CTA reads as the victory climax
             var juice = nlBtn.GetComponent<UIButtonJuice>();
             if (juice == null) juice = nlBtn.gameObject.AddComponent<UIButtonJuice>();
-            juice.pulseScaleAmount = 0.24f;
-            juice.pulseSpeed = 4.3f;
+            juice.pulseScaleAmount = 0.245f;
+            juice.pulseSpeed = 4.35f;
             juice.SetPulse(true);
         }
     }
@@ -1767,7 +1767,7 @@ internal float GetVerticalSpacing(int cardCount, float containerHeight)
     float floor = minCardSpacing;
     // Landscape phones: keep a higher floor so ranks stay glanceable under chrome
     if (Screen.width > Screen.height)
-        floor = Mathf.Max(floor, 34f);
+        floor = Mathf.Max(floor, 36f);
     // Short stacks: don't crush the only cards you can see
     if (cardCount <= 3)
         floor = Mathf.Max(floor, baseCardSpacing * 0.6f);
@@ -1853,7 +1853,7 @@ public void RefreshPileVisuals(PileType type, int index)
             else if (type == PileType.Foundation)
             {
                 // Micro stack depth so foundation progress reads without covering ranks
-                    float depth = Mathf.Min(cardIndex, 8) * 6.2f;
+                    float depth = Mathf.Min(cardIndex, 8) * 6.4f;
                 Vector3 depthPos = new Vector3(depth * 0.5f, depth * 0.42f, 0f);
                 CardMotion foundationMotion = child.GetComponent<CardMotion>();
                 if (foundationMotion == null || !foundationMotion.IsMoving)
