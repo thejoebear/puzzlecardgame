@@ -209,6 +209,9 @@ public static class CelebrationCopy
     public static string ChaseStarsLabel => "CHASE STARS";
     public static string ReplayLabelDefault => "REPLAY";
 
+    /// <summary>
+    /// Replay CTA: daily under-perfect → CHASE DAILY; campaign under-best → CHASE STARS; else REPLAY/REPLAY DAILY.
+    /// </summary>
     public static string ReplayLabel(bool isDaily, int stars, int previousBestStars)
     {
         if (isDaily)
