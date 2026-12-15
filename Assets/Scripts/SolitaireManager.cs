@@ -893,58 +893,7 @@ foundationCategories[index] = null; // Release the slot
     public void ShowVictoryUI(int stars, int coinsEarned, int previousBestStars = 0)
     {
         if (victoryPanel == null) return;
-        victoryPanel.SetActive(true);
-        
-        // Move Count Rolling Animation — include mastery targets in the label
-        string moveFormat = "MOVES: {0}";
-        if (activeLevel != null)
-            moveFormat = "MOVES: {0}  ·  3★≤" + activeLevel.threeStarMoves + "  ·  2★≤" + activeLevel.twoStarMoves;
-
-        MoveCountRoller roller = victoryPanel.GetComponentInChildren<MoveCountRoller>(true);
-        TMPro.TextMeshProUGUI moveText = victoryPanel.transform.Find("MoveCountText")?.GetComponent<TMPro.TextMeshProUGUI>();
-        if (moveText == null)
-        {
-            foreach (var tmp in victoryPanel.GetComponentsInChildren<TMPro.TextMeshProUGUI>(true))
-            {
-                if (tmp != null && tmp.gameObject.name == "MoveCountText") { moveText = tmp; break; }
-            }
-        }
-        if (moveText != null)
-        {
-            RectTransform moveRt = moveText.transform as RectTransform;
-            if (moveRt != null)
-                moveRt.sizeDelta = new Vector2(Mathf.Max(moveRt.sizeDelta.x, 560f), Mathf.Max(moveRt.sizeDelta.y, 40f));
-            moveText.enableAutoSizing = true;
-            moveText.fontSizeMin = 16f;
-            moveText.fontSizeMax = 35f;
-        }
-        if (roller != null)
-        {
-            roller.labelFormat = moveFormat;
-            if (roller.moveText == null) roller.moveText = moveText;
-            roller.RollTo(moveCount);
-        }
-        else if (moveText != null)
-        {
-            moveText.text = string.Format(moveFormat, moveCount);
-        }
-
-        // Coin Display (optional child — star summary also shows coins)
-        Transform coinGroup = victoryPanel.transform.Find("CoinsEarnedText");
-        if (coinGroup != null)
-        {
-            TMPro.TextMeshProUGUI coinText = coinGroup.GetComponentInChildren<TMPro.TextMeshProUGUI>();
-            if (coinText != null) coinText.text = $"+{coinsEarned} Astral";
-        }
-
-        // Star Ignition Animation (visual only — juice owns SFX/VFX hooks on that component)
-        VictoryStarIgnition ignition = victoryPanel.GetComponentInChildren<VictoryStarIgnition>(true);
-        if (ignition != null)
-        {
-            ignition.IgniteStars(stars);
-        }
-
-        // Headline / star summary / next-level CTA copy + flow (UI text only)
+        // Celebration UX owns panel copy/CTA/move readout; juice owns ignition SFX/VFX hooks
         VictoryPanelController.AttachAndPresent(victoryPanel, this, stars, coinsEarned, previousBestStars);
     }
 

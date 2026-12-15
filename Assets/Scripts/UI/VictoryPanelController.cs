@@ -126,10 +126,15 @@ public class VictoryPanelController : MonoBehaviour
     public void Present(SolitaireManager manager, int stars, int coinsEarned, int previousBestStars = 0)
     {
         if (titleText == null) Cache();
+        gameObject.SetActive(true);
 
         bool isDaily = manager != null && manager.levelManager != null && manager.levelManager.currentLevelIndex < 0;
         bool isBoss = IsBossNode(manager);
         bool hasNext = HasNextCampaignLevel(manager);
+
+        ApplyMoveReadout(manager);
+        ApplyCoinReadout(coinsEarned);
+        ApplyStarIgnition(stars);
 
         ApplyHeadline(stars, isDaily, isBoss, hasNext);
         ApplyStarSummary(stars, coinsEarned, manager, previousBestStars, hasNext);
@@ -138,6 +143,60 @@ public class VictoryPanelController : MonoBehaviour
         PromoteContinueButton();
         ApplyCtaEmphasis(stars < 3 && !isDaily);
         GateContinueUntilStarsSettle(stars);
+    }
+
+    private void ApplyMoveReadout(SolitaireManager manager)
+    {
+        string moveFormat = "MOVES: {0}";
+        if (manager?.activeLevel != null)
+            moveFormat = "MOVES: {0}  ·  3★≤" + manager.activeLevel.threeStarMoves + "  ·  2★≤" + manager.activeLevel.twoStarMoves;
+
+        MoveCountRoller roller = GetComponentInChildren<MoveCountRoller>(true);
+        TextMeshProUGUI moveText = transform.Find("MoveCountText")?.GetComponent<TextMeshProUGUI>();
+        if (moveText == null)
+        {
+            foreach (var tmp in GetComponentsInChildren<TextMeshProUGUI>(true))
+            {
+                if (tmp != null && tmp.gameObject.name == "MoveCountText") { moveText = tmp; break; }
+            }
+        }
+        if (moveText != null)
+        {
+            RectTransform moveRt = moveText.transform as RectTransform;
+            if (moveRt != null)
+                moveRt.sizeDelta = new Vector2(Mathf.Max(moveRt.sizeDelta.x, 560f), Mathf.Max(moveRt.sizeDelta.y, 40f));
+            moveText.enableAutoSizing = true;
+            moveText.fontSizeMin = 16f;
+            moveText.fontSizeMax = 35f;
+        }
+
+        int moves = manager != null ? manager.moveCount : 0;
+        if (roller != null)
+        {
+            roller.labelFormat = moveFormat;
+            if (roller.moveText == null) roller.moveText = moveText;
+            roller.RollTo(moves);
+        }
+        else if (moveText != null)
+        {
+            moveText.text = string.Format(moveFormat, moves);
+        }
+    }
+
+    private void ApplyCoinReadout(int coinsEarned)
+    {
+        Transform coinGroup = transform.Find("CoinsEarnedText");
+        if (coinGroup == null) return;
+        TextMeshProUGUI coinText = coinGroup.GetComponentInChildren<TextMeshProUGUI>();
+        if (coinText != null) coinText.text = $"+{coinsEarned} Astral";
+    }
+
+    private void ApplyStarIgnition(int stars)
+    {
+        // Visual ignite only — juice owns SFX/VFX hooks inside VictoryStarIgnition when present
+        VictoryStarIgnition ignition = GetComponentInChildren<VictoryStarIgnition>(true);
+        if (ignition != null)
+            ignition.IgniteStars(stars);
     }
 
     private void ApplyHeadline(int stars, bool isDaily, bool isBoss, bool hasNext)
