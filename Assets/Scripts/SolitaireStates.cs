@@ -181,8 +181,18 @@ public class SolitairePlayState : SolitaireStateBase
         {
             string aid = manager.activeLevel.dailyArchetypeId ?? "";
             idleHintSeconds = aid.EndsWith(".Deep") ? 13.5f : (aid.EndsWith(".Tight") ? 11f : 12f);
+            // Final hours — nudge a bit sooner so streak clock can surface.
+            if (DailyChallengeManager.HoursUntilLocalMidnight() <= 3)
+                idleHintSeconds = Mathf.Max(8.5f, idleHintSeconds - 1.5f);
         }
-        else if (daily) idleHintSeconds = 10.5f;
+        else if (daily)
+        {
+            idleHintSeconds = 10.5f;
+            string aid = manager.activeLevel.dailyArchetypeId ?? "";
+            if (aid == "CapSqueeze") idleHintSeconds = 9.5f; // column pressure wants a quicker whisper
+            if (DailyChallengeManager.HoursUntilLocalMidnight() <= 3)
+                idleHintSeconds = Mathf.Max(8f, idleHintSeconds - 1.5f);
+        }
         else idleHintSeconds = idx == 0 ? 5.0f : (idx >= 10 ? 2.4f : (idx >= 5 ? 3.0f : 3.6f));
         manager.StartCoroutine(LevelKickoffToast());
     }
