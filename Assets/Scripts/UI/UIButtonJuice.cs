@@ -6,9 +6,9 @@ using System.Collections;
 public class UIButtonJuice : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler, IPointerUpHandler
 {
     [Header("Scaling Settings")]
-    public float hoverScale = 1.05f;
-    public float clickScale = 0.95f;
-    public float transitionDuration = 0.1f;
+    public float hoverScale = 1.06f;
+    public float clickScale = 0.94f;
+    public float transitionDuration = 0.08f;
 
     [Header("Color Settings")]
     public float hoverBrightenFactor = 1.2f;
@@ -16,8 +16,8 @@ public class UIButtonJuice : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
 
     [Header("Pulse Settings")]
     public bool pulseOnEnable = false;
-    public float pulseScaleAmount = 0.05f;
-    public float pulseSpeed = 2.0f;
+    public float pulseScaleAmount = 0.06f;
+    public float pulseSpeed = 2.3f;
 
     private Vector3 originalScale;
     private Color originalColor;
