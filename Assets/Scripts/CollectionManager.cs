@@ -30,6 +30,12 @@ public class CollectionManager : MonoBehaviour
         }
     }
 
+    void Start()
+    {
+        // ProgressionManager may not exist during Awake — merge SaveData facts once ready
+        MergeSaveDataFacts();
+    }
+
     public static string MakeKey(CardCategory category, int zeroBasedIndex)
     {
         return $"{category.ToString().ToLowerInvariant()}.{(zeroBasedIndex + 1):00}";
@@ -300,11 +306,28 @@ public class CollectionManager : MonoBehaviour
         return count;
     }
 
+    // Unit separator — fact bodies may contain '|' which previously corrupted the save blob
+    private const char FactSeparator = '\u001f';
+
     private void SaveCollection()
     {
-        string data = string.Join("|", discoveredKeys);
+        string data = string.Join(FactSeparator.ToString(), discoveredKeys);
         PlayerPrefs.SetString("DiscoveredFacts", data);
         PlayerPrefs.Save();
+
+        // Keep SaveData in sync so json backups / ClearSave paths stay consistent
+        if (ProgressionManager.Instance != null)
+        {
+            var save = ProgressionManager.Instance.GetSaveData();
+            if (save != null)
+            {
+                if (save.discoveredFactIds == null)
+                    save.discoveredFactIds = new List<string>();
+                save.discoveredFactIds.Clear();
+                save.discoveredFactIds.AddRange(discoveredKeys);
+                ProgressionManager.Instance.SaveProgress();
+            }
+        }
     }
 
     private void LoadCollection()
@@ -313,12 +336,40 @@ public class CollectionManager : MonoBehaviour
         discoveredKeys = new HashSet<string>();
         if (string.IsNullOrEmpty(data)) return;
 
-        string[] facts = data.Split('|');
-        foreach (var f in facts)
+        // Prefer unit-separator format; fall back to legacy pipe-delimited saves
+        char sep = data.IndexOf(FactSeparator) >= 0 ? FactSeparator : '|';
+        foreach (var f in data.Split(sep))
         {
             if (!string.IsNullOrEmpty(f))
                 discoveredKeys.Add(f);
         }
+    }
+
+    private void MergeSaveDataFacts()
+    {
+        if (ProgressionManager.Instance == null) return;
+        var save = ProgressionManager.Instance.GetSaveData();
+        if (save?.discoveredFactIds == null) return;
+
+        bool added = false;
+        foreach (var fact in save.discoveredFactIds)
+        {
+            if (string.IsNullOrEmpty(fact)) continue;
+            if (discoveredKeys.Add(fact)) added = true;
+        }
+        if (added) SaveCollection();
+    }
+
+    /// <summary>Used by ClearSave so Atlas progress does not outlive the save blob.</summary>
+    public void ClearAllDiscoveries()
+    {
+        discoveredKeys.Clear();
+        sessionNewKeys.Clear();
+        seenHighlightKeys.Clear();
+        pendingRevealBuffer.Clear();
+        PlayerPrefs.DeleteKey("DiscoveredFacts");
+        PlayerPrefs.DeleteKey(SeenPrefsKey);
+        PlayerPrefs.Save();
     }
 
     private void SaveSeenHighlights()

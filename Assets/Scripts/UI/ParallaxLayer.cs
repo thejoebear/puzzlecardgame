@@ -20,11 +20,15 @@ public class ParallaxLayer : MonoBehaviour
     void Awake()
     {
         rectTransform = GetComponent<RectTransform>();
-        initialPosition = rectTransform.anchoredPosition;
+        if (rectTransform != null)
+            initialPosition = rectTransform.anchoredPosition;
     }
 
     void Update()
     {
+        if (rectTransform == null) return;
+        if (Screen.width <= 0 || Screen.height <= 0) return;
+
         // Get mouse position in normalized screen space (-1 to 1)
         Vector2 mousePos = Vector2.zero;
 #if ENABLE_INPUT_SYSTEM

@@ -145,9 +145,10 @@ public class GrandOrreryManager : MonoBehaviour, IDragHandler, IScrollHandler
         LevelNodeView view = GetNode();
         view.gameObject.name = $"LevelNode_{index}";
         
-        Random.InitState(index + 12345);
-        float x = Random.Range(-800f, 800f);
-        float y = Random.Range(-600f, 600f);
+        // Local RNG — avoid Random.InitState polluting global Unity RNG (mystery/anomaly/deal)
+        var nodeRng = new System.Random(index + 12345);
+        float x = (float)(nodeRng.NextDouble() * 1600.0 - 800.0);
+        float y = (float)(nodeRng.NextDouble() * 1200.0 - 600.0);
         Vector2 pos = new Vector2(x, y);
         
         if (view.rectTransform != null)
@@ -166,7 +167,8 @@ public class GrandOrreryManager : MonoBehaviour, IDragHandler, IScrollHandler
         {
             view.button.interactable = isUnlocked;
             view.button.onClick.RemoveAllListeners();
-            view.button.onClick.AddListener(() => mainMenuManager.StartLevel(index));
+            if (mainMenuManager != null)
+                view.button.onClick.AddListener(() => mainMenuManager.StartLevel(index));
         }
 
         if (view.image != null)
