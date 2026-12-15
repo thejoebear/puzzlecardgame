@@ -925,6 +925,16 @@ foundationCategories[index] = null; // Release the slot
         return AbilityEconomy.WinPayout(currentStars, prevBest, isCampaign, bossNode, out _);
     }
 
+    /// <summary>Moves until the next star (and coin stake) drop, or -1 if already at 1★ / no level.</summary>
+    public int MovesUntilStarDrop()
+    {
+        if (activeLevel == null) return -1;
+        GetCurrentWinStake(out int currentStars);
+        if (currentStars < 2) return -1;
+        int ceiling = currentStars >= 3 ? activeLevel.threeStarMoves : activeLevel.twoStarMoves;
+        return ceiling - moveCount;
+    }
+
     /// <summary>Compact live stake for the move HUD — honest on revisits.</summary>
     /// <param name="fullStake">Full <see cref="AbilityEconomy.WinPayout"/> (stars + first/boss).</param>
     private static string FormatStakeLabel(int currentStars, int prevBest, bool isCampaign, int fullStake, bool bossNode, bool firstClear)

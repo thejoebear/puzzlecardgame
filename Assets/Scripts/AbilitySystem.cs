@@ -474,8 +474,15 @@ public class AbilitySystem : MonoBehaviour
                 else if (isNebulaSlot)
                     slot.buttonJuice.SetNebulaActiveTint(false);
 
-                // Faster when ready; slow tease when one category clear away.
-                if (shouldPulse && canCast && useful)
+                // Faster when ready; urgent when Nebula can still protect a slipping stake;
+                // slow tease when one category clear away.
+                int untilDrop = (isNebulaSlot && canCast && !nebulaRunning && manager != null)
+                    ? manager.MovesUntilStarDrop()
+                    : -1;
+                bool stakePressure = untilDrop >= 0 && untilDrop <= 2;
+                if (stakePressure)
+                    slot.buttonJuice.pulseSpeed = 3.4f;
+                else if (shouldPulse && canCast && useful)
                     slot.buttonJuice.pulseSpeed = 2.8f;
                 else if (nearMiss)
                     slot.buttonJuice.pulseSpeed = 1.35f;
