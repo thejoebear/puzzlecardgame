@@ -332,11 +332,14 @@ public static class CelebrationCopy
     public static string MoveFormat(int threeStarMoves, int twoStarMoves)
     {
         NormalizeStarBands(ref threeStarMoves, ref twoStarMoves);
-        return $"{MovesWord}: {{0}}{SummarySeparator}{MaxStars}{StarFilledGlyph} ≤{threeStarMoves}{SummarySeparator}{TwoStarCount}{StarFilledGlyph} ≤{twoStarMoves}";
+        return $"{MovesWord}: {{0}}{SummarySeparator}{MaxStars}{StarFilledGlyph} {LessEqualGlyph}{threeStarMoves}{SummarySeparator}{TwoStarCount}{StarFilledGlyph} {LessEqualGlyph}{twoStarMoves}";
     }
 
     public const char StarFilledGlyph = '★';
     public const char StarEmptyGlyph = '☆';
+    public const char LessEqualGlyph = '≤';
+    /// <summary>Paren cap e.g. (≤ 12) for threshold and lose star-nudge tips.</summary>
+    public static string LessEqualCap(int moves) => TipParenOpen + LessEqualGlyph + " " + moves + TipParenClose;
 
     public static string StarGlyphs(int stars)
     {
@@ -445,13 +448,13 @@ public static class CelebrationCopy
     public static string ThresholdShaveOneForThree(int moves) =>
         $"{MovesTitle} {moves}{SummarySeparator}{ShaveTipVerb} 1 {MoveTipWord} {ForTipWord} {StarGlyphs(MaxStars)}";
     public static string ThresholdShaveForThree(int moves, int shave, int threeStarMoves) =>
-        $"{MovesTitle} {moves}{SummarySeparator}{ShaveTipVerb} {shave} {MovesTipWord} {ForTipWord} {StarGlyphs(MaxStars)} (≤ {threeStarMoves})";
+        $"{MovesTitle} {moves}{SummarySeparator}{ShaveTipVerb} {shave} {MovesTipWord} {ForTipWord} {StarGlyphs(MaxStars)}" + LessEqualCap(threeStarMoves);
     public static string ThresholdEdgeOfTwo(int moves, int twoStarMoves) =>
-        $"{MovesTitle} {moves}{SummarySeparator}{EdgeTipPhrase} {TwoStarCount}{StarFilledGlyph} (≤ {twoStarMoves})";
+        $"{MovesTitle} {moves}{SummarySeparator}{EdgeTipPhrase} {TwoStarCount}{StarFilledGlyph}" + LessEqualCap(twoStarMoves);
     public static string ThresholdShaveOneForTwo(int moves) =>
         $"{MovesTitle} {moves}{SummarySeparator}{ShaveTipVerb} 1 {MoveTipWord} {ForTipWord} {StarGlyphs(TwoStarCount)}";
     public static string ThresholdShaveForTwo(int moves, int shave, int twoStarMoves) =>
-        $"{MovesTitle} {moves}{SummarySeparator}{ShaveTipVerb} {shave} {MovesTipWord} {ForTipWord} {StarGlyphs(TwoStarCount)} (≤ {twoStarMoves})";
+        $"{MovesTitle} {moves}{SummarySeparator}{ShaveTipVerb} {shave} {MovesTipWord} {ForTipWord} {StarGlyphs(TwoStarCount)}" + LessEqualCap(twoStarMoves);
 
     /// <summary>
     /// Star-chase tip for under-perfect clears; omitted at MaxStars so unlock/boss/finale can show.
@@ -595,9 +598,9 @@ public static class CelebrationCopy
     public static string LoseStarNudgeLead => " Still inside the ";
     public static string LoseStarNudgeLineSuffix => " line";
     public static string LoseStarNudgeThree(int threeStarMoves) =>
-        LoseStarNudgeLead + MaxStars + StarFilledGlyph + LoseStarNudgeLineSuffix + $" (≤ {threeStarMoves}).";
+        LoseStarNudgeLead + MaxStars + StarFilledGlyph + LoseStarNudgeLineSuffix + LessEqualCap(threeStarMoves) + ".";
     public static string LoseStarNudgeTwo(int twoStarMoves) =>
-        LoseStarNudgeLead + TwoStarCount + StarFilledGlyph + LoseStarNudgeLineSuffix + $" (≤ {twoStarMoves}).";
+        LoseStarNudgeLead + TwoStarCount + StarFilledGlyph + LoseStarNudgeLineSuffix + LessEqualCap(twoStarMoves) + ".";
 
     public static string LoseStarNudge(int moves, int threeStarMoves, int twoStarMoves)
     {
