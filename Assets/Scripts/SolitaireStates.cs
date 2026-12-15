@@ -172,13 +172,12 @@ public class SolitaireWinState : SolitaireStateBase
         
         int stars = 0;
         if (manager.activeLevel != null)
-        {
-            if (manager.moveCount <= manager.activeLevel.threeStarMoves) stars = 3;
-            else if (manager.moveCount <= manager.activeLevel.twoStarMoves) stars = 2;
-            else stars = 1;
-        }
+            stars = CelebrationCopy.StarsFromMoves(
+                manager.moveCount,
+                manager.activeLevel.threeStarMoves,
+                manager.activeLevel.twoStarMoves);
 
-        int coinsEarned = stars * 5;
+        int coinsEarned = CelebrationCopy.CoinsFromStars(stars);
         int previousBestStars = 0;
 
         if (!rewardsGranted && ProgressionManager.Instance != null)

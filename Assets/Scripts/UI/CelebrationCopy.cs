@@ -11,6 +11,19 @@ public static class CelebrationCopy
     public const int TwoStarCount = 2;
     public const int OneStarCount = 1;
 
+    /// <summary>Astral coins granted per earned star on clear.</summary>
+    public const int CoinsPerStar = 5;
+
+    /// <summary>Star count from move thresholds (3★ / 2★ bands; else 1★).</summary>
+    public static int StarsFromMoves(int moves, int threeStarMoves, int twoStarMoves)
+    {
+        if (moves <= threeStarMoves) return MaxStars;
+        if (moves <= twoStarMoves) return TwoStarCount;
+        return OneStarCount;
+    }
+
+    public static int CoinsFromStars(int stars) => Mathf.Max(0, stars) * CoinsPerStar;
+
     /// <summary>Max lines in the victory star summary block (grade + context).</summary>
     public const int SummaryMaxLines = 4;
 
