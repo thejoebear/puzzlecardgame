@@ -666,7 +666,7 @@ UnityEngine.UI.Button btn = stockPile.GetComponent<UnityEngine.UI.Button>();
         {
             var stockMotion = stockPile.GetComponent<CardMotion>();
             if (stockMotion == null) stockMotion = stockPile.gameObject.AddComponent<CardMotion>();
-            stockMotion.PopSnap(0.26f);
+            stockMotion.PopSnap(0.28f);
             Pile stock = stockPile.GetComponent<Pile>();
             if (stock != null)
             {
@@ -1754,7 +1754,7 @@ internal float GetVerticalSpacing(int cardCount, float containerHeight)
     float floor = minCardSpacing;
     // Landscape phones: keep a higher floor so ranks stay glanceable under chrome
     if (Screen.width > Screen.height)
-        floor = Mathf.Max(floor, 24f);
+        floor = Mathf.Max(floor, 26f);
     // Short stacks: don't crush the only cards you can see
     if (cardCount <= 3)
         floor = Mathf.Max(floor, baseCardSpacing * 0.6f);

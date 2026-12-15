@@ -106,7 +106,7 @@ public class CardMotion : MonoBehaviour
     }
 
     /// <summary>Satisfying land pop after a legal drop — short overshoot, no clutter.</summary>
-    public void PopSnap(float strength = 0.14f)
+    public void PopSnap(float strength = 0.15f)
     {
         if (!isActiveAndEnabled) return;
         if (juiceCoroutine != null) StopCoroutine(juiceCoroutine);
