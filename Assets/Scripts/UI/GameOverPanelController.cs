@@ -175,7 +175,10 @@ public class GameOverPanelController : MonoBehaviour
         bool nearMiss = remaining > 0 && remaining <= NearMissRemainingCards;
 
         if (titleText != null)
+        {
             titleText.text = CelebrationCopy.LoseTitle(nearMiss);
+            titleText.color = nearMiss ? CtaNearMissColor : Color.white;
+        }
 
         if (subText != null)
         {
