@@ -135,6 +135,7 @@ public class DailyMenuBinder : MonoBehaviour
 
         Transform btn = FindDeep(mainMenuPanel.transform, "DailyChallengeButton");
         ApplyButtonLabel(mainMenuPanel.transform, "DailyChallengeButton", title);
+        TintDailyTitle(mainMenuPanel.transform, "DailyChallengeButton", title);
         EnsureOrSetSubtitle(mainMenuPanel.transform, "DailyChallengeButton", subtitle);
 
         bool streakAtRisk = !cleared && streak > 0;
@@ -149,6 +150,31 @@ public class DailyMenuBinder : MonoBehaviour
                     && DailyChallengeManager.Instance.GetTodayBrief().IsVoid));
             DailyStreakPulse.SetActive(btn.gameObject, streakAtRisk, hot);
         }
+    }
+
+    private static void TintDailyTitle(Transform root, string buttonName, string title)
+    {
+        Transform btn = FindDeep(root, buttonName);
+        if (btn == null) return;
+        TextMeshProUGUI tmp = btn.GetComponentInChildren<TextMeshProUGUI>(true);
+        if (tmp == null) return;
+        // Skip the subtitle child if we hit it first — prefer the primary label.
+        Transform sub = btn.Find("DailySubtitle");
+        if (sub != null && tmp.transform == sub)
+        {
+            foreach (var t in btn.GetComponentsInChildren<TextMeshProUGUI>(true))
+            {
+                if (t != null && t.transform != sub) { tmp = t; break; }
+            }
+        }
+        bool voidTitle = title.IndexOf("VOID", System.StringComparison.OrdinalIgnoreCase) >= 0;
+        bool evePressure = !voidTitle && DailyChallengeManager.DaysUntilNextVoid() == 1;
+        if (voidTitle)
+            tmp.color = new Color(0.78f, 0.62f, 1f, 1f);
+        else if (evePressure)
+            tmp.color = new Color(0.85f, 0.72f, 1f, 1f);
+        else
+            tmp.color = Color.white;
     }
 
     /// <summary>One clear from Triad (3) or Week (7) — cheap retention tease.</summary>
