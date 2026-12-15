@@ -660,7 +660,7 @@ public static class CelebrationCopy
     public static string OrSpendCoinsOnAbilityPhrase => OrTipWord + SpendTipVerb + " " + CoinsTipWord + " " + OnTipWord + AnTipWord + AbilityWord;
     public static string ThenTipWord => "then";
     public static string ThenPhrase => ThenTipWord + " ";
-    public static string ToTipWord => "to ";
+    public static string ToTipWord => ToCtaWord.ToLowerInvariant() + " ";
     public static string LoseGuidanceUndo =>
         UndoWord + " " + ToTipWord + RewindTipVerb + ", " + OrSpendCoinsOnAbilityPhrase + EmDashSeparator + ThenPhrase + LoseRestartDefaultSentence + " " + OrTipWord + MapLabel + " " + IfNeededPhrase + ".";
     public static string ATipWord => "A ";
@@ -690,7 +690,8 @@ public static class CelebrationCopy
     public static string OutTipWord => "Out";
     public static string OutOfPhrase => OutTipWord + " " + OfTipWord + " ";
     public static string ForANewPhrase => ForTipWord + " " + ALowerTipWord + " " + NewWord.ToLowerInvariant() + " ";
-    public static string OpenTipVerb => "open ";
+    public static string OpenTipVerb => "open";
+    public static string OpenTipPhrase => OpenTipVerb + " ";
     public static string LeaveTipVerb => "leave";
     public static string ToLeavePhrase => ToTipWord.TrimEnd() + " " + LeaveTipVerb;
     public static string LevelTipWord => LevelTitleWord.ToLowerInvariant();
@@ -698,7 +699,7 @@ public static class CelebrationCopy
     public static string EarnAbilityCoinsPhrase =>
         ALowerTipWord + " " + LevelTipWord + " " + ToTipWord + EarnTipVerb + " " + AbilityWord + " " + CoinsTipWord;
     public static string LoseGuidanceDefault =>
-        OutOfPhrase + MovesTipWord + ". " + LoseRestartDefaultSentence + " " + ForANewPhrase + DealWord.ToLowerInvariant() + ", " + OpenTipVerb + MapLabel + " " + ToLeavePhrase + ", " + OrTipWord + ClearGradeWord + " " + EarnAbilityCoinsPhrase + ".";
+        OutOfPhrase + MovesTipWord + ". " + LoseRestartDefaultSentence + " " + ForANewPhrase + DealWord.ToLowerInvariant() + ", " + OpenTipPhrase + MapLabel + " " + ToLeavePhrase + ", " + OrTipWord + ClearGradeWord + " " + EarnAbilityCoinsPhrase + ".";
 
     public static string OnlyTipWord => "Only";
     public static string LeftTipWord => LeftWord.ToLowerInvariant();
@@ -762,7 +763,7 @@ public static class CelebrationCopy
             maxLen = TruncationEllipsis.Length;
 
         string name = levelName;
-        int colon = name.IndexOf(':');
+        int colon = name.IndexOf(ReadoutColon.TrimEnd());
         if (colon >= 0 && colon + 1 < name.Length)
             name = name.Substring(colon + 1).Trim();
         else
