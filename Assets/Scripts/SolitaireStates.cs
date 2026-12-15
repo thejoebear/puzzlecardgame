@@ -250,10 +250,14 @@ public class SolitaireWinState : SolitaireStateBase
         {
             PlayFeedbackToast.Ensure()?.Show("Coins banked — abilities ready next deal", 2.0f);
         }
-        else if (spent > 0 && coinsEarned >= spent)
+        else if (spent > 0 && coinsEarned > spent)
         {
             PlayFeedbackToast.Ensure()?.Show(
                 $"Abilities paid off — net +{coinsEarned - spent} this deal", 2.2f);
+        }
+        else if (spent > 0 && coinsEarned == spent)
+        {
+            PlayFeedbackToast.Ensure()?.Show("Abilities broke even — wallet held this deal", 2.0f);
         }
         else if (spent > coinsEarned)
         {
