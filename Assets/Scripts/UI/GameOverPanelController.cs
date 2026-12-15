@@ -38,6 +38,7 @@ public class GameOverPanelController : MonoBehaviour
     private const float CtaFontSizeMin = 14f;
     private const float CtaFontSizeMax = 28f;
     private const int SubtextMaxVisibleLines = 5;
+    private const float CtaRowMinSpacing = 24f;
     private static readonly Color CtaPrimaryColor = new Color(1f, 0.92f, 0.78f, 1f);
     private static readonly Color CtaSecondaryColor = new Color(0.75f, 0.8f, 0.9f, 0.9f);
 
@@ -196,7 +197,7 @@ public class GameOverPanelController : MonoBehaviour
             row.childForceExpandWidth = false;
             row.childForceExpandHeight = false;
             row.childControlWidth = true;
-            row.spacing = Mathf.Max(row.spacing, 24f);
+            row.spacing = Mathf.Max(row.spacing, CtaRowMinSpacing);
         }
 
         if (restartButton != null)

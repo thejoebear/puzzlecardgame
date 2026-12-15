@@ -51,6 +51,7 @@ public class VictoryPanelController : MonoBehaviour
     private const float MoveFontSizeMax = 35f;
     private const float CtaFontSizeMin = 14f;
     private const float CtaFontSizeMax = 28f;
+    private const float CtaRowMinSpacing = 24f;
     private static readonly Color CtaPrimaryColor = new Color(1f, 0.95f, 0.75f, 1f);
     private static readonly Color CtaSecondaryColor = new Color(0.78f, 0.82f, 0.9f, 0.92f);
     private static readonly Color CtaChaseColor = new Color(1f, 0.88f, 0.55f, 1f);
@@ -344,7 +345,7 @@ public class VictoryPanelController : MonoBehaviour
             row.childForceExpandWidth = false;
             row.childForceExpandHeight = false;
             row.childControlWidth = true;
-            row.spacing = Mathf.Max(row.spacing, 24f);
+            row.spacing = Mathf.Max(row.spacing, CtaRowMinSpacing);
         }
 
         // Prefer a wider Next slot in the horizontal button row (layout only — no juice pops)

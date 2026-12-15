@@ -210,9 +210,9 @@ public static class CelebrationCopy
         : (stars >= MaxStars ? BossApexMasteredLine : BossApexClearedLine);
 
     public static string LoseStarNudgeThree(int threeStarMoves) =>
-        $" You were still inside the 3★ line ({threeStarMoves} moves).";
+        $" Still inside the 3★ line (≤{threeStarMoves}).";
     public static string LoseStarNudgeTwo(int twoStarMoves) =>
-        $" You were still inside the 2★ line ({twoStarMoves} moves).";
+        $" Still inside the 2★ line (≤{twoStarMoves}).";
 
     public static string LoseStarNudge(int moves, int threeStarMoves, int twoStarMoves)
     {
