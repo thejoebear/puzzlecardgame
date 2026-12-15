@@ -492,18 +492,36 @@ UnityEngine.UI.Button btn = stockPile.GetComponent<UnityEngine.UI.Button>();
             }
         }
 
-        // 2. Try Tableau slots
+        // 2. Prefer tableau moves that reveal a buried card, then any legal park
+        int revealTarget = -1;
+        int anyTarget = -1;
         for (int i = 0; i < tableauPiles.Length; i++)
         {
-            if (MoveToTableauCheck(cardData, i, stackData.Count))
+            if (sourcePile.type == PileType.Tableau && sourcePile.index == i) continue;
+            if (!MoveToTableauCheck(cardData, i, stackData.Count)) continue;
+            anyTarget = i;
+            if (sourcePile.type == PileType.Tableau && sourcePile.index >= 0 && sourcePile.index < tableaus.Length)
             {
-                // Prevent moving to itself
-                if (sourcePile.type == PileType.Tableau && sourcePile.index == i) continue;
-
-                Pile targetPile = tableauPiles[i].GetComponent<Pile>();
-                solitaireHistory.PushAndExecute(new MoveCardCommand(this, stackData, sourcePile, targetPile, true));
-                return;
+                var col = tableaus[sourcePile.index];
+                int moved = stackData.Count;
+                int remain = col.Count - moved;
+                if (remain > 0)
+                {
+                    // Face-down under the stack means this auto-move reveals
+                    CardDisplay buried = FindCardDisplay(col[remain - 1]);
+                    if (buried != null && !buried.IsFaceUp) revealTarget = i;
+                }
             }
+            if (revealTarget >= 0) break;
+        }
+
+        int pick = revealTarget >= 0 ? revealTarget : anyTarget;
+        if (pick >= 0)
+        {
+            Pile targetPile = tableauPiles[pick].GetComponent<Pile>();
+            cardObj.GetComponent<CardMotion>()?.PopSnap(0.08f);
+            solitaireHistory.PushAndExecute(new MoveCardCommand(this, stackData, sourcePile, targetPile, true));
+            return;
         }
         
         // No valid move: juice feedback
