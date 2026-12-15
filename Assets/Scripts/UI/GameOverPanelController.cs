@@ -19,15 +19,6 @@ public class GameOverPanelController : MonoBehaviour
     private bool buttonsWired;
     private Coroutine restartGateRoutine;
 
-    private const float TitleFontSizeMin = 26f;
-    private const float TitleFontSizeMax = 48f;
-    private const float SubtextFontSizeMin = 16f;
-    private const float SubtextFontSizeMax = 28f;
-    private const float CtaFontSizeMin = 14f;
-    private const float CtaFontSizeMax = 28f;
-    private const int SubtextMaxVisibleLines = 5;
-    private const float TitleCharacterSpacing = 4f;
-    private const float SubtextLineSpacing = 6f;
     private static readonly Color CtaPrimaryColor = new Color(1f, 0.92f, 0.78f, 1f);
     private static readonly Color CtaSecondaryColor = new Color(0.75f, 0.8f, 0.9f, 0.9f);
     private static readonly Color CtaNearMissColor = new Color(1f, 0.88f, 0.55f, 1f);
@@ -67,12 +58,12 @@ public class GameOverPanelController : MonoBehaviour
             if (titleText != null)
             {
                 titleText.enableAutoSizing = true;
-                titleText.fontSizeMin = TitleFontSizeMin;
-                titleText.fontSizeMax = TitleFontSizeMax;
+                titleText.fontSizeMin = CelebrationCopy.LoseTitleFontSizeMin;
+                titleText.fontSizeMax = CelebrationCopy.LoseTitleFontSizeMax;
                 titleText.overflowMode = TextOverflowModes.Ellipsis;
                 titleText.raycastTarget = false;
                 titleText.alignment = TextAlignmentOptions.Center;
-                titleText.characterSpacing = TitleCharacterSpacing;
+                titleText.characterSpacing = CelebrationCopy.TitleCharacterSpacing;
                 titleText.enableWordWrapping = false;
             }
         }
@@ -87,14 +78,14 @@ public class GameOverPanelController : MonoBehaviour
             if (subText != null)
             {
                 subText.enableAutoSizing = true;
-                subText.fontSizeMin = SubtextFontSizeMin;
-                subText.fontSizeMax = SubtextFontSizeMax;
+                subText.fontSizeMin = CelebrationCopy.SubtextFontSizeMin;
+                subText.fontSizeMax = CelebrationCopy.SubtextFontSizeMax;
                 subText.alignment = TextAlignmentOptions.Center;
                 subText.enableWordWrapping = true;
                 subText.overflowMode = TextOverflowModes.Ellipsis;
-                subText.maxVisibleLines = SubtextMaxVisibleLines;
+                subText.maxVisibleLines = CelebrationCopy.SubtextMaxVisibleLines;
                 subText.raycastTarget = false;
-                subText.lineSpacing = SubtextLineSpacing;
+                subText.lineSpacing = CelebrationCopy.SubtextLineSpacing;
             }
         }
 
@@ -119,8 +110,8 @@ public class GameOverPanelController : MonoBehaviour
     {
         if (label == null) return;
         label.enableAutoSizing = true;
-        label.fontSizeMin = CtaFontSizeMin;
-        label.fontSizeMax = Mathf.Max(label.fontSizeMax, CtaFontSizeMax);
+        label.fontSizeMin = CelebrationCopy.CtaFontSizeMin;
+        label.fontSizeMax = Mathf.Max(label.fontSizeMax, CelebrationCopy.CtaFontSizeMax);
         label.overflowMode = TextOverflowModes.Ellipsis;
         label.enableWordWrapping = false;
         label.raycastTarget = false;

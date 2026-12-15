@@ -50,6 +50,23 @@ public static class CelebrationCopy
     public const float SubtextMinWidth = 560f;
     public const float SubtextMinHeight = 90f;
 
+    public const float TitleFontSizeMin = 28f;
+    public const float TitleFontSizeMax = 60f;
+    public const float LoseTitleFontSizeMin = 26f;
+    public const float LoseTitleFontSizeMax = 48f;
+    public const float SummaryFontSizeMin = 18f;
+    public const float SummaryFontSizeMax = 32f;
+    public const float MoveFontSizeMin = 16f;
+    public const float MoveFontSizeMax = 35f;
+    public const float SubtextFontSizeMin = 16f;
+    public const float SubtextFontSizeMax = 28f;
+    public const float CtaFontSizeMin = 14f;
+    public const float CtaFontSizeMax = 28f;
+    public const float TitleCharacterSpacing = 4f;
+    public const float SummaryLineSpacing = 8f;
+    public const float SubtextLineSpacing = 6f;
+    public const int SubtextMaxVisibleLines = 5;
+
     public static string SummarySeparator => "  ·  ";
 
     public static string HeadlineDailyPerfect => "DAILY PERFECT";

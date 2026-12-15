@@ -25,16 +25,6 @@ public class VictoryPanelController : MonoBehaviour
     private ContinueMode continueMode = ContinueMode.NextLevel;
     private Coroutine continueGateRoutine;
 
-    private const float TitleFontSizeMin = 28f;
-    private const float TitleFontSizeMax = 60f;
-    private const float SummaryFontSizeMin = 18f;
-    private const float SummaryFontSizeMax = 32f;
-    private const float MoveFontSizeMin = 16f;
-    private const float MoveFontSizeMax = 35f;
-    private const float CtaFontSizeMin = 14f;
-    private const float CtaFontSizeMax = 28f;
-    private const float TitleCharacterSpacing = 4f;
-    private const float SummaryLineSpacing = 8f;
     private static readonly Color CtaPrimaryColor = new Color(1f, 0.95f, 0.75f, 1f);
     private static readonly Color CtaSecondaryColor = new Color(0.78f, 0.82f, 0.9f, 0.92f);
     private static readonly Color CtaChaseColor = new Color(1f, 0.88f, 0.55f, 1f);
@@ -77,12 +67,12 @@ public class VictoryPanelController : MonoBehaviour
             if (titleText != null)
             {
                 titleText.enableAutoSizing = true;
-                titleText.fontSizeMin = TitleFontSizeMin;
-                titleText.fontSizeMax = Mathf.Max(titleText.fontSizeMax, TitleFontSizeMax);
+                titleText.fontSizeMin = CelebrationCopy.TitleFontSizeMin;
+                titleText.fontSizeMax = Mathf.Max(titleText.fontSizeMax, CelebrationCopy.TitleFontSizeMax);
                 titleText.overflowMode = TextOverflowModes.Ellipsis;
                 titleText.raycastTarget = false;
                 titleText.alignment = TextAlignmentOptions.Center;
-                titleText.characterSpacing = TitleCharacterSpacing;
+                titleText.characterSpacing = CelebrationCopy.TitleCharacterSpacing;
                 titleText.enableWordWrapping = false;
             }
         }
@@ -104,15 +94,15 @@ public class VictoryPanelController : MonoBehaviour
             if (starRatingText != null)
             {
                 starRatingText.enableAutoSizing = true;
-                starRatingText.fontSizeMin = SummaryFontSizeMin;
-                starRatingText.fontSizeMax = SummaryFontSizeMax;
+                starRatingText.fontSizeMin = CelebrationCopy.SummaryFontSizeMin;
+                starRatingText.fontSizeMax = CelebrationCopy.SummaryFontSizeMax;
                 starRatingText.enableWordWrapping = true;
                 starRatingText.overflowMode = TextOverflowModes.Ellipsis;
                 starRatingText.maxVisibleLines = CelebrationCopy.SummaryMaxLines;
                 starRatingText.raycastTarget = false;
                 starRatingText.alignment = TextAlignmentOptions.Center;
-                starRatingText.lineSpacing = SummaryLineSpacing;
-                starRatingText.paragraphSpacing = SummaryLineSpacing;
+                starRatingText.lineSpacing = CelebrationCopy.SummaryLineSpacing;
+                starRatingText.paragraphSpacing = CelebrationCopy.SummaryLineSpacing;
             }
         }
 
@@ -135,8 +125,8 @@ public class VictoryPanelController : MonoBehaviour
     {
         if (label == null) return;
         label.enableAutoSizing = true;
-        label.fontSizeMin = CtaFontSizeMin;
-        label.fontSizeMax = Mathf.Max(label.fontSizeMax, CtaFontSizeMax);
+        label.fontSizeMin = CelebrationCopy.CtaFontSizeMin;
+        label.fontSizeMax = Mathf.Max(label.fontSizeMax, CelebrationCopy.CtaFontSizeMax);
         label.overflowMode = TextOverflowModes.Ellipsis;
         label.enableWordWrapping = false;
         label.raycastTarget = false;
@@ -202,8 +192,8 @@ public class VictoryPanelController : MonoBehaviour
             if (moveRt != null)
                 moveRt.sizeDelta = new Vector2(Mathf.Max(moveRt.sizeDelta.x, CelebrationCopy.MoveReadoutMinWidth), Mathf.Max(moveRt.sizeDelta.y, CelebrationCopy.MoveReadoutMinHeight));
             moveText.enableAutoSizing = true;
-            moveText.fontSizeMin = MoveFontSizeMin;
-            moveText.fontSizeMax = MoveFontSizeMax;
+            moveText.fontSizeMin = CelebrationCopy.MoveFontSizeMin;
+            moveText.fontSizeMax = CelebrationCopy.MoveFontSizeMax;
             moveText.raycastTarget = false;
             moveText.overflowMode = TextOverflowModes.Ellipsis;
         }
