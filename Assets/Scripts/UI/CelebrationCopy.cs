@@ -89,7 +89,10 @@ public static class CelebrationCopy
                 ? NextConstellationLabel
                 : NextConstellationPrefix + nextShortName;
         // Approaching an apex node
-        if (nextIsBoss) return NextApexLabel;
+        if (nextIsBoss)
+            return string.IsNullOrEmpty(nextShortName)
+                ? NextApexLabel
+                : NextApexPrefix + nextShortName;
         if (string.IsNullOrEmpty(nextShortName)) return NextVoyageLabel;
         // Early campaign mirrors first-session "keep going" energy without juice pulses
         if (levelIndex >= 0 && levelIndex < EarlyCampaignKeepGoingCount)
@@ -108,6 +111,19 @@ public static class CelebrationCopy
         return ReplayLabelDefault;
     }
 
+    public static string ThresholdTwoStarBand(int moves) =>
+        $"Moves {moves}  ·  2★ band";
+    public static string ThresholdShaveOneForThree(int moves) =>
+        $"Moves {moves}  ·  shave 1 move for ★★★";
+    public static string ThresholdShaveForThree(int moves, int shave, int threeStarMoves) =>
+        $"Moves {moves}  ·  shave {shave} moves for ★★★ (≤{threeStarMoves})";
+    public static string ThresholdEdgeOfTwo(int moves, int twoStarMoves) =>
+        $"Moves {moves}  ·  on the edge of 2★ (≤{twoStarMoves})";
+    public static string ThresholdShaveOneForTwo(int moves) =>
+        $"Moves {moves}  ·  shave 1 move for ★★☆";
+    public static string ThresholdShaveForTwo(int moves, int shave, int twoStarMoves) =>
+        $"Moves {moves}  ·  shave {shave} moves for ★★☆ (≤{twoStarMoves})";
+
     public static string ThresholdHint(int stars, int moves, int threeStarMoves, int twoStarMoves)
     {
         // Perfect clears: omit threshold so unlock/boss/finale beats can show in the cap
@@ -117,15 +133,15 @@ public static class CelebrationCopy
         if (stars == 2)
         {
             int shave = moves - threeStarMoves;
-            if (shave <= 0) return $"Moves {moves}  ·  2★ band";
-            if (shave == 1) return $"Moves {moves}  ·  shave 1 move for ★★★";
-            return $"Moves {moves}  ·  shave {shave} moves for ★★★ (≤{threeStarMoves})";
+            if (shave <= 0) return ThresholdTwoStarBand(moves);
+            if (shave == 1) return ThresholdShaveOneForThree(moves);
+            return ThresholdShaveForThree(moves, shave, threeStarMoves);
         }
 
         int shaveTwo = moves - twoStarMoves;
-        if (shaveTwo <= 0) return $"Moves {moves}  ·  on the edge of 2★ (≤{twoStarMoves})";
-        if (shaveTwo == 1) return $"Moves {moves}  ·  shave 1 move for ★★☆";
-        return $"Moves {moves}  ·  shave {shaveTwo} moves for ★★☆ (≤{twoStarMoves})";
+        if (shaveTwo <= 0) return ThresholdEdgeOfTwo(moves, twoStarMoves);
+        if (shaveTwo == 1) return ThresholdShaveOneForTwo(moves);
+        return ThresholdShaveForTwo(moves, shaveTwo, twoStarMoves);
     }
 
     public static string LoseTitleNearMiss => "SO CLOSE";
@@ -140,6 +156,8 @@ public static class CelebrationCopy
     public static string MapLabel => "MAP";
 
     public static string NextApexLabel => "NEXT: Apex";
+
+    public static string NextApexPrefix => "NEXT: Apex · ";
 
     public static string NextConstellationLabel => "NEXT CONSTELLATION";
 
