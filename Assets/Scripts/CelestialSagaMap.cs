@@ -213,10 +213,11 @@ public class CelestialSagaMap : MonoBehaviour
         var positions = new List<Vector2>(count);
         bool landscape = viewport.x >= viewport.y;
 
-        // Landscape phones: less vertical chrome tax so the ellipse doesn't squash into the boss
+        // Landscape phones: less chrome tax so the ellipse doesn't squash into the boss
         float titleTax = landscape ? 52f : 70f;
-        float usableW = Mathf.Max(280f, viewport.x - edgeMargin * 2f);
-        float usableH = Mathf.Max(240f, viewport.y - edgeMargin * 2f - titleTax);
+        float margin = landscape ? Mathf.Max(56f, edgeMargin * 0.7f) : edgeMargin;
+        float usableW = Mathf.Max(280f, viewport.x - margin * 2f);
+        float usableH = Mathf.Max(240f, viewport.y - margin * 2f - titleTax);
 
         float widen = landscape ? landscapeWiden : portraitWiden;
         float radiusX = Mathf.Min(nodeSpacing * widen, usableW * 0.42f);
