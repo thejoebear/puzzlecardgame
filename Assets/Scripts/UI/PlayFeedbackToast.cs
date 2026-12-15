@@ -135,13 +135,17 @@ public class PlayFeedbackToast : MonoBehaviour
         if (string.IsNullOrEmpty(message)) return BgNeutral;
         string m = message.ToLowerInvariant();
         if (m.Contains("need ") || m.Contains(" short") || m.Contains("out of")
-            || m.Contains("now — stake") || m.Contains("slip costs"))
+            || m.Contains("now — stake") || m.Contains("slip costs")
+            || m.Contains("last move to keep") || m.Contains("moves to keep"))
             return BgRefuse;
         if (m.Contains("refund"))
             return BgRefund;
-        // Cast spend lines use (−N) — keep them neutral; only stake-loss uses −Nc.
+        // Cast spend lines use (−N) — keep them neutral even when they cite wallet.
+        // Stake-loss uses −Nc without the cast parentheses.
+        if (m.Contains("(−"))
+            return BgNeutral;
         if (m.StartsWith("+") || m.Contains("banked") || m.Contains("paid off")
-            || m.Contains("wallet ") || m.Contains("moves to keep"))
+            || m.Contains("wallet ") || m.Contains("ready ("))
             return BgEarn;
         return BgNeutral;
     }

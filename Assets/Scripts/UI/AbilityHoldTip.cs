@@ -66,9 +66,16 @@ public class AbilityHoldTip : MonoBehaviour, IPointerDownHandler, IPointerUpHand
         else
         {
             string glyph = AbilityEconomy.CostGlyph(cost, wallet);
-            string afford = wallet >= cost
-                ? "ready"
-                : (wallet > 0 ? $"{cost - wallet} short" : "need coins");
+            int shortfall = cost - wallet;
+            string afford;
+            if (wallet >= cost)
+                afford = "ready";
+            else if (wallet > 0 && shortfall <= 2)
+                afford = $"{shortfall} short · clear a category";
+            else if (wallet > 0)
+                afford = $"{shortfall} short";
+            else
+                afford = "need coins";
             PlayFeedbackToast.Ensure()?.Show($"{name} {glyph} · {wallet}/{cost} ({afford}) — {body}", 3.2f);
         }
         // Swallow the click that fires when the finger lifts after a long-press.

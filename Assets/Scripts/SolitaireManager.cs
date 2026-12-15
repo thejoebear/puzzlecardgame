@@ -204,6 +204,7 @@ if (motion == null) motion = cardObj.AddComponent<CardMotion>();
         moveCount = 0;
         lastStarCount = 3;
         stakeWarnedForStars = 0;
+        stakeFinalWarnedForStars = 0;
         rewardedCategoryClears.Clear();
     }
 
@@ -898,8 +899,10 @@ foundationCategories[index] = null; // Release the slot
     }
 
     internal int lastStarCount = 3;
-    /// <summary>Star tier we already warned for (so 3★→2★ and 2★→1★ each get a cue).</summary>
+    /// <summary>Star tier we already warned for at 2-moves-left (so 3★→2★ and 2★→1★ each get a cue).</summary>
     internal int stakeWarnedForStars;
+    /// <summary>Star tier we already warned for at last-move-before-drop.</summary>
+    internal int stakeFinalWarnedForStars;
 
     /// <summary>Current win Astral Coin stake (stars + first-clear/boss), matching the move HUD.</summary>
     public int GetCurrentWinStake(out int currentStars)
@@ -953,6 +956,23 @@ foundationCategories[index] = null; // Release the slot
         rewardedCategoryClears.Add(category);
 
         int drip = AbilityEconomy.CategoryClearDrip;
+        int previousCoins = ProgressionManager.Instance != null
+            ? ProgressionManager.Instance.GetCoins()
+            : 0;
+        int walletAfter = previousCoins + drip;
+        string unlock = AbilityEconomy.DripUnlockCue(previousCoins, walletAfter);
+
+        // Mark affordable tips before HUD refresh so the drip toast owns the unlock beat.
+        if (!string.IsNullOrEmpty(unlock) && ProgressionManager.Instance != null)
+        {
+            if (AbilityEconomy.CrossedCost(previousCoins, walletAfter, AbilityEconomy.SightCostDefault))
+                ProgressionManager.Instance.MarkTipSeen("tip_sight_affordable");
+            else if (AbilityEconomy.CrossedCost(previousCoins, walletAfter, AbilityEconomy.PullCostDefault))
+                ProgressionManager.Instance.MarkTipSeen("tip_pull_affordable");
+            else if (AbilityEconomy.CrossedCost(previousCoins, walletAfter, AbilityEconomy.NebulaCostDefault))
+                ProgressionManager.Instance.MarkTipSeen("tip_nebula_affordable");
+        }
+
         if (ProgressionManager.Instance != null)
         {
             ProgressionManager.Instance.AddCoins(drip);
@@ -961,14 +981,20 @@ foundationCategories[index] = null; // Release the slot
         }
 
         string coinWord = AbilityEconomy.CoinWord(drip);
-        int wallet = ProgressionManager.Instance != null ? ProgressionManager.Instance.GetCoins() : drip;
+        int wallet = ProgressionManager.Instance != null ? ProgressionManager.Instance.GetCoins() : walletAfter;
         bool firstDrip = ProgressionManager.Instance != null
             && !ProgressionManager.Instance.HasSeenTip("tip_category_drip");
         if (firstDrip && ProgressionManager.Instance != null)
         {
             ProgressionManager.Instance.MarkTipSeen("tip_category_drip");
-            PlayFeedbackToast.Ensure()?.Show(
-                $"+{drip} {coinWord} · clears fund abilities mid-hand · wallet {wallet}", 2.2f);
+            string firstMsg = $"+{drip} {coinWord} · clears fund abilities mid-hand · wallet {wallet}";
+            if (!string.IsNullOrEmpty(unlock))
+                firstMsg = $"+{drip} {coinWord} · {unlock} · clears fund abilities · wallet {wallet}";
+            PlayFeedbackToast.Ensure()?.Show(firstMsg, 2.2f);
+        }
+        else if (!string.IsNullOrEmpty(unlock))
+        {
+            PlayFeedbackToast.Ensure()?.Show($"+{drip} {coinWord} · {unlock} · wallet {wallet}", 1.8f);
         }
         else
         {
@@ -1142,8 +1168,33 @@ foundationCategories[index] = null; // Release the slot
             return;
         }
 
+        // Near-miss: useful spend is one category clear away.
+        if (hasMystery && coins > 0 && coins < AbilityEconomy.SightCostDefault
+            && AbilityEconomy.SightCostDefault - coins <= 2)
+        {
+            int need = AbilityEconomy.SightCostDefault - coins;
+            PlayFeedbackToast.Ensure()?.Show(
+                $"Hint: {need} more for Sight · clear a category (+{AbilityEconomy.CategoryClearDrip})", 2.0f);
+            return;
+        }
+
+        if (hasPull && coins > 0 && coins < AbilityEconomy.PullCostDefault
+            && AbilityEconomy.PullCostDefault - coins <= 2)
+        {
+            int need = AbilityEconomy.PullCostDefault - coins;
+            PlayFeedbackToast.Ensure()?.Show(
+                $"Hint: {need} more for Pull · clear a category (+{AbilityEconomy.CategoryClearDrip})", 2.0f);
+            return;
+        }
+
         if (coins < AbilityEconomy.SightCostDefault)
-            PlayFeedbackToast.Ensure()?.Show("Hint: clear a category for +1 coin toward abilities", 2.0f);
+        {
+            int stake = GetCurrentWinStake(out _);
+            string tip = stake > 0
+                ? $"Hint: clear a category (+{AbilityEconomy.CategoryClearDrip}) or win (stake {stake}c)"
+                : $"Hint: clear a category for +{AbilityEconomy.CategoryClearDrip} coin toward abilities";
+            PlayFeedbackToast.Ensure()?.Show(tip, 2.0f);
+        }
     }
 
     private bool MoveToTableauCheck(CardData cardData, int index)
@@ -1299,22 +1350,32 @@ public void UpdateMoveCountText()
                 "Nebula free stacks still skip the move counter", 1.8f);
         }
     }
-    else if (activeLevel != null && currentStars >= 2 && stakeWarnedForStars != currentStars)
+    else if (activeLevel != null && currentStars >= 2)
     {
-        // Soft warning two moves before the next star tier (and coin stake) drops.
+        // Soft warnings before the next star tier (and coin stake) drops.
         int ceiling = currentStars >= 3 ? activeLevel.threeStarMoves : activeLevel.twoStarMoves;
         int untilDrop = ceiling - moveCount;
-        if (untilDrop == 2)
+        int nextStars = currentStars - 1;
+        int nextStake = AbilityEconomy.WinPayout(nextStars, prevBest, isCampaign, bossNode, out _);
+        int slip = Mathf.Max(0, fullStake - nextStake);
+
+        if (untilDrop == 2 && stakeWarnedForStars != currentStars)
         {
             stakeWarnedForStars = currentStars;
-            int nextStars = currentStars - 1;
-            int nextStake = AbilityEconomy.WinPayout(nextStars, prevBest, isCampaign, bossNode, out _);
-            int slip = Mathf.Max(0, fullStake - nextStake);
             if (moveCountText != null) StartCoroutine(FlashMoveCountAmber());
             string warn = slip > 0
                 ? $"2 moves to keep {currentStars}★ — slip costs {slip}c"
                 : $"2 moves to keep {currentStars}★ — next stake {nextStake}c";
             PlayFeedbackToast.Ensure()?.Show(warn, 1.8f);
+        }
+        else if (untilDrop == 1 && stakeFinalWarnedForStars != currentStars)
+        {
+            stakeFinalWarnedForStars = currentStars;
+            if (moveCountText != null) StartCoroutine(FlashMoveCountAmber());
+            string warn = slip > 0
+                ? $"Last move to keep {currentStars}★ — slip costs {slip}c"
+                : $"Last move to keep {currentStars}★ — next stake {nextStake}c";
+            PlayFeedbackToast.Ensure()?.Show(warn, 1.6f, urgent: true);
         }
     }
     lastStarCount = currentStars;

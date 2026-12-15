@@ -40,11 +40,12 @@ public class AstralSightAbility : AbilityEffect
 
             // First cast teaches the verb; later casts report the count.
             int cost = system != null ? system.GetCost(this) : GetCoinCost();
+            int wallet = ProgressionManager.Instance != null ? ProgressionManager.Instance.GetCoins() : 0;
             string msg = first
-                ? $"Astral Sight (−{cost}) — mysteries stay revealed for this deal"
+                ? $"Astral Sight (−{cost}) — mysteries stay revealed for this deal · wallet {wallet}"
                 : (revealed == 1
-                    ? $"Astral Sight (−{cost}) — 1 mystery revealed"
-                    : $"Astral Sight (−{cost}) — {revealed} mysteries revealed");
+                    ? $"Astral Sight (−{cost}) — 1 mystery revealed · wallet {wallet}"
+                    : $"Astral Sight (−{cost}) — {revealed} mysteries revealed · wallet {wallet}");
             PlayFeedbackToast.Ensure()?.Show(msg, first ? 2.2f : 1.5f);
 
             // Soft follow-up: board is open — Pull can clean legal tops.

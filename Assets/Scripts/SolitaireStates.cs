@@ -85,6 +85,7 @@ manager.solitaireHistory.Clear();
         manager.moveCount = 0;
         manager.lastStarCount = 3;
         manager.stakeWarnedForStars = 0;
+        manager.stakeFinalWarnedForStars = 0;
         manager.rewardedCategoryClears.Clear();
         manager.totalCardsInCurrentGame = manager.currentDeckPool.Count;
         manager.foundationCategories = new CardCategory?[manager.foundationPiles.Length];

@@ -172,7 +172,10 @@ public class AbilitySystem : MonoBehaviour
                 warnedNebulaLastMove = false;
                 if (AudioManager.Instance != null) AudioManager.Instance.TransitionToCosmic(true, 1.5f);
                 int moves = nebulaMovesRemaining > 0 ? nebulaMovesRemaining : AbilityEconomy.NebulaMovesDefault;
-                string nebulaMsg = $"Nebula (−{cost}) — free stacks for {moves} moves";
+                int walletAfter = ProgressionManager.Instance != null
+                    ? ProgressionManager.Instance.GetCoins()
+                    : 0;
+                string nebulaMsg = $"Nebula (−{cost}) — free stacks for {moves} moves · wallet {walletAfter}";
                 if (manager != null)
                 {
                     int stakeNow = manager.GetCurrentWinStake(out int starsNow);
@@ -215,6 +218,12 @@ public class AbilitySystem : MonoBehaviour
                 string msg = $"{abilityName} {glyph}: need {cost} Astral Coins";
                 if (!string.IsNullOrEmpty(cheaper))
                     msg += $" · {cheaper}";
+                else if (manager != null)
+                {
+                    int stake = manager.GetCurrentWinStake(out _);
+                    if (stake > 0)
+                        msg += $" · win stake {stake}c";
+                }
                 PlayFeedbackToast.Ensure()?.Show(msg, 1.5f, urgent: true);
             }
 
@@ -298,7 +307,14 @@ public class AbilitySystem : MonoBehaviour
         if (nebulaMovesRemaining == 1 && !warnedNebulaLastMove)
         {
             warnedNebulaLastMove = true;
-            PlayFeedbackToast.Ensure()?.Show("Nebula: last free move — spend it on a dig", 1.6f);
+            string lastMsg = "Nebula: last free move — spend it on a dig";
+            if (manager != null)
+            {
+                int stakeNow = manager.GetCurrentWinStake(out int starsNow);
+                if (starsNow >= 2 && stakeNow > 0)
+                    lastMsg += $" · still protecting {stakeNow}c";
+            }
+            PlayFeedbackToast.Ensure()?.Show(lastMsg, 1.6f);
         }
 
         if (nebulaMovesRemaining <= 0)

@@ -49,6 +49,25 @@ public static class AbilityEconomy
         return $"·{cost}";
     }
 
+    /// <summary>True when wallet just crossed an ability cost threshold.</summary>
+    public static bool CrossedCost(int previousCoins, int coins, int cost) =>
+        previousCoins >= 0 && previousCoins < cost && coins >= cost;
+
+    /// <summary>
+    /// Compact unlock cue after a mid-hand drip (Sight → Pull → Nebula).
+    /// Returns null when no new tier opened.
+    /// </summary>
+    public static string DripUnlockCue(int previousCoins, int coins)
+    {
+        if (CrossedCost(previousCoins, coins, SightCostDefault))
+            return $"Sight ready ({SightCostDefault})";
+        if (CrossedCost(previousCoins, coins, PullCostDefault))
+            return $"Pull ready ({PullCostDefault})";
+        if (CrossedCost(previousCoins, coins, NebulaCostDefault))
+            return $"Nebula ready ({NebulaCostDefault})";
+        return null;
+    }
+
     /// <summary>Short ability tier line for tips and HUD copy.</summary>
     public static string TierCostsLine() =>
         $"Sight {SightCostDefault} / Pull {PullCostDefault} / Nebula {NebulaCostDefault}";
