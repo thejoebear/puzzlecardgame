@@ -137,6 +137,10 @@ public class SolitairePlayState : SolitaireStateBase
     }
 }
 
+/// <summary>
+/// Win flow: clear lose overlay → constellation sequence → delayed Present (copy/CTAs) → winParticles.
+/// Celebration UX owns Present/copy; juice owns sequence SFX/VFX.
+/// </summary>
 public class SolitaireWinState : SolitaireStateBase
 {
     private bool rewardsGranted;
