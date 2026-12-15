@@ -19,7 +19,7 @@ public class StarProgressBar : MonoBehaviour
     [SerializeField] private float oneStarMarkerPosition = 0.95f;
     [SerializeField] private float starLossAnimationDuration = 0.42f;
     [SerializeField] private float barFlashDuration = 0.12f;
-    [SerializeField] private float popEffectScale = 0.95f;
+    [SerializeField] private float popEffectScale = 1.0f;
 
     private bool[] lastStarStates = new bool[3] { true, true, true };
     private Coroutine[] activeStarRoutines = new Coroutine[3];
