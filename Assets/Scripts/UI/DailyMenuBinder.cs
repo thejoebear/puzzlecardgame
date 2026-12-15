@@ -7,6 +7,9 @@ using TMPro;
 /// </summary>
 public class DailyMenuBinder : MonoBehaviour
 {
+    /// <summary>Unscaled deadline — evening nudge waits so streak-break toast can finish.</summary>
+    public static float SuppressNudgeUntilUnscaled;
+
     public static void Refresh(GameObject mainMenuPanel)
     {
         if (mainMenuPanel == null) return;
@@ -28,6 +31,7 @@ public class DailyMenuBinder : MonoBehaviour
                     ? $"Streak broken — best was {best}. Clear today to start again."
                     : "Streak broken — clear today to start again.";
                 PlayFeedbackToast.Ensure()?.Show(msg, 3.4f);
+                SuppressNudgeUntilUnscaled = Time.unscaledTime + 3.6f;
             }
         }
 
@@ -59,7 +63,16 @@ public class DailyMenuBinder : MonoBehaviour
             else if (brief.IsVoid)
                 subtitle = $"{VoidShortLabel(brief.VoidFlavor)} — column clears only";
             else
-                subtitle = ShortArchetypeLabel(brief.Archetype);
+            {
+                int daysToVoid = DailyChallengeManager.DaysUntilNextVoid();
+                string mode = ShortArchetypeLabel(brief.Archetype);
+                if (daysToVoid <= 0)
+                    subtitle = mode;
+                else if (daysToVoid == 1)
+                    subtitle = $"{mode} · Void tomorrow";
+                else
+                    subtitle = $"{mode} · Void in {daysToVoid}d";
+            }
         }
         else if (cleared)
         {

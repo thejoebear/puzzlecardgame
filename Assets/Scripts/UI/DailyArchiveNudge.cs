@@ -19,6 +19,27 @@ public class DailyArchiveNudge : MonoBehaviour
     public void TryNudge()
     {
         if (ProgressionManager.Instance == null) return;
+        // Defer if menu just toasted a streak-break — avoid double-speak this frame.
+        if (DailyMenuBinder.SuppressNudgeUntilUnscaled > Time.unscaledTime)
+        {
+            StartCoroutine(RetryAfterGate());
+            return;
+        }
+
+        FireNudgeIfNeeded();
+    }
+
+    private System.Collections.IEnumerator RetryAfterGate()
+    {
+        while (Time.unscaledTime < DailyMenuBinder.SuppressNudgeUntilUnscaled)
+            yield return null;
+        yield return new WaitForSecondsRealtime(0.35f);
+        FireNudgeIfNeeded();
+    }
+
+    private void FireNudgeIfNeeded()
+    {
+        if (ProgressionManager.Instance == null) return;
         ProgressionManager.Instance.ExpireBrokenDailyStreak();
 
         int streak = ProgressionManager.Instance.GetDailyStreak();

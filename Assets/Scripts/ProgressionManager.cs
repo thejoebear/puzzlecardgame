@@ -289,7 +289,13 @@ public class ProgressionManager : MonoBehaviour
 
     private static string BuildDailySummary(DailyClearResult r)
     {
-        string line = r.wasComeback ? $"Comeback · streak {r.streak}" : $"Daily streak {r.streak}";
+        string line;
+        if (r.wasComeback) line = $"Comeback · streak {r.streak}";
+        else if (r.streak == 3) line = "Triad streak!";
+        else if (r.streak == 7) line = "Week streak!";
+        else if (r.streak > 0 && r.streak % 7 == 0) line = $"Week×{r.streak / 7} streak!";
+        else line = $"Daily streak {r.streak}";
+
         if (r.newBestStreak) line += " · new best!";
         else if (r.bestStreak > r.streak) line += $" (best {r.bestStreak})";
         if (r.isVoid) line += " · Void cleared";

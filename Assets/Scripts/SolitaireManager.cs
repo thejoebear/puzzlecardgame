@@ -785,7 +785,14 @@ if (motion == null) motion = cardObj.AddComponent<CardMotion>();
                         || tableaus[targetPile.index][tableaus[targetPile.index].Count - 1].category == cardData.category
                         || (AbilitySystem.Instance != null && AbilitySystem.Instance.isNebulaActive);
                     if (catOk)
-                        PlayFeedbackToast.Ensure()?.Show($"Column full ({activeTableauCapacity}) — clear space!", 1.85f);
+                    {
+                        bool voidBoard = activeLevel != null &&
+                            (activeLevel.isTheVoid || activeLevel.foundationSlots == 0);
+                        string msg = voidBoard
+                            ? $"Void cap {activeTableauCapacity} — clear a pure run!"
+                            : $"Column full ({activeTableauCapacity}) — clear space!";
+                        PlayFeedbackToast.Ensure()?.Show(msg, 1.85f);
+                    }
                 }
                 break;
         }

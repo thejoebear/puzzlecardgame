@@ -183,6 +183,24 @@ public class DailyChallengeManager : MonoBehaviour
         }
     }
 
+    /// <summary>0 = today is Void; otherwise days until the next Void calendar beat.</summary>
+    public static int DaysUntilNextVoid(int fromYmd = 0)
+    {
+        if (fromYmd <= 0) fromYmd = TodayYmd();
+        int y = fromYmd / 10000;
+        int m = (fromYmd / 100) % 100;
+        int d = fromYmd % 100;
+        DateTime start = new DateTime(y, m, d);
+        for (int i = 0; i <= 7; i++)
+        {
+            DateTime day = start.AddDays(i);
+            int ymd = day.Year * 10000 + day.Month * 100 + day.Day;
+            if (PickArchetype(ymd) == DailyArchetype.TheVoid)
+                return i;
+        }
+        return 7;
+    }
+
     /// <summary>Short preview of the next few calendar modes (menu/settings tease).</summary>
     public string BuildUpcomingModesLine(int days = 3)
     {
