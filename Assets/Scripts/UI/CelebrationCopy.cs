@@ -428,10 +428,12 @@ public static class CelebrationCopy
     public static string CoinSingular => PlusAwardGlyph + "1 " + AstralCoinWord;
     public static string CoinsPluralFormat => PlusAwardGlyph + "{0} " + AstralCoinsWord;
 
+    public static bool HasCoinAward(int coinsEarned) => coinsEarned > 0;
+
     /// <summary>Coin award line; null when none earned so summary can omit the slot.</summary>
     public static string CoinsLine(int coinsEarned)
     {
-        if (coinsEarned <= 0) return null;
+        if (!HasCoinAward(coinsEarned)) return null;
         return coinsEarned == 1 ? CoinSingular : string.Format(CoinsPluralFormat, coinsEarned);
     }
 

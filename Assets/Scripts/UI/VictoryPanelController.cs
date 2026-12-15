@@ -292,7 +292,7 @@ public class VictoryPanelController : MonoBehaviour
     {
         Transform coinGroup = FindDeep(CelebrationCopy.CoinsEarnedTextName);
         if (coinGroup == null) return false;
-        bool show = coinsEarned > 0;
+        bool show = CelebrationCopy.HasCoinAward(coinsEarned);
         coinGroup.gameObject.SetActive(show);
         if (!show) return false;
         TextMeshProUGUI coinText = coinGroup.GetComponentInChildren<TextMeshProUGUI>(true);
