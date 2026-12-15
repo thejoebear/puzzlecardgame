@@ -17,7 +17,7 @@ public class AdaptiveColumnScaler : MonoBehaviour
     public float minScale = 0.45f;
 
     [Header("Landscape / Height")]
-    public float landscapeMinScale = 0.55f;
+    public float landscapeMinScale = 0.58f;
     public float landscapeMaxSpacing = 70f;
     public float portraitSidePadding = 60f;
     public float landscapeSidePadding = 36f;

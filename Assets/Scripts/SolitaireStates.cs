@@ -162,8 +162,9 @@ public class SolitairePlayState : SolitaireStateBase
         bool pageStart = idx == 0 || idx == 10;
         bool firstMystery = idx == 1 && level.useMysteryCards;
         bool firstLock = level.lockedFoundationSlots > 0 && idx == 3;
+        bool firstCap = idx == 2 && level.tableauCapacity > 0;
         bool nebula = level.isNebulaNode;
-        if (!boss && !pageStart && !firstMystery && !firstLock && !nebula) yield break;
+        if (!boss && !pageStart && !firstMystery && !firstLock && !firstCap && !nebula) yield break;
         int colon = name.IndexOf(':');
         if (colon > 0 && colon < name.Length - 1)
             name = name.Substring(colon + 1).Trim();
@@ -172,6 +173,7 @@ public class SolitairePlayState : SolitaireStateBase
         string msg;
         if (boss) msg = $"Boss — {name}";
         else if (firstMystery) msg = "Mystery cards — peek with a flip";
+        else if (firstCap) msg = $"Column cap {level.tableauCapacity} — plan ahead";
         else if (firstLock) msg = "Locked foundations — clear to unlock";
         else if (nebula) msg = $"Nebula — {name}";
         else msg = name;
