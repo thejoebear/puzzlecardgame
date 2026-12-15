@@ -194,9 +194,18 @@ public class CelestialSagaMap : MonoBehaviour
         {
             int bossIndex = (currentPage * levelsPerPage) + 9;
             bool unlocked = (cachedProg != null && (cachedProg.GetStars(bossIndex) > 0 || cachedProg.unlockAllLevels));
-            nextButton.interactable = unlocked && (currentPage < (levelManager.levels.Count - 1) / levelsPerPage);
+            bool canNext = unlocked && (currentPage < (levelManager.levels.Count - 1) / levelsPerPage);
+            nextButton.interactable = canNext;
+            var nextJuice = nextButton.GetComponent<UIButtonJuice>();
+            if (nextJuice == null) nextJuice = nextButton.gameObject.AddComponent<UIButtonJuice>();
+            nextJuice.SetPulse(canNext);
         }
-        if (prevButton != null) prevButton.interactable = currentPage > 0;
+        if (prevButton != null)
+        {
+            prevButton.interactable = currentPage > 0;
+            var prevJuice = prevButton.GetComponent<UIButtonJuice>();
+            if (prevJuice != null) prevJuice.SetPulse(false);
+        }
     }
 
     private List<Vector2> BuildConstellationPositions(int count, Vector2 viewport)

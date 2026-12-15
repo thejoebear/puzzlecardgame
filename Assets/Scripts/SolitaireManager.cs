@@ -174,8 +174,10 @@ cardObj.transform.localScale = Vector3.zero; // Start small
 if (motion == null) motion = cardObj.AddComponent<CardMotion>();
                 
                 // Glide to position with scale-up and rotation reset
-                bool firstLevel = levelManager != null && levelManager.currentLevelIndex == 0;
-                float dealDur = firstLevel ? 0.26f : 0.32f;
+                int levelIdx = levelManager != null ? levelManager.currentLevelIndex : 0;
+                bool firstLevel = levelIdx == 0;
+                bool lateCampaign = levelIdx >= 10;
+                float dealDur = firstLevel ? 0.26f : (lateCampaign ? 0.24f : 0.32f);
                 CardDisplay dealtDisplay = display;
                 bool dealtFaceUp = faceUp;
                 motion.MoveTo(targetLocalPos, dealDur, () =>
@@ -187,12 +189,14 @@ if (motion == null) motion = cardObj.AddComponent<CardMotion>();
                 if (faceUp && cardObj.GetComponent<CardDraggable>() == null)
                     cardObj.AddComponent<CardDraggable>();
                 
-                yield return new WaitForSeconds(firstLevel ? 0.04f : 0.05f);
+                yield return new WaitForSeconds(firstLevel ? 0.04f : (lateCampaign ? 0.03f : 0.05f));
             }
         }
 
         // Let the last glide land before reflow so columns don't snap mid-flight
-        yield return new WaitForSeconds(firstLevel ? 0.28f : 0.34f);
+        int settleIdx = levelManager != null ? levelManager.currentLevelIndex : 0;
+        float settleWait = settleIdx == 0 ? 0.28f : (settleIdx >= 10 ? 0.22f : 0.34f);
+        yield return new WaitForSeconds(settleWait);
         RefreshAllPileLayouts();
 
         // Soft settle pop on each face-up column top — deal feels finished, not abrupt
