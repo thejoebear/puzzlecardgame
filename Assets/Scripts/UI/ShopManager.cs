@@ -69,7 +69,7 @@ public class ShopManager : MonoBehaviour
 
         if (ProgressionManager.Instance != null && ProgressionManager.Instance.SpendCoins(costs[index]))
         {
-            Debug.Log($"Bought item {index}!");
+            // Stub shop: spend is intentional until real unlocks ship; keep coin HUDs in sync
             RefreshUI();
             if (AudioManager.Instance != null) AudioManager.Instance.PlayLevelWin();
         }

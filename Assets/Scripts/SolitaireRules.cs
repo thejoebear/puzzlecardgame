@@ -41,6 +41,7 @@ public static class SolitaireRules
         }
 
         CardData top = targetTableau[targetTableau.Count - 1];
+        if (top == null) return true;
 
         // RELAXED RULES:
         // 1. No rank check (stackable in any order)
