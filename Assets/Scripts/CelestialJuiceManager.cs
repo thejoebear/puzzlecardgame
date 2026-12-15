@@ -65,10 +65,11 @@ public class CelestialJuiceManager : MonoBehaviour
     {
         float elapsed = 0;
         float startChrom = chromaticAberration != null ? chromaticAberration.intensity.value : 0;
-        float targetChrom = active ? 0.25f : baseChromaticIntensity;
+        // A touch stronger while Nebula is active so the free-stack window reads on-screen.
+        float targetChrom = active ? 0.38f : baseChromaticIntensity;
         
         float startSat = colorAdjustments != null ? colorAdjustments.saturation.value : 0;
-        float targetSat = active ? 30f : 10f;
+        float targetSat = active ? 38f : 10f;
 
         while (elapsed < duration)
         {
