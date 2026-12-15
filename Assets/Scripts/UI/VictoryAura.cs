@@ -9,7 +9,7 @@ public class VictoryAura : MonoBehaviour
     [Header("Pulsing")]
     public float pulseSpeed = 1.2f;
     public float minScale = 0.85f;
-    public float maxScale = 1.34f;
+    public float maxScale = 1.38f;
     public float baseScale = 1.0f;
 
     [Header("Fading")]
