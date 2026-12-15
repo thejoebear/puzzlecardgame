@@ -198,9 +198,9 @@ public static class CelebrationCopy
     /// Buffer after ignition settle before tips start — avoids tip/star-pop overlap.
     /// Continue CTA may undim at settle; tips wait this extra beat.
     /// </summary>
-    public const float SummaryTipRevealBufferSeconds = 0.12f;
+    public const float SummaryTipRevealBufferSeconds = 0.16f;
     /// <summary>Stagger between deferred tip lines after ignition settle.</summary>
-    public const float SummaryTipStaggerSeconds = 0.12f;
+    public const float SummaryTipStaggerSeconds = 0.14f;
     public const float SummaryTipStaggerMinSeconds = 0.06f;
     public const float SummaryTipStaggerMaxSeconds = 0.35f;
 
