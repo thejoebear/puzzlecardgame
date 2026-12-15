@@ -877,8 +877,8 @@ foundationCategories[index] = null; // Release the slot
                 }
 
                 // Clear juice: punchier than a normal move — this is the mid-run dopamine beat
-                if (ScreenShake.Instance != null) ScreenShake.Instance.Shake(0.17f, 0.13f);
-                if (CelestialJuiceManager.Instance != null) CelestialJuiceManager.Instance.PulseBloom(2.75f, 0.4f);
+                if (ScreenShake.Instance != null) ScreenShake.Instance.Shake(0.18f, 0.14f);
+                if (CelestialJuiceManager.Instance != null) CelestialJuiceManager.Instance.PulseBloom(2.85f, 0.42f);
                 MobileHaptics.Light();
                 if (!isFinalPile)
                 {
@@ -976,8 +976,8 @@ foundationCategories[index] = null; // Release the slot
                 categoryParticles.Play();
             }
 
-            if (ScreenShake.Instance != null) ScreenShake.Instance.Shake(0.17f, 0.13f);
-            if (CelestialJuiceManager.Instance != null) CelestialJuiceManager.Instance.PulseBloom(2.75f, 0.4f);
+            if (ScreenShake.Instance != null) ScreenShake.Instance.Shake(0.18f, 0.14f);
+            if (CelestialJuiceManager.Instance != null) CelestialJuiceManager.Instance.PulseBloom(2.85f, 0.42f);
             MobileHaptics.Light();
             if (!isFinal)
             {
@@ -1093,8 +1093,8 @@ foundationCategories[index] = null; // Release the slot
         PlayFeedbackToast.Ensure()?.Show($"{starLine}  ·  +{coinsEarned} coins", 2.65f);
         if (stars >= 3)
         {
-            if (CelestialJuiceManager.Instance != null) CelestialJuiceManager.Instance.PulseBloom(3.85f, 0.54f);
-            if (ScreenShake.Instance != null) ScreenShake.Instance.Shake(0.21f, 0.14f);
+            if (CelestialJuiceManager.Instance != null) CelestialJuiceManager.Instance.PulseBloom(3.95f, 0.56f);
+            if (ScreenShake.Instance != null) ScreenShake.Instance.Shake(0.22f, 0.15f);
             MobileHaptics.Light();
         }
 
@@ -1130,8 +1130,8 @@ foundationCategories[index] = null; // Release the slot
             // Soft pulse so the continue CTA reads as the victory climax
             var juice = nlBtn.GetComponent<UIButtonJuice>();
             if (juice == null) juice = nlBtn.gameObject.AddComponent<UIButtonJuice>();
-            juice.pulseScaleAmount = 0.22f;
-            juice.pulseSpeed = 4.1f;
+            juice.pulseScaleAmount = 0.225f;
+            juice.pulseSpeed = 4.15f;
             juice.SetPulse(true);
         }
     }
@@ -1776,7 +1776,7 @@ internal float GetWasteFanSpacing()
             fan = Mathf.Max(fan * 0.55f, Mathf.Clamp(rt.rect.width * 0.22f, 28f, 52f));
     }
     if (Screen.width > Screen.height)
-        fan = Mathf.Clamp(Mathf.Max(fan, 44f), 44f, 68f);
+        fan = Mathf.Clamp(Mathf.Max(fan, 46f), 46f, 70f);
     else
         fan = Mathf.Clamp(fan, 36f, 66f);
     return fan;

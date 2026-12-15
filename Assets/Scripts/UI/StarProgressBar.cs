@@ -92,7 +92,7 @@ public class StarProgressBar : MonoBehaviour
         for (int i = 0; i < 3; i++)
         {
             float elapsed = 0f;
-            while (elapsed < 0.16f)
+            while (elapsed < 0.14f)
             {
                 elapsed += Time.unscaledDeltaTime;
                 float t = Mathf.PingPong(elapsed * 6.2f, 1f);
