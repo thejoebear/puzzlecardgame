@@ -220,6 +220,9 @@ public static class CelebrationCopy
     /// <summary>Slash separator for lose guidance CTA pairs (Fresh Deal / MAP).</summary>
     public static string SlashSeparator => " / ";
     public static string OrTipWord => "or ";
+    /// <summary>Paren wrappers for tip CTA echoes e.g. (CHASE ON MAP).</summary>
+    public static string TipParenOpen => " (";
+    public static string TipParenClose => ")";
 
     public static string DailyWord => "DAILY";
     public static string DailyTitle => TitleCaseWord(DailyWord);
@@ -563,10 +566,10 @@ public static class CelebrationCopy
     public static string LeftoverTipWord => "leftover";
     public static string EveryTipWord => "every";
     public static string LeftoverStarsChaseTip => ChaseTipVerb + " " + LeftoverTipWord + " " + StarFilledGlyph;
-    public static string FinalePerfectLine => SagaTitle + " " + MasteredTipVerb + EmDashSeparator + EveryTipWord + " " + StarFilledGlyph + " " + ClaimedWord + " (" + SagaChartedMapLabel + ")";
-    public static string FinaleLeftoverStarsLine => SagaTitle + " " + ChartedTipVerb + EmDashSeparator + LeftoverStarsChaseTip + " (" + ChaseMapLabel + ")";
+    public static string FinalePerfectLine => SagaTitle + " " + MasteredTipVerb + EmDashSeparator + EveryTipWord + " " + StarFilledGlyph + " " + ClaimedWord + TipParenOpen + SagaChartedMapLabel + TipParenClose;
+    public static string FinaleLeftoverStarsLine => SagaTitle + " " + ChartedTipVerb + EmDashSeparator + LeftoverStarsChaseTip + TipParenOpen + ChaseMapLabel + TipParenClose;
     public static string BossApexMasteredPrefix => ConstellationWord + " " + ApexTitle.ToLowerInvariant() + " " + MasteredTipVerb + " ";
-    public static string BossApexClearedLine => ApexTitle + " " + ClearedTipVerb + EmDashSeparator + LeftoverStarsChaseTip + " (" + ChaseStarsLabel + ")";
+    public static string BossApexClearedLine => ApexTitle + " " + ClearedTipVerb + EmDashSeparator + LeftoverStarsChaseTip + TipParenOpen + ChaseStarsLabel + TipParenClose;
 
     /// <summary>Daily stamp: perfect glyphs vs CHASE DAILY invite.</summary>
     public static string DailyStampLine(int stars) =>
