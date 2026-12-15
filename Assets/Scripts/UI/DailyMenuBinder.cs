@@ -29,19 +29,23 @@ public class DailyMenuBinder : MonoBehaviour
                 int best = ProgressionManager.Instance.GetBestDailyStreak();
                 string voidTease = DailyRetentionCopy.UpcomingVoidTease();
                 string msg;
+                int daysToVoid = DailyChallengeManager.DaysUntilNextVoid();
                 if (best > 1 && !string.IsNullOrEmpty(voidTease))
                     msg = $"Streak broken (best {best}). Clear today — {voidTease}.";
+                else if (best > 1 && daysToVoid == 0)
+                    msg = $"Streak broken (best {best}). Survive Void tonight.";
+                else if (best > 1 && daysToVoid == 1)
+                    msg = $"Streak broken (best {best}). Void eve — claim today.";
                 else if (best > 1)
                     msg = $"Streak broken — best was {best}. Clear today to start again.";
                 else if (!string.IsNullOrEmpty(voidTease))
                     msg = $"Streak broken. Clear today — {voidTease}.";
+                else if (daysToVoid == 0)
+                    msg = "Streak broken. Survive Void tonight.";
+                else if (daysToVoid == 1)
+                    msg = "Streak broken. Void eve — claim today.";
                 else
                     msg = "Streak broken — clear today to start again.";
-                int daysToVoid = DailyChallengeManager.DaysUntilNextVoid();
-                if (daysToVoid == 0)
-                    msg += " Survive Void tonight.";
-                else if (daysToVoid == 1)
-                    msg += " Void eve — claim today.";
                 PlayFeedbackToast.Ensure()?.Show(msg, 3.6f);
                 MobileHaptics.Light();
                 SuppressNudgeUntilUnscaled = Time.unscaledTime + 3.8f;
