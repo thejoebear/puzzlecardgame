@@ -182,7 +182,7 @@ if (motion == null) motion = cardObj.AddComponent<CardMotion>();
                 bool dealtFaceUp = faceUp;
                 motion.MoveTo(targetLocalPos, dealDur, () =>
                 {
-                    if (dealtFaceUp) dealtDisplay?.GetComponent<CardMotion>()?.PopSnap(0.14f);
+                    if (dealtFaceUp) dealtDisplay?.GetComponent<CardMotion>()?.PopSnap(0.15f);
                 }, Quaternion.identity, Vector3.one);
                 if (AudioManager.Instance != null) AudioManager.Instance.PlayCardFlick();
                 
@@ -205,7 +205,7 @@ if (motion == null) motion = cardObj.AddComponent<CardMotion>();
             if (tableauPiles[i] == null || tableaus[i] == null || tableaus[i].Count == 0) continue;
             CardDisplay top = FindCardDisplay(tableaus[i][tableaus[i].Count - 1]);
             if (top != null && top.IsFaceUp)
-                top.GetComponent<CardMotion>()?.PopSnap(0.17f);
+                top.GetComponent<CardMotion>()?.PopSnap(0.18f);
             yield return new WaitForSecondsRealtime(0.015f);
         }
 
