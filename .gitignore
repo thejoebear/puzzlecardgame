@@ -111,3 +111,6 @@ InitTestScene*.unity*
 
 # Unity AI Toolkit generation cache (prompts/previews; not runtime assets)
 /GeneratedAssets/
+
+# Auto-generated VS solution filter (csproj are gitignored)
+*.slnx
