@@ -42,6 +42,7 @@ public class AbilitySystem : MonoBehaviour
     private bool shownPullAffordableTip;
     private int lastDisplayedCoins = -1;
     private Coroutine coinPopRoutine;
+    private TextMeshProUGUI spendFlashLabel;
 
     void Awake()
     {
@@ -253,7 +254,7 @@ public class AbilitySystem : MonoBehaviour
             else if (isPull) useful = hasPull;
             // Nebula stays a general reorganization lever when affordable.
 
-            if (slot.chargeText != null)
+            if (slot.chargeText != null && slot.chargeText != spendFlashLabel)
             {
                 if (nebulaRunning)
                 {
@@ -456,13 +457,12 @@ public class AbilitySystem : MonoBehaviour
     private IEnumerator FlashSpendCost(TextMeshProUGUI label, int cost)
     {
         if (label == null) yield break;
-        Color baseColor = label.color;
-        string baseText = label.text;
+        spendFlashLabel = label;
         label.text = $"-{cost}";
         label.color = new Color(1f, 0.45f, 0.4f, 1f);
-        float dur = 0.35f;
+        float dur = 0.4f;
         float elapsed = 0f;
-        Vector3 baseScale = label.transform.localScale;
+        Vector3 baseScale = Vector3.one;
         while (elapsed < dur)
         {
             elapsed += Time.unscaledDeltaTime;
@@ -471,10 +471,8 @@ public class AbilitySystem : MonoBehaviour
             yield return null;
         }
         label.transform.localScale = baseScale;
-        label.color = baseColor;
-        // UpdateUI will restore the proper cost / Nebula countdown next refresh.
-        if (label.text.StartsWith("-"))
-            label.text = baseText;
+        spendFlashLabel = null;
+        UpdateUI();
     }
 
     private void TryMarkFirstCastTip(string tipId)
