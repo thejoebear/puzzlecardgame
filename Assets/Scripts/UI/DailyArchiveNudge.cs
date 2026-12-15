@@ -72,9 +72,13 @@ public class DailyArchiveNudge : MonoBehaviour
             if (ProgressionManager.Instance.HasSeenTip(tipId)) return;
             ProgressionManager.Instance.MarkTipSeen(tipId);
 
-            string msg = !string.IsNullOrEmpty(voidEve)
-                ? $"Dusk — {DailyRetentionCopy.DiesInClock(streak)}. {voidEve} tomorrow after {mode}."
-                : $"Dusk — {DailyRetentionCopy.DiesInClock(streak)}. Clear {mode} tonight.";
+            string msg;
+            if (DailyChallengeManager.DaysUntilNextVoid() == 0)
+                msg = $"Dusk — {DailyRetentionCopy.DiesInClock(streak)}. Survive {mode} tonight.";
+            else if (!string.IsNullOrEmpty(voidEve))
+                msg = $"Dusk — {DailyRetentionCopy.DiesInClock(streak)}. {voidEve} tomorrow after {mode}.";
+            else
+                msg = $"Dusk — {DailyRetentionCopy.DiesInClock(streak)}. Clear {mode} tonight.";
             PlayFeedbackToast.Ensure()?.Show(msg, 3.8f);
             MobileHaptics.Light();
             return;
