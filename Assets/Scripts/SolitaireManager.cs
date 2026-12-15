@@ -1672,17 +1672,25 @@ public void CheckGameOver()
 
 public bool CheckForPossibleMoves()
 {
-    // 1. Stock/Waste check
-    if (stock.Count > 0 || waste.Count > 0) return true;
+    // 1. Stock/Waste check — drawing or recycling is always a legal action when present
+    int stockCount = stock != null ? stock.Count : 0;
+    int wasteCount = waste != null ? waste.Count : 0;
+    if (stockCount > 0 || wasteCount > 0) return true;
 
-    // 2. Waste Top check
+    if (tableauPiles == null) return false;
+
+    // 2. Waste Top check (reachable only if lists emptied but visuals remain — keep for safety)
     CardDisplay wasteTop = GetTopCard(wastePile);
     if (wasteTop != null)
     {
-        for (int f = 0; f < foundationPiles.Length; f++)
+        if (foundationPiles != null)
         {
-            if (foundationPiles[f].gameObject.activeSelf && CanMoveToFoundation(wasteTop.cardData, f))
-                return true;
+            for (int f = 0; f < foundationPiles.Length; f++)
+            {
+                if (foundationPiles[f] == null || !foundationPiles[f].gameObject.activeSelf) continue;
+                if (CanMoveToFoundation(wasteTop.cardData, f))
+                    return true;
+            }
         }
         for (int t = 0; t < tableauPiles.Length; t++)
         {
@@ -1694,20 +1702,23 @@ public bool CheckForPossibleMoves()
     // 3. Tableau to Foundation
     for (int i = 0; i < tableauPiles.Length; i++)
     {
+        if (tableauPiles[i] == null) continue;
         CardDisplay top = GetTopCard(tableauPiles[i]);
-        if (top != null)
+        if (top == null) continue;
+        if (foundationPiles == null) break;
+        for (int f = 0; f < foundationPiles.Length; f++)
         {
-            for (int f = 0; f < foundationPiles.Length; f++)
-            {
-                if (foundationPiles[f].gameObject.activeSelf && CanMoveToFoundation(top.cardData, f))
-                    return true;
-            }
+            if (foundationPiles[f] == null || !foundationPiles[f].gameObject.activeSelf) continue;
+            if (CanMoveToFoundation(top.cardData, f))
+                return true;
         }
     }
 
     // 4. Tableau to Tableau (stack-aware capacity)
     for (int i = 0; i < tableauPiles.Length; i++)
     {
+        if (tableauPiles[i] == null) continue;
+
         // Find the bottom-most face-up card in this tableau
         CardDisplay bottomFaceUp = null;
         for (int j = 0; j < tableauPiles[i].childCount; j++)
@@ -1731,7 +1742,8 @@ public bool CheckForPossibleMoves()
                 // Meaningful if it reveals a face-down card or consolidates categories
                 int firstFaceUpIndex = bottomFaceUp.transform.GetSiblingIndex();
                 if (firstFaceUpIndex > 0) return true;
-                if (tableaus[k].Count > 0) return true;
+                if (tableaus != null && k < tableaus.Length && tableaus[k] != null && tableaus[k].Count > 0)
+                    return true;
             }
         }
     }
