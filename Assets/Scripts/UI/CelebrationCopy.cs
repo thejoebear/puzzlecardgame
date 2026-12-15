@@ -449,6 +449,7 @@ public static class CelebrationCopy
     public static string ReplayLabelDefault => ReplayWord;
     public static string ReplayTipWord => TitleCaseWord(ReplayWord);
     public static string ReplayDailyLabel => ReplayLabelDefault + " " + DailyWord;
+    public static string ReplayDailyTipSentence => ReplayTipWord + " " + DailyTipWord;
     public static string ChaseDailyLabel => ChaseLabel + " " + DailyWord;
     public static string ChaseDailyTipSentence => ChaseTipVerb + " " + DailyTipWord;
     public static string StarsCtaWord => "STARS";
