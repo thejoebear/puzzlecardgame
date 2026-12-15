@@ -117,17 +117,17 @@ public static class CelebrationCopy
     }
 
     public static string ThresholdTwoStarBand(int moves) =>
-        $"Moves {moves}  ·  2★ band";
+        $"Moves {moves}{SummarySeparator}2★ band";
     public static string ThresholdShaveOneForThree(int moves) =>
-        $"Moves {moves}  ·  shave 1 move for ★★★";
+        $"Moves {moves}{SummarySeparator}shave 1 move for ★★★";
     public static string ThresholdShaveForThree(int moves, int shave, int threeStarMoves) =>
-        $"Moves {moves}  ·  shave {shave} moves for ★★★ (≤{threeStarMoves})";
+        $"Moves {moves}{SummarySeparator}shave {shave} moves for ★★★ (≤{threeStarMoves})";
     public static string ThresholdEdgeOfTwo(int moves, int twoStarMoves) =>
-        $"Moves {moves}  ·  on the edge of 2★ (≤{twoStarMoves})";
+        $"Moves {moves}{SummarySeparator}on the edge of 2★ (≤{twoStarMoves})";
     public static string ThresholdShaveOneForTwo(int moves) =>
-        $"Moves {moves}  ·  shave 1 move for ★★☆";
+        $"Moves {moves}{SummarySeparator}shave 1 move for ★★☆";
     public static string ThresholdShaveForTwo(int moves, int shave, int twoStarMoves) =>
-        $"Moves {moves}  ·  shave {shave} moves for ★★☆ (≤{twoStarMoves})";
+        $"Moves {moves}{SummarySeparator}shave {shave} moves for ★★☆ (≤{twoStarMoves})";
 
     public static string ThresholdHint(int stars, int moves, int threeStarMoves, int twoStarMoves)
     {
