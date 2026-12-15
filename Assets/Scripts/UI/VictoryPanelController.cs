@@ -42,6 +42,13 @@ public class VictoryPanelController : MonoBehaviour
             Button btn = nextButton.GetComponent<Button>();
             if (btn != null) btn.interactable = true;
         }
+        // Restore undimmed primary color if gate was interrupted mid-fade
+        if (nextLabel != null)
+        {
+            Color c = nextLabel.color;
+            c.a = 1f;
+            nextLabel.color = c;
+        }
     }
 
     private void Cache()

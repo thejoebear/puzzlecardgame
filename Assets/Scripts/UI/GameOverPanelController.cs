@@ -33,6 +33,12 @@ public class GameOverPanelController : MonoBehaviour
         }
         if (restartButton != null)
             restartButton.interactable = true;
+        if (restartLabel != null)
+        {
+            Color c = restartLabel.color;
+            c.a = 1f;
+            restartLabel.color = c;
+        }
     }
 
     private void CacheTexts()
