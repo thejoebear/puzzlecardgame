@@ -345,10 +345,13 @@ public class VictoryPanelController : MonoBehaviour
         string immediate = CelebrationCopy.BuildStarSummaryImmediate(gradeLine);
         string full = CelebrationCopy.BuildStarSummaryText(
             gradeLine, bestLine, thresholdHint, bossLine, dailyLine, unlockLine, finaleLine);
+        // Cap visible lines to grade during ignition so tips cannot paint under star pops
+        starRatingText.maxVisibleLines = 1;
         starRatingText.text = immediate;
 
         if (string.IsNullOrEmpty(full) || string.Equals(immediate, full, System.StringComparison.Ordinal))
         {
+            starRatingText.maxVisibleLines = CelebrationCopy.SummaryMaxLines;
             pendingFullSummary = null;
             return;
         }
@@ -369,8 +372,12 @@ public class VictoryPanelController : MonoBehaviour
         {
             StopCoroutine(summaryTipRevealRoutine);
             summaryTipRevealRoutine = null;
-            if (starRatingText != null && !string.IsNullOrEmpty(pendingFullSummary))
-                starRatingText.text = pendingFullSummary;
+            if (starRatingText != null)
+            {
+                starRatingText.maxVisibleLines = CelebrationCopy.SummaryMaxLines;
+                if (!string.IsNullOrEmpty(pendingFullSummary))
+                    starRatingText.text = pendingFullSummary;
+            }
         }
         pendingFullSummary = null;
     }
@@ -384,8 +391,11 @@ public class VictoryPanelController : MonoBehaviour
         if (starRatingText == null || string.IsNullOrEmpty(fullSummary))
         {
             summaryTipRevealRoutine = null;
+            pendingFullSummary = null;
             yield break;
         }
+
+        starRatingText.maxVisibleLines = CelebrationCopy.SummaryMaxLines;
 
         string[] fullLines = fullSummary.Split(
             new[] { CelebrationCopy.SummaryLineBreak }, System.StringSplitOptions.None);
