@@ -1286,6 +1286,22 @@ public void ResumeFromLoseIfNeeded()
     if (victoryPanel != null) victoryPanel.SetActive(false);
     ChangeState(new SolitairePlayState(this));
     UpdateMoveCountText();
+    // Soft HUD pulse — board is live again after salvage Undo/ability
+    if (moveCountText != null)
+        StartCoroutine(FlashResumeFromLoseHud());
+}
+
+private IEnumerator FlashResumeFromLoseHud()
+{
+    if (moveCountText == null) yield break;
+    Color originalColor = moveCountText.color;
+    Vector3 originalScale = moveCountText.transform.localScale;
+    moveCountText.color = CelebrationCopy.ResumeFromLoseHudFlashColor;
+    moveCountText.transform.localScale = originalScale * CelebrationCopy.ResumeFromLoseHudFlashScale;
+    yield return new WaitForSeconds(CelebrationCopy.ResumeFromLoseHudFlashSeconds);
+    if (moveCountText == null) yield break;
+    moveCountText.color = originalColor;
+    moveCountText.transform.localScale = originalScale;
 }
 
 public CardDisplay FindCardDisplay(CardData data)

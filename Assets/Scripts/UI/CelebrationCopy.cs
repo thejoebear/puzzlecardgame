@@ -344,6 +344,10 @@ public static class CelebrationCopy
     public static readonly Color StarBandDropFlashColor = CtaChaseColor;
     public const float StarBandDropFlashSeconds = 0.3f;
     public const float StarBandDropFlashScale = 1.2f;
+    /// <summary>Soft HUD pulse when Undo/ability dismisses lose and returns to play (flow only — no VFX).</summary>
+    public static readonly Color ResumeFromLoseHudFlashColor = CtaChaseColor;
+    public const float ResumeFromLoseHudFlashSeconds = 0.22f;
+    public const float ResumeFromLoseHudFlashScale = 1.12f;
     #endregion
 
     #region Copy — headlines, grades, CTAs, summary beats, lose guidance
@@ -749,6 +753,7 @@ public static class CelebrationCopy
     }
 
     public static string CardWord => "CARD";
+    public static string CardsWord => CardWord + "S";
     public static string CardTipWord => CardWord.ToLowerInvariant();
     public static string CardsTipWord => CardTipWord + "s";
     public static string OneWord => "ONE";
@@ -766,6 +771,9 @@ public static class CelebrationCopy
     public static string CloseTipWord => CloseWord.ToLowerInvariant();
     public static string LoseTitleNearMiss => SoWord + " " + CloseWord;
     public static string SoCloseTipSentence => SoTipWord + " " + CloseTipWord;
+    /// <summary>Multi-card near-miss title owns the count (e.g. 3 CARDS LEFT) — clearer than SO CLOSE alone.</summary>
+    public static string LoseTitleNearMissCount(int remaining) =>
+        remaining + " " + CardsWord + " " + LeftWord;
     public static string LoseTitleDefault => NoMorePrefix + MovesWord;
     public static string NoMoreMovesTipSentence => NoCtaWord.ToLowerInvariant() + " " + MoreTipWord + " " + MovesTipWord;
     // Lose titles stay ALL CAPS like victory headlines for panel hierarchy.
@@ -783,11 +791,13 @@ public static class CelebrationCopy
     public static string LoseRestartDefaultSentence => RestartTipWord;
 
     public static bool IsOneCardNearMiss(bool nearMiss, int remaining) => nearMiss && remaining == 1;
+    public static bool IsCountedNearMiss(bool nearMiss, int remaining) => nearMiss && remaining > 1;
 
-    /// <summary>Lose title: 1 card → ONE CARD LEFT; near-miss → SO CLOSE; else NO MORE MOVES.</summary>
+    /// <summary>Lose title: 1 card → ONE CARD LEFT; multi near-miss → N CARDS LEFT; else NO MORE MOVES.</summary>
     public static string LoseTitle(bool nearMiss, int remaining = 0)
     {
         if (IsOneCardNearMiss(nearMiss, remaining)) return LoseTitleOneCard;
+        if (IsCountedNearMiss(nearMiss, remaining)) return LoseTitleNearMissCount(remaining);
         return nearMiss ? LoseTitleNearMiss : LoseTitleDefault;
     }
 
@@ -1057,6 +1067,9 @@ public static class CelebrationCopy
     public static string OnlyTipWord => OnlyWord;
     public static string AlmostWord => "Almost";
     public static string AlmostTipWord => AlmostWord;
+    public static string ThereWord => "there";
+    public static string ThereTipWord => ThereWord;
+    public static string AlmostThereLead => AlmostTipWord + " " + ThereTipWord + SentencePeriod + " ";
     public static string FoundationWord => "foundation";
     public static string FoundationTipWord => FoundationWord;
     public static string AwayWord => "away";
@@ -1064,11 +1077,10 @@ public static class CelebrationCopy
     /// <summary>One-card near-miss lead under ONE CARD LEFT title.</summary>
     public static string LoseOneCardLead =>
         OneTipWord + " " + FoundationTipWord + " " + AwayTipWord + SentencePeriod + " ";
-    /// <summary>Multi-card near-miss lead: Almost — only N cards left.</summary>
+    /// <summary>Multi-card near-miss lead under N CARDS LEFT — title owns the count.</summary>
     public static bool ShowsNearMissCardLead(int remaining) => remaining > 1;
     public static string LoseNearMissLead(int remaining) =>
-        !ShowsNearMissCardLead(remaining) ? ""
-        : AlmostTipWord + EmDashSeparator + OnlyTipWord.ToLowerInvariant() + " " + remaining + " " + CardsTipWord + " " + LeftTipWord + SentencePeriod + " ";
+        !ShowsNearMissCardLead(remaining) ? "" : AlmostThereLead;
 
     public static string EndedWord => "Ended";
     public static string EndedTipWord => EndedWord;
@@ -1098,11 +1110,18 @@ public static class CelebrationCopy
         !nearMiss ? ""
         : (IsOneCardNearMiss(nearMiss, remaining) ? LoseOneCardLead : LoseNearMissLead(remaining));
 
+    /// <summary>
+    /// Near-miss: prefer star-band nudge over "Ended at N moves" when both apply —
+    /// the nudge already implies the move count sits in a star line.
+    /// </summary>
+    public static string ResolveLoseMovesTrail(bool nearMiss, int moveCount, string starNudge) =>
+        nearMiss && !string.IsNullOrEmpty(starNudge) ? "" : LoseMovesTrail(moveCount);
+
     public static string LoseSubtext(bool canUndo, bool canAbility, int remaining, bool nearMiss, int moveCount, string starNudge)
     {
         return ResolveLoseNearLead(nearMiss, remaining)
             + SelectLoseGuidance(canUndo, canAbility, nearMiss)
-            + LoseMovesTrail(moveCount)
+            + ResolveLoseMovesTrail(nearMiss, moveCount, starNudge)
             + (starNudge ?? "");
     }
 
