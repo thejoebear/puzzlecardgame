@@ -134,19 +134,19 @@ public class CardMotion : MonoBehaviour
         Vector3 baseScale = transform.localScale;
         if (baseScale == Vector3.zero) baseScale = Vector3.one;
         float elapsed = 0f;
-        float duration = 0.16f;
+        float duration = 0.13f;
         while (elapsed < duration)
         {
             elapsed += Time.deltaTime;
             float t = Mathf.Clamp01(elapsed / duration);
-            float squash = t < 0.45f
-                ? Mathf.Lerp(1f, 0.15f, t / 0.45f)
-                : Mathf.Lerp(0.15f, 1f, (t - 0.45f) / 0.55f);
-            transform.localScale = new Vector3(baseScale.x * (1.05f - squash * 0.05f), baseScale.y * squash, baseScale.z);
+            float squash = t < 0.42f
+                ? Mathf.Lerp(1f, 0.12f, t / 0.42f)
+                : Mathf.Lerp(0.12f, 1f, (t - 0.42f) / 0.58f);
+            transform.localScale = new Vector3(baseScale.x * (1.06f - squash * 0.06f), baseScale.y * squash, baseScale.z);
             yield return null;
         }
         transform.localScale = baseScale;
-        yield return PopSnapRoutine(0.12f);
+        yield return PopSnapRoutine(0.14f);
         juiceCoroutine = null;
     }
 

@@ -135,8 +135,8 @@ public TextMeshProUGUI categoryText;
             factText.text = "Hidden archive — sort to reveal.";
             if (iconImage != null) iconImage.gameObject.SetActive(false);
             // Cool violet border so mystery cards read as a modifier, not damaged art
-            if (borderImage != null) borderImage.color = new Color(0.55f, 0.45f, 0.85f, 1f);
-            categoryText.color = new Color(0.75f, 0.7f, 0.95f, 1f);
+            if (borderImage != null) borderImage.color = new Color(0.62f, 0.5f, 0.92f, 1f);
+            categoryText.color = new Color(0.8f, 0.74f, 0.98f, 1f);
             return;
         }
 
