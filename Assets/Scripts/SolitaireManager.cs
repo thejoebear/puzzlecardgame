@@ -1491,15 +1491,20 @@ foundationCategories[index] = null; // Release the slot
                 }
             }
             else if (nearCap > 0 && activeTableauCapacity > 1 && streak > 0)
-                {
-                    // Cap-pressure archive days: remind the streak while flashing columns.
-                    string arch = DailyChallengeManager.DisplayNameForArchetypeId(
-                        activeLevel.dailyArchetypeId);
-                    string head = string.IsNullOrEmpty(arch) ? "Column" : arch;
-                    PlayFeedbackToast.Ensure()?.Show(
-                        $"{head} nearly full · {DailyRetentionCopy.AtRiskClock(streak)}", 1.5f);
-                    MobileHaptics.Light();
-                }
+            {
+                // Cap-pressure archive days: remind the streak while flashing columns.
+                string arch = DailyChallengeManager.DisplayNameForArchetypeId(
+                    activeLevel.dailyArchetypeId);
+                string head = string.IsNullOrEmpty(arch) ? "Column" : arch;
+                string msg = $"{head} nearly full · {DailyRetentionCopy.AtRiskClock(streak)}";
+                string voidTease = DailyRetentionCopy.UpcomingVoidTease();
+                if (!string.IsNullOrEmpty(voidTease)
+                    && voidTease.IndexOf("tonight", System.StringComparison.OrdinalIgnoreCase) < 0
+                    && hours <= 6)
+                    msg += $" · {voidTease}";
+                PlayFeedbackToast.Ensure()?.Show(msg, 1.5f);
+                MobileHaptics.Light();
+            }
             else if (streak > 0 && hours <= 6 && hours > 3)
             {
                 // Soft mid-evening whisper once/day — Void-eve / in-Nd without near-cap spam.
