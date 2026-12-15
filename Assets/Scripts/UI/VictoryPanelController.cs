@@ -81,14 +81,7 @@ public class VictoryPanelController : MonoBehaviour
 
     private void Cache()
     {
-        Transform title = transform.Find("VictoryText");
-        if (title == null)
-        {
-            foreach (var t in GetComponentsInChildren<Transform>(true))
-            {
-                if (t.name == "VictoryText") { title = t; break; }
-            }
-        }
+        Transform title = FindDeep("VictoryText");
         if (title != null)
         {
             titleText = title.GetComponent<TextMeshProUGUI>();
@@ -104,14 +97,7 @@ public class VictoryPanelController : MonoBehaviour
             }
         }
 
-        Transform stars = transform.Find("StarRatingText");
-        if (stars == null)
-        {
-            foreach (var t in GetComponentsInChildren<Transform>(true))
-            {
-                if (t.name == "StarRatingText") { stars = t; break; }
-            }
-        }
+        Transform stars = FindDeep("StarRatingText");
         if (stars != null)
         {
             // Prefab may ship inactive; celebration copy needs it visible
@@ -135,27 +121,30 @@ public class VictoryPanelController : MonoBehaviour
             }
         }
 
-        nextButton = transform.Find("NextLevelButton");
-        if (nextButton == null) nextButton = transform.Find("ButtonContainer/NextLevelButton");
-        if (nextButton == null)
-        {
-            foreach (var t in GetComponentsInChildren<Transform>(true))
-            {
-                if (t.name == "NextLevelButton") { nextButton = t; break; }
-            }
-        }
+        nextButton = FindDeep("NextLevelButton", "ButtonContainer/NextLevelButton");
         if (nextButton != null) nextLabel = nextButton.GetComponentInChildren<TextMeshProUGUI>(true);
 
-        replayButton = transform.Find("PlayAgainButton");
-        if (replayButton == null) replayButton = transform.Find("ButtonContainer/PlayAgainButton");
-        if (replayButton == null)
-        {
-            foreach (var t in GetComponentsInChildren<Transform>(true))
-            {
-                if (t.name == "PlayAgainButton") { replayButton = t; break; }
-            }
-        }
+        replayButton = FindDeep("PlayAgainButton", "ButtonContainer/PlayAgainButton");
         if (replayButton != null) replayLabel = replayButton.GetComponentInChildren<TextMeshProUGUI>(true);
+    }
+
+    private Transform FindDeep(params string[] paths)
+    {
+        foreach (string path in paths)
+        {
+            if (string.IsNullOrEmpty(path)) continue;
+            Transform t = transform.Find(path);
+            if (t != null) return t;
+        }
+        if (paths.Length == 0) return null;
+        string leaf = paths[0];
+        int slash = leaf.LastIndexOf('/');
+        if (slash >= 0) leaf = leaf.Substring(slash + 1);
+        foreach (var t in GetComponentsInChildren<Transform>(true))
+        {
+            if (t.name == leaf) return t;
+        }
+        return null;
     }
 
     public void Present(SolitaireManager manager, int stars, int coinsEarned, int previousBestStars = 0)
@@ -185,19 +174,12 @@ public class VictoryPanelController : MonoBehaviour
 
     private void ApplyMoveReadout(SolitaireManager manager)
     {
-        string moveFormat = "MOVES: {0}";
+        string moveFormat = CelebrationCopy.MoveFormatFallback;
         if (manager?.activeLevel != null)
             moveFormat = CelebrationCopy.MoveFormat(manager.activeLevel.threeStarMoves, manager.activeLevel.twoStarMoves);
 
         MoveCountRoller roller = GetComponentInChildren<MoveCountRoller>(true);
-        TextMeshProUGUI moveText = transform.Find("MoveCountText")?.GetComponent<TextMeshProUGUI>();
-        if (moveText == null)
-        {
-            foreach (var tmp in GetComponentsInChildren<TextMeshProUGUI>(true))
-            {
-                if (tmp != null && tmp.gameObject.name == "MoveCountText") { moveText = tmp; break; }
-            }
-        }
+        TextMeshProUGUI moveText = FindDeep("MoveCountText")?.GetComponent<TextMeshProUGUI>();
         if (moveText != null)
         {
             RectTransform moveRt = moveText.transform as RectTransform;
@@ -223,14 +205,7 @@ public class VictoryPanelController : MonoBehaviour
 
     private void ApplyCoinReadout(int coinsEarned)
     {
-        Transform coinGroup = transform.Find("CoinsEarnedText");
-        if (coinGroup == null)
-        {
-            foreach (var t in GetComponentsInChildren<Transform>(true))
-            {
-                if (t.name == "CoinsEarnedText") { coinGroup = t; break; }
-            }
-        }
+        Transform coinGroup = FindDeep("CoinsEarnedText");
         if (coinGroup == null) return;
         coinGroup.gameObject.SetActive(coinsEarned > 0);
         if (coinsEarned <= 0) return;

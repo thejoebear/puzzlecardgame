@@ -54,6 +54,8 @@ public static class CelebrationCopy
     public static string CoinsLine(int coinsEarned) =>
         coinsEarned == 1 ? "+1 Astral coin" : $"+{coinsEarned} Astral coins";
 
+    public static string MoveFormatFallback => "MOVES: {0}";
+
     public static string MoveFormat(int threeStarMoves, int twoStarMoves) =>
         $"MOVES: {{0}}{SummarySeparator}3★≤{threeStarMoves}{SummarySeparator}2★≤{twoStarMoves}";
 

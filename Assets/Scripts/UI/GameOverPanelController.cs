@@ -62,14 +62,7 @@ public class GameOverPanelController : MonoBehaviour
 
     private void CacheTexts()
     {
-        Transform title = transform.Find("TitleText");
-        if (title == null)
-        {
-            foreach (var t in GetComponentsInChildren<Transform>(true))
-            {
-                if (t.name == "TitleText") { title = t; break; }
-            }
-        }
+        Transform title = FindDeep("TitleText");
         if (title != null)
         {
             titleText = title.GetComponent<TextMeshProUGUI>();
@@ -85,14 +78,7 @@ public class GameOverPanelController : MonoBehaviour
             }
         }
 
-        Transform sub = transform.Find("Subtext");
-        if (sub == null)
-        {
-            foreach (var t in GetComponentsInChildren<Transform>(true))
-            {
-                if (t.name == "Subtext") { sub = t; break; }
-            }
-        }
+        Transform sub = FindDeep("Subtext");
         if (sub != null)
         {
             subText = sub.GetComponent<TextMeshProUGUI>();
@@ -109,21 +95,38 @@ public class GameOverPanelController : MonoBehaviour
             }
         }
 
-        Transform restart = transform.Find("RestartButton");
-        if (restart == null) restart = transform.Find("ButtonContainer/RestartButton");
+        Transform restart = FindDeep("RestartButton", "ButtonContainer/RestartButton");
         if (restart != null)
         {
             restartLabel = restart.GetComponentInChildren<TextMeshProUGUI>(true);
             restartButton = restart.GetComponent<Button>();
         }
 
-        Transform menu = transform.Find("MenuButton");
-        if (menu == null) menu = transform.Find("ButtonContainer/MenuButton");
+        Transform menu = FindDeep("MenuButton", "ButtonContainer/MenuButton");
         if (menu != null)
         {
             menuLabel = menu.GetComponentInChildren<TextMeshProUGUI>(true);
             menuButton = menu.GetComponent<Button>();
         }
+    }
+
+    private Transform FindDeep(params string[] paths)
+    {
+        foreach (string path in paths)
+        {
+            if (string.IsNullOrEmpty(path)) continue;
+            Transform t = transform.Find(path);
+            if (t != null) return t;
+        }
+        if (paths.Length == 0) return null;
+        string leaf = paths[0];
+        int slash = leaf.LastIndexOf('/');
+        if (slash >= 0) leaf = leaf.Substring(slash + 1);
+        foreach (var t in GetComponentsInChildren<Transform>(true))
+        {
+            if (t.name == leaf) return t;
+        }
+        return null;
     }
 
     public void ShowGuidance(SolitaireManager manager)
