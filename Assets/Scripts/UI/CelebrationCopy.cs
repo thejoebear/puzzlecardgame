@@ -267,11 +267,10 @@ public static class CelebrationCopy
 
     public static string ToTheMapLabel => "TO THE MAP";
 
-    public static string ReturnToMapLabel => "RETURN TO MAP";
-
-    /// <summary>Finale CTA when saga is charted (pairs with HeadlineSagaComplete).</summary>
+    /// <summary>Finale CTA when saga is mastered (pairs with HeadlineSagaMastered).</summary>
     public static string SagaChartedMapLabel => "VIEW THE MAP";
 
+    /// <summary>Finale CTA when stars remain (pairs with HeadlineSagaComplete / leftover beat).</summary>
     public static string ChaseMapLabel => "CHASE ON MAP";
 
     public static string NextVoyageLabel => "NEXT · Voyage";
