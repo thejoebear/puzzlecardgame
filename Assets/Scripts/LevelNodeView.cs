@@ -13,9 +13,9 @@ public class LevelNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     public GameObject[] starIndicators;
 
     [Header("Interaction Settings")]
-    public float hoverScale = 1.14f;
-    public float pressScale = 0.84f;
-    public float transitionSpeed = 17f;
+    public float hoverScale = 1.15f;
+    public float pressScale = 0.82f;
+    public float transitionSpeed = 18f;
 
     private Vector3 targetScale = Vector3.one;
 

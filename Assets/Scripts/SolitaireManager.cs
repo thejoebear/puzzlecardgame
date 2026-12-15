@@ -409,7 +409,7 @@ UnityEngine.UI.Button btn = stockPile.GetComponent<UnityEngine.UI.Button>();
         if (cardData == null) return;
 
         bool landscape = Screen.width > Screen.height;
-        Color foundationColor = new Color(1f, 0.88f, 0.38f, landscape ? 0.86f : 0.64f);
+        Color foundationColor = new Color(1f, 0.9f, 0.4f, landscape ? 0.9f : 0.68f);
         Color tableauColor = Color.yellow;
         if (currentLevelTheme != null) tableauColor = currentLevelTheme.primaryUIColor;
         tableauColor.a = landscape ? 0.78f : 0.58f;
