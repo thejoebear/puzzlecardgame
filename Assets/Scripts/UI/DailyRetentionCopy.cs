@@ -1,0 +1,48 @@
+using UnityEngine;
+
+/// <summary>
+/// Shared Daily/Void retention copy helpers so menu, HUD, lose, and nudge stay in sync.
+/// Toast/HUD/menu only — celebration panel owned elsewhere.
+/// </summary>
+public static class DailyRetentionCopy
+{
+    public static string ModeLabelToday()
+    {
+        if (DailyChallengeManager.Instance == null) return "today's Archive";
+        var brief = DailyChallengeManager.Instance.GetTodayBrief();
+        return brief.IsVoid
+            ? DailyChallengeManager.DisplayNameForArchetypeId($"TheVoid.{brief.VoidFlavor}")
+            : DailyChallengeManager.DisplayNameForArchetypeId(brief.Archetype.ToString());
+    }
+
+    public static string DiesInClock(int streak)
+    {
+        return $"streak {streak} dies in {DailyChallengeManager.StreakClockLabel()}";
+    }
+
+    public static string AtRiskClock(int streak)
+    {
+        int hours = DailyChallengeManager.HoursUntilLocalMidnight();
+        if (hours <= 6)
+            return $"streak {streak} · {DailyChallengeManager.StreakClockLabel()}";
+        return $"streak {streak}";
+    }
+
+    public static string VoidEveOrNull()
+    {
+        return DailyChallengeManager.DaysUntilNextVoid() == 1
+            ? DailyChallengeManager.TomorrowVoidShortLabel()
+            : null;
+    }
+
+    public static string LastChanceToast(int streak, string mode)
+    {
+        string clock = DailyChallengeManager.StreakClockLabel();
+        string eve = VoidEveOrNull();
+        if (DailyChallengeManager.DaysUntilNextVoid() == 0)
+            return $"Last chance — {DiesInClock(streak)}. Survive {mode} tonight.";
+        if (!string.IsNullOrEmpty(eve))
+            return $"Last chance — {DiesInClock(streak)}. Clear {mode}; {eve} lands tomorrow.";
+        return $"Last chance — {DiesInClock(streak)}. Clear {mode} before midnight.";
+    }
+}

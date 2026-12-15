@@ -298,7 +298,8 @@ public class ProgressionManager : MonoBehaviour
 
         if (r.newBestStreak) line += " · new best!";
         else if (r.bestStreak > r.streak) line += $" (best {r.bestStreak})";
-        if (r.isVoid) line += " · survived the Void";
+        // Flavor name is prepended by SolitaireWinState when available; keep a fallback beat.
+        if (r.isVoid) line += " · survived";
         int bonus = r.streakBonusCoins + r.milestoneBonusCoins + r.voidBonusCoins + r.comebackBonusCoins;
         if (r.firstClearToday && bonus > 0) line += $" · +{bonus} coins";
         return line;
