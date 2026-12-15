@@ -290,11 +290,15 @@ public static class CelebrationCopy
     /// clears still wait the full icon loop — using earned stars here caused tip/CTA wake during
     /// remaining inactive-slot delays (tip vs ignition overlap).
     /// </summary>
-    public static float ContinueGateDelayFromIgnition(float initialDelay, float delayBetweenStars, float popDuration, int stars) =>
-        ClampContinueGateSeconds(
+    public static float ContinueGateDelayFromIgnition(float initialDelay, float delayBetweenStars, float popDuration, int stars)
+    {
+        // stars kept for call-site clarity; delay follows the MaxStars icon loop (see above)
+        _ = stars;
+        return ClampContinueGateSeconds(
             initialDelay
             + delayBetweenStars * MaxStars
             + popDuration * IgnitionPopSettleFactor);
+    }
     /// <summary>Extra settle after the ignition icon loop before continue undims; tips add SummaryTipRevealBufferSeconds on top.</summary>
     public const float IgnitionPopSettleFactor = 0.65f;
     /// <summary>Fallback delay before Present when CelestialVFXManager has no winSequenceDelay.</summary>
