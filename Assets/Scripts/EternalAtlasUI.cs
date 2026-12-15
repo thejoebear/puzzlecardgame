@@ -118,6 +118,12 @@ public class EternalAtlasUI : MonoBehaviour
             CollectionManager.Instance.ClearSessionHighlights();
         }
 
+        if (searchField != null)
+        {
+            searchQuery = string.Empty;
+            searchField.SetTextWithoutNotify(string.Empty);
+        }
+
         if (panel != null) panel.SetActive(false);
         if (MainMenuManager.Instance != null)
             MainMenuManager.Instance.RefreshAtlasBadge();
@@ -468,10 +474,15 @@ public class EternalAtlasUI : MonoBehaviour
         int collected = GetCollectedCount(pack);
         int total = Mathf.Max(1, pack.FactCount);
         bool complete = collected >= total && total > 0;
+        int unread = CollectionManager.Instance != null
+            ? CollectionManager.Instance.GetUnreadCount(pack)
+            : 0;
 
         TextMeshProUGUI[] labels = btnObj.GetComponentsInChildren<TextMeshProUGUI>(true);
         string name = pack.category.ToString();
         string progress = complete ? "COMPLETE" : $"{collected}/{total}";
+        if (unread > 0)
+            progress = $"NEW {unread} · {progress}";
 
         if (labels != null && labels.Length > 0)
         {
@@ -480,7 +491,32 @@ public class EternalAtlasUI : MonoBehaviour
             labels[0].alignment = TextAlignmentOptions.Center;
             labels[0].enableWordWrapping = true;
             if (labels[0].fontSize > 18f) labels[0].fontSize = 16f;
+            if (unread > 0)
+                labels[0].color = new Color(1f, 0.86f, 0.45f, 1f);
+            else if (complete)
+                labels[0].color = new Color(1f, 0.84f, 0.35f, 1f);
+            else
+                labels[0].color = Color.white;
         }
+
+        // Unread pip on the button corner.
+        Transform pipT = btnObj.transform.Find("UnreadPip");
+        GameObject pipGo = pipT != null ? pipT.gameObject : null;
+        if (pipGo == null)
+        {
+            pipGo = new GameObject("UnreadPip", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            pipGo.transform.SetParent(btnObj.transform, false);
+            RectTransform pipRt = pipGo.GetComponent<RectTransform>();
+            pipRt.anchorMin = new Vector2(1f, 1f);
+            pipRt.anchorMax = new Vector2(1f, 1f);
+            pipRt.pivot = new Vector2(1f, 1f);
+            pipRt.sizeDelta = new Vector2(10f, 10f);
+            pipRt.anchoredPosition = new Vector2(-4f, -4f);
+            Image pipImg = pipGo.GetComponent<Image>();
+            pipImg.color = new Color(1f, 0.78f, 0.28f, 1f);
+            pipImg.raycastTarget = false;
+        }
+        pipGo.SetActive(unread > 0);
 
         RectTransform rt = btnObj.transform as RectTransform;
         if (rt != null && rt.sizeDelta.y < 52f)

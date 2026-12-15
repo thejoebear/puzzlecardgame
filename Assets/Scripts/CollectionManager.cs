@@ -92,9 +92,37 @@ public class CollectionManager : MonoBehaviour
             OnCategoryBatchDiscovered?.Invoke(cat.Value, newlyFound);
             bool constellationComplete = IsCategoryFullyRestored(cat.Value);
             ShowUnlockToast(cat.Value, newlyFound, constellationComplete);
+            MaybeToastMilestone(cat.Value);
         }
 
         return newlyFound;
+    }
+
+    private void MaybeToastMilestone(CardCategory category)
+    {
+        FactPack pack = FindPack(category);
+        if (pack == null || pack.FactCount <= 0) return;
+
+        int collected = GetCollectedCount(pack);
+        int total = pack.FactCount;
+        // Constellation-complete toast already covers 100%.
+        if (collected >= total) return;
+
+        float pct = (float)collected / total;
+        int announced = 0;
+        foreach (int milestone in new[] { 25, 50, 75 })
+        {
+            if (pct < milestone / 100f) continue;
+            string key = $"AtlasMilestone_{category}_{milestone}";
+            if (PlayerPrefs.GetInt(key, 0) == 1) continue;
+            PlayerPrefs.SetInt(key, 1);
+            announced = milestone;
+        }
+        if (announced == 0) return;
+        PlayerPrefs.Save();
+
+        var toast = PlayFeedbackToast.Ensure();
+        toast?.Show($"{category} archive {announced}% restored · {collected}/{total}", 3.2f);
     }
 
     private bool IsCategoryFullyRestored(CardCategory category)
@@ -226,6 +254,17 @@ public class CollectionManager : MonoBehaviour
         foreach (var key in sessionNewKeys)
         {
             if (!seenHighlightKeys.Contains(key)) unread++;
+        }
+        return unread;
+    }
+
+    public int GetUnreadCount(FactPack pack)
+    {
+        if (pack == null) return 0;
+        int unread = 0;
+        for (int i = 0; i < pack.FactCount; i++)
+        {
+            if (WasDiscoveredThisSession(pack, i)) unread++;
         }
         return unread;
     }

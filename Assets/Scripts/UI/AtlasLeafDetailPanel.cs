@@ -38,6 +38,17 @@ public class AtlasLeafDetailPanel : MonoBehaviour
     private int currentIndex = -1;
     private Func<int, int, LeafPage?> pageProvider; // (fromIndex, delta) => page
 
+    void Update()
+    {
+        if (!gameObject.activeInHierarchy) return;
+        if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.Backspace))
+            Hide();
+        else if (Input.GetKeyDown(KeyCode.LeftArrow))
+            Step(-1);
+        else if (Input.GetKeyDown(KeyCode.RightArrow))
+            Step(1);
+    }
+
     public static AtlasLeafDetailPanel Ensure(Transform atlasPanelRoot)
     {
         if (atlasPanelRoot == null) return null;
