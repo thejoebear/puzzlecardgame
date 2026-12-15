@@ -120,6 +120,7 @@ public class AbilitySystem : MonoBehaviour
         UpdateHUDCoins();
         TryShowFirstAbilityTip();
         TryShowMysteriesSightTip();
+        TryShowStakeHudTip();
     }
 
     public int GetCost(AbilityEffect effect)
@@ -608,6 +609,20 @@ public class AbilitySystem : MonoBehaviour
             ? "Category clears pay +1 mid-hand — abilities stay fundable"
             : "Wins and category clears restock Astral Coins";
         StartCoroutine(DeferredToast(follow, 2.4f, 1.8f));
+    }
+
+    private void TryShowStakeHudTip()
+    {
+        if (ProgressionManager.Instance == null || manager == null) return;
+        if (ProgressionManager.Instance.HasSeenTip("tip_stake_hud")) return;
+        if (manager.activeLevel == null) return;
+
+        int stake = manager.GetCurrentWinStake(out _);
+        if (stake <= 0) return;
+
+        ProgressionManager.Instance.MarkTipSeen("tip_stake_hud");
+        StartCoroutine(DeferredToast(
+            $"Move counter shows your coin stake — keep stars to earn more", 2.8f, 2.4f));
     }
 
     private IEnumerator DeferredToast(string message, float seconds, float delay)
