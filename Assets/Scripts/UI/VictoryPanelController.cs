@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 using TMPro;
 
 /// <summary>
@@ -173,6 +174,17 @@ public class VictoryPanelController : MonoBehaviour
         if (nextButton == null || replayButton == null) return;
         // Keep Next as the rightmost / trailing sibling so it reads as the primary CTA
         nextButton.SetAsLastSibling();
+
+        // Prefer a wider Next slot in the horizontal button row (layout only — no juice pops)
+        LayoutElement nextLe = nextButton.GetComponent<LayoutElement>();
+        if (nextLe == null) nextLe = nextButton.gameObject.AddComponent<LayoutElement>();
+        nextLe.preferredWidth = Mathf.Max(nextLe.preferredWidth, 220f);
+        nextLe.flexibleWidth = 1.15f;
+
+        LayoutElement replayLe = replayButton.GetComponent<LayoutElement>();
+        if (replayLe == null) replayLe = replayButton.gameObject.AddComponent<LayoutElement>();
+        replayLe.preferredWidth = Mathf.Max(replayLe.preferredWidth, 160f);
+        replayLe.flexibleWidth = 1f;
     }
 
     /// <summary>
