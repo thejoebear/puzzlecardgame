@@ -88,13 +88,13 @@ public class GameOverPanelController : MonoBehaviour
         bool nearMiss = remaining > 0 && remaining <= 8;
 
         if (titleText != null)
-            titleText.text = nearMiss ? "SO CLOSE" : "NO MORE MOVES";
+            titleText.text = CelebrationCopy.LoseTitle(nearMiss);
 
         if (subText != null)
             subText.text = BuildSubtext(canUndo, canAbility, remaining, nearMiss, manager);
 
         if (restartLabel != null)
-            restartLabel.text = nearMiss ? "FRESH DEAL" : "RESTART";
+            restartLabel.text = CelebrationCopy.LoseRestartLabel(nearMiss);
 
         if (menuLabel != null)
             menuLabel.text = "MAP";

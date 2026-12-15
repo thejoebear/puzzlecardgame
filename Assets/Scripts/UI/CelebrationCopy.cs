@@ -63,4 +63,27 @@ public static class CelebrationCopy
         if (stars < 3 || stars < previousBestStars) return "CHASE STARS";
         return "REPLAY";
     }
+
+    public static string ThresholdHint(int stars, int moves, int threeStarMoves, int twoStarMoves)
+    {
+        if (stars >= 3)
+            return $"Moves {moves}  ·  locked 3★ (≤{threeStarMoves})";
+
+        if (stars == 2)
+        {
+            int shave = moves - threeStarMoves;
+            if (shave <= 0) return $"Moves {moves}  ·  2★ band";
+            if (shave == 1) return $"Moves {moves}  ·  shave 1 move for ★★★";
+            return $"Moves {moves}  ·  shave {shave} moves for ★★★ (≤{threeStarMoves})";
+        }
+
+        int shaveTwo = moves - twoStarMoves;
+        if (shaveTwo <= 0) return $"Moves {moves}  ·  on the edge of 2★ (≤{twoStarMoves})";
+        if (shaveTwo == 1) return $"Moves {moves}  ·  shave 1 move for ★★☆";
+        return $"Moves {moves}  ·  shave {shaveTwo} moves for ★★☆ (≤{twoStarMoves})";
+    }
+
+    public static string LoseTitle(bool nearMiss) => nearMiss ? "SO CLOSE" : "NO MORE MOVES";
+
+    public static string LoseRestartLabel(bool nearMiss) => nearMiss ? "FRESH DEAL" : "RESTART";
 }

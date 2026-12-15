@@ -138,28 +138,8 @@ public class VictoryPanelController : MonoBehaviour
     private static string BuildThresholdHint(int stars, SolitaireManager manager)
     {
         if (manager == null || manager.activeLevel == null) return null;
-        int moves = manager.moveCount;
         LevelData level = manager.activeLevel;
-
-        if (stars >= 3)
-            return $"Moves {moves}  ·  locked 3★ (≤{level.threeStarMoves})";
-
-        if (stars == 2)
-        {
-            int shave = moves - level.threeStarMoves;
-            if (shave <= 0)
-                return $"Moves {moves}  ·  2★ band";
-            if (shave == 1)
-                return $"Moves {moves}  ·  shave 1 move for ★★★";
-            return $"Moves {moves}  ·  shave {shave} moves for ★★★ (≤{level.threeStarMoves})";
-        }
-
-        int shaveTwo = moves - level.twoStarMoves;
-        if (shaveTwo <= 0)
-            return $"Moves {moves}  ·  on the edge of 2★ (≤{level.twoStarMoves})";
-        if (shaveTwo == 1)
-            return $"Moves {moves}  ·  shave 1 move for ★★☆";
-        return $"Moves {moves}  ·  shave {shaveTwo} moves for ★★☆ (≤{level.twoStarMoves})";
+        return CelebrationCopy.ThresholdHint(stars, manager.moveCount, level.threeStarMoves, level.twoStarMoves);
     }
 
     private void ApplyContinueCta(SolitaireManager manager, bool isDaily, bool hasNext, int stars)
