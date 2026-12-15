@@ -563,13 +563,18 @@ public static class CelebrationCopy
     public static string ViewThePrefix => ViewCtaWord + " " + TheCtaWord + " ";
 
     public static string ToTheMapLabel => ToThePrefix + MapLabel;
+    /// <summary>Sentence-case map CTA echo for tips (buttons stay TO THE MAP).</summary>
+    public static string ToTheMapTipSentence => TitleCaseWord(ToCtaWord) + " " + TheTipWord + " " + MapTipWord;
 
     /// <summary>Finale CTA when saga is mastered (pairs with HeadlineSagaMastered).</summary>
     public static string SagaChartedMapLabel => ViewThePrefix + MapLabel;
+    public static string ViewTipWord => TitleCaseWord(ViewCtaWord);
+    public static string ViewTheMapTipSentence => ViewTipWord + " " + TheTipWord + " " + MapTipWord;
 
     public static string OnCtaWord => "ON";
     /// <summary>Finale CTA when stars remain (pairs with HeadlineSagaComplete / leftover beat).</summary>
     public static string ChaseMapLabel => ChaseLabel + " " + OnCtaWord + " " + MapLabel;
+    public static string ChaseOnMapTipSentence => ChaseTipVerb + " " + OnTipWord.TrimEnd() + " " + MapTipWord;
 
     public static string KeepCtaWord => "KEEP";
     public static string GoingCtaWord => "GOING";
