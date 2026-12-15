@@ -93,6 +93,15 @@ public static class CelebrationCopy
     public static string UnlockLine(bool hasNext, int previousBestStars) =>
         hasNext && previousBestStars <= 0 ? "New voyage unlocked on the map" : null;
 
+    public static string LoseStarNudge(int moves, int threeStarMoves, int twoStarMoves)
+    {
+        if (moves <= threeStarMoves)
+            return $" You were still inside the 3★ line ({threeStarMoves} moves).";
+        if (moves <= twoStarMoves)
+            return $" You were still inside the 2★ line ({twoStarMoves} moves).";
+        return "";
+    }
+
     public static string LoseSubtext(bool canUndo, bool canAbility, int remaining, bool nearMiss, int moveCount, string starNudge)
     {
         string near = nearMiss

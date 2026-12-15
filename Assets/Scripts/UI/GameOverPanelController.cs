@@ -92,8 +92,10 @@ public class GameOverPanelController : MonoBehaviour
 
         if (subText != null)
         {
-            string starNudge = StarNudge(manager);
             int moves = manager != null ? manager.moveCount : 0;
+            string starNudge = "";
+            if (manager?.activeLevel != null)
+                starNudge = CelebrationCopy.LoseStarNudge(moves, manager.activeLevel.threeStarMoves, manager.activeLevel.twoStarMoves);
             subText.text = CelebrationCopy.LoseSubtext(canUndo, canAbility, remaining, nearMiss, moves, starNudge);
         }
 
@@ -143,20 +145,6 @@ public class GameOverPanelController : MonoBehaviour
             boundManager.ReturnToMap();
         else
             VictoryPanelController.OpenSagaMap(null);
-    }
-
-    private static string StarNudge(SolitaireManager manager)
-    {
-        if (manager?.activeLevel == null) return "";
-        int moves = manager.moveCount;
-        int three = manager.activeLevel.threeStarMoves;
-        int two = manager.activeLevel.twoStarMoves;
-
-        if (moves <= three)
-            return $" You were still inside the 3★ line ({three} moves).";
-        if (moves <= two)
-            return $" You were still inside the 2★ line ({two} moves).";
-        return "";
     }
 
     private static int RemainingCards(SolitaireManager manager)
