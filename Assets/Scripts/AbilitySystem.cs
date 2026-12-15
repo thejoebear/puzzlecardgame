@@ -126,6 +126,7 @@ public class AbilitySystem : MonoBehaviour
                 PlayFeedbackToast.Ensure()?.Show(
                     $"Nebula — free stacks for {moves} moves (no move cost)", 2.0f);
                 TryMarkFirstCastTip("tip_cast_nebula");
+                StartCoroutine(FlashNebulaBoardHint());
             }
             else if (slot.buttonJuice != null)
             {
@@ -393,6 +394,21 @@ public class AbilitySystem : MonoBehaviour
         if (ProgressionManager.Instance == null) return;
         if (ProgressionManager.Instance.HasSeenTip(tipId)) return;
         ProgressionManager.Instance.MarkTipSeen(tipId);
+    }
+
+    /// <summary>Brief lilac wash on tableaus so Nebula's free-stack rule reads immediately.</summary>
+    private IEnumerator FlashNebulaBoardHint()
+    {
+        if (manager == null || manager.tableauPiles == null) yield break;
+        Color lilac = new Color(0.72f, 0.48f, 1f, 0.45f);
+        foreach (var pileTf in manager.tableauPiles)
+        {
+            if (pileTf == null) continue;
+            Pile pile = pileTf.GetComponent<Pile>();
+            pile?.SetHighlight(true, lilac);
+        }
+        yield return new WaitForSecondsRealtime(0.55f);
+        if (manager != null) manager.ClearHighlights();
     }
 
     // Legacy methods for UI button compatibility if needed, but better to call UseAbility(index)

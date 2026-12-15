@@ -354,6 +354,9 @@ UnityEngine.UI.Button btn = stockPile.GetComponent<UnityEngine.UI.Button>();
 
         Color highlightColor = Color.yellow;
         if (currentLevelTheme != null) highlightColor = currentLevelTheme.primaryUIColor;
+        // Nebula free-stack window: lilac legal drops so the override reads on the board.
+        if (AbilitySystem.Instance != null && AbilitySystem.Instance.isNebulaActive)
+            highlightColor = new Color(0.72f, 0.48f, 1f, 1f);
         highlightColor.a = 0.5f;
 
         // Check Foundations
@@ -936,7 +939,7 @@ foundationCategories[index] = null; // Release the slot
         if (coinGroup != null)
         {
             TMPro.TextMeshProUGUI coinText = coinGroup.GetComponentInChildren<TMPro.TextMeshProUGUI>();
-            if (coinText != null) coinText.text = $"+{coinsEarned}";
+            if (coinText != null) coinText.text = $"+{coinsEarned} coins";
         }
 
         // Star Ignition Animation
@@ -1025,9 +1028,15 @@ foundationCategories[index] = null; // Release the slot
         TryHintAbilitySpend();
     }
 
+    private float lastAbilityHintTime = -10f;
+
     private void TryHintAbilitySpend()
     {
         if (AbilitySystem.Instance == null || ProgressionManager.Instance == null) return;
+        // Throttle so repeated Hint taps don't spam economy toasts.
+        if (Time.unscaledTime - lastAbilityHintTime < 4f) return;
+        lastAbilityHintTime = Time.unscaledTime;
+
         int coins = ProgressionManager.Instance.GetCoins();
 
         bool hasMystery = false;
@@ -1049,7 +1058,7 @@ foundationCategories[index] = null; // Release the slot
             return;
         }
 
-        if (coins >= 8 && AbilitySystem.Instance != null && !AbilitySystem.Instance.isNebulaActive)
+        if (coins >= 8 && !AbilitySystem.Instance.isNebulaActive)
         {
             PlayFeedbackToast.Ensure()?.Show("Hint: Nebula (8) buys free stacks to dig", 2.0f);
             return;
