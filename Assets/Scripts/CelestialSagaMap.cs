@@ -449,7 +449,7 @@ public class CelestialSagaMap : MonoBehaviour
 
         Color c = line.image.color;
         float elapsed = 0f;
-        float duration = 0.35f;
+        float duration = 0.26f;
         while (elapsed < duration && line != null && line.image != null)
         {
             elapsed += Time.deltaTime;
