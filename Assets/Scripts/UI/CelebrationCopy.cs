@@ -616,7 +616,7 @@ public static class CelebrationCopy
     {
         if (isDaily)
             return InvitesStarChase(stars) ? ChaseDailyLabel : ReplayDailyLabel;
-        if (InvitesStarChase(stars) || stars < previousBestStars) return ChaseStarsLabel;
+        if (InvitesStarChase(stars) || IsBelowBest(stars, previousBestStars)) return ChaseStarsLabel;
         return ReplayLabelDefault;
     }
 
