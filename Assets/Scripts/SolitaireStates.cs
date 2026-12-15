@@ -204,6 +204,7 @@ public class SolitaireWinState : SolitaireStateBase
         }
 
         // Present copy/CTAs first (activates panel) so prefab defaults never flash; then juice particles
+        if (manager.gameOverPanel != null) manager.gameOverPanel.SetActive(false);
         manager.ShowVictoryUI(stars, coinsEarned, previousBestStars);
         if (manager.winParticles != null) manager.winParticles.Play();
     }

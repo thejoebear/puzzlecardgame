@@ -174,7 +174,7 @@ public class GameOverPanelController : MonoBehaviour
         if (menuLabel != null)
             menuLabel.text = CelebrationCopy.MapLabel;
 
-        // Restart reads as primary recovery; MAP is secondary egress
+        // Restart / FRESH DEAL reads as primary recovery; MAP is secondary egress
         if (restartLabel != null)
             restartLabel.color = nearMiss ? CelebrationCopy.CtaChaseColor : CelebrationCopy.LoseCtaPrimaryColor;
         if (menuLabel != null) menuLabel.color = CelebrationCopy.LoseCtaSecondaryColor;
