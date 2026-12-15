@@ -128,7 +128,9 @@ public class DailyMenuBinder : MonoBehaviour
             bool hot = streakAtRisk && (
                 streak == 2 || streak == 6 ||
                 DailyChallengeManager.DaysUntilNextVoid() <= 1 ||
-                DailyChallengeManager.HoursUntilLocalMidnight() <= 3);
+                DailyChallengeManager.HoursUntilLocalMidnight() <= 3 ||
+                (DailyChallengeManager.Instance != null
+                    && DailyChallengeManager.Instance.GetTodayBrief().IsVoid));
             DailyStreakPulse.SetActive(btn.gameObject, streakAtRisk, hot);
         }
     }

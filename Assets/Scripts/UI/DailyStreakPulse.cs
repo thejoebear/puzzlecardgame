@@ -47,16 +47,26 @@ public class DailyStreakPulse : MonoBehaviour
         pulsing = false;
         hot = false;
         if (group != null) group.alpha = 1f;
+        transform.localScale = Vector3.one;
         enabled = false;
     }
 
     void Update()
     {
         if (!pulsing || group == null) return;
-        // Gentle breathe — hotter near Triad/Week/Void-eve.
+        // Gentle breathe — hotter near Triad/Week/Void-eve/Void day.
         float speed = hot ? 3.1f : 2.2f;
         float floor = hot ? 0.58f : 0.72f;
         float t = (Mathf.Sin(Time.unscaledTime * speed) + 1f) * 0.5f;
         group.alpha = Mathf.Lerp(floor, 1f, t);
+        if (hot)
+        {
+            float s = Mathf.Lerp(1f, 1.035f, t);
+            transform.localScale = new Vector3(s, s, 1f);
+        }
+        else if (transform.localScale.x != 1f)
+        {
+            transform.localScale = Vector3.one;
+        }
     }
 }
