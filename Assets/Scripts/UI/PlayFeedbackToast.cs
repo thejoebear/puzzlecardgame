@@ -69,6 +69,19 @@ public class PlayFeedbackToast : MonoBehaviour
     {
         if (string.IsNullOrEmpty(message) || label == null) return;
         label.text = message;
+
+        // Landscape: sit a bit higher so toasts clear the tableau footprint
+        RectTransform rt = transform as RectTransform;
+        if (rt != null)
+        {
+            bool landscape = Screen.width > Screen.height;
+            float yAnchor = landscape ? 0.18f : 0.12f;
+            rt.anchorMin = new Vector2(0.5f, yAnchor);
+            rt.anchorMax = new Vector2(0.5f, yAnchor);
+            rt.sizeDelta = new Vector2(landscape ? 640f : 720f, landscape ? 56f : 64f);
+            if (label != null) label.fontSize = landscape ? 20f : 22f;
+        }
+
         gameObject.SetActive(true);
         canvasGroup.alpha = 1f;
 

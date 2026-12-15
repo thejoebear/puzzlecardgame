@@ -1326,6 +1326,11 @@ public void UpdateMoveCountText()
             PlayFeedbackToast.Ensure()?.Show(msg, 1.8f);
         }
     }
+    else if (currentState is SolitairePlayState && activeLevel != null && currentStars == 3
+             && moveCount == Mathf.Max(1, activeLevel.threeStarMoves - 2))
+    {
+        PlayFeedbackToast.Ensure()?.Show("3★ on the line — two moves of slack", 1.6f);
+    }
     lastStarCount = currentStars;
 
     if (moveCountText != null)
