@@ -354,7 +354,7 @@ public static class CelebrationCopy
     public static string FinalePerfectLine => "Saga charted — every " + StarFilledGlyph + " claimed";
     public static string FinaleLeftoverStarsLine => "Saga charted — chase leftover " + StarFilledGlyph + " on the map";
     public static string BossApexMasteredPrefix => "Constellation apex mastered ";
-    public static string BossApexClearedLine => "Apex cleared — chase leftover " + StarFilledGlyph;
+    public static string BossApexClearedLine => "Apex cleared — chase leftover " + StarFilledGlyph + " with Replay";
 
     public static string DailyStampLine(int stars) =>
         stars >= MaxStars ? DailyStampPerfectPrefix + StarGlyphs(MaxStars) : DailyStampDefault;
