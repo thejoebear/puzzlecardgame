@@ -33,11 +33,11 @@ MonoBehaviour:
   useMysteryCards: 1
   mysteryChance: 0.16
   useAnomalies: 1
-  anomalyChance: 0.05
+  anomalyChance: 0.04
   tableauCapacity: 9
   lockedFoundationSlots: 2
   astralSightCharges: 3
-  gravitationalPullCharges: 2
+  gravitationalPullCharges: 3
   nebulaCharges: 2
   isNebulaNode: 0
   branchFromIndex: -1
