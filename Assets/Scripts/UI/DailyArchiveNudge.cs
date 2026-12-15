@@ -1,8 +1,9 @@
 using UnityEngine;
 
 /// <summary>
-/// Evening retention nudge: if a streak is on the line and local hour is late,
-/// toast once per day. Attached from MainMenuManager — no prefab wiring.
+/// Retention nudge ladder (local clock, once each tip/day): midday week+ → afternoon ≥5 →
+/// dusk 19:00 ≥3 → evening 21:00 last-chance. Names upcoming Void via DailyRetentionCopy.
+/// Attached from MainMenuManager — no prefab wiring.
 /// </summary>
 public class DailyArchiveNudge : MonoBehaviour
 {
