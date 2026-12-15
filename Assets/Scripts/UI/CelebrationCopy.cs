@@ -646,7 +646,8 @@ public static class CelebrationCopy
     public static string ForANewPhrase => "for a new ";
     public static string OpenTipVerb => "open ";
     public static string ToLeavePhrase => "to leave";
-    public static string EarnAbilityCoinsPhrase => "a level to earn " + AbilityWord + " " + CoinsTipWord;
+    public static string LevelTipWord => "level";
+    public static string EarnAbilityCoinsPhrase => "a " + LevelTipWord + " to earn " + AbilityWord + " " + CoinsTipWord;
     public static string LoseGuidanceDefault =>
         OutOfPhrase + MovesTipWord + ". " + LoseRestartDefaultSentence + " " + ForANewPhrase + DealWord.ToLowerInvariant() + ", " + OpenTipVerb + MapLabel + " " + ToLeavePhrase + ", " + OrTipWord + ClearGradeWord + " " + EarnAbilityCoinsPhrase + ".";
 
