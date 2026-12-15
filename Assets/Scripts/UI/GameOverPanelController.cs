@@ -81,6 +81,7 @@ public class GameOverPanelController : MonoBehaviour
     public static void AttachAndShow(GameObject panel, SolitaireManager manager)
     {
         if (panel == null) return;
+        LandscapePanelFit.EnsureOn(panel);
         GameOverPanelController ctrl = panel.GetComponent<GameOverPanelController>();
         if (ctrl == null) ctrl = panel.AddComponent<GameOverPanelController>();
         ctrl.ShowGuidance(manager);

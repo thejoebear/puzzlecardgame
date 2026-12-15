@@ -1021,6 +1021,7 @@ foundationCategories[index] = null; // Release the slot
     {
         if (victoryPanel == null) return;
         victoryPanel.SetActive(true);
+        LandscapePanelFit.EnsureOn(victoryPanel);
         
         // Move Count Rolling Animation
         MoveCountRoller roller = victoryPanel.GetComponentInChildren<MoveCountRoller>(true);
