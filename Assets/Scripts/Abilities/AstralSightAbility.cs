@@ -24,7 +24,11 @@ public class AstralSightAbility : AbilityEffect
             }
         }
 
-        if (!revealedAny)
+        if (revealedAny)
+        {
+            PlayFeedbackToast.Ensure()?.Show("Astral Sight — mysteries revealed", 1.4f);
+        }
+        else
         {
             system.RefundLastAbility();
             if (AudioManager.Instance != null) AudioManager.Instance.PlayError();

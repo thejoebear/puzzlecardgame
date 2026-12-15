@@ -177,7 +177,7 @@ if (motion == null) motion = cardObj.AddComponent<CardMotion>();
                 int levelIdx = levelManager != null ? levelManager.currentLevelIndex : 0;
                 bool firstLevel = levelIdx == 0;
                 bool lateCampaign = levelIdx >= 10;
-                float dealDur = firstLevel ? 0.24f : (lateCampaign ? 0.22f : 0.28f);
+                float dealDur = firstLevel ? 0.22f : (lateCampaign ? 0.2f : 0.26f);
                 CardDisplay dealtDisplay = display;
                 bool dealtFaceUp = faceUp;
                 motion.MoveTo(targetLocalPos, dealDur, () =>
@@ -899,7 +899,7 @@ foundationCategories[index] = null; // Release the slot
                     {
                         lockedPile.SetLocked(false);
                         lockedPile.SetHighlight(true, new Color(0.85f, 1f, 0.55f, 0.78f));
-                        FlashPileHighlight(lockedPile, 1.25f);
+                        FlashPileHighlight(lockedPile, 1.35f);
                         PlayFeedbackToast.Ensure()?.Show("Foundation unlocked!", 1.5f);
                         ShipLog.Info($"[Unlocking] Foundation Slot {i} has been unlocked by celestial progress!");
                         break;
@@ -994,7 +994,7 @@ foundationCategories[index] = null; // Release the slot
                 {
                     lockedPile.SetLocked(false);
                     lockedPile.SetHighlight(true, new Color(0.85f, 1f, 0.55f, 0.78f));
-                    FlashPileHighlight(lockedPile, 1.25f);
+                    FlashPileHighlight(lockedPile, 1.35f);
                     PlayFeedbackToast.Ensure()?.Show("Foundation unlocked!", 1.5f);
                     break;
                 }
