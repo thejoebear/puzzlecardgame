@@ -1280,7 +1280,7 @@ foundationCategories[index] = null; // Release the slot
         if (wastePile != null)
         {
             CardDisplay tip = GetTopCard(wastePile);
-            tip?.GetComponent<CardMotion>()?.PopSnap(0.24f);
+            tip?.GetComponent<CardMotion>()?.PopSnap(0.26f);
         }
         // Also nudge a foundation-ready tableau top so goals stay visible when waste is stuck
         if (tableauPiles != null && foundationPiles != null)
