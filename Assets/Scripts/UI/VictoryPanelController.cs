@@ -180,8 +180,30 @@ public class VictoryPanelController : MonoBehaviour
         PromoteContinueButton(dailyChasePrimary);
         ApplyCtaEmphasis(inviteStarChase, finaleChaseMap, dailyChasePrimary);
         // Daily under-perfect: CHASE DAILY is already primary — don't dim TO THE MAP behind a gate
-        if (!dailyChasePrimary)
+        if (dailyChasePrimary)
+            EnsureContinueReady();
+        else
             GateContinueUntilStarsSettle(stars);
+    }
+
+    private void EnsureContinueReady()
+    {
+        if (continueGateRoutine != null)
+        {
+            StopCoroutine(continueGateRoutine);
+            continueGateRoutine = null;
+        }
+        if (nextButton != null)
+        {
+            Button btn = nextButton.GetComponent<Button>();
+            if (btn != null) btn.interactable = true;
+        }
+        if (nextLabel != null)
+        {
+            Color c = nextLabel.color;
+            c.a = 1f;
+            nextLabel.color = c;
+        }
     }
 
     private void WireButtons()
