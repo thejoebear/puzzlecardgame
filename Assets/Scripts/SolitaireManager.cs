@@ -76,6 +76,8 @@ public Deck deck;
     {
         levelManager = GetComponent<SolitaireLevelManager>();
         if (victoryPanel != null) victoryPanel.SetActive(false);
+        if (gameOverPanel != null) gameOverPanel.SetActive(false);
+        VictoryPanelController.StopWinParticles(this);
         lastLayoutScreen = new Vector2Int(Screen.width, Screen.height);
         lastLayoutOrient = Screen.width >= Screen.height ? 1 : -1;
     }
@@ -131,6 +133,13 @@ public Deck deck;
 
     public void InitializeGame(LevelData customLevel = null)
     {
+        // Fresh deal: leave celebration overlays and win FX so Restart/Next feel clean
+        if (victoryPanel != null) victoryPanel.SetActive(false);
+        if (gameOverPanel != null) gameOverPanel.SetActive(false);
+        VictoryPanelController.StopWinParticles(this);
+        // Reset star-band tracker so HUD doesn't inherit the previous deal's drop state
+        lastStarCount = CelebrationCopy.MaxStars;
+
         ChangeState(new SolitaireInitState(this, customLevel));
     }
 
@@ -1083,7 +1092,8 @@ foundationCategories[index] = null; // Release the slot
         }
     }
 
-    internal int lastStarCount = 3;
+    internal int lastStarCount = CelebrationCopy.MaxStars;
+    private Coroutine moveHudFlashRoutine;
     /// <summary>Star tier we already warned for at 2-moves-left (so 3★→2★ and 2★→1★ each get a cue).</summary>
     internal int stakeWarnedForStars;
     /// <summary>Star tier we already warned for at last-move-before-drop.</summary>
@@ -1092,13 +1102,9 @@ foundationCategories[index] = null; // Release the slot
     /// <summary>Current win Astral Coin stake (stars + first-clear/boss), matching the move HUD.</summary>
     public int GetCurrentWinStake(out int currentStars)
     {
-        currentStars = 3;
+        currentStars = CelebrationCopy.MaxStars;
         if (activeLevel != null)
-        {
-            if (moveCount <= activeLevel.threeStarMoves) currentStars = 3;
-            else if (moveCount <= activeLevel.twoStarMoves) currentStars = 2;
-            else currentStars = 1;
-        }
+            currentStars = CelebrationCopy.StarsFromMoves(moveCount, activeLevel.threeStarMoves, activeLevel.twoStarMoves);
 
         int levelIndex = levelManager != null ? levelManager.currentLevelIndex : -2;
         bool isCampaign = levelIndex >= 0;
@@ -1206,45 +1212,12 @@ foundationCategories[index] = null; // Release the slot
         }
     }
 
-    public void ShowVictoryUI(int stars, int coinsEarned)
+    public void ShowVictoryUI(int stars, int coinsEarned, int previousBestStars = 0)
     {
         if (victoryPanel == null) return;
-        victoryPanel.SetActive(true);
+        // Celebration UX owns panel copy/CTA/move readout; playability #3 adds layout fit + continue pulse
+        VictoryPanelController.AttachAndPresent(victoryPanel, this, stars, coinsEarned, previousBestStars);
         LandscapePanelFit.EnsureOn(victoryPanel);
-        
-        // Move Count Rolling Animation
-        MoveCountRoller roller = victoryPanel.GetComponentInChildren<MoveCountRoller>(true);
-        if (roller != null)
-        {
-            roller.RollTo(moveCount);
-        }
-        else
-        {
-            TMPro.TextMeshProUGUI moveText = victoryPanel.transform.Find("MoveCountText")?.GetComponent<TMPro.TextMeshProUGUI>();
-            if (moveText != null) moveText.text = $"MOVES: {moveCount}";
-        }
-
-        // Coin Display
-        Transform coinGroup = victoryPanel.transform.Find("CoinsEarnedText");
-        if (coinGroup != null)
-        {
-            TMPro.TextMeshProUGUI coinText = coinGroup.GetComponentInChildren<TMPro.TextMeshProUGUI>();
-            if (coinText != null)
-            {
-                int spent = AbilitySystem.Instance != null ? AbilitySystem.Instance.CoinsSpentThisDeal : 0;
-                string line = $"+{coinsEarned} {AbilityEconomy.CoinWord(coinsEarned)}";
-                if (spent > 0) line += $" · spent {spent}";
-                coinText.text = line;
-                StartCoroutine(PopVictoryCoins(coinText.transform));
-            }
-        }
-
-        // Star Ignition Animation
-        VictoryStarIgnition ignition = victoryPanel.GetComponentInChildren<VictoryStarIgnition>(true);
-        if (ignition != null)
-        {
-            ignition.IgniteStars(stars);
-        }
 
         string starLine = stars >= 3 ? "Perfect clear — 3★!" : (stars == 2 ? "Solid clear — 2★" : "Cleared — 1★");
         PlayFeedbackToast.Ensure()?.Show($"{starLine}  ·  +{coinsEarned} coins", 2.65f);
@@ -1258,47 +1231,50 @@ foundationCategories[index] = null; // Release the slot
         EnsureVictoryAtlasLine();
 
         // One-more-level hook: name the next node; early session uses KEEP GOING.
+        // Soft pulse so the continue CTA reads as the victory climax (copy already set by Present).
         Transform nlBtn = victoryPanel.transform.Find("NextLevelButton");
-        if (nlBtn != null && levelManager != null && levelManager.currentLevelIndex >= 0)
+        if (nlBtn == null)
+            nlBtn = victoryPanel.transform.Find("ButtonContainer/NextLevelButton");
+        if (nlBtn != null)
         {
-            int nextIdx = levelManager.currentLevelIndex + 1;
-            var label = nlBtn.GetComponentInChildren<TMPro.TextMeshProUGUI>(true);
-            if (label != null)
+            if (levelManager != null)
             {
-                bool early = FirstSessionHook.Instance != null && FirstSessionHook.Instance.IsEarlySession();
-                if (early)
+                int nextIdx = levelManager.currentLevelIndex + 1;
+                var label = nlBtn.GetComponentInChildren<TMPro.TextMeshProUGUI>(true);
+                if (label != null)
                 {
-                    // Name the next board so KEEP GOING reads as a deal, not a vague CTA.
-                    label.text = nextIdx < levelManager.levels.Count
-                        ? $"KEEP GOING · L{nextIdx + 1}"
-                        : "KEEP GOING";
-                    UIButtonJuice juice = nlBtn.GetComponent<UIButtonJuice>();
-                    if (juice != null) juice.SetPulse(true);
-                }
-                else if (nextIdx < levelManager.levels.Count && levelManager.levels[nextIdx] != null)
-                {
-                    LevelData next = levelManager.levels[nextIdx];
-                    string name = next.levelName;
-                    if (!string.IsNullOrEmpty(name) && name.Contains(":"))
-                        name = name.Substring(name.IndexOf(':') + 1).Trim();
-                    bool nextIsBoss = nextIdx % 10 == 9
-                        || (!string.IsNullOrEmpty(next.levelName)
-                            && next.levelName.IndexOf("Boss", System.StringComparison.OrdinalIgnoreCase) >= 0);
-                    bool opensNewPage = nextIdx > 0 && nextIdx % 10 == 0;
-                    if (opensNewPage)
-                        label.text = $"NEXT PAGE: {name}";
-                    else if (nextIsBoss)
-                        label.text = $"BOSS: {name}";
+                    bool early = FirstSessionHook.Instance != null && FirstSessionHook.Instance.IsEarlySession();
+                    if (early)
+                    {
+                        // Name the next board so KEEP GOING reads as a deal, not a vague CTA.
+                        label.text = nextIdx < levelManager.levels.Count
+                            ? $"KEEP GOING · L{nextIdx + 1}"
+                            : "KEEP GOING";
+                    }
+                    else if (nextIdx < levelManager.levels.Count && levelManager.levels[nextIdx] != null)
+                    {
+                        LevelData next = levelManager.levels[nextIdx];
+                        string name = next.levelName;
+                        if (!string.IsNullOrEmpty(name) && name.Contains(":"))
+                            name = name.Substring(name.IndexOf(':') + 1).Trim();
+                        bool nextIsBoss = nextIdx % 10 == 9
+                            || (!string.IsNullOrEmpty(next.levelName)
+                                && next.levelName.IndexOf("Boss", System.StringComparison.OrdinalIgnoreCase) >= 0);
+                        bool opensNewPage = nextIdx > 0 && nextIdx % 10 == 0;
+                        if (opensNewPage)
+                            label.text = $"NEXT PAGE: {name}";
+                        else if (nextIsBoss)
+                            label.text = $"BOSS: {name}";
+                        else
+                            label.text = $"NEXT: {name}";
+                    }
                     else
-                        label.text = $"NEXT: {name}";
-                }
-                else
-                {
-                    label.text = "MAP";
+                    {
+                        label.text = "MAP";
+                    }
                 }
             }
 
-            // Soft pulse so the continue CTA reads as the victory climax (PR #3)
             var juice = nlBtn.GetComponent<UIButtonJuice>();
             if (juice == null) juice = nlBtn.gameObject.AddComponent<UIButtonJuice>();
             juice.pulseScaleAmount = 0.505f;
@@ -1670,26 +1646,41 @@ foundationCategories[index] = null; // Release the slot
 
     public void NextLevel()
     {
-        // Daily / custom runs: send player back to menu instead of free-play index 0
-        if (levelManager.currentLevelIndex < 0)
+        // Victory panel may want MAP instead of advancing (daily / saga complete)
+        if (victoryPanel != null)
         {
-            var menu = Object.FindAnyObjectByType<MainMenuManager>();
-            if (menu != null) { menu.BackToMainMenu(); return; }
+            VictoryPanelController ctrl = victoryPanel.GetComponent<VictoryPanelController>();
+            if (ctrl != null && ctrl.TryResolveContinue(this))
+                return;
         }
 
-        levelManager.currentLevelIndex++;
-        if (levelManager.currentLevelIndex >= levelManager.levels.Count)
+        if (levelManager == null)
+            return;
+
+        // Daily / custom levels have index < 0 — return to the saga map
+        if (levelManager.currentLevelIndex < 0)
         {
-            var menu = Object.FindAnyObjectByType<MainMenuManager>();
-            if (menu != null)
-            {
-                PlayFeedbackToast.Ensure()?.Show("Campaign complete — browse the map for stars!", 3.2f);
-                menu.BackToMainMenu();
-                return;
-            }
-            levelManager.currentLevelIndex = 0;
+            ReturnToMap();
+            return;
         }
+
+        int nextIndex = levelManager.currentLevelIndex + 1;
+        if (levelManager.levels == null || nextIndex >= levelManager.levels.Count)
+        {
+            ReturnToMap();
+            return;
+        }
+
+        levelManager.currentLevelIndex = nextIndex;
         InitializeGame();
+    }
+
+    /// <summary>
+    /// Leave the board for the saga map (win finale / daily / lose MAP CTA).
+    /// </summary>
+    public void ReturnToMap()
+    {
+        VictoryPanelController.OpenSagaMap(this);
     }
 
     public void RestartRound()
@@ -1759,7 +1750,7 @@ public void ApplyGlobalTheme(VisualTheme theme)
 GameObject canvas = GameObject.Find("Canvas");
     if (canvas != null)
     {
-        string[] panelNames = { "VictoryPanel", "MainMenuPanel", "LevelSelectPanel", "JournalPanel", "AbilityBar", "SettingsPanel", "MenuPanel", "CreditsPanel" };
+        string[] panelNames = { "VictoryPanel", "GameOverPanel", "MainMenuPanel", "LevelSelectPanel", "JournalPanel", "AbilityBar", "SettingsPanel", "MenuPanel", "CreditsPanel" };
 foreach (string pName in panelNames)
         {
             Transform t = canvas.transform.Find(pName);
@@ -1825,7 +1816,11 @@ public void UpdateMoveCountText()
 
     if (currentStars < lastStarCount)
     {
-        if (moveCountText != null) StartCoroutine(FlashMoveCountRed());
+        if (moveCountText != null)
+        {
+            if (moveHudFlashRoutine != null) StopCoroutine(moveHudFlashRoutine);
+            moveHudFlashRoutine = StartCoroutine(FlashMoveCountStarBand());
+        }
         string grade = currentStars == 2 ? "2★" : "1★";
         int prevStake = AbilityEconomy.WinPayout(lastStarCount, prevBest, isCampaign, bossNode, out _);
         int lost = Mathf.Max(0, prevStake - fullStake);
@@ -1868,7 +1863,11 @@ public void UpdateMoveCountText()
         if (untilDrop == 2 && stakeWarnedForStars != currentStars)
         {
             stakeWarnedForStars = currentStars;
-            if (moveCountText != null) StartCoroutine(FlashMoveCountAmber());
+            if (moveCountText != null)
+            {
+                if (moveHudFlashRoutine != null) StopCoroutine(moveHudFlashRoutine);
+                moveHudFlashRoutine = StartCoroutine(FlashMoveCountAmber());
+            }
             PlayFeedbackToast.Ensure()?.Show(
                 AbilityEconomy.SlipWarn(2, currentStars, nextStake, slip), 1.8f);
             if (AbilitySystem.Instance != null && AbilitySystem.Instance.isNebulaActive)
@@ -1889,7 +1888,11 @@ public void UpdateMoveCountText()
         else if (untilDrop == 1 && stakeFinalWarnedForStars != currentStars)
         {
             stakeFinalWarnedForStars = currentStars;
-            if (moveCountText != null) StartCoroutine(FlashMoveCountAmber());
+            if (moveCountText != null)
+            {
+                if (moveHudFlashRoutine != null) StopCoroutine(moveHudFlashRoutine);
+                moveHudFlashRoutine = StartCoroutine(FlashMoveCountAmber());
+            }
             PlayFeedbackToast.Ensure()?.Show(
                 AbilityEconomy.SlipWarn(1, currentStars, nextStake, slip), 1.6f, urgent: true);
             if (AbilitySystem.Instance != null && AbilitySystem.Instance.isNebulaActive)
@@ -1907,8 +1910,10 @@ public void UpdateMoveCountText()
 
     if (moveCountText != null)
     {
+        // Same star-band vocabulary as victory MoveCount readout (celebration owns copy)
         if (activeLevel != null)
         {
+            // Economy stake HUD mid-hand; victory panel keeps CelebrationCopy move readout.
             bool landscape = Screen.width > Screen.height;
             if (landscape)
                 moveCountText.text = $"{moveCount}  ·  {currentStars}★  ·  {stakeLabel}";
@@ -1921,7 +1926,7 @@ public void UpdateMoveCountText()
         }
         else
         {
-            moveCountText.text = $"Moves: {moveCount}";
+            moveCountText.text = string.Format(CelebrationCopy.MoveFormatFallback, moveCount);
         }
     }
 
@@ -2015,32 +2020,20 @@ public bool CheckForPossibleMoves()
     return false;
 }
 
-private IEnumerator PopVictoryCoin(Transform coin)
+private IEnumerator FlashMoveCountStarBand()
 {
-    if (coin == null) yield break;
-    Vector3 baseScale = Vector3.one;
-    coin.localScale = Vector3.zero;
-    float elapsed = 0f;
-    while (elapsed < 0.34f)
-    {
-        elapsed += Time.unscaledDeltaTime;
-        float t = Mathf.Clamp01(elapsed / 0.34f);
-        // Overshoot pop
-        float s = t < 0.6f ? Mathf.Lerp(0f, 1.35f, t / 0.6f) : Mathf.Lerp(1.35f, 1f, (t - 0.6f) / 0.4f);
-        coin.localScale = baseScale * s;
-        yield return null;
-    }
-    coin.localScale = baseScale;
-}
-
-private IEnumerator FlashMoveCountRed()
-{
-    yield return FlashMoveCountColor(new Color(1f, 0.32f, 0.32f, 1f), 0.42f, 0.24f);
+    // Chase-tint flash (celebration owns star-band HUD feedback)
+    yield return FlashMoveCountColor(
+        CelebrationCopy.StarBandDropFlashColor,
+        CelebrationCopy.StarBandDropFlashSeconds,
+        CelebrationCopy.StarBandDropFlashScale - 1f);
+    moveHudFlashRoutine = null;
 }
 
 private IEnumerator FlashMoveCountAmber()
 {
     yield return FlashMoveCountColor(new Color(1f, 0.8f, 0.32f, 1f), 0.36f, 0.18f);
+    moveHudFlashRoutine = null;
 }
 
 private IEnumerator FlashMoveCountColor(Color flash, float duration, float scaleAmp)
@@ -2048,7 +2041,8 @@ private IEnumerator FlashMoveCountColor(Color flash, float duration, float scale
     if (moveCountText == null) yield break;
     Color originalColor = moveCountText.color;
     moveCountText.color = flash;
-    Vector3 originalScale = moveCountText.transform.localScale;
+    Vector3 originalScale = Vector3.one;
+    moveCountText.transform.localScale = originalScale;
     float elapsed = 0f;
     while (elapsed < duration)
     {
@@ -2057,8 +2051,11 @@ private IEnumerator FlashMoveCountColor(Color flash, float duration, float scale
         moveCountText.transform.localScale = originalScale * (1f + t * scaleAmp);
         yield return null;
     }
-    moveCountText.color = originalColor;
-    moveCountText.transform.localScale = originalScale;
+    if (moveCountText != null)
+    {
+        moveCountText.color = originalColor;
+        moveCountText.transform.localScale = Vector3.one;
+    }
 }
 
 public void Undo()
@@ -2069,7 +2066,7 @@ public void Undo()
         return;
     }
     solitaireHistory.Undo();
-    // Soft settle so rewind reads as intentional, not a teleport
+    // Soft settle so rewind reads as intentional, not a teleport (#3 playability)
     RefreshAllPileLayouts();
     if (wastePile != null)
     {
@@ -2079,6 +2076,59 @@ public void Undo()
     PlayFeedbackToast.Ensure()?.Show("Undone", 0.7f);
     FirstSessionHook.Instance?.NotifyUndo();
     MarkPlayerInteraction();
+
+    // Lose copy invites HUD Undo — dismiss Game Over and resume play after a successful rewind
+    ResumeFromLoseIfNeeded();
+}
+
+/// <summary>
+/// Lose guidance invites Undo / abilities; dismiss Game Over and return to play when they act.
+/// Re-evaluates stuck state so a useless rewind can show an updated lose panel.
+/// </summary>
+public void ResumeFromLoseIfNeeded()
+{
+    if (!(currentState is SolitaireGameOverState)) return;
+    // Clear gate + bind + copy before hide so mid-gate Restart never lands on a resumed board
+    GameOverPanelController.DismissIfShowing(gameOverPanel);
+    // Celebration egress hygiene (lose panel may have cleared particles on show; keep board clean)
+    VictoryPanelController.StopWinParticles(this);
+    // Victory overlay must not linger under resume-from-lose (mutual exclusion)
+    if (victoryPanel != null) victoryPanel.SetActive(false);
+    ChangeState(new SolitairePlayState(this));
+    UpdateMoveCountText();
+    // Soft HUD pulse only when still in play — skip if CheckGameOver immediately re-showed lose
+    if (currentState is SolitairePlayState && moveCountText != null)
+    {
+        if (moveHudFlashRoutine != null) StopCoroutine(moveHudFlashRoutine);
+        moveHudFlashRoutine = StartCoroutine(FlashResumeFromLoseHud());
+    }
+}
+
+private IEnumerator FlashResumeFromLoseHud()
+{
+    if (moveCountText == null) yield break;
+    // Abort if lose re-appeared mid-frame after CheckGameOver
+    if (!(currentState is SolitairePlayState))
+    {
+        moveHudFlashRoutine = null;
+        yield break;
+    }
+    Color originalColor = moveCountText.color;
+    // Reset any mid-band-flash scale so resume pulse always starts clean
+    moveCountText.transform.localScale = Vector3.one;
+    moveCountText.color = CelebrationCopy.ResumeFromLoseHudFlashColor;
+    moveCountText.transform.localScale = Vector3.one * CelebrationCopy.ResumeFromLoseHudFlashScale;
+    yield return new WaitForSeconds(CelebrationCopy.ResumeFromLoseHudFlashSeconds);
+    if (moveCountText != null)
+        moveCountText.transform.localScale = Vector3.one;
+    if (moveCountText == null || !(currentState is SolitairePlayState))
+    {
+        // Scale already reset; skip color restore so a fresh lose panel keeps its own tint
+        moveHudFlashRoutine = null;
+        yield break;
+    }
+    moveCountText.color = originalColor;
+    moveHudFlashRoutine = null;
 }
 
 public CardDisplay FindCardDisplay(CardData data)

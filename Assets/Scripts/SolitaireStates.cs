@@ -235,6 +235,10 @@ public class SolitairePlayState : SolitaireStateBase
     }
 }
 
+/// <summary>
+/// Win flow: clear lose overlay → constellation sequence → delayed Present (copy/CTAs) → winParticles.
+/// Celebration UX owns Present/copy; juice owns sequence SFX/VFX.
+/// </summary>
 public class SolitaireWinState : SolitaireStateBase
 {
     private bool rewardsGranted;
@@ -246,6 +250,11 @@ public class SolitaireWinState : SolitaireStateBase
         if (AudioManager.Instance != null) AudioManager.Instance.PlayLevelWin();
         MobileHaptics.WinCelebration();
 
+        // Never leave a lose panel up under a win sequence
+        if (manager.gameOverPanel != null) manager.gameOverPanel.SetActive(false);
+        // Clear any leftover win particles before constellation → Present → Play
+        VictoryPanelController.StopWinParticles(manager);
+
         // Gather all cards and play the celestial sequence
         if (CelestialVFXManager.Instance != null && manager.activeLevel != null)
         {
@@ -253,15 +262,17 @@ public class SolitaireWinState : SolitaireStateBase
             CelestialVFXManager.Instance.PlayWinConstellation(cards, manager.activeLevel.constellationShape);
         }
 
-        if (manager.victoryPanel != null && !manager.victoryPanel.activeSelf)
+        if (manager.victoryPanel != null)
         {
-            // Delay the victory panel slightly to allow the sequence to be seen
+            // Always schedule Present — even if the panel was left active, DelayedVictoryPanel
+            // re-runs copy/CTAs after the constellation beat (celebration owns Present timing).
             manager.StartCoroutine(DelayedVictoryPanel());
         }
     }
 
     private IEnumerator DelayedVictoryPanel()
     {
+        // Snappy fallback from playability #3; VFX manager still owns constellation beat when present
         float delay = 0.06f;
         if (CelestialVFXManager.Instance != null) delay = CelestialVFXManager.Instance.winSequenceDelay;
         // High-impact a11y: skip long win wait under Reduced Motion (prefs-compatible with juice).
@@ -269,23 +280,27 @@ public class SolitaireWinState : SolitaireStateBase
         if (delay > 0f)
             yield return new WaitForSecondsRealtime(delay);
 
-        manager.victoryPanel.SetActive(true);
-        if (manager.winParticles != null && !AccessibilitySettings.ReducedMotion)
-            manager.winParticles.Play();
+        // Restart/menu StopAllCoroutines usually cancels this; still guard leave-to-menu / new deal
+        if (manager == null || manager.victoryPanel == null) yield break;
+        if (!manager.IsInWinState) yield break;
+
+        // Win sequence fades the HUD; restore so victory CTAs / later menus stay usable
+        if (CelestialVFXManager.Instance != null)
+            CelestialVFXManager.Instance.FadeHUD(1f, 0.25f);
 
         int stars = 0;
         if (manager.activeLevel != null)
-        {
-            if (manager.moveCount <= manager.activeLevel.threeStarMoves) stars = 3;
-            else if (manager.moveCount <= manager.activeLevel.twoStarMoves) stars = 2;
-            else stars = 1;
-        }
+            stars = CelebrationCopy.StarsFromMoves(
+                manager.moveCount,
+                manager.activeLevel.threeStarMoves,
+                manager.activeLevel.twoStarMoves);
 
         int levelIndex = manager.levelManager != null ? manager.levelManager.currentLevelIndex : -2;
         bool firstClear = false;
         bool bossNode = false;
         int prevStars = 0;
         int starImprove = 0;
+        int previousBestStars = 0;
 
         string levelName = manager.activeLevel != null ? manager.activeLevel.levelName : null;
         bossNode = AbilityEconomy.IsBossLevel(levelName, levelIndex);
@@ -293,6 +308,7 @@ public class SolitaireWinState : SolitaireStateBase
         if (levelIndex >= 0 && ProgressionManager.Instance != null)
         {
             prevStars = ProgressionManager.Instance.GetStars(levelIndex);
+            previousBestStars = prevStars;
             firstClear = prevStars <= 0;
         }
 
@@ -336,7 +352,11 @@ public class SolitaireWinState : SolitaireStateBase
             CelestialVFXManager.Instance.RefreshBackgroundStars();
         }
 
-        manager.ShowVictoryUI(stars, coinsEarned + earlyBonus);
+        // Present copy/CTAs first (activates panel) so prefab defaults never flash; then juice particles.
+        // StopWinParticles already ran on Enter — only Play after Present.
+        if (manager.gameOverPanel != null) manager.gameOverPanel.SetActive(false);
+        manager.ShowVictoryUI(stars, coinsEarned + earlyBonus, previousBestStars);
+        if (manager.winParticles != null) manager.winParticles.Play();
 
         // Readable payout breakdown so reward pacing feels intentional.
         string payout = stars == 3 ? "3★" : (stars == 2 ? "2★" : "1★");
@@ -390,7 +410,7 @@ public class SolitaireWinState : SolitaireStateBase
         }
         else
         {
-            // Campaign hook after the star/coins toast so both read.
+            // Campaign hook after the star/coins toast so both read
             manager.StartCoroutine(DeferredContinueNudge());
         }
     }
@@ -425,6 +445,10 @@ public class SolitaireWinState : SolitaireStateBase
     }
 }
 
+/// <summary>
+/// Lose flow: AttachAndShow activates then refreshes guidance every enter (gate needs active GO).
+/// Undo/ability call ResumeFromLoseIfNeeded. Celebration UX owns copy/CTAs; juice owns panel settle-in.
+/// </summary>
 public class SolitaireGameOverState : SolitaireStateBase
 {
     public SolitaireGameOverState(SolitaireManager manager) : base(manager) { }
@@ -440,9 +464,9 @@ public class SolitaireGameOverState : SolitaireStateBase
         if (CelestialVFXManager.Instance != null)
             CelestialVFXManager.Instance.FadeHUD(1f, 0.2f);
 
-        if (manager.gameOverPanel != null && !manager.gameOverPanel.activeSelf)
+        if (manager.gameOverPanel != null)
         {
-            manager.gameOverPanel.SetActive(true);
+            // Always refresh guidance (near-miss / undo / ability) — juice settle-in is separate.
             GameOverPanelController.AttachAndShow(manager.gameOverPanel, manager);
         }
 
