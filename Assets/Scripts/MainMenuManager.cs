@@ -418,10 +418,16 @@ public class MainMenuManager : MonoBehaviour
             if (clearedToday)
             {
                 string eve = DailyChallengeManager.TomorrowVoidShortLabel();
+                int days = DailyChallengeManager.DaysUntilNextVoid();
+                string next = days > 1 && days <= 3 ? DailyChallengeManager.NextVoidShortLabel() : null;
                 if (!string.IsNullOrEmpty(eve))
                     toast = brief.IsVoid
                         ? $"Void practice — streak safe. {eve} returns next week."
                         : $"Practice run — streak safe. {eve} tomorrow.";
+                else if (!string.IsNullOrEmpty(next))
+                    toast = brief.IsVoid
+                        ? $"Void practice — streak safe. {next} in {days}d."
+                        : $"Practice run — streak safe. {next} in {days}d.";
                 else
                     toast = brief.IsVoid
                         ? "Void practice — streak already claimed today."
