@@ -230,7 +230,9 @@ public class DailyMenuBinder : MonoBehaviour
             tmp.text = subtitle;
             // Hot clock / Void eve — warmer subtitle without redesigning the button.
             bool hotCopy = subtitle.IndexOf("h left", System.StringComparison.OrdinalIgnoreCase) >= 0
+                || subtitle.IndexOf("m left", System.StringComparison.OrdinalIgnoreCase) >= 0
                 || subtitle.IndexOf("to midnight", System.StringComparison.OrdinalIgnoreCase) >= 0
+                || subtitle.IndexOf("tonight", System.StringComparison.OrdinalIgnoreCase) >= 0
                 || subtitle.IndexOf("Void tomorrow", System.StringComparison.OrdinalIgnoreCase) >= 0
                 || subtitle.IndexOf("tomorrow", System.StringComparison.OrdinalIgnoreCase) >= 0
                     && subtitle.IndexOf("Void", System.StringComparison.OrdinalIgnoreCase) >= 0

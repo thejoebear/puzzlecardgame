@@ -92,9 +92,13 @@ public class DailyArchiveNudge : MonoBehaviour
             if (ProgressionManager.Instance.HasSeenTip(tipId)) return;
             ProgressionManager.Instance.MarkTipSeen(tipId);
 
-            string msg = !string.IsNullOrEmpty(voidTease)
-                ? $"Streak {streak} still open — {voidTease}. Clear {mode} tonight."
-                : $"Streak {streak} still open — clear {mode} before midnight.";
+            string msg;
+            if (DailyChallengeManager.DaysUntilNextVoid() == 0)
+                msg = $"Streak {streak} still open — survive {mode} before midnight.";
+            else if (!string.IsNullOrEmpty(voidTease))
+                msg = $"Streak {streak} still open — {voidTease}. Clear {mode} tonight.";
+            else
+                msg = $"Streak {streak} still open — clear {mode} before midnight.";
             PlayFeedbackToast.Ensure()?.Show(msg, 3.6f);
             return;
         }
@@ -106,9 +110,13 @@ public class DailyArchiveNudge : MonoBehaviour
             if (ProgressionManager.Instance.HasSeenTip(tipId)) return;
             ProgressionManager.Instance.MarkTipSeen(tipId);
 
-            string msg = !string.IsNullOrEmpty(voidTease)
-                ? $"Week streak {streak} — clear {mode} today. {voidTease}."
-                : $"Week streak {streak} — clear {mode} before midnight.";
+            string msg;
+            if (DailyChallengeManager.DaysUntilNextVoid() == 0)
+                msg = $"Week streak {streak} — survive {mode} today.";
+            else if (!string.IsNullOrEmpty(voidTease))
+                msg = $"Week streak {streak} — clear {mode} today. {voidTease}.";
+            else
+                msg = $"Week streak {streak} — clear {mode} before midnight.";
             PlayFeedbackToast.Ensure()?.Show(msg, 3.2f);
         }
     }

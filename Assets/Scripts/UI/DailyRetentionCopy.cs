@@ -46,12 +46,23 @@ public static class DailyRetentionCopy
         return $"Last chance — {DiesInClock(streak)}. Clear {mode} before midnight.";
     }
 
-    /// <summary>Short "Tight Void tomorrow" / "Fog Void in 2d" / null.</summary>
+    /// <summary>Short "Tight Void tonight" / "Fog Void tomorrow" / "Deep Void in 2d" / null.
+    /// Void-day tease only while today's clear is still open (post-clear skips "tonight").</summary>
     public static string UpcomingVoidTease()
     {
+        int days = DailyChallengeManager.DaysUntilNextVoid();
+        if (days == 0)
+        {
+            bool cleared = ProgressionManager.Instance != null
+                && ProgressionManager.Instance.HasClearedDailyToday();
+            if (cleared) return null;
+            string today = ModeLabelToday();
+            if (!string.IsNullOrEmpty(today) && today.IndexOf("Void", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                return $"{today} tonight";
+            return "Void tonight";
+        }
         string eve = VoidEveOrNull();
         if (!string.IsNullOrEmpty(eve)) return $"{eve} tomorrow";
-        int days = DailyChallengeManager.DaysUntilNextVoid();
         if (days > 1 && days <= 3)
         {
             string next = DailyChallengeManager.NextVoidShortLabel();

@@ -435,23 +435,24 @@ public class SolitaireGameOverState : SolitaireStateBase
         if (!daily) return "No legal moves — recover or restart";
 
         bool isVoid = manager.activeLevel.isTheVoid || manager.activeLevel.foundationSlots == 0;
+        string mode = DailyChallengeManager.DisplayNameForArchetypeId(manager.activeLevel.dailyArchetypeId);
+        if (string.IsNullOrEmpty(mode)) mode = isVoid ? "Void" : "Archive";
+        string jammed = isVoid ? $"{mode} jammed" : $"{mode} stalled";
+
         int streak = ProgressionManager.Instance != null ? ProgressionManager.Instance.GetDailyStreak() : 0;
         bool cleared = ProgressionManager.Instance != null && ProgressionManager.Instance.HasClearedDailyToday();
         if (cleared)
-            return isVoid ? "Void jammed — practice deal, streak already safe" : "Archive stalled — practice deal, streak already safe";
+            return $"{jammed} — practice deal, streak already safe";
         if (streak > 0)
         {
             int hours = DailyChallengeManager.HoursUntilLocalMidnight();
+            string voidTease = DailyRetentionCopy.UpcomingVoidTease();
             if (hours <= 3)
-            {
-                return isVoid
-                    ? $"Void jammed — {DailyRetentionCopy.DiesInClock(streak)}"
-                    : $"Archive stalled — {DailyRetentionCopy.DiesInClock(streak)}";
-            }
-            return isVoid
-                ? $"Void jammed — streak {streak} still needs a clear"
-                : $"Archive stalled — streak {streak} still needs a clear";
+                return $"{jammed} — {DailyRetentionCopy.DiesInClock(streak)}";
+            if (!string.IsNullOrEmpty(voidTease) && !isVoid)
+                return $"{jammed} — streak {streak} · {voidTease}";
+            return $"{jammed} — streak {streak} still needs a clear";
         }
-        return isVoid ? "Void jammed — recover or fresh deal" : "Archive stalled — recover or fresh deal";
+        return $"{jammed} — recover or fresh deal";
     }
 }

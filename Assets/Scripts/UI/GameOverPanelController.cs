@@ -185,8 +185,12 @@ public class GameOverPanelController : MonoBehaviour
         if (clearedToday || streak <= 0) return " Practice run — streak already safe.";
         int hours = DailyChallengeManager.HoursUntilLocalMidnight();
         string voidTease = DailyRetentionCopy.UpcomingVoidTease();
-        if (hours <= 3 && !string.IsNullOrEmpty(voidTease))
+        // Void day: tease already says "… tonight" — don't double "then …".
+        bool voidTonight = DailyChallengeManager.DaysUntilNextVoid() == 0;
+        if (hours <= 3 && !string.IsNullOrEmpty(voidTease) && !voidTonight)
             return $" {DailyRetentionCopy.DiesInClock(streak)} — then {voidTease}.";
+        if (hours <= 3 && voidTonight)
+            return $" {DailyRetentionCopy.DiesInClock(streak)} — {voidTease}.";
         if (hours <= 3)
             return $" {DailyRetentionCopy.DiesInClock(streak)} — clear once tonight.";
         if (!string.IsNullOrEmpty(voidTease) && streak >= 3)
