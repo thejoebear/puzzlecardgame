@@ -5,6 +5,7 @@ using TMPro;
 /// <summary>
 /// Central win/lose celebration copy + presentation tuning (layout/typography/color/gates).
 /// Vocabulary atoms (CHASE/NEXT/MAP/DAILY/APEX/SAGA/PERFECT/MOVES/…) compose CTAs, headlines, and tips.
+/// Shared panel helpers: PrepareCtaLabel, FindDeep, ApplyCtaRowLayout, ApplyCtaLayoutElement, SetLabelAlpha, TitleCaseWord.
 /// Iterate here without touching juice VFX. Do not wire FeelFeedback / panel juice here.
 /// </summary>
 public static class CelebrationCopy
@@ -214,11 +215,14 @@ public static class CelebrationCopy
     public static string ConstellationWord => "Constellation";
     /// <summary>Title-case companions for summary grades (pairs with ALL CAPS headline words).</summary>
     public static string PerfectTitle => TitleCaseWord(PerfectWord);
+    public static string SurvivedTitle => TitleCaseWord(SurvivedWord);
+    public static string ClearedTitle => TitleCaseWord(ClearedWord);
     /// <summary>Sentence-case tip verbs from headline grade atoms.</summary>
     public static string PerfectTipVerb => PerfectWord.ToLowerInvariant();
     public static string ClearedTipVerb => ClearedWord.ToLowerInvariant();
     public static string MasteredTipVerb => MasteredWord.ToLowerInvariant();
     public static string ChartedTipVerb => ChartedWord.ToLowerInvariant();
+    public static string SurvivedTipVerb => SurvivedWord.ToLowerInvariant();
     public static string HeadlineDailyPerfect => DailyWord + " " + PerfectWord;
     public static string HeadlineDailyCleared => DailyWord + " " + ClearedWord;
     public static string HeadlineDailySurvived => DailyWord + " " + SurvivedWord;
