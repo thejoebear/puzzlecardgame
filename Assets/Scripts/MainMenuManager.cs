@@ -444,9 +444,7 @@ public class MainMenuManager : MonoBehaviour
                             ? $" · Streak {streak} dies in {hours}h"
                             : $" · Streak {streak} on the line";
                     }
-                    string eve = DailyChallengeManager.TomorrowVoidShortLabel();
-                    if (!string.IsNullOrEmpty(eve) && !brief.IsVoid)
-                        toast += $" · {eve} tomorrow";
+                    // Void-eve is already baked into brief.OneLiner when tomorrow is Void.
                 }
             }
             PlayFeedbackToast.Ensure()?.Show(toast, 3.8f);

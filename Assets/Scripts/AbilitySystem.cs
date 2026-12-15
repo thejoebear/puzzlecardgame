@@ -208,7 +208,7 @@ public class AbilitySystem : MonoBehaviour
                 }
                 else if (sealedPull)
                 {
-                    slot.chargeText.text = "—";
+                    slot.chargeText.text = "SEALED";
                 }
                 else
                 {
