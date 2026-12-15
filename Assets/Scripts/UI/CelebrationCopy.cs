@@ -128,19 +128,28 @@ public static class CelebrationCopy
     public static string PerfectWord => "PERFECT";
     public static string ClearedWord => "CLEARED";
     public static string SurvivedWord => "SURVIVED";
+    public static string AlignedWord => "ALIGNED";
+    public static string MasteredWord => "MASTERED";
+    public static string ChartedWord => "CHARTED";
+    public static string AlignmentWord => "ALIGNMENT";
+    public static string CompleteWord => "COMPLETE";
     public static string VoyageWord => "Voyage";
     public static string ConstellationWord => "Constellation";
+    /// <summary>Sentence-case tip verbs from headline grade atoms.</summary>
+    public static string ClearedTipVerb => ClearedWord.ToLowerInvariant();
+    public static string MasteredTipVerb => MasteredWord.ToLowerInvariant();
+    public static string ChartedTipVerb => ChartedWord.ToLowerInvariant();
     public static string HeadlineDailyPerfect => DailyWord + " " + PerfectWord;
     public static string HeadlineDailyCleared => DailyWord + " " + ClearedWord;
     public static string HeadlineDailySurvived => DailyWord + " " + SurvivedWord;
-    public static string HeadlineApexAligned => ApexWord + " ALIGNED";
+    public static string HeadlineApexAligned => ApexWord + " " + AlignedWord;
     public static string HeadlineApexCleared => ApexWord + " " + ClearedWord;
     public static string HeadlineApexSurvived => ApexWord + " " + SurvivedWord;
-    public static string HeadlineSagaMastered => SagaWord + " MASTERED";
-    public static string HeadlineSagaComplete => SagaWord + " CHARTED";
-    public static string HeadlinePerfectAlignment => PerfectWord + " ALIGNMENT";
+    public static string HeadlineSagaMastered => SagaWord + " " + MasteredWord;
+    public static string HeadlineSagaComplete => SagaWord + " " + ChartedWord;
+    public static string HeadlinePerfectAlignment => PerfectWord + " " + AlignmentWord;
     public static string HeadlineConstellationCleared => ConstellationWord.ToUpperInvariant() + " " + ClearedWord;
-    public static string HeadlineVoyageComplete => VoyageWord.ToUpperInvariant() + " COMPLETE";
+    public static string HeadlineVoyageComplete => VoyageWord.ToUpperInvariant() + " " + CompleteWord;
 
     /// <summary>
     /// Headline priority: daily → apex → saga finale → campaign grade by stars.
@@ -383,10 +392,10 @@ public static class CelebrationCopy
     public static string DailyStampPerfectPrefix => DailyTitle + " archive stamped — perfect ";
     public static string DailyStampDefault => DailyTitle + " archive stamped — " + ChaseDailyLabel + " today or return tomorrow";
     public static string UnlockVoyageLine => "New " + VoyageWord.ToLowerInvariant() + " unlocked — head to the " + MapLabel.ToLowerInvariant();
-    public static string FinalePerfectLine => SagaTitle + " mastered — every " + StarFilledGlyph + " claimed (" + SagaChartedMapLabel + ")";
-    public static string FinaleLeftoverStarsLine => SagaTitle + " charted — " + ChaseTipVerb + " leftover " + StarFilledGlyph + " (" + ChaseMapLabel + ")";
-    public static string BossApexMasteredPrefix => ConstellationWord + " " + ApexTitle.ToLowerInvariant() + " mastered ";
-    public static string BossApexClearedLine => ApexTitle + " cleared — " + ChaseTipVerb + " leftover " + StarFilledGlyph + " (" + ChaseStarsLabel + ")";
+    public static string FinalePerfectLine => SagaTitle + " " + MasteredTipVerb + " — every " + StarFilledGlyph + " claimed (" + SagaChartedMapLabel + ")";
+    public static string FinaleLeftoverStarsLine => SagaTitle + " " + ChartedTipVerb + " — " + ChaseTipVerb + " leftover " + StarFilledGlyph + " (" + ChaseMapLabel + ")";
+    public static string BossApexMasteredPrefix => ConstellationWord + " " + ApexTitle.ToLowerInvariant() + " " + MasteredTipVerb + " ";
+    public static string BossApexClearedLine => ApexTitle + " " + ClearedTipVerb + " — " + ChaseTipVerb + " leftover " + StarFilledGlyph + " (" + ChaseStarsLabel + ")";
 
     /// <summary>Daily stamp: perfect glyphs vs CHASE DAILY invite.</summary>
     public static string DailyStampLine(int stars) =>
