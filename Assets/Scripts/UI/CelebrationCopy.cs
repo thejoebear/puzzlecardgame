@@ -259,6 +259,8 @@ public static class CelebrationCopy
     public static string MasteredTitle => TitleCaseWord(MasteredWord);
     public static string ChartedTitle => TitleCaseWord(ChartedWord);
     public static string AlignmentTitle => TitleCaseWord(AlignmentWord);
+    public static string AlignmentTipWord => AlignmentWord.ToLowerInvariant();
+    public static string CompleteTitle => TitleCaseWord(CompleteWord);
     /// <summary>Sentence-case tip verbs from headline grade atoms.</summary>
     public static string PerfectTipVerb => PerfectWord.ToLowerInvariant();
     public static string ClearedTipVerb => ClearedWord.ToLowerInvariant();
@@ -303,7 +305,7 @@ public static class CelebrationCopy
     public static string GradePerfect => PerfectTitle + " " + ClearGradeWord;
     public static string GradeStrong => StrongGradeWord + " " + ClearGradeWord;
     public static string GradeCleared => TitleCaseWord(ClearGradeWord);
-    public static string GradeComplete => TitleCaseWord(CompleteWord);
+    public static string GradeComplete => CompleteTitle;
     // Grade* stay sentence-case for summary rows; PerfectWord/ClearedWord stay ALL CAPS for headlines.
 
     public static string StarGrade(int stars)
