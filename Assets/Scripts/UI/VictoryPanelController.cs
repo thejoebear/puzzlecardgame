@@ -170,10 +170,11 @@ public class VictoryPanelController : MonoBehaviour
         ApplyStarSummary(stars, coinsEarned, manager, previousBestStars, hasNext);
         ApplyContinueCta(manager, isDaily, hasNext, stars);
         ApplyReplayLabel(isDaily, stars, previousBestStars);
-        PromoteContinueButton();
         bool inviteStarChase = stars < CelebrationCopy.MaxStars;
         bool finaleChaseMap = !hasNext && !isDaily && inviteStarChase;
-        ApplyCtaEmphasis(inviteStarChase, finaleChaseMap);
+        bool dailyChasePrimary = isDaily && inviteStarChase;
+        PromoteContinueButton(dailyChasePrimary);
+        ApplyCtaEmphasis(inviteStarChase, finaleChaseMap, dailyChasePrimary);
         GateContinueUntilStarsSettle(stars);
     }
 
@@ -318,11 +319,14 @@ public class VictoryPanelController : MonoBehaviour
         replayLabel.text = CelebrationCopy.ReplayLabel(isDaily, stars, previousBestStars);
     }
 
-    private void PromoteContinueButton()
+    private void PromoteContinueButton(bool dailyChasePrimary = false)
     {
         if (nextButton == null || replayButton == null) return;
-        // Keep Next as the rightmost / trailing sibling so it reads as the primary CTA
-        nextButton.SetAsLastSibling();
+        // Trailing sibling reads as primary: CHASE DAILY on under-perfect daily, else Next/Map
+        if (dailyChasePrimary)
+            replayButton.SetAsLastSibling();
+        else
+            nextButton.SetAsLastSibling();
 
         HorizontalLayoutGroup row = nextButton.parent != null
             ? nextButton.parent.GetComponent<HorizontalLayoutGroup>()
@@ -352,22 +356,36 @@ public class VictoryPanelController : MonoBehaviour
 
     /// <summary>
     /// Soft primary/secondary weight via label color only — no scale/VFX (juice owns pops).
-    /// When under 3★, keep Next primary but tint Replay as the star-chase invitation.
+    /// Under-perfect: Replay is chase invite; daily chase promotes CHASE DAILY over TO THE MAP;
+    /// saga leftover promotes CHASE ON MAP.
     /// </summary>
-    private void ApplyCtaEmphasis(bool inviteStarChase, bool finaleChaseMap = false)
+    private void ApplyCtaEmphasis(bool inviteStarChase, bool finaleChaseMap = false, bool dailyChasePrimary = false)
     {
         if (nextLabel != null)
-            nextLabel.color = finaleChaseMap ? CelebrationCopy.CtaChaseColor : CelebrationCopy.CtaPrimaryColor;
+        {
+            if (finaleChaseMap)
+                nextLabel.color = CelebrationCopy.CtaChaseColor;
+            else if (dailyChasePrimary)
+                nextLabel.color = CelebrationCopy.CtaSecondaryColor;
+            else
+                nextLabel.color = CelebrationCopy.CtaPrimaryColor;
+        }
         if (replayLabel != null)
-            replayLabel.color = inviteStarChase ? CelebrationCopy.CtaChaseColor : CelebrationCopy.CtaSecondaryColor;
+        {
+            if (dailyChasePrimary)
+                replayLabel.color = CelebrationCopy.CtaChaseColor;
+            else
+                replayLabel.color = inviteStarChase ? CelebrationCopy.CtaChaseColor : CelebrationCopy.CtaSecondaryColor;
+        }
 
-        // Chase invitation: slight preferred-width bump so CHASE STARS / CHASE ON MAP read as real choices
+        // Chase invitation: slight preferred-width bump so CHASE STARS / CHASE ON MAP / CHASE DAILY read as real choices
         if (replayButton != null)
         {
             LayoutElement replayLe = replayButton.GetComponent<LayoutElement>();
             if (replayLe != null)
             {
-                float chaseWidth = CelebrationCopy.ReplayCtaPreferredWidth + (inviteStarChase ? CelebrationCopy.ChaseCtaWidthBump : 0f);
+                float chaseWidth = CelebrationCopy.ReplayCtaPreferredWidth
+                    + ((inviteStarChase || dailyChasePrimary) ? CelebrationCopy.ChaseCtaWidthBump : 0f);
                 replayLe.preferredWidth = Mathf.Max(replayLe.preferredWidth, chaseWidth);
             }
         }
