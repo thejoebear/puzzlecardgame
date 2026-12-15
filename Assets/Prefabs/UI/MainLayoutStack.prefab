@@ -2187,7 +2187,7 @@ MonoBehaviour:
   useDynamicSpacing: 1
   maxScale: 1
   minScale: 0.45
-  landscapeMinScale: 0.52
+  landscapeMinScale: 0.55
   landscapeMaxSpacing: 70
   portraitSidePadding: 60
   landscapeSidePadding: 36
