@@ -76,7 +76,7 @@ public class DailyMenuBinder : MonoBehaviour
                 string voidEve = daysToVoid == 1 ? DailyChallengeManager.TomorrowVoidShortLabel() : null;
                 int hoursLeft = DailyChallengeManager.HoursUntilLocalMidnight();
                 string clock = hoursLeft <= 3
-                    ? $"{hoursLeft}h left"
+                    ? $"{DailyChallengeManager.StreakClockLabel()} left"
                     : (hoursLeft <= 6 ? $"{hoursLeft}h to midnight" : null);
 
                 if (brief.IsVoid && !string.IsNullOrEmpty(clock))

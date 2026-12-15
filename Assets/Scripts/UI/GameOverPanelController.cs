@@ -161,9 +161,9 @@ public class GameOverPanelController : MonoBehaviour
             ? DailyChallengeManager.TomorrowVoidShortLabel()
             : null;
         if (hours <= 3 && !string.IsNullOrEmpty(eve))
-            return $" Streak {streak} dies in {hours}h — then {eve}.";
+            return $" Streak {streak} dies in {DailyChallengeManager.StreakClockLabel()} — then {eve}.";
         if (hours <= 3)
-            return $" Streak {streak} dies in {hours}h — clear once tonight.";
+            return $" Streak {streak} dies in {DailyChallengeManager.StreakClockLabel()} — clear once tonight.";
         if (!string.IsNullOrEmpty(eve) && streak >= 3)
             return $" Streak {streak} on the line — {eve} tomorrow.";
         if (streak >= 5)

@@ -226,6 +226,17 @@ public class DailyChallengeManager : MonoBehaviour
         return Mathf.Clamp(Mathf.CeilToInt((float)hours), 0, 24);
     }
 
+    /// <summary>Short clock for streak anxiety: "47m" under an hour, else "Nh".</summary>
+    public static string StreakClockLabel()
+    {
+        DateTime now = DateTime.Now;
+        DateTime midnight = now.Date.AddDays(1);
+        double minutes = (midnight - now).TotalMinutes;
+        if (minutes <= 0) return "0m";
+        if (minutes < 60) return $"{Mathf.CeilToInt((float)minutes)}m";
+        return $"{HoursUntilLocalMidnight()}h";
+    }
+
     /// <summary>Short Void flavor label for tomorrow if tomorrow is Void; else null.</summary>
     public static string TomorrowVoidShortLabel()
     {
