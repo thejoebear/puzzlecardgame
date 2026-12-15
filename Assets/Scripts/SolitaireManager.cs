@@ -1143,13 +1143,16 @@ public void UpdateMoveCountText()
 
     if (moveCountText != null)
     {
+        // Same star-band vocabulary as victory MoveCount readout (celebration owns copy)
         if (activeLevel != null)
         {
-            moveCountText.text = $"Moves: {moveCount} / {activeLevel.threeStarMoves} (3*)";
+            moveCountText.text = string.Format(
+                CelebrationCopy.MoveFormat(activeLevel.threeStarMoves, activeLevel.twoStarMoves),
+                moveCount);
         }
         else
         {
-            moveCountText.text = $"Moves: {moveCount}";
+            moveCountText.text = string.Format(CelebrationCopy.MoveFormatFallback, moveCount);
         }
     }
 
