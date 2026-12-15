@@ -33,7 +33,7 @@ public Deck deck;
     public float baseCardSpacing = 60f;
     public float minCardSpacing = 17f;
     public float bottomPadding = 24f;
-    public float wasteFanSpacing = 58f;
+    public float wasteFanSpacing = 59f;
     [Tooltip("Extra bottom pad in portrait so long stacks clear the home indicator.")]
     public float portraitBottomPadding = 28f;
 
@@ -1812,7 +1812,7 @@ public void RefreshPileVisuals(PileType type, int index)
             else if (type == PileType.Foundation)
             {
                 // Micro stack depth so foundation progress reads without covering ranks
-                    float depth = Mathf.Min(cardIndex, 8) * 4.9f;
+                    float depth = Mathf.Min(cardIndex, 8) * 5.0f;
                 Vector3 depthPos = new Vector3(depth * 0.48f, depth * 0.38f, 0f);
                 CardMotion foundationMotion = child.GetComponent<CardMotion>();
                 if (foundationMotion == null || !foundationMotion.IsMoving)
