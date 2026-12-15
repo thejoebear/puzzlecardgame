@@ -16,7 +16,7 @@ public class PlayFeedbackToast : MonoBehaviour
     private UnityEngine.UI.Image background;
     private Coroutine hideRoutine;
     private readonly Queue<(string message, float seconds)> queue = new Queue<(string, float)>();
-    private const int MaxQueued = 3;
+    private const int MaxQueued = 4;
     private static readonly Color BgNeutral = new Color(0.05f, 0.08f, 0.16f, 0.88f);
     private static readonly Color BgRefund = new Color(0.06f, 0.16f, 0.10f, 0.90f);
     private static readonly Color BgRefuse = new Color(0.18f, 0.07f, 0.08f, 0.90f);

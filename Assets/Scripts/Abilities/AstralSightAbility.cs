@@ -30,6 +30,12 @@ public class AstralSightAbility : AbilityEffect
         {
             system.RefundLastAbility("No mysteries left");
             if (AudioManager.Instance != null) AudioManager.Instance.PlayError();
+            if (ProgressionManager.Instance != null
+                && !ProgressionManager.Instance.HasSeenTip("tip_sight_empty"))
+            {
+                ProgressionManager.Instance.MarkTipSeen("tip_sight_empty");
+                system.StartCoroutine(DeferredSightEmptyTip());
+            }
         }
         else
         {
@@ -66,5 +72,12 @@ public class AstralSightAbility : AbilityEffect
         yield return new WaitForSecondsRealtime(1.6f);
         PlayFeedbackToast.Ensure()?.Show(
             $"Board open — Pull ({AbilityEconomy.PullCostDefault}) can tidy legal tops", 2.2f);
+    }
+
+    private static System.Collections.IEnumerator DeferredSightEmptyTip()
+    {
+        yield return new WaitForSecondsRealtime(1.5f);
+        PlayFeedbackToast.Ensure()?.Show(
+            "Sight waits for mysteries — refunds never waste the cast", 2.2f);
     }
 }

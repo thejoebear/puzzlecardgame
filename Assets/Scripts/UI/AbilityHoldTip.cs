@@ -69,7 +69,15 @@ public class AbilityHoldTip : MonoBehaviour, IPointerDownHandler, IPointerUpHand
             int shortfall = cost - wallet;
             string afford;
             if (wallet >= cost)
+            {
                 afford = "ready";
+                if (effect is AstralSightAbility && system != null && system.HasMysteriesOnBoard())
+                    afford = "ready · mysteries";
+                else if (effect is GravitationalPullAbility && system != null && system.HasLegalPullTargets())
+                    afford = "ready · legal tops";
+                else if (effect is NebulaAbility)
+                    afford = "ready · dig window";
+            }
             else if (wallet > 0 && shortfall <= 2)
                 afford = $"{shortfall} short · clear a category";
             else if (wallet > 0)

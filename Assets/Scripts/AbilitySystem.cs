@@ -558,7 +558,7 @@ public class AbilitySystem : MonoBehaviour
 
         ProgressionManager.Instance.MarkTipSeen("tip_abilities_economy");
         PlayFeedbackToast.Ensure()?.Show(
-            $"Astral Coins fuel abilities — {AbilityEconomy.TierCostsLine()}", 3.4f);
+            $"Astral Coins fuel abilities — {AbilityEconomy.TierCostsLine()} · hold a button for details · clears pay +{AbilityEconomy.CategoryClearDrip}", 3.6f);
     }
 
     private void TryShowSightAffordableTip(int previousCoins, int coins)
@@ -627,7 +627,7 @@ public class AbilitySystem : MonoBehaviour
         shownBrokeTipThisDeal = true;
         string refill = manager != null
             ? $"Out of coins — clear a category (+{AbilityEconomy.CategoryClearDrip}) or win (stake {manager.GetCurrentWinStake(out _)}c)"
-            : "Out of Astral Coins — clear a category or win to refill";
+            : $"Out of Astral Coins — clear a category (+{AbilityEconomy.CategoryClearDrip}) or win to refill";
         StartCoroutine(DeferredToast(refill, 2.6f, 0.9f));
     }
 

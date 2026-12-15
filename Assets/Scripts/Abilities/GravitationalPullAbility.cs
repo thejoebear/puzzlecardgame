@@ -74,17 +74,32 @@ public class GravitationalPullAbility : AbilityEffect
                 msg = pulled == 1
                     ? $"Pull + Nebula (−{cost}) — 1 sorted (window kept) · {walletCue}"
                     : $"Pull + Nebula (−{cost}) — {pulled} sorted (window kept) · {walletCue}";
+            else if (pulled >= 3)
+                msg = $"Gravitational Pull (−{cost}) — {pulled} cards swept · {walletCue}";
             else
                 msg = pulled == 1
                     ? $"Gravitational Pull (−{cost}) — 1 card sorted · {walletCue}"
                     : $"Gravitational Pull (−{cost}) — {pulled} cards sorted · {walletCue}";
-            PlayFeedbackToast.Ensure()?.Show(msg, first || duringNebula ? 2.2f : 1.5f);
+            PlayFeedbackToast.Ensure()?.Show(msg, first || duringNebula || pulled >= 3 ? 2.2f : 1.5f);
         }
         else
         {
             system.RefundLastAbility("No legal tops");
             if (AudioManager.Instance != null) AudioManager.Instance.PlayError();
+            if (ProgressionManager.Instance != null
+                && !ProgressionManager.Instance.HasSeenTip("tip_pull_empty"))
+            {
+                ProgressionManager.Instance.MarkTipSeen("tip_pull_empty");
+                system.StartCoroutine(DeferredPullEmptyTip());
+            }
         }
+    }
+
+    private static System.Collections.IEnumerator DeferredPullEmptyTip()
+    {
+        yield return new WaitForSecondsRealtime(1.5f);
+        PlayFeedbackToast.Ensure()?.Show(
+            "Pull needs a legal foundation top — refunds keep the spend safe", 2.2f);
     }
 
     private bool TryMoveToAnyFoundation(CardData card, Pile source, SolitaireManager manager)
