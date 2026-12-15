@@ -914,12 +914,15 @@ foundationCategories[index] = null; // Release the slot
             if (coinText != null) coinText.text = $"+{coinsEarned}";
         }
 
-        // Star Ignition Animation
+        // Star Ignition Animation (visual only — juice owns SFX/VFX hooks on that component)
         VictoryStarIgnition ignition = victoryPanel.GetComponentInChildren<VictoryStarIgnition>(true);
         if (ignition != null)
         {
             ignition.IgniteStars(stars);
         }
+
+        // Headline / star summary / next-level CTA copy + flow (UI text only)
+        VictoryPanelController.AttachAndPresent(victoryPanel, this, stars, coinsEarned);
     }
 
     private CardDisplay GetTopCard(Transform pile)
@@ -1004,11 +1007,32 @@ foundationCategories[index] = null; // Release the slot
 
     public void NextLevel()
     {
-        levelManager.currentLevelIndex++;
-        if (levelManager.currentLevelIndex >= levelManager.levels.Count)
+        // Victory panel may want MAP instead of advancing (daily / saga complete)
+        if (victoryPanel != null)
         {
-            levelManager.currentLevelIndex = 0; // Loop back or go to main menu
+            VictoryPanelController ctrl = victoryPanel.GetComponent<VictoryPanelController>();
+            if (ctrl != null && ctrl.TryResolveContinue(this))
+                return;
         }
+
+        if (levelManager == null)
+            return;
+
+        // Daily / custom levels have index < 0 — return to the saga map
+        if (levelManager.currentLevelIndex < 0)
+        {
+            VictoryPanelController.OpenSagaMap(this);
+            return;
+        }
+
+        int nextIndex = levelManager.currentLevelIndex + 1;
+        if (levelManager.levels == null || nextIndex >= levelManager.levels.Count)
+        {
+            VictoryPanelController.OpenSagaMap(this);
+            return;
+        }
+
+        levelManager.currentLevelIndex = nextIndex;
         InitializeGame();
     }
 
