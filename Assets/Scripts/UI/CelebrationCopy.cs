@@ -393,7 +393,7 @@ public static class CelebrationCopy
     public static string LoseGuidanceUndo =>
         "Undo to rewind, or spend coins on an ability — then Restart or MAP if needed.";
     public static string LoseGuidanceAbilityNearMiss =>
-        "A well-timed ability might finish it — or take a Fresh Deal.";
+        "A well-timed ability might finish it — or take a Fresh Deal / MAP.";
     public static string LoseGuidanceAbility =>
         "Spend coins on Astral Sight, Gravitational Pull, or Nebula — or Restart / MAP.";
     public static string LoseGuidanceDefault =>
