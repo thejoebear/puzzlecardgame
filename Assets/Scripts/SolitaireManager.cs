@@ -33,7 +33,7 @@ public Deck deck;
     public float baseCardSpacing = 114f;
     public float minCardSpacing = 17f;
     public float bottomPadding = 20f;
-    public float wasteFanSpacing = 120f;
+    public float wasteFanSpacing = 124f;
     [Tooltip("Extra bottom pad in portrait so long stacks clear the home indicator.")]
     public float portraitBottomPadding = 24f;
 
@@ -902,7 +902,7 @@ foundationCategories[index] = null; // Release the slot
                         FlashPileHighlight(lockedPile, 1.7f);
                         var unlockMotion = lockedPile.GetComponent<CardMotion>()
                             ?? lockedPile.gameObject.AddComponent<CardMotion>();
-                        unlockMotion.PopSnap(0.62f);
+                        unlockMotion.PopSnap(0.64f);
                         PlayFeedbackToast.Ensure()?.Show("Foundation unlocked!", 1.9f);
                         ShipLog.Info($"[Unlocking] Foundation Slot {i} has been unlocked by celestial progress!");
                         break;
@@ -1000,7 +1000,7 @@ foundationCategories[index] = null; // Release the slot
                     FlashPileHighlight(lockedPile, 1.7f);
                     var unlockMotion = lockedPile.GetComponent<CardMotion>()
                         ?? lockedPile.gameObject.AddComponent<CardMotion>();
-                    unlockMotion.PopSnap(0.62f);
+                    unlockMotion.PopSnap(0.64f);
                     PlayFeedbackToast.Ensure()?.Show("Foundation unlocked!", 1.9f);
                     break;
                 }
@@ -1130,8 +1130,8 @@ foundationCategories[index] = null; // Release the slot
             // Soft pulse so the continue CTA reads as the victory climax
             var juice = nlBtn.GetComponent<UIButtonJuice>();
             if (juice == null) juice = nlBtn.gameObject.AddComponent<UIButtonJuice>();
-            juice.pulseScaleAmount = 0.4f;
-            juice.pulseSpeed = 5.9f;
+            juice.pulseScaleAmount = 0.405f;
+            juice.pulseSpeed = 5.95f;
             juice.SetPulse(true);
         }
     }
@@ -1791,7 +1791,7 @@ internal float GetWasteFanSpacing()
             fan = Mathf.Max(fan * 0.55f, Mathf.Clamp(rt.rect.width * 0.22f, 28f, 52f));
     }
     if (Screen.width > Screen.height)
-        fan = Mathf.Clamp(Mathf.Max(fan, 64f), 64f, 108f);
+        fan = Mathf.Clamp(Mathf.Max(fan, 64f), 64f, 110f);
     else
         fan = Mathf.Clamp(fan, 36f, 66f);
     return fan;
