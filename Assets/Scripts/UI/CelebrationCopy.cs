@@ -17,9 +17,7 @@ public static class CelebrationCopy
     /// <summary>Star count from move thresholds (3★ / 2★ bands; else 1★).</summary>
     public static int StarsFromMoves(int moves, int threeStarMoves, int twoStarMoves)
     {
-        // Guard inverted level data so 2★ band never sits tighter than 3★
-        if (twoStarMoves < threeStarMoves)
-            twoStarMoves = threeStarMoves;
+        NormalizeStarBands(ref threeStarMoves, ref twoStarMoves);
         if (moves <= threeStarMoves) return MaxStars;
         if (moves <= twoStarMoves) return TwoStarCount;
         return OneStarCount;
@@ -176,8 +174,11 @@ public static class CelebrationCopy
 
     public static string MoveFormatFallback => "MOVES: {0}";
 
-    public static string MoveFormat(int threeStarMoves, int twoStarMoves) =>
-        $"MOVES: {{0}}{SummarySeparator}{MaxStars}{StarFilledGlyph} ≤{threeStarMoves}{SummarySeparator}{TwoStarCount}{StarFilledGlyph} ≤{twoStarMoves}";
+    public static string MoveFormat(int threeStarMoves, int twoStarMoves)
+    {
+        NormalizeStarBands(ref threeStarMoves, ref twoStarMoves);
+        return $"MOVES: {{0}}{SummarySeparator}{MaxStars}{StarFilledGlyph} ≤{threeStarMoves}{SummarySeparator}{TwoStarCount}{StarFilledGlyph} ≤{twoStarMoves}";
+    }
 
     public const char StarFilledGlyph = '★';
     public const char StarEmptyGlyph = '☆';
@@ -273,6 +274,13 @@ public static class CelebrationCopy
     public static string ThresholdShaveForTwo(int moves, int shave, int twoStarMoves) =>
         $"Moves {moves}{SummarySeparator}shave {shave} moves for {StarGlyphs(TwoStarCount)} (≤ {twoStarMoves})";
 
+    /// <summary>Normalize 2★ band so it is never tighter than the 3★ line.</summary>
+    public static void NormalizeStarBands(ref int threeStarMoves, ref int twoStarMoves)
+    {
+        if (twoStarMoves < threeStarMoves)
+            twoStarMoves = threeStarMoves;
+    }
+
     /// <summary>
     /// Star-chase tip for under-perfect clears; omitted at MaxStars so unlock/boss/finale can show.
     /// </summary>
@@ -281,6 +289,8 @@ public static class CelebrationCopy
         // Perfect clears: omit threshold so unlock/boss/finale beats can show in the cap
         if (stars >= MaxStars)
             return null;
+
+        NormalizeStarBands(ref threeStarMoves, ref twoStarMoves);
 
         if (stars == TwoStarCount)
         {
@@ -370,6 +380,7 @@ public static class CelebrationCopy
 
     public static string LoseStarNudge(int moves, int threeStarMoves, int twoStarMoves)
     {
+        NormalizeStarBands(ref threeStarMoves, ref twoStarMoves);
         if (moves <= threeStarMoves)
             return LoseStarNudgeThree(threeStarMoves);
         if (moves <= twoStarMoves)
