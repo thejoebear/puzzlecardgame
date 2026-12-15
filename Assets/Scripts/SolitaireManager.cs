@@ -606,6 +606,16 @@ UnityEngine.UI.Button btn = stockPile.GetComponent<UnityEngine.UI.Button>();
                 break;
             case PileType.Tableau:
                 success = MoveToTableauCheck(cardData, targetPile.index, stackData.Count);
+                // Teach capacity tension: same-category drop that only fails the height cap
+                if (!success && activeTableauCapacity > 0
+                    && tableaus[targetPile.index].Count + stackData.Count > activeTableauCapacity)
+                {
+                    bool catOk = tableaus[targetPile.index].Count == 0
+                        || tableaus[targetPile.index][tableaus[targetPile.index].Count - 1].category == cardData.category
+                        || (AbilitySystem.Instance != null && AbilitySystem.Instance.isNebulaActive);
+                    if (catOk)
+                        PlayFeedbackToast.Ensure()?.Show($"Column full ({activeTableauCapacity}) — clear space!", 2.0f);
+                }
                 break;
         }
 

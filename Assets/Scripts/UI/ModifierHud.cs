@@ -39,10 +39,10 @@ public class ModifierHud : MonoBehaviour
         textRt.offsetMax = Vector2.zero;
 
         TextMeshProUGUI tmp = textGo.GetComponent<TextMeshProUGUI>();
-        tmp.fontSize = 18f;
+        tmp.fontSize = 20f; // Readable on landscape phone at arm's length
         tmp.alignment = TextAlignmentOptions.TopLeft;
         tmp.enableWordWrapping = true;
-        tmp.color = new Color(0.92f, 0.95f, 1f, 0.95f);
+        tmp.color = new Color(0.95f, 0.97f, 1f, 0.98f);
         tmp.raycastTarget = false;
 
         ModifierHud hud = go.GetComponent<ModifierHud>();
@@ -66,6 +66,12 @@ public class ModifierHud : MonoBehaviour
         int locks = manager != null ? manager.activeLockedSlots : level.lockedFoundationSlots;
 
         var lines = new List<string>();
+        // Always anchor the goal — modifiers alone feel like rules trivia
+        lines.Add("Goal: clear every category");
+        if (!string.IsNullOrEmpty(level.levelName))
+            lines.Add(level.levelName);
+        lines.Add($"Stars: 3★ ≤ {level.threeStarMoves} · 2★ ≤ {level.twoStarMoves}");
+
         if (level.levelName != null && level.levelName.IndexOf("Boss", System.StringComparison.OrdinalIgnoreCase) >= 0
             || level.levelName != null && level.levelName.IndexOf("Final Star", System.StringComparison.OrdinalIgnoreCase) >= 0)
             lines.Add("BOSS NODE");

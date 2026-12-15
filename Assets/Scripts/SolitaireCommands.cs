@@ -308,7 +308,11 @@ public class DrawStockCommand : ISolitaireCommand
         {
             Vector3 targetPos = cardObj.transform.localPosition;
             cardObj.transform.localPosition = Vector3.zero;
-            motion.MoveTo(targetPos, 0.25f, null, Quaternion.identity, Vector3.one);
+            motion.MoveTo(targetPos, 0.22f, () =>
+            {
+                // Draw should feel like a fresh opportunity, not a dead flick
+                motion.PopSnap(0.14f);
+            }, Quaternion.identity, Vector3.one);
         }
 
         if (AudioManager.Instance != null) AudioManager.Instance.PlayCardFlick();
