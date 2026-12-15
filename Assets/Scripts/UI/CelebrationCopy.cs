@@ -327,7 +327,8 @@ public static class CelebrationCopy
         return string.IsNullOrEmpty(coins) ? grade : grade + SummarySeparator + coins;
     }
 
-    public static string MovesWord => "MOVES";
+    public static string MoveWord => "MOVE";
+    public static string MovesWord => MoveWord + "S";
     /// <summary>Title-case Moves for threshold tips (pairs with MOVES readout).</summary>
     public static string MovesTitle => TitleCaseWord(MovesWord);
     public static string MovesTipWord => MovesWord.ToLowerInvariant();
@@ -445,7 +446,7 @@ public static class CelebrationCopy
         return ReplayLabelDefault;
     }
 
-    public static string MoveTipWord => "move";
+    public static string MoveTipWord => MoveWord.ToLowerInvariant();
     public static string ShaveTipVerb => "shave";
     public static string ForTipWord => "for";
     public static string BandTipWord => "band";
@@ -553,11 +554,13 @@ public static class CelebrationCopy
 
     public static string KeepGoingPrefix => KeepGoingLabel + CtaDotSeparator;
 
-    public static string OnwardLabel => "ONWARD";
+    public static string OnwardWord => "ONWARD";
+    public static string OnwardLabel => OnwardWord;
 
     public static string OnwardPrefix => OnwardLabel + CtaDotSeparator;
 
-    public static string NextLabel => "NEXT";
+    public static string NextWord => "NEXT";
+    public static string NextLabel => NextWord;
 
     public static string NextPrefix => NextLabel + CtaDotSeparator;
 
