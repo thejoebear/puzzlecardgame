@@ -34,6 +34,9 @@ public class PauseMenuBinder : MonoBehaviour
         EnsureDimBackdrop();
         WireSettingsButton();
         ChromeSafeAreaBootstrap.EnsureOn(gameObject);
+        if (GetComponent<PauseMenuFocusOrder>() == null)
+            gameObject.AddComponent<PauseMenuFocusOrder>();
+        GetComponent<PauseMenuFocusOrder>()?.Apply();
     }
 
     private static void EnlargeButton(Transform button, string labelOverride, float minWidth, float minHeight)

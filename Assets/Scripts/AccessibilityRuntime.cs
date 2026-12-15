@@ -133,6 +133,28 @@ public class AccessibilityRuntime : MonoBehaviour
                 anim.speed = 1f;
             }
         }
+
+        // Pause particle systems that live under chrome panels only (leave board/juice VFX alone).
+        foreach (GameObject chrome in EnumerateChromePanels())
+        {
+            if (chrome == null) continue;
+            foreach (var ps in chrome.GetComponentsInChildren<ParticleSystem>(true))
+            {
+                if (ps == null) continue;
+                if (reduced)
+                {
+                    if (ps.isPlaying) ps.Pause(true);
+                    var main = ps.main;
+                    main.simulationSpeed = 0f;
+                }
+                else
+                {
+                    var main = ps.main;
+                    main.simulationSpeed = 1f;
+                    if (ps.isPaused) ps.Play(true);
+                }
+            }
+        }
     }
 
     private void ApplyTextScale(float scale)
@@ -235,6 +257,41 @@ public class AccessibilityRuntime : MonoBehaviour
                 {
                     selectable.colors = _baseSelectableColors[sid];
                 }
+            }
+
+            ApplySliderContrast(go, enabled);
+        }
+    }
+
+    private readonly Dictionary<int, Color> _baseSliderFill = new Dictionary<int, Color>();
+    private readonly Dictionary<int, Color> _baseSliderBg = new Dictionary<int, Color>();
+
+    private void ApplySliderContrast(GameObject root, bool enabled)
+    {
+        foreach (var slider in root.GetComponentsInChildren<Slider>(true))
+        {
+            if (slider == null) continue;
+            Image fill = slider.fillRect != null ? slider.fillRect.GetComponent<Image>() : null;
+            Image bg = null;
+            Transform bgT = slider.transform.Find("Background")
+                ?? slider.transform.Find("Slider/Background");
+            if (bgT != null) bg = bgT.GetComponent<Image>();
+
+            if (fill != null)
+            {
+                int id = fill.GetInstanceID();
+                if (!_baseSliderFill.ContainsKey(id)) _baseSliderFill[id] = fill.color;
+                fill.color = enabled
+                    ? new Color(0.55f, 0.95f, 1f, 1f)
+                    : _baseSliderFill[id];
+            }
+            if (bg != null)
+            {
+                int id = bg.GetInstanceID();
+                if (!_baseSliderBg.ContainsKey(id)) _baseSliderBg[id] = bg.color;
+                bg.color = enabled
+                    ? new Color(0.12f, 0.14f, 0.18f, 1f)
+                    : _baseSliderBg[id];
             }
         }
     }

@@ -58,7 +58,31 @@ public class PauseController : MonoBehaviour
     private void HandleBackGesture()
     {
         bool back = Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame;
-        // Android back / ESC: close settings first, then pause menu.
+        bool pauseToggle = false;
+        if (Gamepad.current != null)
+        {
+            if (Gamepad.current.startButton.wasPressedThisFrame
+                || Gamepad.current.selectButton.wasPressedThisFrame)
+                pauseToggle = true;
+            if (Gamepad.current.bButton.wasPressedThisFrame
+                || Gamepad.current.buttonEast.wasPressedThisFrame)
+                back = true;
+        }
+
+        // Start/Select toggles pause during a run (does not close settings — B/ESC does).
+        if (pauseToggle && IsGameplayVisible())
+        {
+            if (settingsPanel != null && settingsPanel.activeInHierarchy)
+            {
+                settingsPanel.SetActive(false);
+                return;
+            }
+            if (menuPanel != null)
+                menuPanel.SetActive(!menuPanel.activeInHierarchy);
+            return;
+        }
+
+        // Android back / ESC / gamepad B: close settings first, then pause menu.
         if (!back) return;
 
         if (settingsPanel != null && settingsPanel.activeInHierarchy)

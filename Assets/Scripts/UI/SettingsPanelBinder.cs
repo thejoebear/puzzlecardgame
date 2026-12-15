@@ -59,6 +59,7 @@ public class SettingsPanelBinder : MonoBehaviour
         if (GetComponent<SettingsFocusOrder>() == null)
             gameObject.AddComponent<SettingsFocusOrder>();
         GetComponent<SettingsFocusOrder>()?.Apply();
+        SettingsScrollEnabler.Ensure(gameObject);
         bound = true;
     }
 
