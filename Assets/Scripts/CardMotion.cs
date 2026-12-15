@@ -176,7 +176,7 @@ public class CardMotion : MonoBehaviour
         Vector3 originalPos = transform.localPosition;
         Quaternion originalRot = transform.localRotation;
         float elapsed = 0;
-        float duration = 0.22f;
+        float duration = 0.24f;
         while (elapsed < duration)
         {
             elapsed += Time.deltaTime;

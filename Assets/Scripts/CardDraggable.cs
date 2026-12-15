@@ -85,7 +85,7 @@ public class CardDraggable : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
         transform.SetParent(canvas.transform, true);
         
         // Lift Effect — more present in landscape so the grab reads above crowded chrome
-        float lift = Screen.width > Screen.height ? 1.82f : 1.76f;
+        float lift = Screen.width > Screen.height ? 1.84f : 1.78f;
         transform.localScale = originalScale * lift;
 
         // Shadow Effect
@@ -100,10 +100,10 @@ public class CardDraggable : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
             sRT.anchorMax = Vector2.one;
             sRT.sizeDelta = Vector2.zero;
             bool landscape = Screen.width > Screen.height;
-            sRT.anchoredPosition = landscape ? new Vector2(16, -14) : new Vector2(11, -11);
+            sRT.anchoredPosition = landscape ? new Vector2(18, -15) : new Vector2(12, -12);
 
             UnityEngine.UI.Image sImg = shadowObj.GetComponent<UnityEngine.UI.Image>();
-            sImg.color = new Color(0, 0, 0, landscape ? 0.65f : 0.55f);
+            sImg.color = new Color(0, 0, 0, landscape ? 0.7f : 0.58f);
             sImg.raycastTarget = false;
             
             // Try to match the card sprite if possible, else solid color is fine
@@ -148,8 +148,8 @@ public class CardDraggable : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
         
         // Smoothly update velocity for tilt
         velocityX = Mathf.Lerp(velocityX, delta.x / Time.deltaTime, Time.deltaTime * 10f);
-        float tiltScale = Screen.width > Screen.height ? 0.015f : 0.011f;
-        float tiltMax = Screen.width > Screen.height ? 46f : 38f;
+        float tiltScale = Screen.width > Screen.height ? 0.016f : 0.012f;
+        float tiltMax = Screen.width > Screen.height ? 48f : 40f;
         float tilt = -velocityX * tiltScale;
         transform.localRotation = Quaternion.Euler(0, 0, Mathf.Clamp(tilt, -tiltMax, tiltMax));
 

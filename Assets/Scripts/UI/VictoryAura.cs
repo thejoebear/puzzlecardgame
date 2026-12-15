@@ -4,18 +4,18 @@ using UnityEngine.UI;
 public class VictoryAura : MonoBehaviour
 {
     [Header("Rotation")]
-    public float rotateSpeed = 26.0f;
+    public float rotateSpeed = 28.0f;
 
     [Header("Pulsing")]
     public float pulseSpeed = 1.2f;
     public float minScale = 0.85f;
-    public float maxScale = 1.26f;
+    public float maxScale = 1.3f;
     public float baseScale = 1.0f;
 
     [Header("Fading")]
     public float fadeSpeed = 2.8f;
     private Image auraImage;
-    private float targetAlpha = 0.54f;
+    private float targetAlpha = 0.58f;
 
     void Awake()
     {
