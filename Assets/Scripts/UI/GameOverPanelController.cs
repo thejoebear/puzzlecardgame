@@ -147,6 +147,7 @@ public class GameOverPanelController : MonoBehaviour
             manager.winParticles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
         boundManager = manager;
         WireButtons();
+        EnsureRestartReady();
 
         bool canUndo = manager != null && manager.solitaireHistory != null && manager.solitaireHistory.CanUndo;
         int coins = ProgressionManager.Instance != null ? ProgressionManager.Instance.GetCoins() : 0;
