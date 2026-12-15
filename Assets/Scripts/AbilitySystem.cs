@@ -126,7 +126,7 @@ public class AbilitySystem : MonoBehaviour
             }
             else if (nebulaMovesRemaining == 1)
             {
-                PlayFeedbackToast.Ensure()?.Show("Nebula: one free move left", 1.15f);
+                PlayFeedbackToast.Ensure()?.Show("Nebula: one free move left", 1.3f);
             }
             UpdateUI();
         }
