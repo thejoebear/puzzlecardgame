@@ -10,7 +10,8 @@ public class EternalAtlasUI : MonoBehaviour
     {
         All = 0,
         Restored = 1,
-        Sealed = 2
+        Sealed = 2,
+        Unread = 3
     }
 
     public static EternalAtlasUI Instance;
@@ -50,6 +51,8 @@ public class EternalAtlasUI : MonoBehaviour
     private Transform filterBar;
     private readonly Dictionary<LeafFilter, Image> filterChips = new Dictionary<LeafFilter, Image>();
     private readonly List<int> visibleLeafIndices = new List<int>();
+    private TMP_InputField searchField;
+    private string searchQuery = string.Empty;
 
     void Awake()
     {
@@ -82,6 +85,13 @@ public class EternalAtlasUI : MonoBehaviour
         EnsureFilterBar();
         EnsureLeafDetail();
         InitializeSidebar();
+
+        // If the player has unread restores, land on NEW so unlocks feel immediately browsable.
+        if (CollectionManager.Instance != null && CollectionManager.Instance.GetUnreadNewCount() > 0)
+            leafFilter = LeafFilter.Unread;
+        else if (leafFilter == LeafFilter.Unread)
+            leafFilter = LeafFilter.All;
+        RefreshFilterChipStyles();
 
         FactPack openPack = selectedPack;
         if (openPack == null && allFactPacks != null && allFactPacks.Count > 0)
@@ -152,7 +162,88 @@ public class EternalAtlasUI : MonoBehaviour
         CreateFilterChip(LeafFilter.All, "ALL");
         CreateFilterChip(LeafFilter.Restored, "RESTORED");
         CreateFilterChip(LeafFilter.Sealed, "SEALED");
+        CreateFilterChip(LeafFilter.Unread, "NEW");
+        EnsureSearchField();
         RefreshFilterChipStyles();
+    }
+
+    private void EnsureSearchField()
+    {
+        if (searchField != null || filterBar == null) return;
+
+        Transform existing = filterBar.parent != null ? filterBar.parent.Find("AtlasSearch") : null;
+        GameObject go = existing != null ? existing.gameObject : null;
+        if (go == null)
+        {
+            go = new GameObject("AtlasSearch", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(TMP_InputField));
+            go.transform.SetParent(filterBar.parent, false);
+            RectTransform rt = go.GetComponent<RectTransform>();
+            RectTransform filterRt = filterBar as RectTransform;
+            rt.anchorMin = filterRt.anchorMin;
+            rt.anchorMax = filterRt.anchorMax;
+            rt.pivot = filterRt.pivot;
+            rt.sizeDelta = new Vector2(Mathf.Max(280f, filterRt.sizeDelta.x), 34f);
+            rt.anchoredPosition = filterRt.anchoredPosition + new Vector2(0f, -36f);
+        }
+
+        Image bg = go.GetComponent<Image>();
+        bg.color = new Color(0.05f, 0.08f, 0.14f, 0.85f);
+
+        // Text area
+        Transform textT = go.transform.Find("Text");
+        GameObject textGo = textT != null ? textT.gameObject : null;
+        if (textGo == null)
+        {
+            textGo = new GameObject("Text", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+            textGo.transform.SetParent(go.transform, false);
+        }
+        RectTransform textRt = textGo.GetComponent<RectTransform>();
+        textRt.anchorMin = Vector2.zero;
+        textRt.anchorMax = Vector2.one;
+        textRt.offsetMin = new Vector2(12f, 4f);
+        textRt.offsetMax = new Vector2(-12f, -4f);
+        TextMeshProUGUI text = textGo.GetComponent<TextMeshProUGUI>();
+        text.fontSize = 15f;
+        text.color = Color.white;
+        text.alignment = TextAlignmentOptions.MidlineLeft;
+        text.raycastTarget = false;
+
+        Transform phT = go.transform.Find("Placeholder");
+        GameObject phGo = phT != null ? phT.gameObject : null;
+        if (phGo == null)
+        {
+            phGo = new GameObject("Placeholder", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+            phGo.transform.SetParent(go.transform, false);
+        }
+        RectTransform phRt = phGo.GetComponent<RectTransform>();
+        phRt.anchorMin = Vector2.zero;
+        phRt.anchorMax = Vector2.one;
+        phRt.offsetMin = new Vector2(12f, 4f);
+        phRt.offsetMax = new Vector2(-12f, -4f);
+        TextMeshProUGUI ph = phGo.GetComponent<TextMeshProUGUI>();
+        ph.fontSize = 15f;
+        ph.fontStyle = FontStyles.Italic;
+        ph.color = new Color(0.7f, 0.78f, 0.9f, 0.55f);
+        ph.text = "Search titles & leaves…";
+        ph.alignment = TextAlignmentOptions.MidlineLeft;
+        ph.raycastTarget = false;
+
+        searchField = go.GetComponent<TMP_InputField>();
+        searchField.textComponent = text;
+        searchField.placeholder = ph;
+        searchField.textViewport = textRt;
+        searchField.contentType = TMP_InputField.ContentType.Standard;
+        searchField.lineType = TMP_InputField.LineType.SingleLine;
+        searchField.onValueChanged.RemoveAllListeners();
+        searchField.onValueChanged.AddListener(OnSearchChanged);
+        if (!string.IsNullOrEmpty(searchQuery))
+            searchField.SetTextWithoutNotify(searchQuery);
+    }
+
+    private void OnSearchChanged(string value)
+    {
+        searchQuery = value ?? string.Empty;
+        RefreshDetailView(animateNew: false);
     }
 
     private void CreateFilterChip(LeafFilter filter, string label)
@@ -167,7 +258,7 @@ public class EternalAtlasUI : MonoBehaviour
         }
 
         var layout = go.GetComponent<LayoutElement>();
-        layout.preferredWidth = filter == LeafFilter.All ? 64f : 100f;
+        layout.preferredWidth = (filter == LeafFilter.All || filter == LeafFilter.Unread) ? 64f : 100f;
         layout.preferredHeight = 28f;
 
         Image img = go.GetComponent<Image>();
@@ -221,14 +312,31 @@ public class EternalAtlasUI : MonoBehaviour
         }
     }
 
-    private bool PassesFilter(bool discovered)
+    private bool PassesFilter(int index, bool discovered)
     {
         switch (leafFilter)
         {
-            case LeafFilter.Restored: return discovered;
-            case LeafFilter.Sealed: return !discovered;
-            default: return true;
+            case LeafFilter.Restored:
+                return discovered;
+            case LeafFilter.Sealed:
+                return !discovered;
+            case LeafFilter.Unread:
+                return discovered &&
+                       CollectionManager.Instance != null &&
+                       CollectionManager.Instance.WasDiscoveredThisSession(selectedPack, index);
+            default:
+                return true;
         }
+    }
+
+    private bool PassesSearch(int index)
+    {
+        if (string.IsNullOrWhiteSpace(searchQuery) || selectedPack == null) return true;
+        string q = searchQuery.Trim();
+        string title = selectedPack.GetTitle(index) ?? string.Empty;
+        string body = selectedPack.GetBody(index) ?? string.Empty;
+        return title.IndexOf(q, System.StringComparison.OrdinalIgnoreCase) >= 0
+            || body.IndexOf(q, System.StringComparison.OrdinalIgnoreCase) >= 0;
     }
 
     private void HandleLeafSelected(AtlasFactEntryView view)
@@ -459,7 +567,8 @@ public class EternalAtlasUI : MonoBehaviour
         {
             bool discovered = CollectionManager.Instance != null &&
                               CollectionManager.Instance.IsFactDiscovered(selectedPack, i);
-            if (!PassesFilter(discovered)) continue;
+            if (!PassesFilter(i, discovered)) continue;
+            if (!PassesSearch(i)) continue;
 
             bool isNew = discovered && CollectionManager.Instance != null &&
                          CollectionManager.Instance.WasDiscoveredThisSession(selectedPack, i);
@@ -573,10 +682,14 @@ public class EternalAtlasUI : MonoBehaviour
         if (visibleCount <= 0 && total > 0)
         {
             emptyCoachLabel.gameObject.SetActive(true);
-            if (leafFilter == LeafFilter.Restored)
+            if (!string.IsNullOrWhiteSpace(searchQuery))
+                emptyCoachLabel.text = $"No leaves match “{searchQuery.Trim()}” — clear search or switch category.";
+            else if (leafFilter == LeafFilter.Restored)
                 emptyCoachLabel.text = "No restored leaves in this filter — clear a category on the board, or switch to ALL / SEALED.";
             else if (leafFilter == LeafFilter.Sealed)
                 emptyCoachLabel.text = "Nothing sealed here — this constellation is fully restored.";
+            else if (leafFilter == LeafFilter.Unread)
+                emptyCoachLabel.text = "No unread NEW leaves — restore a category, or open recently restored leaves before they mark as seen.";
             else
                 emptyCoachLabel.text = "No leaves restored yet — clear a full category on the board to illuminate this archive.";
         }
