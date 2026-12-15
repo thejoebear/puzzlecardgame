@@ -1,16 +1,15 @@
-using UnityEngine;
 using System.Collections.Generic;
 
-public class AnomalySystem : MonoBehaviour
+public class AnomalySystem : SceneSingleton<AnomalySystem>
 {
-    public static AnomalySystem Instance;
-
     public List<AnomalyEffect> anomalyDefinitions = new List<AnomalyEffect>();
-    private Dictionary<AnomalyType, AnomalyEffect> anomalyMap = new Dictionary<AnomalyType, AnomalyEffect>();
+    private readonly Dictionary<AnomalyType, AnomalyEffect> anomalyMap = new Dictionary<AnomalyType, AnomalyEffect>();
 
-    void Awake()
+    protected override void Awake()
     {
-        Instance = this;
+        base.Awake();
+        if (Instance != this) return;
+
         foreach (var def in anomalyDefinitions)
         {
             if (def != null && !anomalyMap.ContainsKey(def.anomalyType))
@@ -21,9 +20,7 @@ public class AnomalySystem : MonoBehaviour
     public void TriggerAnomaly(AnomalyType type, SolitaireManager manager, CardDisplay card, Pile targetPile)
     {
         if (anomalyMap.TryGetValue(type, out AnomalyEffect effect))
-        {
             effect.OnCardPlayed(manager, card, targetPile);
-        }
     }
 
     public AnomalyEffect GetDefinition(AnomalyType type)
