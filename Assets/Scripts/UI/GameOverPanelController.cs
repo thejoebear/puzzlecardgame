@@ -228,15 +228,23 @@ public class GameOverPanelController : MonoBehaviour
     private void OnRestartClicked()
     {
         EnsureRestartReady();
-        if (boundManager != null)
-            boundManager.RestartRound();
+        SolitaireManager mgr = boundManager;
+        if (mgr == null) return;
+        // Hide before deal so prefab lose copy never flashes under InitializeGame
+        gameObject.SetActive(false);
+        boundManager = null;
+        VictoryPanelController.StopWinParticles(mgr);
+        mgr.RestartRound();
     }
 
     private void OnMapClicked()
     {
         EnsureRestartReady();
-        if (boundManager != null)
-            boundManager.ReturnToMap();
+        SolitaireManager mgr = boundManager;
+        boundManager = null;
+        gameObject.SetActive(false);
+        if (mgr != null)
+            mgr.ReturnToMap();
         else
             VictoryPanelController.OpenSagaMap(null);
     }
