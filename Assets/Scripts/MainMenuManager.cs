@@ -110,7 +110,7 @@ public class MainMenuManager : MonoBehaviour
         if (index <= 0)
             label.text = "PLAY";
         else if (index >= 9 && index % 10 == 9)
-            label.text = $"CONTINUE · BOSS · L{index + 1}";
+            label.text = $"CONTINUE · BOSS L{index + 1}";
         else
             label.text = $"CONTINUE · LEVEL {index + 1}";
     }
