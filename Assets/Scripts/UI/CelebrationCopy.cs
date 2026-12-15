@@ -423,6 +423,9 @@ public static class CelebrationCopy
     public static string ShortLevelTitle(string levelName, int maxLen = ShortLevelTitleMaxLen)
     {
         if (string.IsNullOrEmpty(levelName)) return null;
+        if (maxLen < TruncationEllipsis.Length)
+            maxLen = TruncationEllipsis.Length;
+
         string name = levelName;
         int colon = name.IndexOf(':');
         if (colon >= 0 && colon + 1 < name.Length)
@@ -433,6 +436,8 @@ public static class CelebrationCopy
             if (dash >= 0 && dash + 3 < name.Length)
                 name = name.Substring(dash + 3).Trim();
         }
+
+        if (string.IsNullOrEmpty(name)) return null;
 
         if (name.StartsWith("Level ") && name.Length > 6 && char.IsDigit(name[6]))
             name = VoyagePrefix + name.Substring(6).Trim();
@@ -446,7 +451,7 @@ public static class CelebrationCopy
 
         if (name.Length > maxLen)
             name = name.Substring(0, maxLen - TruncationEllipsis.Length).TrimEnd() + TruncationEllipsis;
-        return name;
+        return string.IsNullOrEmpty(name) ? null : name;
     }
     #endregion
 }
