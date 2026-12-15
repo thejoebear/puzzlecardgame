@@ -134,6 +134,7 @@ public class DailyMenuBinder : MonoBehaviour
                 streak == 2 || streak == 6 ||
                 DailyChallengeManager.DaysUntilNextVoid() <= 3 ||
                 DailyChallengeManager.HoursUntilLocalMidnight() <= 3 ||
+                DailyChallengeManager.StreakClockLabel().EndsWith("m") ||
                 (DailyChallengeManager.Instance != null
                     && DailyChallengeManager.Instance.GetTodayBrief().IsVoid));
             DailyStreakPulse.SetActive(btn.gameObject, streakAtRisk, hot);

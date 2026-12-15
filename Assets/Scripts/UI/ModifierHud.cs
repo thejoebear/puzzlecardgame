@@ -76,13 +76,17 @@ public class ModifierHud : MonoBehaviour
             else
                 lines.Add("Daily Archive");
 
-            // Compact streak clock — toast/menu own the loud anxiety; HUD just reminds.
+            // Compact streak clock + short Void calendar — toast/menu own the loud anxiety.
             if (ProgressionManager.Instance != null
                 && !ProgressionManager.Instance.HasClearedDailyToday())
             {
                 int streak = ProgressionManager.Instance.GetDailyStreak();
                 if (streak > 0)
                     lines.Add(DailyRetentionCopy.AtRiskClock(streak));
+                string voidTease = DailyRetentionCopy.UpcomingVoidTease();
+                if (!string.IsNullOrEmpty(voidTease)
+                    && !(level.isTheVoid || level.foundationSlots == 0))
+                    lines.Add(voidTease);
             }
         }
 

@@ -1453,7 +1453,9 @@ foundationCategories[index] = null; // Release the slot
             {
                 string msg = $"{DailyRetentionCopy.DiesInClock(streak)} — one clear saves it";
                 string voidTease = DailyRetentionCopy.UpcomingVoidTease();
-                if (!string.IsNullOrEmpty(voidTease))
+                // Avoid "dies in Nh · Tight Void tonight" doubling the clock beat on Void day.
+                if (!string.IsNullOrEmpty(voidTease)
+                    && voidTease.IndexOf("tonight", System.StringComparison.OrdinalIgnoreCase) < 0)
                     msg += $" · {voidTease}";
                 PlayFeedbackToast.Ensure()?.Show(msg, 1.7f);
                 MobileHaptics.Light();
