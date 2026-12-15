@@ -317,9 +317,7 @@ public class VictoryPanelController : MonoBehaviour
         if (titleText == null) return;
         titleText.text = CelebrationCopy.VictoryHeadline(stars, isDaily, isBoss, hasNext);
         // Perfect → primary gold; under-perfect → chase tint (invites star climb)
-        titleText.color = CelebrationCopy.IsPerfectStars(stars)
-            ? CelebrationCopy.CtaPrimaryColor
-            : CelebrationCopy.CtaChaseColor;
+        titleText.color = CelebrationCopy.VictoryHeadlineColor(stars);
     }
 
     private void ApplyStarSummary(int stars, int coinsEarned, SolitaireManager manager, int previousBestStars, bool hasNext, bool coinReadoutOwnsAward = false)
