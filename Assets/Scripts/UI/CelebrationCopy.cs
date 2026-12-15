@@ -397,7 +397,7 @@ public static class CelebrationCopy
     public static string LoseGuidanceAbility =>
         "Spend coins on Astral Sight, Gravitational Pull, or Nebula — or Restart.";
     public static string LoseGuidanceDefault =>
-        "Out of moves. Restart for a new deal, or clear a level to earn ability coins.";
+        "Out of moves. Restart for a new deal, open MAP to leave, or clear a level to earn ability coins.";
 
     /// <summary>Near-miss lead; empty at 1 card so LoseTitleOneCard owns that beat.</summary>
     public static string LoseNearMissLead(int remaining) =>
