@@ -518,12 +518,14 @@ public static class CelebrationCopy
 
     public static string NextVoyageLabel => NextPrefix + VoyageWord;
 
-    public static string DailyArchiveStampLead => DailyTitle + " archive stamped — ";
+    public static string ArchiveStampedPhrase => "archive stamped — ";
+    public static string DailyArchiveStampLead => DailyTitle + " " + ArchiveStampedPhrase;
     public static string DailyStampReturnTomorrow => "today or return tomorrow";
     public static string DailyStampPerfectPrefix => DailyArchiveStampLead + PerfectTipVerb + " ";
     public static string DailyStampDefault => DailyArchiveStampLead + ChaseDailyLabel + " " + DailyStampReturnTomorrow;
+    public static string UnlockedTipWord => "unlocked";
     public static string UnlockVoyageLine =>
-        "New " + VoyageWord.ToLowerInvariant() + " unlocked — head " + ToThePrefix.TrimEnd().ToLowerInvariant() + " " + MapLabel.ToLowerInvariant();
+        "New " + VoyageWord.ToLowerInvariant() + " " + UnlockedTipWord + " — head " + ToThePrefix.TrimEnd().ToLowerInvariant() + " " + MapLabel.ToLowerInvariant();
     /// <summary>Shared leftover-star chase tip for finale map + apex CHASE STARS beats.</summary>
     public static string LeftoverTipWord => "leftover";
     public static string EveryTipWord => "every";
