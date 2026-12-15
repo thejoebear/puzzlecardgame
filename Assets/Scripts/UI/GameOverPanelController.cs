@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
@@ -16,6 +17,7 @@ public class GameOverPanelController : MonoBehaviour
     private Button menuButton;
     private SolitaireManager boundManager;
     private bool buttonsWired;
+    private Coroutine restartGateRoutine;
 
     void Awake()
     {
@@ -140,6 +142,21 @@ public class GameOverPanelController : MonoBehaviour
             le.preferredWidth = Mathf.Max(le.preferredWidth, 140f);
             le.flexibleWidth = 1f;
         }
+
+        // Brief beat so SO CLOSE / guidance can be read before tapping Restart
+        if (restartButton != null)
+        {
+            if (restartGateRoutine != null) StopCoroutine(restartGateRoutine);
+            restartGateRoutine = StartCoroutine(EnableRestartAfterBeat(restartButton, 0.45f));
+        }
+    }
+
+    private IEnumerator EnableRestartAfterBeat(Button btn, float delay)
+    {
+        btn.interactable = false;
+        yield return new WaitForSeconds(delay);
+        if (btn != null) btn.interactable = true;
+        restartGateRoutine = null;
     }
 
     private void WireButtons()
