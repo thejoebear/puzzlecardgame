@@ -117,14 +117,17 @@ public static class CelebrationCopy
     #region Copy — headlines, grades, CTAs, summary beats, lose guidance
     public static string SummarySeparator => "  ·  ";
 
-    public static string HeadlineDailyPerfect => "DAILY PERFECT";
-    public static string HeadlineDailyCleared => "DAILY CLEARED";
-    public static string HeadlineDailySurvived => "DAILY SURVIVED";
-    public static string HeadlineApexAligned => "APEX ALIGNED";
-    public static string HeadlineApexCleared => "APEX CLEARED";
-    public static string HeadlineApexSurvived => "APEX SURVIVED";
-    public static string HeadlineSagaMastered => "SAGA MASTERED";
-    public static string HeadlineSagaComplete => "SAGA CHARTED";
+    public static string DailyWord => "DAILY";
+    public static string ApexWord => "APEX";
+    public static string SagaWord => "SAGA";
+    public static string HeadlineDailyPerfect => DailyWord + " PERFECT";
+    public static string HeadlineDailyCleared => DailyWord + " CLEARED";
+    public static string HeadlineDailySurvived => DailyWord + " SURVIVED";
+    public static string HeadlineApexAligned => ApexWord + " ALIGNED";
+    public static string HeadlineApexCleared => ApexWord + " CLEARED";
+    public static string HeadlineApexSurvived => ApexWord + " SURVIVED";
+    public static string HeadlineSagaMastered => SagaWord + " MASTERED";
+    public static string HeadlineSagaComplete => SagaWord + " CHARTED";
     public static string HeadlinePerfectAlignment => "PERFECT ALIGNMENT";
     public static string HeadlineConstellationCleared => "CONSTELLATION CLEARED";
     public static string HeadlineVoyageComplete => "VOYAGE COMPLETE";
