@@ -162,11 +162,9 @@ public class SettingsPanelBinder : MonoBehaviour
             if (hours <= 6) line += $" · {DailyChallengeManager.StreakClockLabel()} to midnight";
         }
         int daysToVoid = DailyChallengeManager.DaysUntilNextVoid();
-        string voidEve = daysToVoid == 1 ? DailyChallengeManager.TomorrowVoidShortLabel() : null;
-        string nextVoid = daysToVoid > 1 ? DailyChallengeManager.NextVoidShortLabel() : null;
+        string voidTease = DailyRetentionCopy.UpcomingVoidTease();
         if (daysToVoid == 0) line += " · Void today";
-        else if (!string.IsNullOrEmpty(voidEve)) line += $" · {voidEve} tomorrow";
-        else if (!string.IsNullOrEmpty(nextVoid) && daysToVoid <= 3) line += $" · {nextVoid} in {daysToVoid}d";
+        else if (!string.IsNullOrEmpty(voidTease)) line += $" · {voidTease}";
         else if (daysToVoid <= 3) line += $" · Void in {daysToVoid}d";
         if (DailyChallengeManager.Instance != null)
         {

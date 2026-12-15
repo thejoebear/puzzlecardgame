@@ -46,14 +46,14 @@ public class PauseController : MonoBehaviour
         string clock = streak > 0 && hours <= 6
             ? $" · {DailyChallengeManager.StreakClockLabel()} left"
             : "";
-        string eve = DailyRetentionCopy.VoidEveOrNull();
+        string voidTease = DailyRetentionCopy.UpcomingVoidTease();
         string msg;
         if (voidBoard && streak > 0)
             msg = $"Paused in the Void — streak {streak} needs a pure-run clear{clock}.";
         else if (voidBoard)
             msg = "Paused in the Void — clear a pure column run to claim today.";
-        else if (streak > 0 && !string.IsNullOrEmpty(eve))
-            msg = $"Paused on Daily — streak {streak} still needs a clear{clock}. {eve} tomorrow.";
+        else if (streak > 0 && !string.IsNullOrEmpty(voidTease))
+            msg = $"Paused on Daily — streak {streak} still needs a clear{clock}. {voidTease}.";
         else if (streak > 0)
             msg = $"Paused on Daily — streak {streak} still needs a clear{clock}.";
         else
