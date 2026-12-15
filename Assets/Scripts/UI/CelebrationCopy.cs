@@ -117,6 +117,9 @@ public static class CelebrationCopy
     /// <summary>0-based level indices that use KEEP GOING CTAs (L1–L4). Aligns with first-session energy without owning onboarding tips.</summary>
     public const int EarlyCampaignKeepGoingCount = 4;
 
+    public static bool IsEarlyCampaignKeepGoing(int levelIndex) =>
+        levelIndex >= 0 && levelIndex < EarlyCampaignKeepGoingCount;
+
     /// <summary>Remaining cards at or below this count read as SO CLOSE near-miss.</summary>
     public const int NearMissRemainingCards = 8;
 
@@ -423,7 +426,7 @@ public static class CelebrationCopy
         if (previousBestStars <= 0 && stars > 0)
         {
             string line = FirstClearPrefix + StarGlyphs(stars) + FirstClearSuffix;
-            if (levelIndex >= 0 && levelIndex < EarlyCampaignKeepGoingCount)
+            if (IsEarlyCampaignKeepGoing(levelIndex))
                 line += EmDashSeparator + KeepGoingTipSentence;
             return line;
         }
@@ -464,7 +467,7 @@ public static class CelebrationCopy
                 : NextApexPrefix + nextShortName;
         if (string.IsNullOrEmpty(nextShortName)) return NextVoyageLabel;
         // Early campaign mirrors first-session "keep going" energy without juice pulses
-        if (levelIndex >= 0 && levelIndex < EarlyCampaignKeepGoingCount)
+        if (IsEarlyCampaignKeepGoing(levelIndex))
             return KeepGoingPrefix + nextShortName;
         return (stars >= MaxStars ? OnwardPrefix : NextPrefix) + nextShortName;
     }
