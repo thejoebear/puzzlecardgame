@@ -293,40 +293,51 @@ if (motion == null) motion = cardObj.AddComponent<CardMotion>();
 
     public void SetupPileComponents(int slotLimit)
     {
-if (stockPile.GetComponent<Pile>() == null) stockPile.gameObject.AddComponent<Pile>().type = PileType.Stock;
-UnityEngine.UI.Button btn = stockPile.GetComponent<UnityEngine.UI.Button>();
-        if (btn == null) btn = stockPile.gameObject.AddComponent<UnityEngine.UI.Button>();
-        btn.onClick.RemoveAllListeners();
-        btn.onClick.AddListener(OnStockClicked);
-
-        if (wastePile.GetComponent<Pile>() == null) wastePile.gameObject.AddComponent<Pile>().type = PileType.Waste;
-
-        for (int i = 0; i < foundationPiles.Length; i++)
+        if (stockPile != null)
         {
-            if (foundationPiles[i] == null) continue;
-            bool isActive = i < slotLimit;
-            foundationPiles[i].gameObject.SetActive(isActive);
-            if (isActive)
-            {
-                Pile p = foundationPiles[i].GetComponent<Pile>();
-                if (p == null) p = foundationPiles[i].gameObject.AddComponent<Pile>();
-                p.type = PileType.Foundation; p.index = i;
+            if (stockPile.GetComponent<Pile>() == null) stockPile.gameObject.AddComponent<Pile>().type = PileType.Stock;
+            UnityEngine.UI.Button btn = stockPile.GetComponent<UnityEngine.UI.Button>();
+            if (btn == null) btn = stockPile.gameObject.AddComponent<UnityEngine.UI.Button>();
+            btn.onClick.RemoveAllListeners();
+            btn.onClick.AddListener(OnStockClicked);
+        }
 
-                // Initial Locking (clamp so Void/0-slot levels cannot invert the range)
-                int lockStart = Mathf.Max(0, slotLimit - Mathf.Max(0, activeLockedSlots));
-                if (i >= lockStart)
-                    p.SetLocked(true);
-                else
-                    p.SetLocked(false);
+        if (wastePile != null && wastePile.GetComponent<Pile>() == null)
+            wastePile.gameObject.AddComponent<Pile>().type = PileType.Waste;
+
+        if (foundationPiles != null)
+        {
+            for (int i = 0; i < foundationPiles.Length; i++)
+            {
+                if (foundationPiles[i] == null) continue;
+                bool isActive = i < slotLimit;
+                foundationPiles[i].gameObject.SetActive(isActive);
+                if (isActive)
+                {
+                    Pile p = foundationPiles[i].GetComponent<Pile>();
+                    if (p == null) p = foundationPiles[i].gameObject.AddComponent<Pile>();
+                    p.type = PileType.Foundation; p.index = i;
+
+                    // Initial Locking (clamp so Void/0-slot levels cannot invert the range)
+                    int lockStart = Mathf.Max(0, slotLimit - Mathf.Max(0, activeLockedSlots));
+                    if (i >= lockStart)
+                        p.SetLocked(true);
+                    else
+                        p.SetLocked(false);
+                }
             }
         }
 
-        for (int i = 0; i < tableauPiles.Length; i++)
+        if (tableauPiles != null)
         {
-            if (tableauPiles[i].GetComponent<Pile>() == null)
+            for (int i = 0; i < tableauPiles.Length; i++)
             {
-                Pile p = tableauPiles[i].gameObject.AddComponent<Pile>();
-                p.type = PileType.Tableau; p.index = i;
+                if (tableauPiles[i] == null) continue;
+                if (tableauPiles[i].GetComponent<Pile>() == null)
+                {
+                    Pile p = tableauPiles[i].gameObject.AddComponent<Pile>();
+                    p.type = PileType.Tableau; p.index = i;
+                }
             }
         }
 
@@ -337,10 +348,10 @@ UnityEngine.UI.Button btn = stockPile.GetComponent<UnityEngine.UI.Button>();
     public void SetupHighlightVisuals()
 {
         List<Transform> allPiles = new List<Transform>();
-        allPiles.Add(stockPile);
-        allPiles.Add(wastePile);
-        allPiles.AddRange(foundationPiles);
-        allPiles.AddRange(tableauPiles);
+        if (stockPile != null) allPiles.Add(stockPile);
+        if (wastePile != null) allPiles.Add(wastePile);
+        if (foundationPiles != null) allPiles.AddRange(foundationPiles);
+        if (tableauPiles != null) allPiles.AddRange(tableauPiles);
 
         foreach (Transform pTransform in allPiles)
         {
