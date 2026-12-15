@@ -42,7 +42,7 @@ public class VictoryPanelController : MonoBehaviour
 
     private void Cache()
     {
-        Transform title = FindDeep("VictoryText");
+        Transform title = FindDeep(CelebrationCopy.VictoryTitleName);
         if (title != null)
         {
             titleText = title.GetComponent<TextMeshProUGUI>();
@@ -62,7 +62,7 @@ public class VictoryPanelController : MonoBehaviour
             }
         }
 
-        Transform stars = FindDeep("StarRatingText");
+        Transform stars = FindDeep(CelebrationCopy.StarRatingTextName);
         if (stars != null)
         {
             // Prefab may ship inactive; celebration copy needs it visible
@@ -91,14 +91,14 @@ public class VictoryPanelController : MonoBehaviour
             }
         }
 
-        nextButton = FindDeep("NextLevelButton", "ButtonContainer/NextLevelButton");
+        nextButton = FindDeep(CelebrationCopy.NextLevelButtonName, CelebrationCopy.ButtonContainerPrefix + CelebrationCopy.NextLevelButtonName);
         if (nextButton != null)
         {
             nextLabel = nextButton.GetComponentInChildren<TextMeshProUGUI>(true);
             CelebrationCopy.PrepareCtaLabel(nextLabel);
         }
 
-        replayButton = FindDeep("PlayAgainButton", "ButtonContainer/PlayAgainButton");
+        replayButton = FindDeep(CelebrationCopy.PlayAgainButtonName, CelebrationCopy.ButtonContainerPrefix + CelebrationCopy.PlayAgainButtonName);
         if (replayButton != null)
         {
             replayLabel = replayButton.GetComponentInChildren<TextMeshProUGUI>(true);
@@ -224,7 +224,7 @@ public class VictoryPanelController : MonoBehaviour
             moveFormat = CelebrationCopy.MoveFormat(manager.activeLevel.threeStarMoves, manager.activeLevel.twoStarMoves);
 
         MoveCountRoller roller = GetComponentInChildren<MoveCountRoller>(true);
-        TextMeshProUGUI moveText = FindDeep("MoveCountText")?.GetComponent<TextMeshProUGUI>();
+        TextMeshProUGUI moveText = FindDeep(CelebrationCopy.MoveCountTextName)?.GetComponent<TextMeshProUGUI>();
         if (moveText != null)
         {
             RectTransform moveRt = moveText.transform as RectTransform;
@@ -255,7 +255,7 @@ public class VictoryPanelController : MonoBehaviour
     /// <returns>True when CoinsEarnedText is showing the award (summary should omit coins).</returns>
     private bool ApplyCoinReadout(int coinsEarned)
     {
-        Transform coinGroup = FindDeep("CoinsEarnedText");
+        Transform coinGroup = FindDeep(CelebrationCopy.CoinsEarnedTextName);
         if (coinGroup == null) return false;
         bool show = coinsEarned > 0;
         coinGroup.gameObject.SetActive(show);

@@ -130,6 +130,19 @@ public static class CelebrationCopy
     public const string JournalPanelName = "JournalPanel";
     public const string LevelSelectPanelName = "LevelSelectPanel";
 
+    /// <summary>Victory / lose panel child names for FindDeep.</summary>
+    public const string VictoryTitleName = "VictoryText";
+    public const string StarRatingTextName = "StarRatingText";
+    public const string MoveCountTextName = "MoveCountText";
+    public const string CoinsEarnedTextName = "CoinsEarnedText";
+    public const string NextLevelButtonName = "NextLevelButton";
+    public const string PlayAgainButtonName = "PlayAgainButton";
+    public const string LoseTitleTextName = "TitleText";
+    public const string LoseSubtextName = "Subtext";
+    public const string RestartButtonName = "RestartButton";
+    public const string MenuButtonName = "MenuButton";
+    public const string ButtonContainerPrefix = "ButtonContainer/";
+
     /// <summary>Default max length for Next CTA short titles.</summary>
     public const int ShortLevelTitleMaxLen = 22;
 

@@ -48,7 +48,7 @@ public class GameOverPanelController : MonoBehaviour
 
     private void CacheTexts()
     {
-        Transform title = FindDeep("TitleText");
+        Transform title = FindDeep(CelebrationCopy.LoseTitleTextName);
         if (title != null)
         {
             titleText = title.GetComponent<TextMeshProUGUI>();
@@ -68,7 +68,7 @@ public class GameOverPanelController : MonoBehaviour
             }
         }
 
-        Transform sub = FindDeep("Subtext");
+        Transform sub = FindDeep(CelebrationCopy.LoseSubtextName);
         if (sub != null)
         {
             subText = sub.GetComponent<TextMeshProUGUI>();
@@ -90,7 +90,7 @@ public class GameOverPanelController : MonoBehaviour
             }
         }
 
-        Transform restart = FindDeep("RestartButton", "ButtonContainer/RestartButton");
+        Transform restart = FindDeep(CelebrationCopy.RestartButtonName, CelebrationCopy.ButtonContainerPrefix + CelebrationCopy.RestartButtonName);
         if (restart != null)
         {
             restartLabel = restart.GetComponentInChildren<TextMeshProUGUI>(true);
@@ -98,7 +98,7 @@ public class GameOverPanelController : MonoBehaviour
             restartButton = restart.GetComponent<Button>();
         }
 
-        Transform menu = FindDeep("MenuButton", "ButtonContainer/MenuButton");
+        Transform menu = FindDeep(CelebrationCopy.MenuButtonName, CelebrationCopy.ButtonContainerPrefix + CelebrationCopy.MenuButtonName);
         if (menu != null)
         {
             menuLabel = menu.GetComponentInChildren<TextMeshProUGUI>(true);
