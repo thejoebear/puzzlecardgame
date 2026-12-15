@@ -154,28 +154,29 @@ public class DailyChallengeManager : MonoBehaviour
     private static DailyBrief Describe(DailyArchetype arch, int ymd)
     {
         string dateLabel = FormatYmd(ymd);
+        string one;
         switch (arch)
         {
             case DailyArchetype.TwinBeams:
-                return new DailyBrief(arch, $"Daily · Twin Beams · {dateLabel}",
-                    "Two topics, tight board — clean clears win stars.", false, ymd);
+                one = "Two topics, tight board — clean clears win stars.";
+                break;
             case DailyArchetype.TripleVeil:
-                return new DailyBrief(arch, $"Daily · Triple Veil · {dateLabel}",
-                    "Three topics under mystery fog. Astral Sight pays off.", false, ymd);
+                one = "Three topics under mystery fog. Astral Sight pays off.";
+                break;
             case DailyArchetype.CapSqueeze:
-                return new DailyBrief(arch, $"Daily · Cap Squeeze · {dateLabel}",
-                    ymd % 5 == 0
-                        ? "Column height capped — and one foundation starts locked."
-                        : "Column height is capped. Stack with intent.", false, ymd);
+                one = ymd % 5 == 0
+                    ? "Column height capped — and one foundation starts locked."
+                    : "Column height is capped. Stack with intent.";
+                break;
             case DailyArchetype.LockArchive:
-                return new DailyBrief(arch, $"Daily · Lock Archive · {dateLabel}",
-                    "Some foundations start locked. Clear to open the next.", false, ymd);
+                one = "Some foundations start locked. Clear to open the next.";
+                break;
             case DailyArchetype.WideSky:
-                return new DailyBrief(arch, $"Daily · Wide Sky · {dateLabel}",
-                    "Four topics, open sky — race the move targets.", false, ymd);
+                one = "Four topics, open sky — race the move targets.";
+                break;
             case DailyArchetype.MysteryForge:
-                return new DailyBrief(arch, $"Daily · Mystery Forge · {dateLabel}",
-                    "Heavy mystery plus a soft column squeeze.", false, ymd);
+                one = "Heavy mystery plus a soft column squeeze.";
+                break;
             case DailyArchetype.TheVoid:
             default:
             {
@@ -183,6 +184,18 @@ public class DailyChallengeManager : MonoBehaviour
                 return DescribeVoid(flavor, dateLabel, ymd);
             }
         }
+
+        // Void-eve tension baked into the kickoff one-liner when tomorrow is Void.
+        if (DaysUntilNextVoid(ymd) == 1)
+        {
+            DateTime t = new DateTime(ymd / 10000, (ymd / 100) % 100, ymd % 100).AddDays(1);
+            int ty = t.Year * 10000 + t.Month * 100 + t.Day;
+            string eve = DisplayNameForArchetypeId($"TheVoid.{PickVoidVariant(ty)}");
+            one += $" {eve} tomorrow.";
+        }
+
+        string titlePrefix = DisplayNameForArchetypeId(arch.ToString()) ?? "Archive";
+        return new DailyBrief(arch, $"Daily · {titlePrefix} · {dateLabel}", one, false, ymd);
     }
 
     /// <summary>0 = today is Void; otherwise days until the next Void calendar beat.</summary>
