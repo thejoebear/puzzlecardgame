@@ -581,7 +581,7 @@ public static class CelebrationCopy
 
     public static string ContinueLabel(bool isDaily, bool isBoss, bool hasNext, int stars, string nextShortName, int levelIndex = 0, bool nextIsBoss = false)
     {
-        if (isDaily) return ToTheMapLabel;
+        if (isDaily) return DailyContinueLabel;
         // Finale: perfect → VIEW THE MAP; under-perfect → CHASE ON MAP
         if (!hasNext) return FinaleContinueLabel(stars);
         // Leaving an apex node opens the next constellation page
@@ -602,6 +602,8 @@ public static class CelebrationCopy
         IsEarlyCampaignKeepGoing(levelIndex)
             ? KeepGoingPrefix + nextShortName
             : AdvanceContinuePrefix(stars) + nextShortName;
+
+    public static string DailyContinueLabel => ToTheMapLabel;
 
     public static string FinaleContinueLabel(int stars) =>
         InvitesStarChase(stars) ? ChaseMapLabel : SagaChartedMapLabel;
