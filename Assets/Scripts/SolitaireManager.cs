@@ -1450,8 +1450,11 @@ foundationCategories[index] = null; // Release the slot
             else if (nearCap > 0 && activeTableauCapacity > 1 && streak > 0)
             {
                 // Cap-pressure archive days: remind the streak while flashing columns.
+                string arch = DailyChallengeManager.DisplayNameForArchetypeId(
+                    activeLevel.dailyArchetypeId);
+                string head = string.IsNullOrEmpty(arch) ? "Column" : arch;
                 PlayFeedbackToast.Ensure()?.Show(
-                    $"Column nearly full · {DailyRetentionCopy.AtRiskClock(streak)}", 1.5f);
+                    $"{head} nearly full · {DailyRetentionCopy.AtRiskClock(streak)}", 1.5f);
             }
         }
         // Soft pop on the waste tip so the playable card reads without a toast
