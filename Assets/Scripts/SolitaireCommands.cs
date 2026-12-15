@@ -348,6 +348,8 @@ public class DrawStockCommand : ISolitaireCommand
 
         if (manager.stock.Count == 0)
             PlayFeedbackToast.Ensure()?.Show("Stock empty — recycle when ready", 1.6f);
+        else if (manager.stock.Count == 1)
+            PlayFeedbackToast.Ensure()?.Show("Last card in stock", 1.2f);
         else if (manager.stock.Count == 3)
             PlayFeedbackToast.Ensure()?.Show("Stock running low", 1.2f);
 
