@@ -176,6 +176,13 @@ public static class CelebrationCopy
 
     /// <summary>Tips land slightly before continue undims so the tip can be read as the CTA wakes.</summary>
     public const float SummaryTipRevealLeadSeconds = 0.08f;
+    /// <summary>Stagger between deferred tip lines after ignition settle.</summary>
+    public const float SummaryTipStaggerSeconds = 0.12f;
+    public const float SummaryTipStaggerMinSeconds = 0.06f;
+    public const float SummaryTipStaggerMaxSeconds = 0.35f;
+
+    public static float ClampSummaryTipStaggerSeconds(float delay) =>
+        Mathf.Clamp(delay, SummaryTipStaggerMinSeconds, SummaryTipStaggerMaxSeconds);
 
     /// <summary>Tip reveal delay matches continue-gate ignition settle (same clock as VictoryStarIgnition).</summary>
     public static float SummaryTipRevealFromIgnition(float initialDelay, float delayBetweenStars, float popDuration, int stars) =>

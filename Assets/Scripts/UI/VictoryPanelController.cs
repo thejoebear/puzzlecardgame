@@ -354,7 +354,7 @@ public class VictoryPanelController : MonoBehaviour
         if (ignition != null)
             delay = CelebrationCopy.SummaryTipRevealFromIgnition(
                 ignition.initialDelay, ignition.delayBetweenStars, ignition.popDuration, stars);
-        summaryTipRevealRoutine = StartCoroutine(RevealSummaryTipsAfterBeat(full, delay));
+        summaryTipRevealRoutine = StartCoroutine(RevealSummaryTipsAfterBeat(immediate, full, delay));
     }
 
     /// <summary>Stop mid-reveal so the next Present starts with a clean grade-only block.</summary>
@@ -365,11 +365,36 @@ public class VictoryPanelController : MonoBehaviour
         summaryTipRevealRoutine = null;
     }
 
-    private IEnumerator RevealSummaryTipsAfterBeat(string fullSummary, float delay)
+    /// <summary>
+    /// After ignition settle: append tip lines one-by-one so chase/unlock copy paces under star pops.
+    /// </summary>
+    private IEnumerator RevealSummaryTipsAfterBeat(string immediateSummary, string fullSummary, float delay)
     {
         yield return new WaitForSeconds(CelebrationCopy.ClampContinueGateSeconds(delay));
-        if (starRatingText != null && !string.IsNullOrEmpty(fullSummary))
-            starRatingText.text = fullSummary;
+        if (starRatingText == null || string.IsNullOrEmpty(fullSummary))
+        {
+            summaryTipRevealRoutine = null;
+            yield break;
+        }
+
+        string[] fullLines = fullSummary.Split(
+            new[] { CelebrationCopy.SummaryLineBreak }, System.StringSplitOptions.None);
+        int shown = 0;
+        if (!string.IsNullOrEmpty(immediateSummary))
+        {
+            string[] immediateLines = immediateSummary.Split(
+                new[] { CelebrationCopy.SummaryLineBreak }, System.StringSplitOptions.None);
+            shown = immediateLines.Length;
+        }
+
+        float stagger = CelebrationCopy.ClampSummaryTipStaggerSeconds(CelebrationCopy.SummaryTipStaggerSeconds);
+        for (int i = shown; i < fullLines.Length; i++)
+        {
+            starRatingText.text = string.Join(CelebrationCopy.SummaryLineBreak, fullLines, 0, i + 1);
+            if (i < fullLines.Length - 1)
+                yield return new WaitForSeconds(stagger);
+        }
+
         summaryTipRevealRoutine = null;
     }
 
