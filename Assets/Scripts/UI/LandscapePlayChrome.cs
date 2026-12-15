@@ -13,7 +13,7 @@ public class LandscapePlayChrome : MonoBehaviour
     public RectTransform headerBar;
 
     [Header("Landscape")]
-    public float landscapeAbilityHeight = 10f;
+    public float landscapeAbilityHeight = 8f;
     public float landscapeAbilityY = 0f;
     public float landscapeHeaderHeight = 28f;
     public float portraitAbilityHeight = 60f;
@@ -70,7 +70,7 @@ public class LandscapePlayChrome : MonoBehaviour
 
             LayoutElement le = abilityBar.GetComponent<LayoutElement>();
             if (le != null)
-                le.preferredHeight = landscape ? landscapeAbilityHeight + 8f : portraitAbilityHeight + 28f;
+                le.preferredHeight = landscape ? landscapeAbilityHeight + 6f : portraitAbilityHeight + 26f;
 
             // Slightly tighter ability button cluster in landscape
             HorizontalLayoutGroup hlg = abilityBar.GetComponent<HorizontalLayoutGroup>();
