@@ -399,7 +399,7 @@ public static class CelebrationCopy
 
     public static string StarGlyphs(int stars)
     {
-        stars = Mathf.Clamp(stars, 0, MaxStars);
+        stars = ClampStars(stars);
         return new string(StarFilledGlyph, stars) + new string(StarEmptyGlyph, MaxStars - stars);
     }
 
