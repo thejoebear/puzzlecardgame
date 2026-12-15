@@ -24,7 +24,7 @@ public class CelestialSagaMap : MonoBehaviour
     public float nodeSpacing = 240f;
     public Vector2 centerOffset = new Vector2(0, -6f);
     [Tooltip("Minimum gap between node centers as a fraction of the shorter ellipse radius.")]
-    public float minNodeClearance = 0.46f;
+    public float minNodeClearance = 0.47f;
     public float landscapeWiden = 1.57f;
     public float portraitWiden = 1.18f;
     public float edgeMargin = 74f;
