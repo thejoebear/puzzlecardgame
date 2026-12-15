@@ -1,7 +1,8 @@
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using TMPro;
-using System.Collections.Generic;
 
 /// <summary>
 /// First-run / settings-accessible rules primer. Built at runtime for landscape iOS.
@@ -15,7 +16,7 @@ public class HowToPlayOverlay : MonoBehaviour
         "<b>Celestial Solitaire</b>\n\nStack cards by <b>category</b> (Science, History, Mythology…), not by suit colour.\nEmpty columns accept any card. Same-category stacks drag together.",
         "<b>Foundations & clears</b>\n\nStart a foundation with rank 1 (START). Add that category in any order.\nA full category clears from a foundation — or as a pure run at the bottom of a column — and unlocks Atlas facts.",
         "<b>Stars, coins & abilities</b>\n\nFinish under the move targets for 3★ / 2★ / 1★. Stars earn Astral Coins.\nSpend coins on Astral Sight, Gravitational Pull, and Nebula. Failed casts refund.",
-        "<b>Levels & daily</b>\n\nCampaign nodes remix the rules with mystery cards, column caps, and locked foundations.\nDaily Challenge is the same puzzle for everyone that day. Beat each constellation boss to open the next map page."
+        "<b>Accessibility</b>\n\nOpen Settings for Reduced Motion, High Contrast, Text Size, and Haptics.\nEscape / Back closes Settings, then Pause, then opens Pause during a run."
     };
 
     private TextMeshProUGUI body;
@@ -46,21 +47,43 @@ public class HowToPlayOverlay : MonoBehaviour
         RectTransform panelRt = panel.GetComponent<RectTransform>();
         panelRt.anchorMin = new Vector2(0.5f, 0.5f);
         panelRt.anchorMax = new Vector2(0.5f, 0.5f);
-        panelRt.sizeDelta = new Vector2(780f, 420f);
-        panelRt.anchoredPosition = Vector2.zero;
+        // Stretch with margins so landscape safe-area / notches keep copy readable.
+        panelRt.anchorMin = new Vector2(0.08f, 0.12f);
+        panelRt.anchorMax = new Vector2(0.92f, 0.88f);
+        panelRt.offsetMin = Vector2.zero;
+        panelRt.offsetMax = Vector2.zero;
         panel.GetComponent<Image>().color = new Color(0.08f, 0.12f, 0.22f, 0.98f);
 
         HowToPlayOverlay overlay = root.GetComponent<HowToPlayOverlay>();
-        overlay.body = CreateText(panel.transform, "Body", new Vector2(0.5f, 0.58f), new Vector2(700f, 260f), 24f, TextAlignmentOptions.TopLeft);
+        overlay.body = CreateText(panel.transform, "Body", new Vector2(0.5f, 0.58f), new Vector2(0f, 0f), 24f, TextAlignmentOptions.TopLeft);
+        var bodyRt = overlay.body.rectTransform;
+        bodyRt.anchorMin = new Vector2(0.06f, 0.28f);
+        bodyRt.anchorMax = new Vector2(0.94f, 0.92f);
+        bodyRt.offsetMin = Vector2.zero;
+        bodyRt.offsetMax = Vector2.zero;
         overlay.pageLabel = CreateText(panel.transform, "Page", new Vector2(0.5f, 0.14f), new Vector2(200f, 36f), 18f, TextAlignmentOptions.Center);
 
-        CreateButton(panel.transform, "Back", new Vector2(0.22f, 0.14f), "BACK", () => overlay.Back());
-        CreateButton(panel.transform, "Close", new Vector2(0.5f, 0.14f), "GOT IT", () => overlay.Close());
-        CreateButton(panel.transform, "Next", new Vector2(0.78f, 0.14f), "NEXT", () => overlay.Next());
+        CreateButton(panel.transform, "Back", new Vector2(0.22f, 0.12f), "BACK", () => overlay.Back());
+        CreateButton(panel.transform, "Close", new Vector2(0.5f, 0.12f), "GOT IT", () => overlay.Close());
+        CreateButton(panel.transform, "Next", new Vector2(0.78f, 0.12f), "NEXT", () => overlay.Next());
+        WireHowToFocus(panel.transform);
 
         Instance = overlay;
+        ChromeSafeAreaBootstrap.EnsureOn(root);
         root.SetActive(false);
         return overlay;
+    }
+
+    private static void WireHowToFocus(Transform panel)
+    {
+        Button back = panel.Find("Back")?.GetComponent<Button>();
+        Button close = panel.Find("Close")?.GetComponent<Button>();
+        Button next = panel.Find("Next")?.GetComponent<Button>();
+        if (back == null || close == null || next == null) return;
+
+        back.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnLeft = next, selectOnRight = close };
+        close.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnLeft = back, selectOnRight = next };
+        next.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnLeft = close, selectOnRight = back };
     }
 
     private static TextMeshProUGUI CreateText(Transform parent, string name, Vector2 anchor, Vector2 size, float font, TextAlignmentOptions align)
@@ -120,6 +143,37 @@ public class HowToPlayOverlay : MonoBehaviour
         transform.SetAsLastSibling();
         if (markSeen && ProgressionManager.Instance != null)
             ProgressionManager.Instance.MarkTipSeen("howto_v1");
+        AccessibilityRuntime.Ensure()?.ApplyAll();
+
+        Transform next = transform.Find("Panel/Next");
+        if (next != null && EventSystem.current != null)
+            EventSystem.current.SetSelectedGameObject(next.gameObject);
+    }
+
+    void Update()
+    {
+        if (!gameObject.activeInHierarchy) return;
+
+        if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+        {
+            Close();
+            return;
+        }
+
+        if (Gamepad.current != null)
+        {
+            if (Gamepad.current.bButton.wasPressedThisFrame)
+            {
+                Close();
+                return;
+            }
+            if (Gamepad.current.rightShoulder.wasPressedThisFrame
+                || Gamepad.current.dpad.right.wasPressedThisFrame)
+                Next();
+            else if (Gamepad.current.leftShoulder.wasPressedThisFrame
+                     || Gamepad.current.dpad.left.wasPressedThisFrame)
+                Back();
+        }
     }
 
     public static bool ShouldAutoShow()

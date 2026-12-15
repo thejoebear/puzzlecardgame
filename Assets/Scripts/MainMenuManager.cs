@@ -24,8 +24,14 @@ public class MainMenuManager : MonoBehaviour
     void Start()
     {
         ApplyBatterySaver(PlayerPrefs.GetInt(BATTERY_SAVER_KEY, 0) == 1);
+        AccessibilityRuntime.Ensure();
         SettingsPanelBinder.AttachTo(settingsPanel);
         PauseController.Attach(this);
+        ChromeSafeAreaBootstrap.EnsureChromeSafeAreas();
+        if (abilityBar != null) ChromeSafeAreaBootstrap.EnsureOn(abilityBar);
+        if (mainMenuPanel != null) ChromeSafeAreaBootstrap.EnsureOn(mainMenuPanel);
+        if (creditsPanel != null) ChromeSafeAreaBootstrap.EnsureOn(creditsPanel);
+        if (levelSelectPanel != null) ChromeSafeAreaBootstrap.EnsureOn(levelSelectPanel);
         HideShopUi();
         CreditsPanelBinder.AttachTo(creditsPanel);
         WirePlayButtonToContinue();
@@ -163,7 +169,11 @@ public class MainMenuManager : MonoBehaviour
 
     public void OpenMenu()
     {
-        if (menuPanel != null) menuPanel.SetActive(true);
+        if (menuPanel != null)
+        {
+            PauseMenuBinder.AttachTo(menuPanel, this);
+            menuPanel.SetActive(true);
+        }
         WirePauseMenuControls();
     }
 

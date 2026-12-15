@@ -176,6 +176,16 @@ public class StarProgressBar : MonoBehaviour
         if (activeStarRoutines[index] != null)
             StopCoroutine(activeStarRoutines[index]);
 
+        if (AccessibilitySettings.ReducedMotion)
+        {
+            SetStarColor(index, inactiveColor);
+            if (starTextRectTransforms != null && index < starTextRectTransforms.Length && starTextRectTransforms[index] != null)
+                starTextRectTransforms[index].localScale = Vector3.one;
+            if (AudioManager.Instance != null)
+                AudioManager.Instance.PlayError();
+            return;
+        }
+
         activeStarRoutines[index] = StartCoroutine(StarLossRoutine(index));
     }
 
@@ -206,7 +216,7 @@ public class StarProgressBar : MonoBehaviour
         float elapsed = 0;
         while (elapsed < starLossAnimationDuration)
         {
-            elapsed += Time.deltaTime;
+            elapsed += Time.unscaledDeltaTime;
             float t = elapsed / starLossAnimationDuration;
 
             // Flash color: Red -> Gray
