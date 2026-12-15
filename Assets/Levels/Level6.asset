@@ -25,8 +25,8 @@ MonoBehaviour:
     cardCount: 7
   foundationSlots: 3
   theme: {fileID: 11400000, guid: c8530f22aa1fd25498983e811cea3237, type: 2}
-  threeStarMoves: 196
-  twoStarMoves: 284
+  threeStarMoves: 212
+  twoStarMoves: 308
   useMysteryCards: 0
   mysteryChance: 0.2
   useAnomalies: 0
@@ -34,7 +34,7 @@ MonoBehaviour:
   tableauCapacity: 11
   lockedFoundationSlots: 0
   astralSightCharges: 3
-  gravitationalPullCharges: 2
+  gravitationalPullCharges: 3
   nebulaCharges: 3
   isNebulaNode: 0
   branchFromIndex: -1
