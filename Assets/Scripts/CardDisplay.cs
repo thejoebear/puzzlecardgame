@@ -155,6 +155,12 @@ public TextMeshProUGUI categoryText;
 
         // Always bold rank so placement (TOPIC vs build ranks) reads on small boards
         rankText.fontStyle = FontStyles.Bold;
+        // Landscape stacks: bump rank size so overlapped faces stay glanceable
+        bool landscape = Screen.width > Screen.height;
+        if (rankText != null)
+            rankText.fontSize = landscape ? (isHeader ? 26f : 30f) : (isHeader ? 24f : 28f);
+        if (categoryText != null)
+            categoryText.fontSize = landscape ? 16f : 18f;
 
         if (currentTheme != null)
         {

@@ -31,7 +31,7 @@ public Deck deck;
 
     [Header("Dynamic Spacing")]
     public float baseCardSpacing = 136f;
-    public float minCardSpacing = 17f;
+    public float minCardSpacing = 24f;
     public float bottomPadding = 20f;
     public float wasteFanSpacing = 168f;
     [Tooltip("Extra bottom pad in portrait so long stacks clear the home indicator.")]
@@ -2426,14 +2426,16 @@ internal float GetVerticalSpacing(int cardCount, float containerHeight)
     float floor = minCardSpacing;
     // Landscape phones: keep a higher floor so ranks stay glanceable under chrome
     if (Screen.width > Screen.height)
-        floor = Mathf.Max(floor, 44f);
+        floor = Mathf.Max(floor, 54f);
     // Short stacks: don't crush the only cards you can see
     if (cardCount <= 3)
-        floor = Mathf.Max(floor, baseCardSpacing * 0.6f);
+        floor = Mathf.Max(floor, baseCardSpacing * 0.68f);
     else if (cardCount <= 5)
-        floor = Mathf.Max(floor, baseCardSpacing * 0.45f);
+        floor = Mathf.Max(floor, baseCardSpacing * 0.52f);
     else if (cardCount <= 7)
-        floor = Mathf.Max(floor, baseCardSpacing * 0.36f);
+        floor = Mathf.Max(floor, baseCardSpacing * 0.42f);
+    else
+        floor = Mathf.Max(floor, baseCardSpacing * 0.32f);
 
     return Mathf.Clamp(spacing, floor, baseCardSpacing);
 }
@@ -2493,9 +2495,10 @@ public void RefreshPileVisuals(PileType type, int index)
             {
                 int fanStartIndex = Mathf.Max(0, totalCards - 3);
                 int fanRelativeIndex = Mathf.Max(0, cardIndex - fanStartIndex);
-                // Lift the top waste card a hair so the playable tip reads in the fan
+                // Mild lift so the playable tip reads without looking orphaned mid-board
                 bool topOfFan = cardIndex == totalCards - 1;
-                Vector3 fanPos = new Vector3(fanRelativeIndex * GetWasteFanSpacing(), topOfFan ? 94f : 0f, 0);
+                float tipLift = Screen.width > Screen.height ? 12f : 8f;
+                Vector3 fanPos = new Vector3(fanRelativeIndex * GetWasteFanSpacing(), topOfFan ? tipLift : 0f, 0);
                 // Older fan cards slide into place; newest stays instant so DrawStock can read its target
                 CardMotion wasteMotion = child.GetComponent<CardMotion>();
                 bool isNewest = cardIndex == totalCards - 1;

@@ -22,7 +22,7 @@ public class AdaptiveColumnScaler : MonoBehaviour
     public float portraitSidePadding = 36f;
     public float landscapeSidePadding = 6f;
     public float portraitVerticalPadding = 18f;
-    public float landscapeVerticalPadding = 1f;
+    public float landscapeVerticalPadding = 4f;
     public float stockWasteMinSpacing = 22f;
     public float stockWasteMaxSpacing = 74f;
     public float foundationMinSpacing = 38f;
@@ -160,13 +160,14 @@ public class AdaptiveColumnScaler : MonoBehaviour
         stackVlg.padding.left = side;
         stackVlg.padding.right = side;
         stackVlg.padding.top = vert;
-        stackVlg.padding.bottom = Mathf.Max(vert, landscape ? 4 : 14);
-        stackVlg.spacing = landscape ? 5f : 11f;
+        stackVlg.padding.bottom = Mathf.Max(vert, landscape ? 10 : 14);
+        stackVlg.spacing = landscape ? 8f : 11f;
     }
 
     private void CompressHeaderChrome(bool landscape)
     {
         // First layout child is typically the in-board header (moves / stars).
+        // Keep enough height for level / moves / Undo / Hint / MENU without overlap.
         if (rectTransform == null || rectTransform.childCount == 0) return;
         Transform header = rectTransform.GetChild(0);
         if (header == null || header == tableausContainer || header == topPilesContainer) return;
@@ -175,9 +176,9 @@ public class AdaptiveColumnScaler : MonoBehaviour
         if (le == null) return;
 
         if (le.preferredHeight > 0f)
-            le.preferredHeight = landscape ? Mathf.Min(le.preferredHeight, 18f) : Mathf.Max(le.preferredHeight, 100f);
+            le.preferredHeight = landscape ? Mathf.Clamp(le.preferredHeight, 52f, 64f) : Mathf.Max(le.preferredHeight, 100f);
         else if (landscape)
-            le.preferredHeight = 18f;
+            le.preferredHeight = 58f;
     }
 
     private float EstimateTopPilesHeight()
@@ -233,7 +234,8 @@ public class AdaptiveColumnScaler : MonoBehaviour
         if (topLe != null)
         {
             bool shortLandscape = landscape && Screen.height < Screen.width * 0.52f;
-            topLe.preferredHeight = landscape ? (shortLandscape ? 42f : 50f) : 120f;
+            // Give stock/waste + foundations room so waste doesn't look orphaned mid-board.
+            topLe.preferredHeight = landscape ? (shortLandscape ? 56f : 68f) : 120f;
         }
     }
 
