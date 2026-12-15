@@ -831,7 +831,13 @@ foundationCategories[index] = null; // Release the slot
                 if (ScreenShake.Instance != null) ScreenShake.Instance.Shake(0.18f, 0.14f);
                 if (CelestialJuiceManager.Instance != null) CelestialJuiceManager.Instance.PulseBloom(2.4f, 0.45f);
                 if (!isFinalPile)
-                    PlayFeedbackToast.Ensure()?.Show($"{cat.Value} cleared — constellation grows!", 2.4f);
+                {
+                    int remaining = totalCardsInCurrentGame - completedCardsCount;
+                    string clearMsg = remaining <= 8
+                        ? $"{cat.Value} cleared — finish them!"
+                        : $"{cat.Value} cleared — constellation grows!";
+                    PlayFeedbackToast.Ensure()?.Show(clearMsg, 2.4f);
+                }
 
                 CheckWinCondition();
 
@@ -918,7 +924,13 @@ foundationCategories[index] = null; // Release the slot
             if (ScreenShake.Instance != null) ScreenShake.Instance.Shake(0.18f, 0.14f);
             if (CelestialJuiceManager.Instance != null) CelestialJuiceManager.Instance.PulseBloom(2.4f, 0.45f);
             if (!isFinal)
-                PlayFeedbackToast.Ensure()?.Show($"{cat} cleared in the columns!", 2.4f);
+            {
+                int remaining = totalCardsInCurrentGame - completedCardsCount;
+                string clearMsg = remaining <= 8
+                    ? $"{cat} cleared — finish them!"
+                    : $"{cat} cleared in the columns!";
+                PlayFeedbackToast.Ensure()?.Show(clearMsg, 2.4f);
+            }
 
             CheckWinCondition();
 
