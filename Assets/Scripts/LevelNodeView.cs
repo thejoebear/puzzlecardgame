@@ -114,7 +114,7 @@ public class LevelNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
 
         if (starIndicators != null)
         {
-            float starScale = Screen.width > Screen.height ? 0.85f : 1f;
+            float starScale = Screen.width > Screen.height ? 0.9f : 1f;
             for (int i = 0; i < starIndicators.Length; i++)
             {
                 bool active = i < stars;
@@ -122,7 +122,7 @@ public class LevelNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
                 {
                     // If turning on, trigger pop
                     starIndicators[i].SetActive(true);
-                    StartCoroutine(PopStar(starIndicators[i].transform, i * 0.1f, starScale));
+                    StartCoroutine(PopStar(starIndicators[i].transform, i * 0.07f, starScale));
                 }
                 else
                 {
@@ -176,15 +176,15 @@ public class LevelNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
         yield return new WaitForSeconds(delay);
         
         float elapsed = 0;
-        float duration = 0.3f;
+        float duration = 0.24f;
         while (elapsed < duration)
         {
             elapsed += Time.deltaTime;
             float t = elapsed / duration;
-            // Overshoot curve: 0 -> 1.2 -> 1.0
+            // Overshoot curve: 0 -> 1.25 -> 1.0
             float s = 0;
-            if (t < 0.7f) s = Mathf.Lerp(0, 1.2f * endScale, t / 0.7f);
-            else s = Mathf.Lerp(1.2f * endScale, endScale, (t - 0.7f) / 0.3f);
+            if (t < 0.65f) s = Mathf.Lerp(0, 1.25f * endScale, t / 0.65f);
+            else s = Mathf.Lerp(1.25f * endScale, endScale, (t - 0.65f) / 0.35f);
             
             star.localScale = Vector3.one * s;
             yield return null;
