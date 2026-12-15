@@ -319,14 +319,14 @@ public static class CelebrationCopy
     public static string VictoryHeadline(int stars, bool isDaily, bool isBoss, bool hasNext)
     {
         if (isDaily)
-            return IsPerfectStars(stars) ? HeadlineDailyPerfect : (stars == TwoStarCount ? HeadlineDailyCleared : HeadlineDailySurvived);
+            return IsPerfectStars(stars) ? HeadlineDailyPerfect : (IsTwoStarClear(stars) ? HeadlineDailyCleared : HeadlineDailySurvived);
         if (isBoss)
-            return IsPerfectStars(stars) ? HeadlineApexAligned : (stars == TwoStarCount ? HeadlineApexCleared : HeadlineApexSurvived);
+            return IsPerfectStars(stars) ? HeadlineApexAligned : (IsTwoStarClear(stars) ? HeadlineApexCleared : HeadlineApexSurvived);
         if (!hasNext)
             return IsPerfectStars(stars) ? HeadlineSagaMastered : HeadlineSagaComplete;
         return IsPerfectStars(stars)
             ? HeadlinePerfectAlignment
-            : (stars == TwoStarCount ? HeadlineConstellationCleared : HeadlineVoyageComplete);
+            : (IsTwoStarClear(stars) ? HeadlineConstellationCleared : HeadlineVoyageComplete);
     }
 
     public static string ClearWord => "clear";
@@ -459,6 +459,10 @@ public static class CelebrationCopy
 
     public static bool IsPerfectStars(int stars) => !InvitesStarChase(stars);
 
+    public static bool IsTwoStarClear(int stars) => stars == TwoStarCount;
+
+    public static bool IsOneStarClear(int stars) => stars == OneStarCount;
+
     /// <summary>First clear of a voyage node (no prior star save).</summary>
     public static bool IsFirstClear(int previousBestStars, int stars) =>
         previousBestStars <= 0 && stars > 0;
@@ -562,7 +566,7 @@ public static class CelebrationCopy
 
         NormalizeStarBands(ref threeStarMoves, ref twoStarMoves);
 
-        if (stars == TwoStarCount)
+        if (IsTwoStarClear(stars))
         {
             int shave = moves - threeStarMoves;
             if (shave <= 0) return ThresholdTwoStarBand(moves);
