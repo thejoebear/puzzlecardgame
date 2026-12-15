@@ -323,6 +323,7 @@ public static class CelebrationCopy
     public static string LoseTitleOneCard => "ONE CARD LEFT";
     public static string LoseTitleNearMiss => "SO CLOSE";
     public static string LoseTitleDefault => "NO MORE MOVES";
+    // Lose titles stay ALL CAPS like victory headlines for panel hierarchy.
     public static string LoseRestartNearMiss => "FRESH DEAL";
     public static string LoseRestartDefault => "RESTART";
     public static string LoseRestartNearMissSentence => "Fresh Deal";
