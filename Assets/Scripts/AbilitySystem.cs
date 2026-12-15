@@ -117,6 +117,7 @@ public class AbilitySystem : MonoBehaviour
                 if (CelestialVFXManager.Instance != null) CelestialVFXManager.Instance.PlayNebulaEffect(false);
                 if (AudioManager.Instance != null) AudioManager.Instance.TransitionToCosmic(false, 2.0f);
                 if (CelestialJuiceManager.Instance != null) CelestialJuiceManager.Instance.SetNebulaJuice(false, 2.0f);
+                PlayFeedbackToast.Ensure()?.Show("Nebula fades — rules return", 1.8f);
             }
             UpdateUI();
         }
