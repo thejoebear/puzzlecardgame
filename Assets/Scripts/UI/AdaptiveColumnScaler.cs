@@ -35,6 +35,7 @@ public class AdaptiveColumnScaler : MonoBehaviour
     private VerticalLayoutGroup stackVlg;
     private Vector2 lastAppliedSize;
     private float lastAppliedScale = -1f;
+    private SolitaireManager cachedSolitaire;
 
     void Awake()
     {
@@ -116,6 +117,7 @@ public class AdaptiveColumnScaler : MonoBehaviour
             lastAppliedScale = scale;
         }
 
+        bool scaleChanged = Mathf.Abs(scale - lastAppliedScale) > 0.02f;
         transform.localScale = new Vector3(scale, scale, 1f);
 
         if (tableauHLG != null)
@@ -135,6 +137,14 @@ public class AdaptiveColumnScaler : MonoBehaviour
 
         SyncTopPiles(columnCount, colWidth, tableauHLG, landscape);
         SyncStockWasteAndFoundations(landscape, scale);
+
+        // When scale jumps (rotate / resize), reflow card staggers to match new column height
+        if (Application.isPlaying && scaleChanged)
+        {
+            if (cachedSolitaire == null)
+                cachedSolitaire = Object.FindAnyObjectByType<SolitaireManager>();
+            cachedSolitaire?.RefreshAllPileLayouts();
+        }
     }
 
     private void ApplyStackPadding(float sidePad, float vertPad, bool landscape)
