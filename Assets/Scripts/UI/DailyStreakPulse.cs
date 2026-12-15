@@ -9,8 +9,9 @@ public class DailyStreakPulse : MonoBehaviour
 {
     private CanvasGroup group;
     private bool pulsing;
+    private bool hot;
 
-    public static void SetActive(GameObject button, bool atRisk)
+    public static void SetActive(GameObject button, bool atRisk, bool hotPulse = false)
     {
         if (button == null) return;
         DailyStreakPulse pulse = button.GetComponent<DailyStreakPulse>();
@@ -21,7 +22,7 @@ public class DailyStreakPulse : MonoBehaviour
         }
 
         if (pulse == null) pulse = button.AddComponent<DailyStreakPulse>();
-        pulse.StartPulse();
+        pulse.StartPulse(hotPulse);
     }
 
     private void EnsureGroup()
@@ -33,9 +34,10 @@ public class DailyStreakPulse : MonoBehaviour
         group.interactable = true;
     }
 
-    private void StartPulse()
+    private void StartPulse(bool hotPulse)
     {
         EnsureGroup();
+        hot = hotPulse;
         pulsing = true;
         enabled = true;
     }
@@ -43,6 +45,7 @@ public class DailyStreakPulse : MonoBehaviour
     private void StopPulse()
     {
         pulsing = false;
+        hot = false;
         if (group != null) group.alpha = 1f;
         enabled = false;
     }
@@ -50,8 +53,10 @@ public class DailyStreakPulse : MonoBehaviour
     void Update()
     {
         if (!pulsing || group == null) return;
-        // Gentle breathe — retention nudge, not alarm.
-        float t = (Mathf.Sin(Time.unscaledTime * 2.2f) + 1f) * 0.5f;
-        group.alpha = Mathf.Lerp(0.72f, 1f, t);
+        // Gentle breathe — hotter near Triad/Week/Void-eve.
+        float speed = hot ? 3.1f : 2.2f;
+        float floor = hot ? 0.58f : 0.72f;
+        float t = (Mathf.Sin(Time.unscaledTime * speed) + 1f) * 0.5f;
+        group.alpha = Mathf.Lerp(floor, 1f, t);
     }
 }

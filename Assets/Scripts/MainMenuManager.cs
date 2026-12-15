@@ -424,12 +424,27 @@ public class MainMenuManager : MonoBehaviour
             else
             {
                 toast = brief.IsVoid
-                    ? $"The Void — {brief.OneLiner}"
+                    ? $"{VoidKickoffLabel(brief)} — {brief.OneLiner}"
                     : brief.OneLiner;
-                if (ProgressionManager.Instance != null && ProgressionManager.Instance.GetDailyStreak() > 0)
-                    toast += $" · Streak {ProgressionManager.Instance.GetDailyStreak()} on the line";
+                if (ProgressionManager.Instance != null)
+                {
+                    int streak = ProgressionManager.Instance.GetDailyStreak();
+                    if (streak == 2) toast += " · Triad in 1 clear";
+                    else if (streak == 6) toast += " · Week streak in 1 clear";
+                    else if (streak > 0) toast += $" · Streak {streak} on the line";
+                }
             }
             PlayFeedbackToast.Ensure()?.Show(toast, 3.8f);
+        }
+    }
+
+    private static string VoidKickoffLabel(DailyChallengeManager.DailyBrief brief)
+    {
+        switch (brief.VoidFlavor)
+        {
+            case DailyChallengeManager.VoidVariant.Fog: return "Fog Void";
+            case DailyChallengeManager.VoidVariant.Deep: return "Deep Void";
+            default: return "Tight Void";
         }
     }
 

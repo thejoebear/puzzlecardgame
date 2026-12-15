@@ -164,7 +164,9 @@ public class DailyChallengeManager : MonoBehaviour
                     "Three topics under mystery fog. Astral Sight pays off.", false, ymd);
             case DailyArchetype.CapSqueeze:
                 return new DailyBrief(arch, $"Daily · Cap Squeeze · {dateLabel}",
-                    "Column height is capped. Stack with intent.", false, ymd);
+                    ymd % 5 == 0
+                        ? "Column height capped — and one foundation starts locked."
+                        : "Column height is capped. Stack with intent.", false, ymd);
             case DailyArchetype.LockArchive:
                 return new DailyBrief(arch, $"Daily · Lock Archive · {dateLabel}",
                     "Some foundations start locked. Clear to open the next.", false, ymd);
@@ -214,6 +216,7 @@ public class DailyChallengeManager : MonoBehaviour
             string label = brief.IsVoid
                 ? DisplayNameForArchetypeId($"TheVoid.{brief.VoidFlavor}")
                 : DisplayNameForArchetypeId(brief.Archetype.ToString());
+            if (brief.IsVoid) label = "★ " + label;
             parts.Add(label);
         }
         return parts.Count == 0 ? "" : "Coming up: " + string.Join(" → ", parts);
@@ -273,7 +276,10 @@ public class DailyChallengeManager : MonoBehaviour
         switch (arch)
         {
             case DailyArchetype.TwinBeams:
-                BuildCategories(level, 2, 8, 12);
+                // Alternate lean vs dense packs so Twin Beams weeks don't clone each other.
+                int twinMin = (ymd % 2 == 0) ? 8 : 9;
+                int twinMax = twinMin + 4;
+                BuildCategories(level, 2, twinMin, twinMax);
                 level.foundationSlots = 2;
                 level.lockedFoundationSlots = 0;
                 level.tableauCapacity = 0;
@@ -286,7 +292,8 @@ public class DailyChallengeManager : MonoBehaviour
                 BuildCategories(level, 3, 7, 11);
                 level.foundationSlots = 3;
                 level.lockedFoundationSlots = 0;
-                level.tableauCapacity = 0;
+                // Soft squeeze every third Veil — still fog-first, not Cap Squeeze.
+                level.tableauCapacity = (ymd % 21 == 0) ? UnityEngine.Random.Range(11, 14) : 0;
                 SetMystery(level, chance: UnityEngine.Random.Range(0.28f, 0.42f), enabled: true);
                 SetStars(level, 4.4f, 6.3f);
                 SetCharges(level, sight: 3, pull: 2, nebula: 1);
@@ -295,7 +302,8 @@ public class DailyChallengeManager : MonoBehaviour
             case DailyArchetype.CapSqueeze:
                 BuildCategories(level, 3, 7, 11);
                 level.foundationSlots = 3;
-                level.lockedFoundationSlots = 0;
+                // Occasional soft lock so Cap Squeeze doesn't feel identical every week.
+                level.lockedFoundationSlots = (ymd % 5 == 0) ? 1 : 0;
                 level.tableauCapacity = UnityEngine.Random.Range(8, 11);
                 SetMystery(level, chance: 0.15f, enabled: UnityEngine.Random.value > 0.55f);
                 SetStars(level, 4.6f, 6.6f);
@@ -306,7 +314,8 @@ public class DailyChallengeManager : MonoBehaviour
                 BuildCategories(level, UnityEngine.Random.Range(3, 5), 7, 12);
                 level.foundationSlots = Mathf.Clamp(level.categoryMappings.Count, 2, 4);
                 level.lockedFoundationSlots = Mathf.Clamp(level.categoryMappings.Count - 2, 1, 2);
-                level.tableauCapacity = 0;
+                // Rare soft cap on Lock Archive for mix within the mode.
+                level.tableauCapacity = (ymd % 11 == 0) ? UnityEngine.Random.Range(10, 13) : 0;
                 SetMystery(level, chance: 0.18f, enabled: UnityEngine.Random.value > 0.4f);
                 SetStars(level, 4.5f, 6.5f);
                 SetCharges(level, sight: 2, pull: 2, nebula: 1);
@@ -317,9 +326,11 @@ public class DailyChallengeManager : MonoBehaviour
                 level.foundationSlots = 4;
                 level.lockedFoundationSlots = 0;
                 level.tableauCapacity = 0;
-                SetMystery(level, chance: 0.1f, enabled: false);
+                // Light mist every other Wide Sky week — still reads open, not Forge.
+                bool mist = (ymd / 7) % 2 == 0;
+                SetMystery(level, chance: mist ? 0.14f : 0.1f, enabled: mist);
                 SetStars(level, 4.0f, 5.8f);
-                SetCharges(level, sight: 2, pull: 2, nebula: 1);
+                SetCharges(level, sight: mist ? 3 : 2, pull: 2, nebula: 1);
                 break;
 
             case DailyArchetype.MysteryForge:
@@ -329,7 +340,9 @@ public class DailyChallengeManager : MonoBehaviour
                 level.tableauCapacity = UnityEngine.Random.Range(9, 12);
                 SetMystery(level, chance: UnityEngine.Random.Range(0.32f, 0.48f), enabled: true);
                 SetStars(level, 4.7f, 6.8f);
-                SetCharges(level, sight: 3, pull: 1, nebula: 2);
+                // Hotter Sight when mystery chance rolls high.
+                int forgeSight = level.mysteryChance >= 0.4f ? 4 : 3;
+                SetCharges(level, sight: forgeSight, pull: 1, nebula: 2);
                 break;
 
             case DailyArchetype.TheVoid:

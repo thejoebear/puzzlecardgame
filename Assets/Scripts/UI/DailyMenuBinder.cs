@@ -58,8 +58,11 @@ public class DailyMenuBinder : MonoBehaviour
                 string mode = brief.IsVoid
                     ? VoidShortLabel(brief.VoidFlavor)
                     : ShortArchetypeLabel(brief.Archetype);
+                string milestone = NearMilestoneTease(streak);
                 int daysToVoid = DailyChallengeManager.DaysUntilNextVoid();
-                if (!brief.IsVoid && daysToVoid == 1)
+                if (!string.IsNullOrEmpty(milestone))
+                    subtitle = $"Streak {streak} at risk · {milestone}";
+                else if (!brief.IsVoid && daysToVoid == 1)
                     subtitle = $"Streak {streak} at risk · {mode} · Void tomorrow";
                 else if (!brief.IsVoid && daysToVoid > 1 && daysToVoid <= 3)
                     subtitle = $"Streak {streak} at risk · {mode} · Void in {daysToVoid}d";
@@ -91,7 +94,20 @@ public class DailyMenuBinder : MonoBehaviour
 
         bool streakAtRisk = !cleared && streak > 0;
         if (btn != null)
-            DailyStreakPulse.SetActive(btn.gameObject, streakAtRisk);
+        {
+            bool hot = streakAtRisk && (
+                streak == 2 || streak == 6 ||
+                DailyChallengeManager.DaysUntilNextVoid() <= 1);
+            DailyStreakPulse.SetActive(btn.gameObject, streakAtRisk, hot);
+        }
+    }
+
+    /// <summary>One clear from Triad (3) or Week (7) — cheap retention tease.</summary>
+    private static string NearMilestoneTease(int streak)
+    {
+        if (streak == 2) return "Triad in 1 clear";
+        if (streak == 6) return "Week streak in 1 clear";
+        return null;
     }
 
     private static string ShortArchetypeLabel(DailyChallengeManager.DailyArchetype arch)
