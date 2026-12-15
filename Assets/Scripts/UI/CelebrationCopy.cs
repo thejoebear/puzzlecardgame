@@ -364,7 +364,7 @@ public static class CelebrationCopy
 
     public static string NextApexPrefix => NextApexLabel + " · ";
 
-    public static string NextConstellationLabel => "NEXT CONSTELLATION";
+    public static string NextConstellationLabel => NextLabel + " " + ConstellationWord.ToUpperInvariant();
 
     public static string NextConstellationPrefix => NextConstellationLabel + " · ";
 
@@ -375,7 +375,7 @@ public static class CelebrationCopy
     public static string UnlockVoyageLine => "New voyage unlocked — head to the map";
     public static string FinalePerfectLine => "Saga mastered — every " + StarFilledGlyph + " claimed (" + SagaChartedMapLabel + ")";
     public static string FinaleLeftoverStarsLine => "Saga charted — chase leftover " + StarFilledGlyph + " (" + ChaseMapLabel + ")";
-    public static string BossApexMasteredPrefix => "Constellation apex mastered ";
+    public static string BossApexMasteredPrefix => ConstellationWord + " apex mastered ";
     public static string BossApexClearedLine => "Apex cleared — chase leftover " + StarFilledGlyph + " (" + ChaseStarsLabel + ")";
 
     /// <summary>Daily stamp: perfect glyphs vs CHASE DAILY invite.</summary>
