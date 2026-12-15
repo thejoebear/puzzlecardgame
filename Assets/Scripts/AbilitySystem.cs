@@ -78,7 +78,10 @@ public class AbilitySystem : MonoBehaviour
             }
 
             if (slot.buttonJuice != null) slot.buttonJuice.SetPulse(true);
-            PlayFeedbackToast.Ensure()?.Show(PrettyAbilityName(slot.effect), 1.2f);
+            string abilityMsg = PrettyAbilityName(slot.effect);
+            if (slot.effect is NebulaAbility && nebulaMovesRemaining > 0)
+                abilityMsg = $"Nebula — {nebulaMovesRemaining} free moves";
+            PlayFeedbackToast.Ensure()?.Show(abilityMsg, 1.4f);
 
             UpdateUI();
             UpdateHUDCoins();
