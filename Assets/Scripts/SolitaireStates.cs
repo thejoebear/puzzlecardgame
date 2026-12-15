@@ -359,10 +359,17 @@ public class SolitaireWinState : SolitaireStateBase
                     string eve = DailyChallengeManager.TomorrowVoidShortLabel();
                     if (!string.IsNullOrEmpty(eve))
                         dailySummary += $" · {eve} tomorrow";
-                    else if (dailyResult.streak == 2)
-                        dailySummary += " · Triad tomorrow if you clear";
-                    else if (dailyResult.streak == 6)
-                        dailySummary += " · Week streak tomorrow if you clear";
+                    else
+                    {
+                        int days = DailyChallengeManager.DaysUntilNextVoid();
+                        string next = days > 1 && days <= 3 ? DailyChallengeManager.NextVoidShortLabel() : null;
+                        if (!string.IsNullOrEmpty(next))
+                            dailySummary += $" · {next} in {days}d";
+                        else if (dailyResult.streak == 2)
+                            dailySummary += " · Triad tomorrow if you clear";
+                        else if (dailyResult.streak == 6)
+                            dailySummary += " · Week streak tomorrow if you clear";
+                    }
                 }
             }
 
