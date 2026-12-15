@@ -16,6 +16,7 @@ public class AtlasFactEntryView : MonoBehaviour
     public Image accentBar;
     public CanvasGroup canvasGroup;
     public Button hitButton;
+    public TextMeshProUGUI newBadge;
 
     private int boundIndex;
     private string boundTitle;
@@ -128,6 +129,31 @@ public class AtlasFactEntryView : MonoBehaviour
             hitButton.onClick.RemoveAllListeners();
             hitButton.onClick.AddListener(() => onSelected?.Invoke(this));
         }
+
+        if (newBadge == null)
+        {
+            Transform existingBadge = transform.Find("NewBadge");
+            GameObject badgeGo = existingBadge != null ? existingBadge.gameObject : null;
+            if (badgeGo == null)
+            {
+                badgeGo = new GameObject("NewBadge", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+                badgeGo.transform.SetParent(transform, false);
+            }
+
+            RectTransform badgeRt = badgeGo.GetComponent<RectTransform>();
+            badgeRt.anchorMin = new Vector2(0.78f, 0.62f);
+            badgeRt.anchorMax = new Vector2(1f, 0.95f);
+            badgeRt.offsetMin = new Vector2(0f, 0f);
+            badgeRt.offsetMax = new Vector2(-6f, -2f);
+            newBadge = badgeGo.GetComponent<TextMeshProUGUI>();
+            newBadge.fontSize = 12f;
+            newBadge.fontStyle = FontStyles.Bold;
+            newBadge.alignment = TextAlignmentOptions.MidlineRight;
+            newBadge.color = NewGlow;
+            newBadge.text = "NEW";
+            newBadge.raycastTarget = false;
+            badgeGo.SetActive(false);
+        }
     }
 
     public void BindClick(Action<AtlasFactEntryView> handler)
@@ -215,6 +241,7 @@ public class AtlasFactEntryView : MonoBehaviour
             }
 
             if (hitButton != null) hitButton.interactable = true;
+            if (newBadge != null) newBadge.gameObject.SetActive(isNew);
         }
         else
         {
@@ -234,6 +261,7 @@ public class AtlasFactEntryView : MonoBehaviour
                 accentBar.color = AtlasCategoryPalette.Dim(category, 0.28f);
 
             if (hitButton != null) hitButton.interactable = false;
+            if (newBadge != null) newBadge.gameObject.SetActive(false);
         }
 
         if (canvasGroup != null)

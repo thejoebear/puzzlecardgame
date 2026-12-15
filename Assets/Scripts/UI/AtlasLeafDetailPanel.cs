@@ -1,14 +1,25 @@
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
+using System;
 using System.Collections;
 
 /// <summary>
 /// Runtime overlay that expands one restored atlas leaf for comfortable reading.
-/// Built without prefab wiring so cloud edits stay playable.
+/// Supports prev/next among currently browsable restored leaves.
 /// </summary>
 public class AtlasLeafDetailPanel : MonoBehaviour
 {
+    public struct LeafPage
+    {
+        public int index;
+        public string title;
+        public string body;
+        public CardCategory category;
+        public bool hasPrev;
+        public bool hasNext;
+    }
+
     private CanvasGroup canvasGroup;
     private Image scrim;
     private Image card;
@@ -18,7 +29,14 @@ public class AtlasLeafDetailPanel : MonoBehaviour
     private TextMeshProUGUI bodyLabel;
     private TextMeshProUGUI hintLabel;
     private Button closeButton;
+    private Button prevButton;
+    private Button nextButton;
+    private TextMeshProUGUI prevLabel;
+    private TextMeshProUGUI nextLabel;
     private Coroutine anim;
+
+    private int currentIndex = -1;
+    private Func<int, int, LeafPage?> pageProvider; // (fromIndex, delta) => page
 
     public static AtlasLeafDetailPanel Ensure(Transform atlasPanelRoot)
     {
@@ -37,6 +55,11 @@ public class AtlasLeafDetailPanel : MonoBehaviour
         return panel;
     }
 
+    public void SetPageProvider(Func<int, int, LeafPage?> provider)
+    {
+        pageProvider = provider;
+    }
+
     private void BuildIfNeeded()
     {
         if (canvasGroup != null) return;
@@ -51,7 +74,6 @@ public class AtlasLeafDetailPanel : MonoBehaviour
         canvasGroup.blocksRaycasts = true;
         canvasGroup.interactable = true;
 
-        // Full-screen scrim (also closes on tap)
         GameObject scrimGo = new GameObject("Scrim", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
         scrimGo.transform.SetParent(transform, false);
         RectTransform scrimRt = scrimGo.GetComponent<RectTransform>();
@@ -65,14 +87,14 @@ public class AtlasLeafDetailPanel : MonoBehaviour
         closeButton.transition = Selectable.Transition.None;
         closeButton.onClick.AddListener(Hide);
 
-        // Card
         GameObject cardGo = new GameObject("Card", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
         cardGo.transform.SetParent(transform, false);
         RectTransform cardRt = cardGo.GetComponent<RectTransform>();
         cardRt.anchorMin = new Vector2(0.5f, 0.5f);
         cardRt.anchorMax = new Vector2(0.5f, 0.5f);
         cardRt.pivot = new Vector2(0.5f, 0.5f);
-        cardRt.sizeDelta = new Vector2(560f, 320f);
+        bool landscape = Screen.width > Screen.height;
+        cardRt.sizeDelta = landscape ? new Vector2(620f, 300f) : new Vector2(560f, 340f);
         card = cardGo.GetComponent<Image>();
         card.color = new Color(0.07f, 0.1f, 0.18f, 0.98f);
         card.raycastTarget = true;
@@ -87,14 +109,40 @@ public class AtlasLeafDetailPanel : MonoBehaviour
         accent = accentGo.GetComponent<Image>();
         accent.raycastTarget = false;
 
-        leafLabel = CreateText(cardGo.transform, "LeafLabel", new Vector2(0.04f, 0.82f), new Vector2(0.96f, 0.96f), 15f, FontStyles.Bold);
-        titleLabel = CreateText(cardGo.transform, "TitleLabel", new Vector2(0.04f, 0.62f), new Vector2(0.96f, 0.84f), 26f, FontStyles.Bold);
-        bodyLabel = CreateText(cardGo.transform, "BodyLabel", new Vector2(0.04f, 0.18f), new Vector2(0.96f, 0.62f), 18f, FontStyles.Normal);
-        hintLabel = CreateText(cardGo.transform, "HintLabel", new Vector2(0.04f, 0.04f), new Vector2(0.96f, 0.16f), 14f, FontStyles.Italic);
+        leafLabel = CreateText(cardGo.transform, "LeafLabel", new Vector2(0.04f, 0.84f), new Vector2(0.96f, 0.96f), 15f, FontStyles.Bold);
+        titleLabel = CreateText(cardGo.transform, "TitleLabel", new Vector2(0.04f, 0.64f), new Vector2(0.96f, 0.86f), 26f, FontStyles.Bold);
+        bodyLabel = CreateText(cardGo.transform, "BodyLabel", new Vector2(0.04f, 0.22f), new Vector2(0.96f, 0.64f), 18f, FontStyles.Normal);
+        hintLabel = CreateText(cardGo.transform, "HintLabel", new Vector2(0.22f, 0.04f), new Vector2(0.78f, 0.16f), 13f, FontStyles.Italic);
         hintLabel.color = new Color(0.7f, 0.78f, 0.9f, 0.75f);
+        hintLabel.alignment = TextAlignmentOptions.Center;
         hintLabel.text = "Tap outside to close";
 
+        prevButton = CreateNavButton(cardGo.transform, "PrevButton", new Vector2(0.02f, 0.04f), new Vector2(0.22f, 0.18f), "‹ Prev", out prevLabel);
+        nextButton = CreateNavButton(cardGo.transform, "NextButton", new Vector2(0.78f, 0.04f), new Vector2(0.98f, 0.18f), "Next ›", out nextLabel);
+        prevButton.onClick.AddListener(() => Step(-1));
+        nextButton.onClick.AddListener(() => Step(1));
+
         gameObject.SetActive(false);
+    }
+
+    private Button CreateNavButton(Transform parent, string name, Vector2 min, Vector2 max, string label, out TextMeshProUGUI text)
+    {
+        GameObject go = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
+        go.transform.SetParent(parent, false);
+        RectTransform rt = go.GetComponent<RectTransform>();
+        rt.anchorMin = min;
+        rt.anchorMax = max;
+        rt.offsetMin = new Vector2(4f, 2f);
+        rt.offsetMax = new Vector2(-4f, -2f);
+        Image img = go.GetComponent<Image>();
+        img.color = new Color(1f, 1f, 1f, 0.08f);
+        Button btn = go.GetComponent<Button>();
+        btn.transition = Selectable.Transition.ColorTint;
+        text = CreateText(go.transform, "Label", Vector2.zero, Vector2.one, 15f, FontStyles.Bold);
+        text.alignment = TextAlignmentOptions.Center;
+        text.text = label;
+        text.raycastTarget = false;
+        return btn;
     }
 
     private static TextMeshProUGUI CreateText(Transform parent, string name, Vector2 min, Vector2 max, float size, FontStyles style)
@@ -116,9 +164,19 @@ public class AtlasLeafDetailPanel : MonoBehaviour
         return tmp;
     }
 
-    public void Show(int index, string title, string body, CardCategory category)
+    public void Show(int index, string title, string body, CardCategory category, bool hasPrev = false, bool hasNext = false)
     {
         BuildIfNeeded();
+        currentIndex = index;
+        ApplyPage(index, title, body, category, hasPrev, hasNext);
+        gameObject.SetActive(true);
+        transform.SetAsLastSibling();
+        if (anim != null) StopCoroutine(anim);
+        anim = StartCoroutine(FadeIn());
+    }
+
+    private void ApplyPage(int index, string title, string body, CardCategory category, bool hasPrev, bool hasNext)
+    {
         Color ink = AtlasCategoryPalette.For(category);
         if (accent != null) accent.color = ink;
         if (leafLabel != null)
@@ -129,10 +187,19 @@ public class AtlasLeafDetailPanel : MonoBehaviour
         if (titleLabel != null) titleLabel.text = string.IsNullOrEmpty(title) ? $"Leaf {(index + 1):00}" : title;
         if (bodyLabel != null) bodyLabel.text = body;
 
-        gameObject.SetActive(true);
-        transform.SetAsLastSibling();
-        if (anim != null) StopCoroutine(anim);
-        anim = StartCoroutine(FadeIn());
+        if (prevButton != null) prevButton.interactable = hasPrev;
+        if (nextButton != null) nextButton.interactable = hasNext;
+        if (prevLabel != null) prevLabel.color = hasPrev ? Color.white : new Color(1f, 1f, 1f, 0.35f);
+        if (nextLabel != null) nextLabel.color = hasNext ? Color.white : new Color(1f, 1f, 1f, 0.35f);
+    }
+
+    private void Step(int delta)
+    {
+        if (pageProvider == null || currentIndex < 0) return;
+        LeafPage? page = pageProvider(currentIndex, delta);
+        if (!page.HasValue) return;
+        currentIndex = page.Value.index;
+        ApplyPage(page.Value.index, page.Value.title, page.Value.body, page.Value.category, page.Value.hasPrev, page.Value.hasNext);
     }
 
     public void Hide()

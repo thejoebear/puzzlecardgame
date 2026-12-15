@@ -6,6 +6,13 @@ using System.Collections.Generic;
 
 public class EternalAtlasUI : MonoBehaviour
 {
+    public enum LeafFilter
+    {
+        All = 0,
+        Restored = 1,
+        Sealed = 2
+    }
+
     public static EternalAtlasUI Instance;
 
     [Header("UI Panels")]
@@ -39,6 +46,10 @@ public class EternalAtlasUI : MonoBehaviour
     private VerticalLayoutGroup factsLayout;
     private ScrollRect factsScroll;
     private AtlasLeafDetailPanel leafDetail;
+    private LeafFilter leafFilter = LeafFilter.All;
+    private Transform filterBar;
+    private readonly Dictionary<LeafFilter, Image> filterChips = new Dictionary<LeafFilter, Image>();
+    private readonly List<int> visibleLeafIndices = new List<int>();
 
     void Awake()
     {
@@ -68,6 +79,7 @@ public class EternalAtlasUI : MonoBehaviour
         if (panel != null) panel.SetActive(true);
         EnsureFactsLayout();
         EnsureSummaryLabel();
+        EnsureFilterBar();
         EnsureLeafDetail();
         InitializeSidebar();
 
@@ -105,15 +117,161 @@ public class EternalAtlasUI : MonoBehaviour
     {
         if (panel == null) return;
         leafDetail = AtlasLeafDetailPanel.Ensure(panel.transform);
+        leafDetail?.SetPageProvider(ResolveLeafPage);
+    }
+
+    private void EnsureFilterBar()
+    {
+        if (filterBar != null || progressText == null || progressText.transform.parent == null) return;
+
+        Transform parent = progressText.transform.parent;
+        Transform existing = parent.Find("AtlasFilterBar");
+        GameObject barGo = existing != null ? existing.gameObject : null;
+        if (barGo == null)
+        {
+            barGo = new GameObject("AtlasFilterBar", typeof(RectTransform), typeof(HorizontalLayoutGroup));
+            barGo.transform.SetParent(parent, false);
+            RectTransform rt = barGo.GetComponent<RectTransform>();
+            RectTransform progressRt = progressText.rectTransform;
+            rt.anchorMin = progressRt.anchorMin;
+            rt.anchorMax = progressRt.anchorMax;
+            rt.pivot = progressRt.pivot;
+            rt.sizeDelta = new Vector2(Mathf.Max(320f, progressRt.sizeDelta.x), 32f);
+            rt.anchoredPosition = progressRt.anchoredPosition + new Vector2(0f, -52f);
+        }
+
+        filterBar = barGo.transform;
+        var layout = barGo.GetComponent<HorizontalLayoutGroup>();
+        layout.childAlignment = TextAnchor.MiddleLeft;
+        layout.spacing = 8f;
+        layout.childForceExpandHeight = true;
+        layout.childForceExpandWidth = false;
+        layout.padding = new RectOffset(0, 0, 0, 0);
+
+        filterChips.Clear();
+        CreateFilterChip(LeafFilter.All, "ALL");
+        CreateFilterChip(LeafFilter.Restored, "RESTORED");
+        CreateFilterChip(LeafFilter.Sealed, "SEALED");
+        RefreshFilterChipStyles();
+    }
+
+    private void CreateFilterChip(LeafFilter filter, string label)
+    {
+        string name = $"Filter_{filter}";
+        Transform existing = filterBar.Find(name);
+        GameObject go = existing != null ? existing.gameObject : null;
+        if (go == null)
+        {
+            go = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button), typeof(LayoutElement));
+            go.transform.SetParent(filterBar, false);
+        }
+
+        var layout = go.GetComponent<LayoutElement>();
+        layout.preferredWidth = filter == LeafFilter.All ? 64f : 100f;
+        layout.preferredHeight = 28f;
+
+        Image img = go.GetComponent<Image>();
+        img.color = new Color(1f, 1f, 1f, 0.08f);
+
+        Button btn = go.GetComponent<Button>();
+        btn.transition = Selectable.Transition.None;
+        btn.onClick.RemoveAllListeners();
+        LeafFilter captured = filter;
+        btn.onClick.AddListener(() => SetLeafFilter(captured));
+
+        Transform labelT = go.transform.Find("Label");
+        GameObject labelGo = labelT != null ? labelT.gameObject : null;
+        if (labelGo == null)
+        {
+            labelGo = new GameObject("Label", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+            labelGo.transform.SetParent(go.transform, false);
+        }
+
+        RectTransform lrt = labelGo.GetComponent<RectTransform>();
+        lrt.anchorMin = Vector2.zero;
+        lrt.anchorMax = Vector2.one;
+        lrt.offsetMin = Vector2.zero;
+        lrt.offsetMax = Vector2.zero;
+        TextMeshProUGUI tmp = labelGo.GetComponent<TextMeshProUGUI>();
+        tmp.text = label;
+        tmp.fontSize = 13f;
+        tmp.fontStyle = FontStyles.Bold;
+        tmp.alignment = TextAlignmentOptions.Center;
+        tmp.raycastTarget = false;
+
+        filterChips[filter] = img;
+    }
+
+    private void SetLeafFilter(LeafFilter filter)
+    {
+        if (leafFilter == filter) return;
+        leafFilter = filter;
+        RefreshFilterChipStyles();
+        RefreshDetailView(animateNew: false);
+    }
+
+    private void RefreshFilterChipStyles()
+    {
+        foreach (var kvp in filterChips)
+        {
+            bool on = kvp.Key == leafFilter;
+            kvp.Value.color = on
+                ? new Color(0.35f, 0.55f, 0.95f, 0.65f)
+                : new Color(1f, 1f, 1f, 0.08f);
+        }
+    }
+
+    private bool PassesFilter(bool discovered)
+    {
+        switch (leafFilter)
+        {
+            case LeafFilter.Restored: return discovered;
+            case LeafFilter.Sealed: return !discovered;
+            default: return true;
+        }
     }
 
     private void HandleLeafSelected(AtlasFactEntryView view)
     {
         if (view == null || !view.Discovered) return;
         EnsureLeafDetail();
-        leafDetail?.Show(view.Index, view.Title, view.Body, view.Category);
+        bool hasPrev = FindNeighborDiscoveredIndex(view.Index, -1) >= 0;
+        bool hasNext = FindNeighborDiscoveredIndex(view.Index, 1) >= 0;
+        leafDetail?.Show(view.Index, view.Title, view.Body, view.Category, hasPrev, hasNext);
         if (CollectionManager.Instance != null && selectedPack != null)
             CollectionManager.Instance.MarkFactSeen(selectedPack, view.Index);
+    }
+
+    private AtlasLeafDetailPanel.LeafPage? ResolveLeafPage(int fromIndex, int delta)
+    {
+        if (selectedPack == null || delta == 0) return null;
+        int next = FindNeighborDiscoveredIndex(fromIndex, delta);
+        if (next < 0) return null;
+
+        if (CollectionManager.Instance != null)
+            CollectionManager.Instance.MarkFactSeen(selectedPack, next);
+
+        return new AtlasLeafDetailPanel.LeafPage
+        {
+            index = next,
+            title = selectedPack.GetTitle(next),
+            body = selectedPack.GetBody(next),
+            category = selectedPack.category,
+            hasPrev = FindNeighborDiscoveredIndex(next, -1) >= 0,
+            hasNext = FindNeighborDiscoveredIndex(next, 1) >= 0
+        };
+    }
+
+    private int FindNeighborDiscoveredIndex(int fromIndex, int direction)
+    {
+        if (selectedPack == null || CollectionManager.Instance == null) return -1;
+        int step = direction >= 0 ? 1 : -1;
+        for (int i = fromIndex + step; i >= 0 && i < selectedPack.FactCount; i += step)
+        {
+            if (CollectionManager.Instance.IsFactDiscovered(selectedPack, i))
+                return i;
+        }
+        return -1;
     }
 
     private FactPack PickBestCategoryToShow()
@@ -265,6 +423,7 @@ public class EternalAtlasUI : MonoBehaviour
     {
         if (selectedPack == null) return;
         EnsureFactsLayout();
+        EnsureFilterBar();
 
         if (revealRoutine != null)
         {
@@ -281,18 +440,32 @@ public class EternalAtlasUI : MonoBehaviour
             foreach (Transform child in factsContent) Destroy(child.gameObject);
         }
 
+        visibleLeafIndices.Clear();
         int collected = 0;
         int total = selectedPack.FactCount;
+        int visibleCount = 0;
         var newViews = new List<AtlasFactEntryView>();
+        bool fullyRestored = false;
+
+        // Pre-count for complete accent.
+        for (int i = 0; i < total; i++)
+        {
+            if (CollectionManager.Instance != null && CollectionManager.Instance.IsFactDiscovered(selectedPack, i))
+                collected++;
+        }
+        fullyRestored = total > 0 && collected >= total;
 
         for (int i = 0; i < total; i++)
         {
             bool discovered = CollectionManager.Instance != null &&
                               CollectionManager.Instance.IsFactDiscovered(selectedPack, i);
+            if (!PassesFilter(discovered)) continue;
+
             bool isNew = discovered && CollectionManager.Instance != null &&
                          CollectionManager.Instance.WasDiscoveredThisSession(selectedPack, i);
 
-            if (discovered) collected++;
+            visibleLeafIndices.Add(i);
+            visibleCount++;
 
             if (factsContent == null || factEntryPrefab == null) continue;
 
@@ -304,7 +477,7 @@ public class EternalAtlasUI : MonoBehaviour
                 selectedPack.GetBody(i),
                 discovered,
                 isNew,
-                false,
+                fullyRestored && discovered,
                 selectedPack.category);
             view.BindClick(HandleLeafSelected);
 
@@ -312,38 +485,13 @@ public class EternalAtlasUI : MonoBehaviour
                 newViews.Add(view);
         }
 
-        bool fullyRestored = total > 0 && collected >= total;
-
-        // Second pass for complete accent once we know.
-        if (fullyRestored && factsContent != null)
-        {
-            int idx = 0;
-            foreach (Transform child in factsContent)
-            {
-                var view = child.GetComponent<AtlasFactEntryView>();
-                if (view == null) continue;
-                bool discovered = CollectionManager.Instance != null &&
-                                  CollectionManager.Instance.IsFactDiscovered(selectedPack, idx);
-                bool isNew = discovered && CollectionManager.Instance != null &&
-                             CollectionManager.Instance.WasDiscoveredThisSession(selectedPack, idx);
-                view.Apply(
-                    idx,
-                    selectedPack.GetTitle(idx),
-                    selectedPack.GetBody(idx),
-                    discovered,
-                    isNew,
-                    true,
-                    selectedPack.category);
-                idx++;
-            }
-        }
-
         float percent = total > 0 ? (float)collected / total : 0f;
         if (progressText != null)
         {
+            string filterNote = leafFilter == LeafFilter.All ? "" : $" · showing {visibleCount}";
             progressText.text = fullyRestored
-                ? $"Constellation restored · {collected}/{total}"
-                : $"Restoration {collected}/{total} · {Mathf.RoundToInt(percent * 100f)}%";
+                ? $"Constellation restored · {collected}/{total}{filterNote}"
+                : $"Restoration {collected}/{total} · {Mathf.RoundToInt(percent * 100f)}%{filterNote}";
         }
 
         if (progressFill != null)
@@ -361,7 +509,7 @@ public class EternalAtlasUI : MonoBehaviour
                 : Color.Lerp(new Color(0.92f, 0.95f, 1f), AtlasCategoryPalette.For(selectedPack.category), 0.35f);
         }
 
-        UpdateEmptyCoach(collected, total);
+        UpdateEmptyCoach(collected, total, visibleCount);
         UpdateGlobalSummary();
 
         if (animateNew && newViews.Count > 0)
@@ -417,12 +565,22 @@ public class EternalAtlasUI : MonoBehaviour
         factsScroll.verticalNormalizedPosition = norm;
     }
 
-    private void UpdateEmptyCoach(int collected, int total)
+    private void UpdateEmptyCoach(int collected, int total, int visibleCount)
     {
         EnsureEmptyCoach();
         if (emptyCoachLabel == null) return;
 
-        if (collected <= 0 && total > 0)
+        if (visibleCount <= 0 && total > 0)
+        {
+            emptyCoachLabel.gameObject.SetActive(true);
+            if (leafFilter == LeafFilter.Restored)
+                emptyCoachLabel.text = "No restored leaves in this filter — clear a category on the board, or switch to ALL / SEALED.";
+            else if (leafFilter == LeafFilter.Sealed)
+                emptyCoachLabel.text = "Nothing sealed here — this constellation is fully restored.";
+            else
+                emptyCoachLabel.text = "No leaves restored yet — clear a full category on the board to illuminate this archive.";
+        }
+        else if (collected <= 0 && total > 0 && leafFilter == LeafFilter.All)
         {
             emptyCoachLabel.gameObject.SetActive(true);
             emptyCoachLabel.text = "No leaves restored yet — clear a full category on the board to illuminate this archive.";
