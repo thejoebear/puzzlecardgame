@@ -71,10 +71,17 @@ public class AdaptiveColumnScaler : MonoBehaviour
         if (availableWidth <= 1f || availableHeight <= 1f) return;
 
         bool landscape = availableWidth >= availableHeight * 1.05f;
+        // Short landscape phones (≈16:9 and flatter): reclaim chrome so cards stay above the 0.88 floor longer
+        bool shortLandscape = landscape && availableHeight < availableWidth * 0.52f;
         float sidePad = landscape ? landscapeSidePadding : portraitSidePadding;
         float vertPad = landscape ? landscapeVerticalPadding : portraitVerticalPadding;
         float spacingCap = landscape ? landscapeMaxSpacing : maxSpacing;
         float scaleFloor = landscape ? landscapeMinScale : minScale;
+        if (shortLandscape)
+        {
+            sidePad = Mathf.Min(sidePad, 2f);
+            vertPad = 0f;
+        }
 
         ApplyStackPadding(sidePad, vertPad, landscape);
         CompressHeaderChrome(landscape);
@@ -84,19 +91,21 @@ public class AdaptiveColumnScaler : MonoBehaviour
         if (tableauHLG != null)
         {
             // Keep HLG padding light; stack padding owns safe margins
-            int edge = Mathf.RoundToInt(Mathf.Max(8f, sidePad * 0.35f));
+            int edge = Mathf.RoundToInt(Mathf.Max(shortLandscape ? 4f : 8f, sidePad * 0.35f));
             tableauHLG.padding.left = edge;
             tableauHLG.padding.right = edge;
             hlgPad = tableauHLG.padding.left + tableauHLG.padding.right;
         }
 
-        float colWidth = landscape ? Mathf.Min(targetColumnWidth, 168f) : targetColumnWidth;
-        float baseNeededWidth = (columnCount * colWidth) + ((columnCount - 1) * minSpacing) + horizontalPadding + hlgPad;
+        float colWidth = landscape ? Mathf.Min(targetColumnWidth, shortLandscape ? 160f : 168f) : targetColumnWidth;
+        float hPad = shortLandscape ? Mathf.Min(horizontalPadding, 22f) : horizontalPadding;
+        float baseNeededWidth = (columnCount * colWidth) + ((columnCount - 1) * minSpacing) + hPad + hlgPad;
 
         // Height budget: top piles + tableau flexible area. Prefer shrinking scale over crushing cards.
         float topHeight = EstimateTopPilesHeight();
         float heightBudget = Mathf.Max(180f, availableHeight - topHeight - vertPad * 2f - 10f);
-        float heightScale = Mathf.Clamp(heightBudget / 350f, scaleFloor, maxScale);
+        float heightDivisor = shortLandscape ? 330f : 350f;
+        float heightScale = Mathf.Clamp(heightBudget / heightDivisor, scaleFloor, maxScale);
 
         float widthScale = 1f;
         if (baseNeededWidth > availableWidth)
@@ -222,7 +231,10 @@ public class AdaptiveColumnScaler : MonoBehaviour
         // Shorter top band in landscape to free tableau height
         LayoutElement topLe = topPilesContainer.GetComponent<LayoutElement>();
         if (topLe != null)
-            topLe.preferredHeight = landscape ? 50f : 120f;
+        {
+            bool shortLandscape = landscape && Screen.height < Screen.width * 0.52f;
+            topLe.preferredHeight = landscape ? (shortLandscape ? 42f : 50f) : 120f;
+        }
     }
 
     private void SyncStockWasteAndFoundations(bool landscape, float scale)

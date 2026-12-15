@@ -242,8 +242,8 @@ public class CelestialSagaMap : MonoBehaviour
         bool landscape = viewport.x >= viewport.y;
 
         // Landscape phones: less chrome tax so the ellipse doesn't squash into the boss
-        float titleTax = landscape ? 8f : 34f;
-        float margin = landscape ? Mathf.Max(44f, edgeMargin * 0.6f) : edgeMargin;
+        float titleTax = landscape ? 6f : 34f;
+        float margin = landscape ? Mathf.Max(28f, edgeMargin * 0.45f) : edgeMargin;
         float usableW = Mathf.Max(280f, viewport.x - margin * 2f);
         float usableH = Mathf.Max(240f, viewport.y - margin * 2f - titleTax);
 

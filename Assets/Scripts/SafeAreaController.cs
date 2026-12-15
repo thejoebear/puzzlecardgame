@@ -48,12 +48,16 @@ public class SafeAreaController : MonoBehaviour
         anchorMax.y /= Screen.height;
 
         bool landscape = Screen.width > Screen.height;
+        bool shortLandscape = landscape && Screen.height < Screen.width * 0.52f;
         // Desktop / editor often reports full-screen safe areas — skip extra pad there
         bool hasNotchLikeInsets = safeArea.xMin > 1f || safeArea.yMin > 1f
             || (Screen.width - safeArea.xMax) > 1f || (Screen.height - safeArea.yMax) > 1f;
-        float padX = (landscape && hasNotchLikeInsets) ? Mathf.Max(extraNormalizedPadding.x, 0.019f)
+        // Short landscape: keep notch clearance but reclaim playfield width for card scale
+        float landPadX = shortLandscape ? 0.012f : 0.019f;
+        float landPadY = shortLandscape ? 0.012f : 0.016f;
+        float padX = (landscape && hasNotchLikeInsets) ? Mathf.Max(extraNormalizedPadding.x, landPadX)
             : (hasNotchLikeInsets ? extraNormalizedPadding.x : 0f);
-        float padY = (landscape && hasNotchLikeInsets) ? Mathf.Max(extraNormalizedPadding.y, 0.016f)
+        float padY = (landscape && hasNotchLikeInsets) ? Mathf.Max(extraNormalizedPadding.y, landPadY)
             : (hasNotchLikeInsets ? extraNormalizedPadding.y : 0f);
 
         anchorMin.x = Mathf.Clamp01(anchorMin.x + padX);
