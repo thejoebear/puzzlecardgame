@@ -37,6 +37,11 @@ public class DailyMenuBinder : MonoBehaviour
                     msg = $"Streak broken. Clear today — {voidTease}.";
                 else
                     msg = "Streak broken — clear today to start again.";
+                int daysToVoid = DailyChallengeManager.DaysUntilNextVoid();
+                if (daysToVoid == 0)
+                    msg += " Survive Void tonight.";
+                else if (daysToVoid == 1)
+                    msg += " Void eve — claim today.";
                 PlayFeedbackToast.Ensure()?.Show(msg, 3.6f);
                 MobileHaptics.Light();
                 SuppressNudgeUntilUnscaled = Time.unscaledTime + 3.8f;
