@@ -30,6 +30,13 @@ public class VictoryPanelController : MonoBehaviour
     private void Cache()
     {
         Transform title = transform.Find("VictoryText");
+        if (title == null)
+        {
+            foreach (var t in GetComponentsInChildren<Transform>(true))
+            {
+                if (t.name == "VictoryText") { title = t; break; }
+            }
+        }
         if (title != null) titleText = title.GetComponent<TextMeshProUGUI>();
 
         Transform stars = transform.Find("StarRatingText");
@@ -96,7 +103,7 @@ public class VictoryPanelController : MonoBehaviour
 
         ApplyHeadline(stars, isDaily, isBoss, hasNext);
         ApplyStarSummary(stars, coinsEarned, manager, previousBestStars, hasNext);
-        ApplyContinueCta(manager, isDaily, hasNext);
+        ApplyContinueCta(manager, isDaily, hasNext, stars);
         ApplyReplayLabel(isDaily, stars, previousBestStars);
         PromoteContinueButton();
         ApplyCtaEmphasis(stars < 3 && !isDaily);
@@ -211,7 +218,7 @@ public class VictoryPanelController : MonoBehaviour
         return $"Moves {moves}  ·  shave {shaveTwo} moves for ★★☆ (≤{level.twoStarMoves})";
     }
 
-    private void ApplyContinueCta(SolitaireManager manager, bool isDaily, bool hasNext)
+    private void ApplyContinueCta(SolitaireManager manager, bool isDaily, bool hasNext, int stars)
     {
         if (nextButton == null) return;
 
@@ -238,9 +245,12 @@ public class VictoryPanelController : MonoBehaviour
                 else
                 {
                     string nextName = ShortLevelName(manager, nextIdx);
-                    nextLabel.text = string.IsNullOrEmpty(nextName)
-                        ? "NEXT VOYAGE"
-                        : $"NEXT: {nextName}";
+                    if (string.IsNullOrEmpty(nextName))
+                        nextLabel.text = "NEXT VOYAGE";
+                    else if (stars >= 3)
+                        nextLabel.text = $"ONWARD: {nextName}";
+                    else
+                        nextLabel.text = $"NEXT: {nextName}";
                 }
             }
             return;

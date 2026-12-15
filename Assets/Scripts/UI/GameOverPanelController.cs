@@ -25,9 +25,23 @@ public class GameOverPanelController : MonoBehaviour
     private void CacheTexts()
     {
         Transform title = transform.Find("TitleText");
+        if (title == null)
+        {
+            foreach (var t in GetComponentsInChildren<Transform>(true))
+            {
+                if (t.name == "TitleText") { title = t; break; }
+            }
+        }
         if (title != null) titleText = title.GetComponent<TextMeshProUGUI>();
 
         Transform sub = transform.Find("Subtext");
+        if (sub == null)
+        {
+            foreach (var t in GetComponentsInChildren<Transform>(true))
+            {
+                if (t.name == "Subtext") { sub = t; break; }
+            }
+        }
         if (sub != null)
         {
             subText = sub.GetComponent<TextMeshProUGUI>();
