@@ -670,8 +670,7 @@ public class AbilitySystem : MonoBehaviour
         if (coins <= previousCoins || previousCoins < 0) return;
         if (ProgressionManager.Instance == null) return;
 
-        if (coins < AbilityEconomy.SightCostDefault
-            && AbilityEconomy.SightCostDefault - coins <= 2
+        if (AbilityEconomy.IsNearMiss(coins, AbilityEconomy.SightCostDefault)
             && !ProgressionManager.Instance.HasSeenTip("tip_near_sight"))
         {
             int need = AbilityEconomy.SightCostDefault - coins;
@@ -681,9 +680,8 @@ public class AbilitySystem : MonoBehaviour
             return;
         }
 
-        if (coins < AbilityEconomy.PullCostDefault
-            && coins >= AbilityEconomy.SightCostDefault
-            && AbilityEconomy.PullCostDefault - coins <= 2
+        if (coins >= AbilityEconomy.SightCostDefault
+            && AbilityEconomy.IsNearMiss(coins, AbilityEconomy.PullCostDefault)
             && !ProgressionManager.Instance.HasSeenTip("tip_near_pull"))
         {
             int need = AbilityEconomy.PullCostDefault - coins;
@@ -693,9 +691,8 @@ public class AbilitySystem : MonoBehaviour
             return;
         }
 
-        if (coins < AbilityEconomy.NebulaCostDefault
-            && coins >= AbilityEconomy.PullCostDefault
-            && AbilityEconomy.NebulaCostDefault - coins <= 2
+        if (coins >= AbilityEconomy.PullCostDefault
+            && AbilityEconomy.IsNearMiss(coins, AbilityEconomy.NebulaCostDefault)
             && !ProgressionManager.Instance.HasSeenTip("tip_near_nebula"))
         {
             int need = AbilityEconomy.NebulaCostDefault - coins;
@@ -736,7 +733,7 @@ public class AbilitySystem : MonoBehaviour
         if (ProgressionManager.Instance == null) return;
         if (ProgressionManager.Instance.HasSeenTip("tip_first_refuse")) return;
         ProgressionManager.Instance.MarkTipSeen("tip_first_refuse");
-        string follow = shortfall <= 2 && shortfall > 0
+        string follow = shortfall > 0 && shortfall <= 2
             ? $"Category clears pay +{AbilityEconomy.CategoryClearDrip} mid-hand — abilities stay fundable"
             : "Wins and category clears restock Astral Coins · hold a button for costs";
         StartCoroutine(DeferredToast(follow, 2.4f, 1.8f));

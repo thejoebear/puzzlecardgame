@@ -315,9 +315,9 @@ public class SolitaireGameOverState : SolitaireStateBase
             tip = $"Stuck? Pull ({AbilityEconomy.PullCostDefault}) may clear a path";
         else if (coins >= AbilityEconomy.SightCostDefault)
             tip = $"Stuck? Sight ({AbilityEconomy.SightCostDefault}) can reveal mysteries";
-        else if (hasMystery && coins > 0 && AbilityEconomy.SightCostDefault - coins <= 2)
+        else if (hasMystery && AbilityEconomy.IsNearMiss(coins, AbilityEconomy.SightCostDefault))
             tip = $"Stuck? {AbilityEconomy.SightCostDefault - coins} more for Sight — clear a category next deal";
-        else if (hasPull && coins > 0 && AbilityEconomy.PullCostDefault - coins <= 2)
+        else if (hasPull && AbilityEconomy.IsNearMiss(coins, AbilityEconomy.PullCostDefault))
             tip = $"Stuck? {AbilityEconomy.PullCostDefault - coins} more for Pull — clear a category next deal";
         else
             tip = $"Stuck? clear a category next deal for +{AbilityEconomy.CategoryClearDrip} toward abilities";
