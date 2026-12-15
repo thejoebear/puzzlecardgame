@@ -267,7 +267,7 @@ public static class CelebrationCopy
     /// <summary>Coins needed before lose guidance mentions ability spend.</summary>
     public const int AbilityAffordCoinThreshold = 5;
 
-    public static string DailyStampPerfect => "Daily archive stamped — perfect";
+    public static string DailyStampPerfect => "Daily archive stamped — perfect ★★★";
     public static string DailyStampDefault => "Daily archive stamped — chase ★ or return tomorrow";
     public static string UnlockVoyageLine => "New voyage unlocked — open the map";
     public static string FinaleLeftoverStarsLine => "Saga charted — chase leftover ★ on the map";
