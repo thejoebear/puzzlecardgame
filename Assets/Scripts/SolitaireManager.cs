@@ -177,7 +177,7 @@ if (motion == null) motion = cardObj.AddComponent<CardMotion>();
                 int levelIdx = levelManager != null ? levelManager.currentLevelIndex : 0;
                 bool firstLevel = levelIdx == 0;
                 bool lateCampaign = levelIdx >= 10;
-                float dealDur = firstLevel ? 0.2f : (lateCampaign ? 0.18f : 0.24f);
+                float dealDur = firstLevel ? 0.18f : (lateCampaign ? 0.16f : 0.22f);
                 CardDisplay dealtDisplay = display;
                 bool dealtFaceUp = faceUp;
                 motion.MoveTo(targetLocalPos, dealDur, () =>
@@ -189,7 +189,7 @@ if (motion == null) motion = cardObj.AddComponent<CardMotion>();
                 if (faceUp && cardObj.GetComponent<CardDraggable>() == null)
                     cardObj.AddComponent<CardDraggable>();
                 
-                yield return new WaitForSeconds(firstLevel ? 0.03f : (lateCampaign ? 0.022f : 0.035f));
+                yield return new WaitForSeconds(firstLevel ? 0.028f : (lateCampaign ? 0.02f : 0.032f));
             }
         }
 

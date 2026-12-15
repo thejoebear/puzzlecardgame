@@ -27,7 +27,7 @@ public class CelestialSagaMap : MonoBehaviour
     public float minNodeClearance = 0.48f;
     public float landscapeWiden = 1.74f;
     public float portraitWiden = 1.32f;
-    public float edgeMargin = 74f;
+    public float edgeMargin = 70f;
 
     private SolitaireLevelManager levelManager;
     private MainMenuManager mainMenuManager;
@@ -243,7 +243,7 @@ public class CelestialSagaMap : MonoBehaviour
 
         // Landscape phones: less chrome tax so the ellipse doesn't squash into the boss
         float titleTax = landscape ? 30f : 56f;
-        float margin = landscape ? Mathf.Max(48f, edgeMargin * 0.64f) : edgeMargin;
+        float margin = landscape ? Mathf.Max(46f, edgeMargin * 0.62f) : edgeMargin;
         float usableW = Mathf.Max(280f, viewport.x - margin * 2f);
         float usableH = Mathf.Max(240f, viewport.y - margin * 2f - titleTax);
 
