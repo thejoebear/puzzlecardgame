@@ -485,7 +485,7 @@ UnityEngine.UI.Button btn = stockPile.GetComponent<UnityEngine.UI.Button>();
                 {
                     Pile targetPile = foundationPiles[i].GetComponent<Pile>();
                     // Double-tap auto-foundation should feel intentional
-                    cardObj.GetComponent<CardMotion>()?.PopSnap(0.24f);
+                    cardObj.GetComponent<CardMotion>()?.PopSnap(0.28f);
                     solitaireHistory.PushAndExecute(new MoveCardCommand(this, stackData, sourcePile, targetPile));
                     return;
                 }
@@ -519,7 +519,7 @@ UnityEngine.UI.Button btn = stockPile.GetComponent<UnityEngine.UI.Button>();
         if (pick >= 0)
         {
             Pile targetPile = tableauPiles[pick].GetComponent<Pile>();
-            cardObj.GetComponent<CardMotion>()?.PopSnap(0.16f);
+            cardObj.GetComponent<CardMotion>()?.PopSnap(0.18f);
             solitaireHistory.PushAndExecute(new MoveCardCommand(this, stackData, sourcePile, targetPile, true));
             return;
         }
@@ -1130,8 +1130,8 @@ foundationCategories[index] = null; // Release the slot
             // Soft pulse so the continue CTA reads as the victory climax
             var juice = nlBtn.GetComponent<UIButtonJuice>();
             if (juice == null) juice = nlBtn.gameObject.AddComponent<UIButtonJuice>();
-            juice.pulseScaleAmount = 0.3f;
-            juice.pulseSpeed = 4.9f;
+            juice.pulseScaleAmount = 0.305f;
+            juice.pulseSpeed = 4.95f;
             juice.SetPulse(true);
         }
     }
@@ -1838,7 +1838,7 @@ public void RefreshPileVisuals(PileType type, int index)
                 int fanRelativeIndex = Mathf.Max(0, cardIndex - fanStartIndex);
                 // Lift the top waste card a hair so the playable tip reads in the fan
                 bool topOfFan = cardIndex == totalCards - 1;
-                Vector3 fanPos = new Vector3(fanRelativeIndex * GetWasteFanSpacing(), topOfFan ? 32f : 0f, 0);
+                Vector3 fanPos = new Vector3(fanRelativeIndex * GetWasteFanSpacing(), topOfFan ? 34f : 0f, 0);
                 // Older fan cards slide into place; newest stays instant so DrawStock can read its target
                 CardMotion wasteMotion = child.GetComponent<CardMotion>();
                 bool isNewest = cardIndex == totalCards - 1;
