@@ -15,7 +15,7 @@ public class LandscapePlayChrome : MonoBehaviour
     [Header("Landscape")]
     public float landscapeAbilityHeight = 24f;
     public float landscapeAbilityY = 0f;
-    public float landscapeHeaderHeight = 44f;
+    public float landscapeHeaderHeight = 42f;
     public float portraitAbilityHeight = 60f;
     public float portraitAbilityY = 20f;
     public float portraitHeaderHeight = 90f;
