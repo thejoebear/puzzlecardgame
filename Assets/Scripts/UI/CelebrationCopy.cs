@@ -627,7 +627,9 @@ public static class CelebrationCopy
     public static string AbilityWord => "ability";
     public static string CoinsTipWord => "coins";
     public static string SpendTipVerb => "spend";
-    public static string OrSpendCoinsOnAbilityPhrase => OrTipWord + SpendTipVerb + " " + CoinsTipWord + " on an " + AbilityWord;
+    public static string OnTipWord => "on ";
+    public static string AnTipWord => "an ";
+    public static string OrSpendCoinsOnAbilityPhrase => OrTipWord + SpendTipVerb + " " + CoinsTipWord + " " + OnTipWord + AnTipWord + AbilityWord;
     public static string ThenPhrase => "then ";
     public static string LoseGuidanceUndo =>
         UndoWord + " to " + RewindTipVerb + ", " + OrSpendCoinsOnAbilityPhrase + EmDashSeparator + ThenPhrase + LoseRestartDefaultSentence + " " + OrTipWord + MapLabel + " " + IfNeededPhrase + ".";
@@ -640,7 +642,7 @@ public static class CelebrationCopy
     public static string AbilityAstralSight => "Astral Sight";
     public static string AbilityGravitationalPull => "Gravitational Pull";
     public static string AbilityNebula => "Nebula";
-    public static string SpendCoinsOnPhrase => TitleCaseWord(SpendTipVerb) + " " + CoinsTipWord + " on ";
+    public static string SpendCoinsOnPhrase => TitleCaseWord(SpendTipVerb) + " " + CoinsTipWord + " " + OnTipWord;
     public static string LoseGuidanceAbility =>
         SpendCoinsOnPhrase + AbilityAstralSight + ", " + AbilityGravitationalPull + ", " + OrTipWord + AbilityNebula + EmDashSeparator + OrTipWord + LoseRestartDefaultSentence + SlashSeparator + MapLabel + ".";
     public static string OutOfPhrase => "Out of ";
