@@ -97,6 +97,12 @@ public Deck deck;
 
     public void InitializeGame(LevelData customLevel = null)
     {
+        // Fresh deal: leave celebration overlays and win FX so Restart/Next feel clean
+        if (victoryPanel != null) victoryPanel.SetActive(false);
+        if (gameOverPanel != null) gameOverPanel.SetActive(false);
+        if (winParticles != null)
+            winParticles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+
         ChangeState(new SolitaireInitState(this, customLevel));
     }
 
