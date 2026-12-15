@@ -205,7 +205,7 @@ if (motion == null) motion = cardObj.AddComponent<CardMotion>();
             if (tableauPiles[i] == null || tableaus[i] == null || tableaus[i].Count == 0) continue;
             CardDisplay top = FindCardDisplay(tableaus[i][tableaus[i].Count - 1]);
             if (top != null && top.IsFaceUp)
-                top.GetComponent<CardMotion>()?.PopSnap(0.13f);
+                top.GetComponent<CardMotion>()?.PopSnap(0.14f);
             yield return new WaitForSecondsRealtime(0.015f);
         }
 
