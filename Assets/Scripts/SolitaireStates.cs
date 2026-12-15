@@ -38,18 +38,12 @@ public class SolitaireInitState : SolitaireStateBase
         IdleHintPulse.Ensure()?.NoteInput();
 
         manager.StopAllCoroutines();
-        manager.ClearBoard();
-        manager.solitaireHistory.Clear();
+manager.ClearBoard();
+manager.solitaireHistory.Clear();
         if (manager.victoryPanel != null) manager.victoryPanel.SetActive(false);
         if (manager.gameOverPanel != null) manager.gameOverPanel.SetActive(false);
 
-        int activeSlotLimit = 2;
-
-        if (manager.levelManager == null)
-        {
-            Debug.LogError("[SolitaireInit] Missing SolitaireLevelManager; cannot deal.");
-            return;
-        }
+        int activeSlotLimit;
 
         if (customLevel != null)
         {
@@ -76,11 +70,6 @@ public class SolitaireInitState : SolitaireStateBase
 
         if (manager.moveCountText != null) manager.moveCountText.text = "Moves: 0";
 
-        if (manager.currentDeckPool == null) manager.currentDeckPool = new List<CardData>();
-        if (manager.stock == null) manager.stock = new List<CardData>();
-
-        int foundationSlotCount = manager.foundationPiles != null ? manager.foundationPiles.Length : 4;
-
         List<CardData> solveDeck = new List<CardData>(manager.currentDeckPool);
         int attempts = 0;
         bool solvable = false;
@@ -90,15 +79,7 @@ public class SolitaireInitState : SolitaireStateBase
         {
             attempts++;
             manager.ShuffleList(solveDeck);
-            solvable = SolitaireSolver.FastSimulation(
-                solveDeck,
-                activeSlotLimit,
-                foundationSlotCount,
-                manager.currentDeckPool.Count,
-                manager.activeCategorySizes,
-                manager.currentDeckPool,
-                manager.activeTableauCapacity,
-                manager.activeLockedSlots);
+            solvable = SolitaireSolver.FastSimulation(solveDeck, activeSlotLimit, manager.foundationPiles.Length, manager.currentDeckPool.Count, manager.activeCategorySizes, manager.currentDeckPool, manager.activeTableauCapacity, manager.activeLockedSlots);
         }
         sw.Stop();
         ShipLog.Info($"Level initialization: Solvable={solvable} in {attempts} attempts ({sw.ElapsedMilliseconds}ms).");
@@ -106,12 +87,15 @@ public class SolitaireInitState : SolitaireStateBase
         manager.completedCardsCount = 0;
         manager.moveCount = 0;
         manager.lastStarCount = 3;
+        manager.stakeWarnedForStars = 0;
+        manager.stakeFinalWarnedForStars = 0;
+        manager.rewardedCategoryClears.Clear();
         manager.totalCardsInCurrentGame = manager.currentDeckPool.Count;
-        manager.foundationCategories = new CardCategory?[foundationSlotCount];
+        manager.foundationCategories = new CardCategory?[manager.foundationPiles.Length];
         manager.stock.Clear();
         manager.stock.AddRange(solveDeck);
 
-        manager.foundations = new List<CardData>[foundationSlotCount];
+        manager.foundations = new List<CardData>[manager.foundationPiles.Length];
         for (int i = 0; i < manager.foundations.Length; i++) manager.foundations[i] = new List<CardData>();
         manager.tableaus = new List<CardData>[7];
         for (int i = 0; i < 7; i++) manager.tableaus[i] = new List<CardData>();
@@ -135,7 +119,9 @@ public class SolitaireInitState : SolitaireStateBase
         manager.UpdateMoveCountText();
 
         ModifierHud.Ensure()?.ShowForLevel(manager.activeLevel, manager);
-        OnboardingTipSystem.Ensure()?.NotifyLevelStarted(manager.activeLevel);
+        int startIndex = manager.levelManager != null ? manager.levelManager.currentLevelIndex : -1;
+        OnboardingTipSystem.Ensure()?.NotifyLevelStarted(manager.activeLevel, startIndex);
+        FirstSessionHook.Instance?.NotifyLevelStarted(manager.activeLevel, startIndex);
 
         manager.ChangeState(new SolitaireDealingState(manager));
     }
@@ -173,7 +159,9 @@ public class SolitairePlayState : SolitaireStateBase
         lastMoveCount = manager.moveCount;
         // L1 breathes; late campaign nudges sooner when boards are denser
         int idx = manager.levelManager != null ? manager.levelManager.currentLevelIndex : 0;
+        // Keep PR #3 soft-idle timings; first-session stock tip fires earlier (~3.25s) and ends before this.
         idleHintSeconds = idx == 0 ? 5.0f : (idx >= 10 ? 2.4f : (idx >= 5 ? 3.0f : 3.6f));
+        manager.MarkPlayerInteraction();
         manager.StartCoroutine(LevelKickoffToast());
     }
 
@@ -190,12 +178,20 @@ public class SolitairePlayState : SolitaireStateBase
         bool apex = idx == 14
             || name.IndexOf("Apex", System.StringComparison.OrdinalIgnoreCase) >= 0;
         bool pageStart = idx == 0 || idx == 10;
-        bool firstMystery = idx == 1 && level.useMysteryCards;
+        // L2 ships without mystery (first-session teach pace); first mystery lesson is L3.
+        bool firstMystery = idx == 2 && level.useMysteryCards;
         bool firstLock = level.lockedFoundationSlots > 0 && idx == 3;
         bool vaultLesson = idx == 6 && level.lockedFoundationSlots >= 2;
         bool firstCap = idx == 2 && level.tableauCapacity > 0;
         bool nebula = level.isNebulaNode;
         if (!boss && !apex && !pageStart && !firstMystery && !firstLock && !vaultLesson && !firstCap && !nebula) yield break;
+        bool early = FirstSessionHook.Instance != null && FirstSessionHook.Instance.IsEarlySession();
+        // First-session L1 already has stack coaching — skip the duplicate name toast.
+        if (pageStart && idx == 0 && early)
+            yield break;
+        // Early session: OnboardingTipSystem already queues tip_mystery / tip_capacity / tip_locks.
+        if (early && (firstMystery || firstCap || firstLock))
+            yield break;
         int colon = name.IndexOf(':');
         if (colon > 0 && colon < name.Length - 1)
             name = name.Substring(colon + 1).Trim();
@@ -228,6 +224,7 @@ public class SolitairePlayState : SolitaireStateBase
                 var juice = hintBtn.GetComponent<UIButtonJuice>();
                 if (juice != null) juice.SetPulse(false);
             }
+            manager.MarkPlayerInteraction();
             return;
         }
 
@@ -236,6 +233,8 @@ public class SolitairePlayState : SolitaireStateBase
         {
             hintedThisIdle = true;
             manager.SoftIdleHint();
+            // Layer first-session copy on PR #3's visual idle hint (once).
+            FirstSessionHook.Instance?.NotifySoftIdleHint();
         }
     }
 }
@@ -254,9 +253,7 @@ public class SolitaireWinState : SolitaireStateBase
         if (CelestialVFXManager.Instance != null && manager.activeLevel != null)
         {
             List<Transform> cards = manager.GetAllCardTransforms();
-            var shape = manager.activeLevel.constellationShape;
-            if (cards != null && cards.Count > 0 && shape != null && shape.Count > 0)
-                CelestialVFXManager.Instance.PlayWinConstellation(cards, shape);
+            CelestialVFXManager.Instance.PlayWinConstellation(cards, manager.activeLevel.constellationShape);
         }
 
         if (manager.victoryPanel != null && !manager.victoryPanel.activeSelf)
@@ -270,7 +267,10 @@ public class SolitaireWinState : SolitaireStateBase
     {
         float delay = 0.06f;
         if (CelestialVFXManager.Instance != null) delay = CelestialVFXManager.Instance.winSequenceDelay;
-        yield return new WaitForSeconds(delay);
+        // High-impact a11y: skip long win wait under Reduced Motion (prefs-compatible with juice).
+        delay = AccessibilitySettings.MotionDuration(delay);
+        if (delay > 0f)
+            yield return new WaitForSecondsRealtime(delay);
 
         VictoryPanelJuice.EnsureOn(manager.victoryPanel);
         if (manager.victoryPanel.GetComponent<PanelOpenJuice>() == null)
@@ -288,31 +288,51 @@ public class SolitaireWinState : SolitaireStateBase
             else stars = 1;
         }
 
-        int coinsEarned = stars * 5;
-        // Boss / page-climax nodes pay a flat bonus so abilities stay funded for harder maps.
-        bool bossNode = manager.activeLevel != null && manager.activeLevel.levelName != null &&
-            (manager.activeLevel.levelName.IndexOf("Boss", System.StringComparison.OrdinalIgnoreCase) >= 0
-             || manager.activeLevel.levelName.IndexOf("Final Star", System.StringComparison.OrdinalIgnoreCase) >= 0
-             || manager.activeLevel.levelName.IndexOf("Apex", System.StringComparison.OrdinalIgnoreCase) >= 0);
-        if (bossNode) coinsEarned += 10;
+        int levelIndex = manager.levelManager != null ? manager.levelManager.currentLevelIndex : -2;
+        bool firstClear = false;
+        bool bossNode = false;
+        int prevStars = 0;
+        int starImprove = 0;
 
+        string levelName = manager.activeLevel != null ? manager.activeLevel.levelName : null;
+        bossNode = AbilityEconomy.IsBossLevel(levelName, levelIndex);
+
+        if (levelIndex >= 0 && ProgressionManager.Instance != null)
+        {
+            prevStars = ProgressionManager.Instance.GetStars(levelIndex);
+            firstClear = prevStars <= 0;
+        }
+
+        bool isCampaign = levelIndex >= 0;
+        int coinsEarned = AbilityEconomy.WinPayout(stars, prevStars, isCampaign, bossNode, out starImprove);
+
+        int earlyBonus = 0;
         if (!rewardsGranted && ProgressionManager.Instance != null)
         {
             rewardsGranted = true;
 
-            if (manager.levelManager != null && manager.levelManager.currentLevelIndex >= 0)
+            if (levelIndex >= 0)
             {
-                ProgressionManager.Instance.UnlockNextLevel(manager.levelManager.currentLevelIndex);
-                ProgressionManager.Instance.SaveStars(manager.levelManager.currentLevelIndex, stars);
+                ProgressionManager.Instance.UnlockNextLevel(levelIndex);
+                ProgressionManager.Instance.SaveStars(levelIndex, stars);
             }
 
             // Grant coins for campaign and daily wins (daily previously showed coins without awarding them)
             ProgressionManager.Instance.AddCoins(coinsEarned);
             if (AbilitySystem.Instance != null)
                 AbilitySystem.Instance.UpdateHUDCoins();
+
+            // First-session sugar — campaign only; Daily/Void untouched.
+            if (manager.levelManager != null)
+            {
+                MainMenuManager menu = Object.FindAnyObjectByType<MainMenuManager>();
+                FirstSessionHook hook = FirstSessionHook.Ensure(menu);
+                if (hook != null)
+                    earlyBonus = hook.GrantEarlyWinBonus(manager.levelManager.currentLevelIndex, stars);
+            }
         }
 
-        if (manager.levelManager != null && manager.levelManager.currentLevelIndex == -1)
+        if (levelIndex == -1)
         {
             PlayerPrefs.SetInt("DailyArchive_" + DateTime.Today.ToString("yyyyMMdd"), 1);
             PlayerPrefs.Save();
@@ -323,10 +343,63 @@ public class SolitaireWinState : SolitaireStateBase
             CelestialVFXManager.Instance.RefreshBackgroundStars();
         }
 
-        manager.ShowVictoryUI(stars, coinsEarned);
+        manager.ShowVictoryUI(stars, coinsEarned + earlyBonus);
 
-        // Campaign hook after the star/coins toast so both read
-        manager.StartCoroutine(DeferredContinueNudge());
+        // Readable payout breakdown so reward pacing feels intentional.
+        string payout = stars == 3 ? "3★" : (stars == 2 ? "2★" : "1★");
+        string extras = "";
+        if (bossNode) extras += $" · boss +{AbilityEconomy.BossBonus}";
+        if (firstClear && levelIndex >= 0) extras += $" · first clear +{AbilityEconomy.FirstClearBonus}";
+        else if (starImprove > 0) extras += $" · star improve +{starImprove * AbilityEconomy.CoinsPerStar}";
+        else if (!firstClear && levelIndex >= 0) extras += $" · revisit +{AbilityEconomy.RevisitConsolation}";
+        int dripPaid = manager.rewardedCategoryClears.Count * AbilityEconomy.CategoryClearDrip;
+        if (dripPaid > 0) extras += $" · mid-hand clears +{dripPaid}";
+        int spent = AbilitySystem.Instance != null ? AbilitySystem.Instance.CoinsSpentThisDeal : 0;
+        if (spent > 0) extras += $" · spent {spent}";
+        string winLine = $"{payout} · +{coinsEarned} {AbilityEconomy.CoinWord(coinsEarned)}{extras}";
+        if (ProgressionManager.Instance != null)
+            winLine += $" · {AbilityEconomy.WalletCue(ProgressionManager.Instance.GetCoins())}";
+        PlayFeedbackToast.Ensure()?.Show(winLine, 2.8f);
+
+        // Quiet banked / net payoff beat after the breakdown toast (wallet already on the payout line).
+        if (AbilitySystem.Instance != null
+            && AbilitySystem.Instance.isNebulaActive
+            && ProgressionManager.Instance != null
+            && !ProgressionManager.Instance.HasSeenTip(AbilityTips.NebulaWin))
+        {
+            ProgressionManager.Instance.MarkTipSeen(AbilityTips.NebulaWin);
+            PlayFeedbackToast.Ensure()?.Show("Nebula still running at the win — free stacks paid off", 2.2f);
+        }
+
+        if (spent <= 0 && coinsEarned > 0)
+        {
+            PlayFeedbackToast.Ensure()?.Show("Coins banked — abilities ready next deal", 2.0f);
+        }
+        else if (spent > 0 && coinsEarned > spent)
+        {
+            PlayFeedbackToast.Ensure()?.Show(
+                $"Abilities paid off — net +{coinsEarned - spent} this deal", 2.2f);
+        }
+        else if (spent > 0 && coinsEarned == spent)
+        {
+            PlayFeedbackToast.Ensure()?.Show("Abilities broke even — wallet held this deal", 2.0f);
+        }
+        else if (spent > coinsEarned)
+        {
+            PlayFeedbackToast.Ensure()?.Show(
+                "Abilities carried the dig — next clear restocks", 2.2f);
+        }
+
+        if (earlyBonus > 0 || (FirstSessionHook.Instance != null && FirstSessionHook.Instance.IsEarlySession()))
+        {
+            // First-session owns the post-victory toast lane (bonus copy).
+            FirstSessionHook.Instance?.DecorateVictory(stars, coinsEarned, earlyBonus);
+        }
+        else
+        {
+            // Campaign hook after the star/coins toast so both read.
+            manager.StartCoroutine(DeferredContinueNudge());
+        }
     }
 
     private IEnumerator DeferredContinueNudge()
@@ -355,6 +428,14 @@ public class SolitaireGameOverState : SolitaireStateBase
     public override void Enter()
     {
         FeelFeedback.Ensure()?.LoseStart();
+        if (ScreenShake.Instance != null) ScreenShake.Instance.Shake(0.16f, 0.12f);
+        // First jam / early session: panel + TipFirstLoss own the recovery copy — skip the generic toast.
+        bool firstLoss = FirstSessionHook.Instance != null && FirstSessionHook.Instance.IsFirstLossPending();
+        bool early = FirstSessionHook.Instance != null && FirstSessionHook.Instance.IsEarlySession();
+        if (!firstLoss && !early)
+            PlayFeedbackToast.Ensure()?.Show("No legal moves — recover or restart", 2.0f);
+        if (CelestialVFXManager.Instance != null)
+            CelestialVFXManager.Instance.FadeHUD(1f, 0.2f);
 
         if (manager.gameOverPanel != null && !manager.gameOverPanel.activeSelf)
         {
@@ -362,5 +443,56 @@ public class SolitaireGameOverState : SolitaireStateBase
             manager.gameOverPanel.SetActive(true);
             GameOverPanelController.AttachAndShow(manager.gameOverPanel, manager);
         }
+
+        // Soft economy nudge: if they can still afford a cast, abilities are the recovery lever.
+        manager.StartCoroutine(DeferredAbilityRecoveryTip());
+    }
+
+    private IEnumerator DeferredAbilityRecoveryTip()
+    {
+        yield return new WaitForSecondsRealtime(0.8f);
+        if (AbilitySystem.Instance == null || ProgressionManager.Instance == null) yield break;
+
+        int coins = ProgressionManager.Instance.GetCoins();
+
+        // Broke after spending this deal: top up to Sight so the retry can still cast.
+        // (No free coins if they never spent — avoids game-over farming.)
+        if (coins < AbilityEconomy.SightCostDefault && AbilitySystem.Instance.SpentCoinsThisDeal)
+        {
+            int grant = AbilityEconomy.SightCostDefault - coins;
+            ProgressionManager.Instance.AddCoins(grant);
+            // Own the Sight-ready beat so the affordable-cross tip doesn't double.
+            ProgressionManager.Instance.MarkTipSeen(AbilityTips.SightAffordable);
+            AbilitySystem.Instance.UpdateHUDCoins();
+            int wallet = ProgressionManager.Instance.GetCoins();
+            PlayFeedbackToast.Ensure()?.Show(
+                $"+{grant} {AbilityEconomy.CoinWord(grant)} — Sight ready · {AbilityEconomy.WalletCue(wallet)}", 2.8f);
+            yield break;
+        }
+
+        string tip = null;
+        bool hasMystery = AbilitySystem.Instance.HasMysteriesOnBoard();
+        bool hasPull = AbilitySystem.Instance.HasLegalPullTargets();
+
+        // Prefer a spend that can still help this board before the premium dig.
+        if (hasMystery && coins >= AbilityEconomy.SightCostDefault)
+            tip = $"Stuck? Sight ({AbilityEconomy.SightCostDefault}) can reveal mysteries";
+        else if (hasPull && coins >= AbilityEconomy.PullCostDefault)
+            tip = $"Stuck? Pull ({AbilityEconomy.PullCostDefault}) may clear a path";
+        else if (coins >= AbilityEconomy.NebulaCostDefault)
+            tip = $"Stuck? Nebula ({AbilityEconomy.NebulaCostDefault}) buys free stacks to dig out";
+        else if (coins >= AbilityEconomy.PullCostDefault)
+            tip = $"Stuck? Pull ({AbilityEconomy.PullCostDefault}) may clear a path";
+        else if (coins >= AbilityEconomy.SightCostDefault)
+            tip = $"Stuck? Sight ({AbilityEconomy.SightCostDefault}) can reveal mysteries";
+        else if (hasMystery && AbilityEconomy.IsNearMiss(coins, AbilityEconomy.SightCostDefault))
+            tip = $"Stuck? {AbilityEconomy.Shortfall(coins, AbilityEconomy.SightCostDefault)} more for Sight — clear a category next deal";
+        else if (hasPull && AbilityEconomy.IsNearMiss(coins, AbilityEconomy.PullCostDefault))
+            tip = $"Stuck? {AbilityEconomy.Shortfall(coins, AbilityEconomy.PullCostDefault)} more for Pull — clear a category next deal";
+        else
+            tip = $"Stuck? clear a category next deal for +{AbilityEconomy.CategoryClearDrip} toward abilities";
+
+        if (tip != null)
+            PlayFeedbackToast.Ensure()?.Show(tip, 3.0f);
     }
 }

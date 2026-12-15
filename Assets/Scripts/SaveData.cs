@@ -16,8 +16,10 @@ public class SaveData
     public List<string> discoveredFactIds = new List<string>();
     public List<string> seenTipIds = new List<string>();
 
-    // Starter coins: one ability available before the first win (5★ cost).
-    public int astralCoins = 5;
+    // Starter coins: one cheap ability (Sight) or one Pull before the first win.
+    public int astralCoins = AbilityEconomy.StarterCoins;
+    /// <summary>Campaign clears only (not Daily/Void). Drives first-session bonuses.</summary>
+    public int campaignWins = 0;
     public float musicVolume = 0.75f;
     public float sfxVolume = 0.75f;
 

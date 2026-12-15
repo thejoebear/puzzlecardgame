@@ -6,7 +6,7 @@ public class AstralSightAbility : AbilityEffect
     public override void Execute(SolitaireManager manager, AbilitySystem system)
     {
         bool revealedAny = false;
-        int revealIndex = 0;
+        int revealed = 0;
         var fanPositions = new System.Collections.Generic.List<Vector3>(8);
 
         if (CardRegistry.Instance != null)
@@ -15,18 +15,30 @@ public class AstralSightAbility : AbilityEffect
             {
                 if (display.IsMystery && display.gameObject.activeInHierarchy)
                 {
+                    fanPositions.Add(display.transform.position);
                     display.RevealMystery();
                     revealedAny = true;
-                    fanPositions.Add(display.transform.position);
+                    revealed++;
                     display.GetComponent<CardMotion>()?.RevealPop();
                     if (CelestialVFXManager.Instance != null)
                     {
                         CelestialVFXManager.Instance.PlayFocusEffect(display.transform.position);
                     }
-                    // AbilityCastSight owns the cast SFX — visual focus only per reveal.
-                    revealIndex++;
                 }
             }
+        }
+
+        if (!revealedAny)
+        {
+            system.RefundLastAbility("No mysteries left");
+            FeelFeedback.Ensure()?.InvalidMove(manager.stockPile != null ? manager.stockPile.position : Vector3.zero);
+            if (ProgressionManager.Instance != null
+                && !ProgressionManager.Instance.HasSeenTip(AbilityTips.SightEmpty))
+            {
+                ProgressionManager.Instance.MarkTipSeen(AbilityTips.SightEmpty);
+                system.StartCoroutine(DeferredSightEmptyTip());
+            }
+            return;
         }
 
         if (fanPositions.Count >= 2)
@@ -34,16 +46,45 @@ public class AstralSightAbility : AbilityEffect
         SightFocusWhoosh.MaybePlay(fanPositions.Count);
         SightCastWhooshDepth.MaybePlay(fanPositions.Count);
 
-        if (!revealedAny)
-        if (revealedAny)
+        bool first = ProgressionManager.Instance != null
+            && !ProgressionManager.Instance.HasSeenTip(AbilityTips.CastSight);
+        if (first && ProgressionManager.Instance != null)
+            ProgressionManager.Instance.MarkTipSeen(AbilityTips.CastSight);
+
+        // First cast teaches the verb; later casts report the count.
+        int cost = system != null ? system.GetCost(this) : GetCoinCost();
+        int wallet = ProgressionManager.Instance != null ? ProgressionManager.Instance.GetCoins() : 0;
+        string walletCue = AbilityEconomy.WalletCue(wallet);
+        string spend = AbilityEconomy.SpendCue(cost);
+        string msg = first
+            ? $"Astral Sight {spend} — mysteries stay revealed for this deal · {walletCue}"
+            : (revealed == 1
+                ? $"Sight {spend} — 1 mystery revealed · {walletCue}"
+                : $"Sight {spend} — {revealed} mysteries revealed · {walletCue}");
+        PlayFeedbackToast.Ensure()?.Show(msg, first ? 2.2f : 1.5f);
+
+        // Soft follow-up: board is open — Pull can clean legal tops.
+        if (ProgressionManager.Instance != null
+            && !ProgressionManager.Instance.HasSeenTip(AbilityTips.SightThenPull)
+            && ProgressionManager.Instance.GetCoins() >= AbilityEconomy.PullCostDefault
+            && system != null)
         {
-            PlayFeedbackToast.Ensure()?.Show("Astral Sight — mysteries revealed", 1.55f);
+            ProgressionManager.Instance.MarkTipSeen(AbilityTips.SightThenPull);
+            system.StartCoroutine(DeferredSightPullTip());
         }
-        else
-        {
-            system.RefundLastAbility();
-            FeelFeedback.Ensure()?.InvalidMove(manager.stockPile != null ? manager.stockPile.position : Vector3.zero);
-        }
-        // Cast whoosh owned by AbilitySystem.AbilityCastSight — avoid double-fire.
+    }
+
+    private static System.Collections.IEnumerator DeferredSightPullTip()
+    {
+        yield return new WaitForSecondsRealtime(1.6f);
+        PlayFeedbackToast.Ensure()?.Show(
+            $"Board open — Pull ({AbilityEconomy.PullCostDefault}) can tidy legal tops", 2.2f);
+    }
+
+    private static System.Collections.IEnumerator DeferredSightEmptyTip()
+    {
+        yield return new WaitForSecondsRealtime(1.5f);
+        PlayFeedbackToast.Ensure()?.Show(
+            "Sight waits for mysteries — refunds never waste the cast", 2.2f);
     }
 }

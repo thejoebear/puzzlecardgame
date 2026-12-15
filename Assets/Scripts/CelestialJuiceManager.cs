@@ -14,24 +14,17 @@ public class CelestialJuiceManager : MonoBehaviour
 
     private float baseBloomIntensity;
     private float baseChromaticIntensity;
-    private Coroutine bloomPulseCoroutine;
-    private Coroutine nebulaTransitionCoroutine;
 
     void Awake()
     {
         if (Instance == null) Instance = this;
         else Destroy(gameObject);
 
-        // Use the runtime profile instance — sharedProfile mutates the project asset
-        VolumeProfile profile = null;
-        if (postProcessVolume != null)
-            profile = postProcessVolume.profile != null ? postProcessVolume.profile : postProcessVolume.sharedProfile;
-
-        if (profile != null)
+        if (postProcessVolume != null && postProcessVolume.sharedProfile != null)
         {
-            profile.TryGet(out bloom);
-            profile.TryGet(out chromaticAberration);
-            profile.TryGet(out colorAdjustments);
+            postProcessVolume.sharedProfile.TryGet(out bloom);
+            postProcessVolume.sharedProfile.TryGet(out chromaticAberration);
+            postProcessVolume.sharedProfile.TryGet(out colorAdjustments);
         }
 
         if (bloom != null) baseBloomIntensity = bloom.intensity.value;
@@ -42,8 +35,8 @@ public class CelestialJuiceManager : MonoBehaviour
     public void PulseBloom(float boost, float duration)
     {
         if (bloom == null) return;
-        if (bloomPulseCoroutine != null) StopCoroutine(bloomPulseCoroutine);
-        bloomPulseCoroutine = StartCoroutine(BloomPulseRoutine(boost, duration));
+        StopCoroutine("BloomPulseRoutine");
+        StartCoroutine(BloomPulseRoutine(boost, duration));
     }
 
     private IEnumerator BloomPulseRoutine(float boost, float duration)
@@ -54,41 +47,39 @@ public class CelestialJuiceManager : MonoBehaviour
         while (elapsed < duration)
         {
             elapsed += Time.deltaTime;
-            float t = duration > 0f ? elapsed / duration : 1f;
+            float t = elapsed / duration;
+            // Ease out
+            float curve = 1.0f - Mathf.Pow(t - 1.0f, 2.0f); 
             bloom.intensity.value = Mathf.Lerp(targetIntensity, baseBloomIntensity, t);
             yield return null;
         }
         bloom.intensity.value = baseBloomIntensity;
-        bloomPulseCoroutine = null;
     }
 
     public void SetNebulaJuice(bool active, float transitionTime = 1.0f)
     {
-        if (nebulaTransitionCoroutine != null) StopCoroutine(nebulaTransitionCoroutine);
-        nebulaTransitionCoroutine = StartCoroutine(NebulaTransitionRoutine(active, transitionTime));
+        StopCoroutine("NebulaTransitionRoutine");
+        StartCoroutine(NebulaTransitionRoutine(active, transitionTime));
     }
 
     private IEnumerator NebulaTransitionRoutine(bool active, float duration)
     {
         float elapsed = 0;
         float startChrom = chromaticAberration != null ? chromaticAberration.intensity.value : 0;
-        float targetChrom = active ? 0.25f : baseChromaticIntensity;
-
+        // A touch stronger while Nebula is active so the free-stack window reads on-screen.
+        float targetChrom = active ? 0.38f : baseChromaticIntensity;
+        
         float startSat = colorAdjustments != null ? colorAdjustments.saturation.value : 0;
-        float targetSat = active ? 30f : baseSaturation;
+        float targetSat = active ? 38f : baseSaturation;
 
         while (elapsed < duration)
         {
             elapsed += Time.deltaTime;
-            float t = duration > 0f ? elapsed / duration : 1f;
+            float t = elapsed / duration;
             if (chromaticAberration != null) chromaticAberration.intensity.value = Mathf.Lerp(startChrom, targetChrom, t);
             if (colorAdjustments != null) colorAdjustments.saturation.value = Mathf.Lerp(startSat, targetSat, t);
             yield return null;
         }
-
-        if (chromaticAberration != null) chromaticAberration.intensity.value = targetChrom;
-        if (colorAdjustments != null) colorAdjustments.saturation.value = targetSat;
-        nebulaTransitionCoroutine = null;
     }
 
     public void PlayWinPulse()

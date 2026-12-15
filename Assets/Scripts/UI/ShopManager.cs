@@ -32,7 +32,18 @@ public class ShopManager : MonoBehaviour
         }
         WireBuyButtons();
         RefreshUI();
-        SetButtonsInteractable(purchasesEnabled);
+        // Keep buttons clickable so the Coming Soon toast still teaches the fence.
+        SetButtonsInteractable(true);
+        if (!purchasesEnabled && buyButtons != null)
+        {
+            foreach (var btn in buyButtons)
+            {
+                if (btn == null) continue;
+                var label = btn.GetComponentInChildren<TextMeshProUGUI>();
+                if (label != null && label.text.IndexOf("Coming", System.StringComparison.OrdinalIgnoreCase) < 0)
+                    label.text = "Coming Soon";
+            }
+        }
     }
 
     private void WireBuyButtons()
@@ -57,7 +68,9 @@ public class ShopManager : MonoBehaviour
     {
         if (!purchasesEnabled)
         {
-            PlayFeedbackToast.Ensure()?.Show("Shop unlocks coming soon — earn Astral Coins from wins.");
+            int wallet = ProgressionManager.Instance != null ? ProgressionManager.Instance.GetCoins() : 0;
+            PlayFeedbackToast.Ensure()?.Show(
+                $"Shop coming soon — {AbilityEconomy.WalletCue(wallet)} fuels {AbilityEconomy.TierCostsLine()}", 2.2f);
             if (AudioManager.Instance != null) AudioManager.Instance.PlayError();
             return;
         }
@@ -73,7 +86,7 @@ public class ShopManager : MonoBehaviour
         }
         else
         {
-            Debug.Log("Not enough coins!");
+            PlayFeedbackToast.Ensure()?.Show("Not enough Astral Coins.", 1.4f);
             FeelFeedback.Ensure()?.InvalidMove(transform.position);
         }
     }

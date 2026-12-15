@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 41d2a1daff1f55c4393b8ae8404ef970, type: 3}
   m_Name: Level1
   m_EditorClassIdentifier: Assembly-CSharp::LevelData
-  levelName: 'Level 1: Intro to Topics'
+  levelName: 'Level 1: First Light'
   categoryMappings:
   - category: 0
     factPack: {fileID: 11400000, guid: 3c678b20ac02b5d4c9e1e519d0c7ea40, type: 2}

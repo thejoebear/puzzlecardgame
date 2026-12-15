@@ -60,6 +60,15 @@ public class ProgressionManager : MonoBehaviour
 
     public int GetCoins() => currentSave.astralCoins;
 
+    public int GetCampaignWins() => currentSave != null ? currentSave.campaignWins : 0;
+
+    public void RegisterCampaignWin()
+    {
+        if (currentSave == null) return;
+        currentSave.campaignWins = Mathf.Max(0, currentSave.campaignWins) + 1;
+        SaveProgress();
+    }
+
     public void AddCoins(int amount)
     {
         if (amount == 0 || currentSave == null) return;
@@ -141,27 +150,66 @@ public class ProgressionManager : MonoBehaviour
         if (currentSave.levelProgressList.Count == 0)
         {
             currentSave.levelProgressList.Add(new LevelProgress { levelIndex = 0, isUnlocked = true });
-            // Brand-new save: ensure starter ability budget even if older defaults loaded as 0
-            if (currentSave.astralCoins < 5)
-                currentSave.astralCoins = 5;
+            // Brand-new save: one ability's worth of coins before the first win
+            if (currentSave.astralCoins < AbilityEconomy.StarterCoins)
+                currentSave.astralCoins = AbilityEconomy.StarterCoins;
+        }
+        else
+        {
+            // Soft rescue for pre-economy saves stuck at 0 coins with no stars yet.
+            bool anyStars = false;
+            foreach (var level in currentSave.levelProgressList)
+            {
+                if (level != null && level.stars > 0) { anyStars = true; break; }
+            }
+            if (!anyStars && currentSave.astralCoins <= 0)
+            {
+                currentSave.astralCoins = AbilityEconomy.StarterCoins;
+                SaveProgress();
+            }
+        }
+
+        // Migrate older saves that predate campaignWins so first-session bonuses do not re-fire.
+        if (currentSave.campaignWins <= 0)
+        {
+            int starred = 0;
+            foreach (var level in currentSave.levelProgressList)
+            {
+                if (level != null && level.stars > 0) starred++;
+            }
+            if (starred > 0 || currentSave.lastUnlockedLevelIndex > 0)
+            {
+                currentSave.campaignWins = Mathf.Max(starred, currentSave.lastUnlockedLevelIndex);
+                SaveProgress();
+            }
         }
     }
 
     // Helper for potential future features
     public SaveData GetSaveData() => currentSave;
 
-    /// <summary>Highest unlocked campaign index (for Continue).</summary>
+    /// <summary>
+    /// Continue target: first unlocked campaign node with no stars (the frontier),
+    /// else the highest unlocked index. Keeps Play→deal on the next dopamine hit.
+    /// </summary>
     public int GetContinueLevelIndex()
     {
-        int best = 0;
         if (currentSave == null) return 0;
-        best = Mathf.Max(0, currentSave.lastUnlockedLevelIndex);
+
+        int highestUnlocked = Mathf.Max(0, currentSave.lastUnlockedLevelIndex);
         foreach (var level in currentSave.levelProgressList)
         {
-            if (level != null && level.isUnlocked)
-                best = Mathf.Max(best, level.levelIndex);
+            if (level != null && (level.isUnlocked || level.levelIndex <= currentSave.lastUnlockedLevelIndex))
+                highestUnlocked = Mathf.Max(highestUnlocked, level.levelIndex);
         }
-        return best;
+
+        for (int i = 0; i <= highestUnlocked; i++)
+        {
+            if (!IsLevelUnlocked(i)) continue;
+            if (GetStars(i) <= 0) return i;
+        }
+
+        return highestUnlocked;
     }
 
     /// <summary>Settings wipe: clears stars, unlocks, tips, coins. Keeps volume prefs.</summary>
@@ -178,6 +226,7 @@ public class ProgressionManager : MonoBehaviour
             seenTipIds = new System.Collections.Generic.List<string>()
         };
         currentSave.levelProgressList.Add(new LevelProgress { levelIndex = 0, isUnlocked = true });
+        currentSave.campaignWins = 0;
         SaveProgress();
         ShipLog.Info("<color=orange>Progress reset.</color>");
     }

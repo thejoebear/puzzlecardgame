@@ -92,7 +92,6 @@ public class EternalAtlasUI : MonoBehaviour
         EnsureFilterBar();
         EnsureLeafDetail();
         InitializeSidebar();
-
         // If the player has unread restores, land on NEW so unlocks feel immediately browsable.
         if (CollectionManager.Instance != null && CollectionManager.Instance.GetUnreadNewCount() > 0)
             leafFilter = LeafFilter.Unread;
@@ -106,6 +105,7 @@ public class EternalAtlasUI : MonoBehaviour
 
         if (openPack != null) SelectCategory(openPack, animateNew: true);
         UpdateGlobalSummary();
+        FirstSessionHook.Instance?.NotifyAtlasOpened();
     }
 
     public void CloseAtlas()

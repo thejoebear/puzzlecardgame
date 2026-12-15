@@ -30,18 +30,30 @@ public class MainMenuManager : MonoBehaviour
         CreditsPanelBinder.AttachTo(creditsPanel);
         WirePlayButtonToContinue();
         EnsureConstellationMapButton();
+        ChromeSafeAreaBootstrap.EnsureChromeSafeAreas();
+        if (abilityBar != null) ChromeSafeAreaBootstrap.EnsureOn(abilityBar);
+        if (mainMenuPanel != null) ChromeSafeAreaBootstrap.EnsureOn(mainMenuPanel);
+        if (creditsPanel != null) ChromeSafeAreaBootstrap.EnsureOn(creditsPanel);
+        if (levelSelectPanel != null) ChromeSafeAreaBootstrap.EnsureOn(levelSelectPanel);
         RefreshVersionFooter();
         RefreshPlayButtonLabel();
+        RefreshAtlasBadge();
         BackToMainMenu();
 
-        if (HowToPlayOverlay.ShouldAutoShow())
-            HowToPlayOverlay.Ensure()?.Show(markSeen: true);
+        // First-session funnel: paced How to Play + Play label refresh (PR #3 owns Play→Continue wiring).
+        FirstSessionHook.Ensure(this).BeginMenuFlow();
+        RefreshPlayButtonLabel();
+        FirstSessionHook.Instance?.RefreshDailyVisibility();
+    }
+
+    public void RefreshAtlasBadge()
+    {
+        AtlasMenuBadge.Refresh(mainMenuPanel);
     }
 
     /// <summary>
     /// Primary CTA: jump into furthest unlocked campaign level.
-    /// Falls back to the constellation map when there is no campaign progress yet
-    /// and the player explicitly wants browsing — fresh saves still start Level 1.
+    /// Brand-new saves still start Level 1; map stays available via Map button.
     /// </summary>
     public void PlayCampaign()
     {
@@ -49,7 +61,6 @@ public class MainMenuManager : MonoBehaviour
         if (ProgressionManager.Instance != null)
             index = ProgressionManager.Instance.GetContinueLevelIndex();
 
-        // Brand-new save: start Level 1 immediately (hook), map stays available via Map button.
         StartLevel(index);
     }
 
@@ -139,6 +150,18 @@ public class MainMenuManager : MonoBehaviour
     {
         FeelFeedback.Ensure()?.UiClick();
         if (shopPanel != null) shopPanel.SetActive(true);
+        // Unfinished cosmetics: remind once that Astral Coins stay for abilities.
+        if (ProgressionManager.Instance == null
+            || !ProgressionManager.Instance.HasSeenTip(AbilityTips.ShopFence))
+        {
+            if (ProgressionManager.Instance != null)
+                ProgressionManager.Instance.MarkTipSeen(AbilityTips.ShopFence);
+            int wallet = ProgressionManager.Instance != null ? ProgressionManager.Instance.GetCoins() : 0;
+            PlayFeedbackToast.Ensure()?.Show(
+                $"Shop coming soon — {AbilityEconomy.WalletCue(wallet)} fuels {AbilityEconomy.TierCostsLine()}", 2.4f);
+        }
+        ShopManager shop = shopPanel != null ? shopPanel.GetComponentInChildren<ShopManager>(true) : null;
+        if (shop != null) shop.RefreshUI();
     }
 
     public void CloseShop()
@@ -207,6 +230,7 @@ public class MainMenuManager : MonoBehaviour
 
     public void OpenHowToPlay()
     {
+        // Settings / return visit: full primer (includes Daily). First-run uses ShowFirstRun.
         HowToPlayOverlay.Ensure()?.Show(markSeen: true);
     }
 
@@ -300,6 +324,8 @@ public class MainMenuManager : MonoBehaviour
                 if (orrery != null && orrery.enabled) orrery.InitializeOrrery();
             }
         }
+
+        FirstSessionHook.Instance?.NotifyMapOpened();
     }
 
     private static void EnsureSafeArea(GameObject host)
@@ -310,8 +336,11 @@ public class MainMenuManager : MonoBehaviour
             host.AddComponent<SafeAreaController>();
     }
 
-    /// <summary>Alias for PlayCampaign — furthest unlocked level; map via Map button.</summary>
+    /// <summary>Alias for PlayCampaign — furthest unlocked / frontier level; map via Map button.</summary>
     public void ContinueCampaign() => PlayCampaign();
+
+    /// <summary>Alias kept for prefab / inspector wiring.</summary>
+    public void PlayPrimary() => PlayCampaign();
 
     /// <summary>Stops win/recycle work and hides end panels so menu/level-select cannot race rewards.</summary>
     private void TeardownBoardSession()
@@ -327,6 +356,10 @@ public class MainMenuManager : MonoBehaviour
         ModifierHud.Instance?.Hide();
         RefreshVersionFooter();
         RefreshPlayButtonLabel();
+        RefreshAtlasBadge();
+        FirstSessionHook.Instance?.RefreshPlayButton();
+        FirstSessionHook.Instance?.RefreshDailyVisibility();
+        FirstSessionHook.Instance?.NotifyReturnedToMenu();
     }
 
     public void BacktoMainmenu2()
@@ -351,6 +384,8 @@ public class MainMenuManager : MonoBehaviour
             EnsureSafeArea(boardPanel);
         }
         if (abilityBar != null) abilityBar.SetActive(true);
+        if (AbilitySystem.Instance != null)
+            AbilitySystem.Instance.UpdateHUDCoins();
 
         if (solitaireManager != null && solitaireManager.levelManager != null)
         {
@@ -375,6 +410,8 @@ public class MainMenuManager : MonoBehaviour
             EnsureSafeArea(boardPanel);
         }
         if (abilityBar != null) abilityBar.SetActive(true);
+        if (AbilitySystem.Instance != null)
+            AbilitySystem.Instance.UpdateHUDCoins();
 
         if (DailyChallengeManager.Instance != null && solitaireManager != null)
         {
@@ -393,6 +430,14 @@ public class MainMenuManager : MonoBehaviour
     public void CloseSettingsPanel()
     {
         if (settingsPanel != null) settingsPanel.SetActive(false);
+    }
+
+    private void ShowAbilityBar()
+    {
+        if (abilityBar != null) abilityBar.SetActive(true);
+        // Sync coin costs/affordance as soon as the bar appears.
+        if (AbilitySystem.Instance != null)
+            AbilitySystem.Instance.UpdateHUDCoins();
     }
 
     private void HideShopUi()

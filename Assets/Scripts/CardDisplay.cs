@@ -91,8 +91,11 @@ public TextMeshProUGUI categoryText;
         {
             isMystery = false;
             UpdateVisuals();
-            GetComponent<CardMotion>()?.PopSnap(0.18f);
+            GetComponent<CardMotion>()?.RevealPop();
+            if (borderImage != null)
+                StartCoroutine(FlashRevealBorder());
             FeelFeedback.Ensure()?.MysteryReveal(transform.position);
+            FirstSessionHook.Instance?.NotifyMysteryRevealed();
         }
     }
 
