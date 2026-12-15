@@ -126,8 +126,9 @@ public class VictoryPanelController : MonoBehaviour
     public void Present(SolitaireManager manager, int stars, int coinsEarned, int previousBestStars = 0)
     {
         if (titleText == null) Cache();
-        if (manager != null && manager.gameOverPanel != null)
-            manager.gameOverPanel.SetActive(false);
+        // Clear lose copy/gates cleanly before victory owns the overlay
+        if (manager != null)
+            GameOverPanelController.DismissIfShowing(manager.gameOverPanel);
         gameObject.SetActive(true);
         stars = CelebrationCopy.ClampStars(stars);
         coinsEarned = Mathf.Max(0, coinsEarned);

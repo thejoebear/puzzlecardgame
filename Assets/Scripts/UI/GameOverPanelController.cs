@@ -151,6 +151,7 @@ public class GameOverPanelController : MonoBehaviour
     public void ShowGuidance(SolitaireManager manager)
     {
         if (titleText == null || subText == null) CacheTexts();
+        // Mutual exclusion: hide victory (stops tip stagger via OnDisable) before lose owns overlay
         if (manager != null && manager.victoryPanel != null)
             manager.victoryPanel.SetActive(false);
         VictoryPanelController.StopWinParticles(manager);
