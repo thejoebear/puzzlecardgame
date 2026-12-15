@@ -23,6 +23,7 @@ public class VictoryPanelController : MonoBehaviour
     }
 
     private ContinueMode continueMode = ContinueMode.NextLevel;
+    private Coroutine continueGateRoutine;
 
     void Awake()
     {
@@ -243,8 +244,9 @@ public class VictoryPanelController : MonoBehaviour
         if (ignition != null)
             delay = ignition.initialDelay + ignition.delayBetweenStars * Mathf.Max(1, stars) + ignition.popDuration * 0.5f;
 
-        StopCoroutine(nameof(EnableContinueAfterDelay));
-        StartCoroutine(EnableContinueAfterDelay(btn, delay));
+        if (continueGateRoutine != null)
+            StopCoroutine(continueGateRoutine);
+        continueGateRoutine = StartCoroutine(EnableContinueAfterDelay(btn, delay));
     }
 
     private IEnumerator EnableContinueAfterDelay(Button btn, float delay)
@@ -252,6 +254,7 @@ public class VictoryPanelController : MonoBehaviour
         btn.interactable = false;
         yield return new WaitForSeconds(Mathf.Clamp(delay, 0.2f, 2.5f));
         if (btn != null) btn.interactable = true;
+        continueGateRoutine = null;
     }
 
     /// <summary>
