@@ -17,6 +17,9 @@ public static class CelebrationCopy
     /// <summary>Star count from move thresholds (3★ / 2★ bands; else 1★).</summary>
     public static int StarsFromMoves(int moves, int threeStarMoves, int twoStarMoves)
     {
+        // Guard inverted level data so 2★ band never sits tighter than 3★
+        if (twoStarMoves < threeStarMoves)
+            twoStarMoves = threeStarMoves;
         if (moves <= threeStarMoves) return MaxStars;
         if (moves <= twoStarMoves) return TwoStarCount;
         return OneStarCount;
