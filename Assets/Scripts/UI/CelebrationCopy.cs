@@ -1,8 +1,8 @@
 using UnityEngine;
 
 /// <summary>
-/// Central win/lose celebration strings — easy to iterate without touching juice VFX.
-/// Owned by celebration UX track (PR panels/CTAs). Do not wire FeelFeedback / panel juice here.
+/// Central win/lose celebration copy + presentation tuning (layout/typography/color/gates).
+/// Iterate here without touching juice VFX. Do not wire FeelFeedback / panel juice here.
 /// </summary>
 public static class CelebrationCopy
 {
@@ -101,7 +101,7 @@ public static class CelebrationCopy
     public static string HeadlineApexCleared => "APEX CLEARED";
     public static string HeadlineApexSurvived => "APEX SURVIVED";
     public static string HeadlineSagaMastered => "SAGA MASTERED";
-    public static string HeadlineSagaComplete => "SAGA COMPLETE";
+    public static string HeadlineSagaComplete => "SAGA CHARTED";
     public static string HeadlinePerfectAlignment => "PERFECT ALIGNMENT";
     public static string HeadlineConstellationCleared => "CONSTELLATION CLEARED";
     public static string HeadlineVoyageComplete => "VOYAGE COMPLETE";
