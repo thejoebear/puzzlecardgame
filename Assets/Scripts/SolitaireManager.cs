@@ -1002,8 +1002,16 @@ foundationCategories[index] = null; // Release the slot
         }
         else if (!string.IsNullOrEmpty(unlock))
         {
+            string unlockLine = unlock;
+            if (AbilitySystem.Instance != null)
+            {
+                if (unlock.StartsWith("Sight") && AbilitySystem.Instance.HasMysteriesOnBoard())
+                    unlockLine += " · mysteries waiting";
+                else if (unlock.StartsWith("Pull") && AbilitySystem.Instance.HasLegalPullTargets())
+                    unlockLine += " · tops waiting";
+            }
             PlayFeedbackToast.Ensure()?.Show(
-                $"+{drip} {coinWord} · {unlock} · {AbilityEconomy.WalletCue(wallet)}", 1.8f);
+                $"+{drip} {coinWord} · {unlockLine} · {AbilityEconomy.WalletCue(wallet)}", 1.8f);
         }
         else
         {
