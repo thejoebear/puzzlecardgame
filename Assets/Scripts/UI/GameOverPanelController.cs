@@ -19,7 +19,6 @@ public class GameOverPanelController : MonoBehaviour
     private bool buttonsWired;
     private Coroutine restartGateRoutine;
 
-    private const float RestartGateSeconds = 0.45f;
     private const float TitleMinWidth = 640f;
     private const float TitleMinHeight = 70f;
     private const float SubtextMinWidth = 560f;
@@ -235,7 +234,7 @@ public class GameOverPanelController : MonoBehaviour
         if (restartButton != null)
         {
             if (restartGateRoutine != null) StopCoroutine(restartGateRoutine);
-            restartGateRoutine = StartCoroutine(EnableRestartAfterBeat(restartButton, RestartGateSeconds));
+            restartGateRoutine = StartCoroutine(EnableRestartAfterBeat(restartButton, CelebrationCopy.LoseRestartGateSeconds));
         }
     }
 

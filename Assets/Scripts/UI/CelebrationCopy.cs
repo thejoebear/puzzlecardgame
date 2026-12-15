@@ -16,6 +16,9 @@ public static class CelebrationCopy
     /// <summary>Shared dim alpha while continue/restart CTAs are gated.</summary>
     public const float GateDimAlpha = 0.45f;
 
+    /// <summary>Brief beat before lose Restart accepts input.</summary>
+    public const float LoseRestartGateSeconds = 0.45f;
+
     public static string SummarySeparator => "  ·  ";
 
     public static string HeadlineDailyPerfect => "DAILY PERFECT";
