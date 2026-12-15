@@ -331,8 +331,7 @@ public class VictoryPanelController : MonoBehaviour
         string thresholdHint = BuildThresholdHint(stars, manager);
         bool isBoss = IsBossNode(manager);
         // First-clear best beat already signals a new voyage claim; skip UnlockVoyageLine echo
-        bool isFirstClear = previousBestStars <= 0 && stars > 0;
-        string unlockLine = isFirstClear
+        string unlockLine = CelebrationCopy.IsFirstClear(previousBestStars, stars)
             ? null
             : CelebrationCopy.UnlockLine(hasNext, previousBestStars);
         string dailyLine = isDaily ? CelebrationCopy.DailyStampLine(stars) : null;

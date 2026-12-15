@@ -449,6 +449,12 @@ public static class CelebrationCopy
     /// <summary>Under-perfect clear invites CHASE STARS / CHASE DAILY replay emphasis.</summary>
     public static bool InvitesStarChase(int stars) => stars < MaxStars;
 
+    public static bool IsPerfectStars(int stars) => !InvitesStarChase(stars);
+
+    /// <summary>First clear of a voyage node (no prior star save).</summary>
+    public static bool IsFirstClear(int previousBestStars, int stars) =>
+        previousBestStars <= 0 && stars > 0;
+
     public static bool IsChasePrimaryContinue(bool isDaily, bool hasNext, int stars) =>
         InvitesStarChase(stars) && (isDaily || !hasNext);
 
