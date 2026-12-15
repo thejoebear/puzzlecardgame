@@ -220,8 +220,8 @@ public class CelestialSagaMap : MonoBehaviour
             nextButton.interactable = canNext;
             var nextJuice = nextButton.GetComponent<UIButtonJuice>();
             if (nextJuice == null) nextJuice = nextButton.gameObject.AddComponent<UIButtonJuice>();
-            nextJuice.pulseScaleAmount = 0.2f;
-            nextJuice.pulseSpeed = 3.8f;
+            nextJuice.pulseScaleAmount = 0.21f;
+            nextJuice.pulseSpeed = 3.9f;
             nextJuice.SetPulse(canNext);
             RectTransform nrt = nextButton.transform as RectTransform;
             if (nrt != null) nrt.anchoredPosition = new Vector2(-corner, corner);
@@ -324,9 +324,9 @@ public class CelestialSagaMap : MonoBehaviour
         if (view.rectTransform != null)
         {
             bool landscape = lastOrientationSign >= 0;
-            float boss = landscape ? 172f : 182f;
-            float current = landscape ? 158f : 168f;
-            float rest = landscape ? 122f : 132f;
+            float boss = landscape ? 174f : 184f;
+            float current = landscape ? 160f : 170f;
+            float rest = landscape ? 124f : 134f;
             float size = isBoss ? boss : (isCurrent ? current : rest);
             view.rectTransform.sizeDelta = new Vector2(size, size);
         }

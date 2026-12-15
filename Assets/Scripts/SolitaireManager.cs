@@ -485,7 +485,7 @@ UnityEngine.UI.Button btn = stockPile.GetComponent<UnityEngine.UI.Button>();
                 {
                     Pile targetPile = foundationPiles[i].GetComponent<Pile>();
                     // Double-tap auto-foundation should feel intentional
-                    cardObj.GetComponent<CardMotion>()?.PopSnap(0.2f);
+                    cardObj.GetComponent<CardMotion>()?.PopSnap(0.24f);
                     solitaireHistory.PushAndExecute(new MoveCardCommand(this, stackData, sourcePile, targetPile));
                     return;
                 }
@@ -519,7 +519,7 @@ UnityEngine.UI.Button btn = stockPile.GetComponent<UnityEngine.UI.Button>();
         if (pick >= 0)
         {
             Pile targetPile = tableauPiles[pick].GetComponent<Pile>();
-            cardObj.GetComponent<CardMotion>()?.PopSnap(0.12f);
+            cardObj.GetComponent<CardMotion>()?.PopSnap(0.16f);
             solitaireHistory.PushAndExecute(new MoveCardCommand(this, stackData, sourcePile, targetPile, true));
             return;
         }
@@ -527,7 +527,7 @@ UnityEngine.UI.Button btn = stockPile.GetComponent<UnityEngine.UI.Button>();
         // No valid move: juice feedback + short tip so double-tap isn't a silent reject
         cardObj.GetComponent<CardMotion>()?.Shake();
         if (AudioManager.Instance != null) AudioManager.Instance.PlayError();
-        PlayFeedbackToast.Ensure()?.Show("No auto-move — drag or draw", 1.15f);
+        PlayFeedbackToast.Ensure()?.Show("No auto-move — drag or draw", 1.25f);
     }
 
     private bool CanMoveToFoundation(CardData cardData, int index)
@@ -1280,7 +1280,20 @@ foundationCategories[index] = null; // Release the slot
         if (wastePile != null)
         {
             CardDisplay tip = GetTopCard(wastePile);
-            tip?.GetComponent<CardMotion>()?.PopSnap(0.32f);
+            tip?.GetComponent<CardMotion>()?.PopSnap(0.34f);
+        }
+        // Empty stock + waste: pulse recycle so the reshuffle read isn't buried
+        if (stockPile != null && stock != null && stock.Count == 0 && waste != null && waste.Count > 0)
+        {
+            var stockMotion = stockPile.GetComponent<CardMotion>()
+                ?? stockPile.gameObject.AddComponent<CardMotion>();
+            stockMotion.PopSnap(0.22f);
+            Pile stockVisual = stockPile.GetComponent<Pile>();
+            if (stockVisual != null)
+            {
+                stockVisual.SetHighlight(true, new Color(0.72f, 0.92f, 1f, 0.55f));
+                FlashPileHighlight(stockVisual, 1.2f);
+            }
         }
         // Also nudge a foundation-ready tableau top so goals stay visible when waste is stuck
         if (tableauPiles != null && foundationPiles != null)
@@ -1305,8 +1318,8 @@ foundationCategories[index] = null; // Release the slot
         {
             var juice = hintBtn.GetComponent<UIButtonJuice>();
             if (juice == null) juice = hintBtn.AddComponent<UIButtonJuice>();
-            juice.pulseScaleAmount = 0.12f;
-            juice.pulseSpeed = 3.0f;
+            juice.pulseScaleAmount = 0.14f;
+            juice.pulseSpeed = 3.2f;
             juice.SetPulse(true);
         }
     }
@@ -1321,7 +1334,7 @@ foundationCategories[index] = null; // Release the slot
             Pile pile = tableauPiles[i].GetComponent<Pile>();
             if (pile == null) continue;
             pile.SetHighlight(true, new Color(1f, 0.5f, 0.22f, 0.78f));
-            FlashPileHighlight(pile, 1.35f);
+            FlashPileHighlight(pile, 1.5f);
         }
     }
 
@@ -1336,7 +1349,7 @@ foundationCategories[index] = null; // Release the slot
             Pile pile = foundationPiles[i].GetComponent<Pile>();
             if (pile == null) continue;
             pile.SetHighlight(true, new Color(1f, 0.88f, 0.4f, 0.78f));
-            FlashPileHighlight(pile, 1.15f);
+            FlashPileHighlight(pile, 1.3f);
             break;
         }
     }
