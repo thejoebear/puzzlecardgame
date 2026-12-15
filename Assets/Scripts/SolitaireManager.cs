@@ -1472,13 +1472,18 @@ foundationCategories[index] = null; // Release the slot
                 }
             else if (streak > 0 && hours <= 6 && hours > 3)
             {
-                // Soft mid-evening whisper — Void-eve / in-Nd without spamming near-cap.
-                string voidTease = DailyRetentionCopy.UpcomingVoidTease();
-                if (!string.IsNullOrEmpty(voidTease))
+                // Soft mid-evening whisper once/day — Void-eve / in-Nd without near-cap spam.
+                string tipId = "daily_idle_mideve_" + DailyChallengeManager.TodayYmd();
+                if (!ProgressionManager.Instance.HasSeenTip(tipId))
                 {
-                    PlayFeedbackToast.Ensure()?.Show(
-                        $"Streak {streak} · {hours}h to midnight · {voidTease}", 1.55f);
-                    MobileHaptics.Light();
+                    string voidTease = DailyRetentionCopy.UpcomingVoidTease();
+                    if (!string.IsNullOrEmpty(voidTease))
+                    {
+                        ProgressionManager.Instance.MarkTipSeen(tipId);
+                        PlayFeedbackToast.Ensure()?.Show(
+                            $"Streak {streak} · {hours}h to midnight · {voidTease}", 1.55f);
+                        MobileHaptics.Light();
+                    }
                 }
             }
         }
