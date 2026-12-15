@@ -848,8 +848,14 @@ if (motion == null) motion = cardObj.AddComponent<CardMotion>();
 
     public void CheckAllCompletions()
     {
-        for (int i = 0; i < foundationPiles.Length; i++) InternalCheckCategoryCompletion(i);
-        for (int i = 0; i < tableauPiles.Length; i++) CheckTableauCompletion(i);
+        if (foundationPiles != null)
+        {
+            for (int i = 0; i < foundationPiles.Length; i++) InternalCheckCategoryCompletion(i);
+        }
+        if (tableauPiles != null)
+        {
+            for (int i = 0; i < tableauPiles.Length; i++) CheckTableauCompletion(i);
+        }
         
         // Always check win condition after completions to ensure any state change triggers it
         CheckWinCondition();
@@ -857,8 +863,13 @@ if (motion == null) motion = cardObj.AddComponent<CardMotion>();
 
     internal void InternalCheckCategoryCompletion(int index)
     {
+        if (foundationCategories == null || foundations == null) return;
+        if (index < 0 || index >= foundations.Length) return;
+        if (foundationPiles == null || index >= foundationPiles.Length || foundationPiles[index] == null) return;
+
         CardCategory? cat = foundationCategories[index];
         List<CardData> foundation = foundations[index];
+        if (foundation == null) return;
         
         // Update Milestone Aura
         Pile p = foundationPiles[index].GetComponent<Pile>();
@@ -868,7 +879,7 @@ if (motion == null) motion = cardObj.AddComponent<CardMotion>();
             {
                 p.UpdateFoundationAura(0, 1, Color.white);
             }
-            else if (activeCategorySizes.TryGetValue(cat.Value, out int targetSize))
+            else if (activeCategorySizes != null && activeCategorySizes.TryGetValue(cat.Value, out int targetSize))
             {
                 Color categoryColor = Color.white;
                 if (currentLevelTheme != null)
@@ -880,7 +891,7 @@ if (motion == null) motion = cardObj.AddComponent<CardMotion>();
             }
         }
 
-        if (cat == null) return;
+        if (cat == null || activeCategorySizes == null) return;
         
         int targetSizeFinal = 0;
         if (activeCategorySizes.TryGetValue(cat.Value, out targetSizeFinal))
@@ -979,8 +990,11 @@ foundationCategories[index] = null; // Release the slot
 
     private void CheckTableauCompletion(int index)
     {
+        if (tableaus == null || index < 0 || index >= tableaus.Length) return;
+        if (tableauPiles == null || index >= tableauPiles.Length || tableauPiles[index] == null) return;
+
         List<CardData> tableau = tableaus[index];
-        if (tableau.Count == 0) return;
+        if (tableau == null || tableau.Count == 0) return;
 
         CardCategory cat = tableau[0].category;
         int requiredSize = 0;
