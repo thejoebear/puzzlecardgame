@@ -135,7 +135,8 @@ public class PlayFeedbackToast : MonoBehaviour
         if (string.IsNullOrEmpty(message)) return BgNeutral;
         string m = message.ToLowerInvariant();
         if (m.Contains("need ") || m.Contains(" short") || m.Contains("out of")
-            || m.Contains(" was ") || m.Contains("now — stake"))
+            || m.Contains(" was ") || m.Contains("now — stake") || m.Contains("slip costs")
+            || m.Contains("−"))
             return BgRefuse;
         if (m.Contains("refund"))
             return BgRefund;

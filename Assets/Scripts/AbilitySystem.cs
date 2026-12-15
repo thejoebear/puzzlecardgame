@@ -199,10 +199,11 @@ public class AbilitySystem : MonoBehaviour
 
             int shortfall = Mathf.Max(0, cost - wallet);
             string abilityName = slot.effect.DisplayName;
+            string glyph = AbilityEconomy.CostGlyph(cost, wallet);
             string cheaper = FindCheaperAffordableTip(wallet, cost);
             if (wallet > 0)
             {
-                string msg = $"{abilityName}: need {cost} — have {wallet} ({shortfall} short)";
+                string msg = $"{abilityName} {glyph}: need {cost} — have {wallet} ({shortfall} short)";
                 if (shortfall <= 2)
                     msg += " · clear a category";
                 else if (!string.IsNullOrEmpty(cheaper))
@@ -211,7 +212,7 @@ public class AbilitySystem : MonoBehaviour
             }
             else
             {
-                string msg = $"{abilityName}: need {cost} Astral Coins";
+                string msg = $"{abilityName} {glyph}: need {cost} Astral Coins";
                 if (!string.IsNullOrEmpty(cheaper))
                     msg += $" · {cheaper}";
                 PlayFeedbackToast.Ensure()?.Show(msg, 1.5f, urgent: true);
@@ -235,11 +236,14 @@ public class AbilitySystem : MonoBehaviour
                 UpdateHUDCoins();
             }
             string abilityName = lastUsedSlot.effect != null ? lastUsedSlot.effect.DisplayName : "Ability";
+            int wallet = ProgressionManager.Instance != null ? ProgressionManager.Instance.GetCoins() : 0;
             string msg;
             if (string.IsNullOrEmpty(reason))
-                msg = refund > 0 ? $"{abilityName}: nothing to do · +{refund} refunded" : $"{abilityName}: nothing to do";
+                msg = refund > 0
+                    ? $"{abilityName}: nothing to do · +{refund} refunded · wallet {wallet}"
+                    : $"{abilityName}: nothing to do";
             else if (refund > 0 && reason.IndexOf("refund", System.StringComparison.OrdinalIgnoreCase) < 0)
-                msg = $"{abilityName}: {reason} · +{refund} refunded";
+                msg = $"{abilityName}: {reason} · +{refund} refunded · wallet {wallet}";
             else
                 msg = $"{abilityName}: {reason}";
             // Refunds jump the queue so failed casts feel instant.
@@ -248,7 +252,6 @@ public class AbilitySystem : MonoBehaviour
             UpdateUI();
 
             // Soft: refund may exactly re-open a useful cast.
-            int wallet = ProgressionManager.Instance != null ? ProgressionManager.Instance.GetCoins() : 0;
             if (lastUsedSlot.effect != null)
             {
                 int cost = GetCost(lastUsedSlot.effect);
@@ -528,7 +531,7 @@ public class AbilitySystem : MonoBehaviour
 
         ProgressionManager.Instance.MarkTipSeen("tip_abilities_economy");
         PlayFeedbackToast.Ensure()?.Show(
-            $"Astral Coins fuel abilities — Sight {AbilityEconomy.SightCostDefault} / Pull {AbilityEconomy.PullCostDefault} / Nebula {AbilityEconomy.NebulaCostDefault}", 3.4f);
+            $"Astral Coins fuel abilities — {AbilityEconomy.TierCostsLine()}", 3.4f);
     }
 
     private void TryShowSightAffordableTip(int previousCoins, int coins)

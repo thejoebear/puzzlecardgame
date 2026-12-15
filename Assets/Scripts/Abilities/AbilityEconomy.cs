@@ -49,6 +49,10 @@ public static class AbilityEconomy
         return $"·{cost}";
     }
 
+    /// <summary>Short ability tier line for tips and HUD copy.</summary>
+    public static string TierCostsLine() =>
+        $"Sight {SightCostDefault} / Pull {PullCostDefault} / Nebula {NebulaCostDefault}";
+
     public static bool IsBossLevel(string levelName, int levelIndex)
     {
         if (levelIndex >= 0 && (levelIndex % 10) == 9) return true;

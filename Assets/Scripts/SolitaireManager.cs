@@ -1287,9 +1287,17 @@ public void UpdateMoveCountText()
         if (moveCountText != null) StartCoroutine(FlashMoveCountRed());
         string grade = currentStars == 2 ? "2★" : "1★";
         int prevStake = AbilityEconomy.WinPayout(lastStarCount, prevBest, isCampaign, bossNode, out _);
+        int lost = Mathf.Max(0, prevStake - fullStake);
+        string dropMsg = lost > 0
+            ? $"{grade} now — stake {fullStake}c (−{lost}c)"
+            : $"{grade} now — stake {fullStake}c";
         // Stake drop is urgent so it isn't buried under move feedback.
-        PlayFeedbackToast.Ensure()?.Show(
-            $"{grade} now — stake {fullStake}c (was {prevStake}c)", 1.7f, urgent: true);
+        PlayFeedbackToast.Ensure()?.Show(dropMsg, 1.7f, urgent: true);
+        if (AbilitySystem.Instance != null && AbilitySystem.Instance.isNebulaActive)
+        {
+            PlayFeedbackToast.Ensure()?.Show(
+                "Nebula free stacks still skip the move counter", 1.8f);
+        }
     }
     else if (activeLevel != null && currentStars >= 2 && stakeWarnedForStars != currentStars)
     {
@@ -1301,9 +1309,12 @@ public void UpdateMoveCountText()
             stakeWarnedForStars = currentStars;
             int nextStars = currentStars - 1;
             int nextStake = AbilityEconomy.WinPayout(nextStars, prevBest, isCampaign, bossNode, out _);
+            int slip = Mathf.Max(0, fullStake - nextStake);
             if (moveCountText != null) StartCoroutine(FlashMoveCountAmber());
-            PlayFeedbackToast.Ensure()?.Show(
-                $"2 moves to keep {currentStars}★ — next stake {nextStake}c", 1.8f);
+            string warn = slip > 0
+                ? $"2 moves to keep {currentStars}★ — slip costs {slip}c"
+                : $"2 moves to keep {currentStars}★ — next stake {nextStake}c";
+            PlayFeedbackToast.Ensure()?.Show(warn, 1.8f);
         }
     }
     lastStarCount = currentStars;
