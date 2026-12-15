@@ -38,9 +38,11 @@ public class VictoryPanelController : MonoBehaviour
         EnsureContinueReady();
         ResetContinueMode();
         boundManager = null;
-        // Stop mid-roll move readout so the next Present starts from a quiet label
+        // Stop mid-roll move readout / mid-ignition so the next Present starts clean
         MoveCountRoller roller = GetComponentInChildren<MoveCountRoller>(true);
         if (roller != null) roller.StopAllCoroutines();
+        VictoryStarIgnition ignition = GetComponentInChildren<VictoryStarIgnition>(true);
+        if (ignition != null) ignition.StopAllCoroutines();
     }
 
     private void Cache()
