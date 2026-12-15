@@ -143,7 +143,7 @@ public static class CelebrationCopy
 
     public static string NewBestPrefix => "New best · was ";
     public static string BestRemainsPrefix => "Best remains ";
-    public static string BestRemainsSuffix => " — chase ★";
+    public static string BestRemainsSuffix => " — chase " + StarFilledGlyph;
     public static string NewBestSuffix => " · chase more";
 
     public static string BestLine(int stars, int previousBestStars)
@@ -268,11 +268,11 @@ public static class CelebrationCopy
     public const int AbilityAffordCoinThreshold = 5;
 
     public static string DailyStampPerfectPrefix => "Daily archive stamped — perfect ";
-    public static string DailyStampDefault => "Daily archive stamped — chase ★ or return tomorrow";
+    public static string DailyStampDefault => "Daily archive stamped — chase " + StarFilledGlyph + " or return tomorrow";
     public static string UnlockVoyageLine => "New voyage unlocked — open the map";
-    public static string FinaleLeftoverStarsLine => "Saga charted — chase leftover ★ on the map";
+    public static string FinaleLeftoverStarsLine => "Saga charted — chase leftover " + StarFilledGlyph + " on the map";
     public static string BossApexMasteredPrefix => "Constellation apex mastered ";
-    public static string BossApexClearedLine => "Apex cleared — chase leftover ★";
+    public static string BossApexClearedLine => "Apex cleared — chase leftover " + StarFilledGlyph;
 
     public static string DailyStampLine(int stars) =>
         stars >= MaxStars ? DailyStampPerfectPrefix + StarGlyphs(MaxStars) : DailyStampDefault;
