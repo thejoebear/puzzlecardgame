@@ -285,7 +285,8 @@ public static class CelebrationCopy
             : (stars == TwoStarCount ? HeadlineConstellationCleared : HeadlineVoyageComplete);
     }
 
-    public static string ClearGradeWord => "clear";
+    public static string ClearWord => "clear";
+    public static string ClearGradeWord => ClearWord;
     public static string StrongWord => "Strong";
     public static string StrongGradeWord => StrongWord;
     public static string GradePerfect => PerfectTitle + " " + ClearGradeWord;
@@ -688,7 +689,8 @@ public static class CelebrationCopy
     public static string SpendWord => "spend";
     public static string SpendTipVerb => SpendWord;
     public static string OnTipWord => OnCtaWord.ToLowerInvariant() + " ";
-    public static string AnTipWord => "an";
+    public static string AnWord => "an";
+    public static string AnTipWord => AnWord;
     public static string AnTipPhrase => AnTipWord + " ";
     public static string OrSpendCoinsOnAbilityPhrase => OrTipWord + SpendTipVerb + " " + CoinsTipWord + " " + OnTipWord + AnTipPhrase + AbilityWord;
     public static string ThenTipWord => "then";
