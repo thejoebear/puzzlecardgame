@@ -1093,8 +1093,8 @@ foundationCategories[index] = null; // Release the slot
         PlayFeedbackToast.Ensure()?.Show($"{starLine}  ·  +{coinsEarned} coins", 2.35f);
         if (stars >= 3)
         {
-            if (CelestialJuiceManager.Instance != null) CelestialJuiceManager.Instance.PulseBloom(3.7f, 0.52f);
-            if (ScreenShake.Instance != null) ScreenShake.Instance.Shake(0.2f, 0.13f);
+            if (CelestialJuiceManager.Instance != null) CelestialJuiceManager.Instance.PulseBloom(3.85f, 0.54f);
+            if (ScreenShake.Instance != null) ScreenShake.Instance.Shake(0.21f, 0.14f);
             MobileHaptics.Light();
         }
 
@@ -1148,7 +1148,7 @@ foundationCategories[index] = null; // Release the slot
 
     public void ShowHint(bool quiet = false)
     {
-        float hold = quiet ? 3.0f : 1.7f;
+        float hold = quiet ? 3.1f : 1.75f;
         // 1. Foundation: waste first (recent draw), then tableau tops
         if (TryHintFoundation(GetTopCard(wastePile), hold)) return;
 
