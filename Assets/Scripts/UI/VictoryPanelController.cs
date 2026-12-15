@@ -379,6 +379,17 @@ public class VictoryPanelController : MonoBehaviour
             nextLabel.color = CtaPrimaryColor;
         if (replayLabel != null)
             replayLabel.color = inviteStarChase ? CtaChaseColor : CtaSecondaryColor;
+
+        // Chase invitation: slight preferred-width bump so CHASE STARS reads as a real choice
+        if (replayButton != null)
+        {
+            LayoutElement replayLe = replayButton.GetComponent<LayoutElement>();
+            if (replayLe != null)
+            {
+                float chaseWidth = ReplayCtaPreferredWidth + (inviteStarChase ? 24f : 0f);
+                replayLe.preferredWidth = Mathf.Max(replayLe.preferredWidth, chaseWidth);
+            }
+        }
     }
 
     /// <summary>
