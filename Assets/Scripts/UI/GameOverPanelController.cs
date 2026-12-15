@@ -175,10 +175,16 @@ public class GameOverPanelController : MonoBehaviour
             CelebrationCopy.ApplyCtaLayoutElement(menuButton.gameObject, CelebrationCopy.MapCtaPreferredWidth, CelebrationCopy.MapCtaFlexibleWidth);
         }
 
-        // Brief beat so SO CLOSE / guidance can be read before tapping Restart
+        // Near-miss: FRESH DEAL stays ready (chase-primary parity with victory CHASE CTAs).
+        // Default lose: brief beat so guidance can be read before Restart.
         // (EnsureRestartReady already cleared any prior gate at ShowGuidance start)
         if (restartButton != null)
-            restartGateRoutine = StartCoroutine(EnableRestartAfterBeat(restartButton, CelebrationCopy.LoseRestartGateSeconds));
+        {
+            if (nearMiss)
+                EnsureRestartReady();
+            else
+                restartGateRoutine = StartCoroutine(EnableRestartAfterBeat(restartButton, CelebrationCopy.LoseRestartGateSeconds));
+        }
     }
 
     private IEnumerator EnableRestartAfterBeat(Button btn, float delay)
