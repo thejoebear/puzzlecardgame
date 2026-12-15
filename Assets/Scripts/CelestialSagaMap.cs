@@ -314,7 +314,8 @@ public class CelestialSagaMap : MonoBehaviour
         float drawDist = Mathf.Max(12f, dist - trim);
 
         lineView.rectTransform.anchoredPosition = (p1 + p2) * 0.5f;
-        float thickness = intoBoss ? 7f : 5f;
+        bool landscape = lastOrientationSign >= 0;
+        float thickness = intoBoss ? (landscape ? 6f : 7f) : (landscape ? 4f : 5f);
         lineView.rectTransform.sizeDelta = new Vector2(drawDist, thickness);
         lineView.rectTransform.localRotation = Quaternion.Euler(0, 0, angle);
 
