@@ -379,7 +379,7 @@ public static class CelebrationCopy
 
     public static string DailyStampPerfectPrefix => DailyTitle + " archive stamped — perfect ";
     public static string DailyStampDefault => DailyTitle + " archive stamped — " + ChaseDailyLabel + " today or return tomorrow";
-    public static string UnlockVoyageLine => "New voyage unlocked — head to the map";
+    public static string UnlockVoyageLine => "New " + VoyageWord.ToLowerInvariant() + " unlocked — head to the " + MapLabel.ToLowerInvariant();
     public static string FinalePerfectLine => SagaTitle + " mastered — every " + StarFilledGlyph + " claimed (" + SagaChartedMapLabel + ")";
     public static string FinaleLeftoverStarsLine => SagaTitle + " charted — chase leftover " + StarFilledGlyph + " (" + ChaseMapLabel + ")";
     public static string BossApexMasteredPrefix => ConstellationWord + " " + ApexTitle.ToLowerInvariant() + " mastered ";
