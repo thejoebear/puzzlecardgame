@@ -90,16 +90,18 @@ public TextMeshProUGUI categoryText;
         {
             isMystery = false;
             UpdateVisuals();
-            // Optional: Juice/VFX
-            GetComponent<CardMotion>()?.Shake();
+            GetComponent<CardMotion>()?.RevealPop();
         }
     }
 
-    public void Flip(bool faceUp)
+    public void Flip(bool faceUp, bool animate = false)
     {
+        bool wasUp = isFaceUp;
         isFaceUp = faceUp;
-        frontVisuals.SetActive(isFaceUp);
-        backVisuals.SetActive(!isFaceUp);
+        if (frontVisuals != null) frontVisuals.SetActive(isFaceUp);
+        if (backVisuals != null) backVisuals.SetActive(!isFaceUp);
+        if (animate && !wasUp && faceUp && Application.isPlaying)
+            GetComponent<CardMotion>()?.FlipReveal();
     }
 
     private VisualTheme currentTheme;

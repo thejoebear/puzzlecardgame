@@ -159,8 +159,7 @@ public class MoveCardCommand : ISolitaireCommand
                 {
                     revealedCard = true;
                     revealedCardData = nextDisplay.cardData;
-                    nextDisplay.Flip(true);
-                    nextDisplay.GetComponent<CardMotion>()?.RevealPop();
+                    nextDisplay.Flip(true, animate: true);
                     if (lastChild.GetComponent<CardDraggable>() == null)
                         lastChild.gameObject.AddComponent<CardDraggable>();
                 }
