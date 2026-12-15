@@ -413,6 +413,12 @@ public class VictoryPanelController : MonoBehaviour
         int colon = name.IndexOf(':');
         if (colon >= 0 && colon + 1 < name.Length)
             name = name.Substring(colon + 1).Trim();
+        else
+        {
+            int dash = name.IndexOf(" - ");
+            if (dash >= 0 && dash + 3 < name.Length)
+                name = name.Substring(dash + 3).Trim();
+        }
         if (name.Length > 22)
             name = name.Substring(0, 20).TrimEnd() + "…";
         return name;
