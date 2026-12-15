@@ -147,7 +147,7 @@ public class VictoryPanelController : MonoBehaviour
         ApplyContinueCta(manager, isDaily, hasNext, stars);
         ApplyReplayLabel(isDaily, stars, previousBestStars);
         bool inviteStarChase = CelebrationCopy.InvitesStarChase(stars);
-        bool finaleChaseMap = !hasNext && !isDaily && inviteStarChase;
+        bool finaleChaseMap = CelebrationCopy.IsSagaFinale(hasNext, isDaily) && inviteStarChase;
         bool dailyChasePrimary = isDaily && inviteStarChase;
         PromoteContinueButton(dailyChasePrimary);
         ApplyCtaEmphasis(inviteStarChase, finaleChaseMap, dailyChasePrimary);

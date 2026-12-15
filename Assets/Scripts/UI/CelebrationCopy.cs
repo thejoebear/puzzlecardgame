@@ -455,6 +455,9 @@ public static class CelebrationCopy
     public static bool IsFirstClear(int previousBestStars, int stars) =>
         previousBestStars <= 0 && stars > 0;
 
+    /// <summary>Campaign saga end (not daily, no next voyage).</summary>
+    public static bool IsSagaFinale(bool hasNext, bool isDaily) => !hasNext && !isDaily;
+
     public static bool IsChasePrimaryContinue(bool isDaily, bool hasNext, int stars) =>
         InvitesStarChase(stars) && (isDaily || !hasNext);
 
@@ -699,7 +702,7 @@ public static class CelebrationCopy
     /// <summary>Campaign finale beat: perfect → every star claimed; else leftover chase on map.</summary>
     public static string FinaleLine(bool hasNext, bool isDaily, int stars = MaxStars)
     {
-        if (hasNext || isDaily) return null;
+        if (!IsSagaFinale(hasNext, isDaily)) return null;
         return InvitesStarChase(stars) ? FinaleLeftoverStarsLine : FinalePerfectLine;
     }
 
