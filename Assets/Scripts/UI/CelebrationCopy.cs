@@ -284,11 +284,18 @@ public static class CelebrationCopy
     public static float ClampLoseRestartGateSeconds(float delay) =>
         Mathf.Clamp(delay, LoseRestartGateMinSeconds, LoseRestartGateMaxSeconds);
 
-    /// <summary>Continue-gate delay from star ignition timing (scaled time; matches VictoryStarIgnition).</summary>
+    /// <summary>
+    /// Continue-gate delay from star ignition timing (scaled time; matches VictoryStarIgnition).
+    /// VictoryStarIgnition always iterates MaxStars icon slots (not earned count), so under-perfect
+    /// clears still wait the full icon loop — using earned stars here caused tip/CTA wake during
+    /// remaining inactive-slot delays (tip vs ignition overlap).
+    /// </summary>
     public static float ContinueGateDelayFromIgnition(float initialDelay, float delayBetweenStars, float popDuration, int stars) =>
         ClampContinueGateSeconds(
-            initialDelay + delayBetweenStars * Mathf.Max(1, stars) + popDuration * IgnitionPopSettleFactor);
-    /// <summary>Extra settle after last star pop before continue undims; tips add SummaryTipRevealBufferSeconds on top.</summary>
+            initialDelay
+            + delayBetweenStars * MaxStars
+            + popDuration * IgnitionPopSettleFactor);
+    /// <summary>Extra settle after the ignition icon loop before continue undims; tips add SummaryTipRevealBufferSeconds on top.</summary>
     public const float IgnitionPopSettleFactor = 0.65f;
     /// <summary>Fallback delay before Present when CelestialVFXManager has no winSequenceDelay.</summary>
     public const float VictoryPresentDelayFallbackSeconds = 2.0f;
