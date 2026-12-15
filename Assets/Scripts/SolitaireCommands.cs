@@ -79,7 +79,8 @@ public class MoveCardCommand : ISolitaireCommand
         if (targetPile.type == PileType.Tableau)
         {
             int finalCount = manager.GetPileList(targetPile.type, targetPile.index).Count + cards.Count;
-            spacing = manager.GetVerticalSpacing(finalCount, manager.tableausContainer.rect.height);
+            float height = manager.tableausContainer != null ? manager.tableausContainer.rect.height : 800f;
+            spacing = manager.GetVerticalSpacing(finalCount, height);
         }
 
         foreach (var card in cards)

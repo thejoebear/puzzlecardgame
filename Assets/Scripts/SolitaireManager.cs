@@ -157,9 +157,11 @@ public Deck deck;
 
     internal IEnumerator InternalDealRoutine()
     {
+        float dealContainerHeight = tableausContainer != null ? tableausContainer.rect.height : 800f;
         for (int i = 0; i < 7; i++)
         {
-            float spacing = GetVerticalSpacing(tableaus[i].Count, tableausContainer.rect.height);
+            if (tableaus == null || i >= tableaus.Length || tableaus[i] == null) continue;
+            float spacing = GetVerticalSpacing(tableaus[i].Count, dealContainerHeight);
             for (int j = 0; j < tableaus[i].Count; j++)
             {
                 CardData card = tableaus[i][j];
