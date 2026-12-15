@@ -149,7 +149,7 @@ public class VictoryPanelController : MonoBehaviour
     {
         string moveFormat = "MOVES: {0}";
         if (manager?.activeLevel != null)
-            moveFormat = "MOVES: {0}  ·  3★≤" + manager.activeLevel.threeStarMoves + "  ·  2★≤" + manager.activeLevel.twoStarMoves;
+            moveFormat = CelebrationCopy.MoveFormat(manager.activeLevel.threeStarMoves, manager.activeLevel.twoStarMoves);
 
         MoveCountRoller roller = GetComponentInChildren<MoveCountRoller>(true);
         TextMeshProUGUI moveText = transform.Find("MoveCountText")?.GetComponent<TextMeshProUGUI>();
