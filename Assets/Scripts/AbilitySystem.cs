@@ -67,6 +67,7 @@ public class AbilitySystem : MonoBehaviour
 
         if (manager == null) manager = GetComponent<SolitaireManager>();
         if (manager == null) return;
+        if (!manager.IsPlayInputAllowed) return;
 
         if (ProgressionManager.Instance != null && ProgressionManager.Instance.SpendCoins(chargeCost))
         {

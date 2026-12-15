@@ -147,6 +147,9 @@ public Deck deck;
         }
     }
 
+    /// <summary>True only while the player may draw/drag/undo (not during deal, win, or game-over).</summary>
+    public bool IsPlayInputAllowed => currentState is SolitairePlayState;
+
     public void InitializeGame(LevelData customLevel = null)
     {
         ChangeState(new SolitaireInitState(this, customLevel));
@@ -475,6 +478,8 @@ UnityEngine.UI.Button btn = stockPile.GetComponent<UnityEngine.UI.Button>();
 
     public void TryAutoMove(GameObject cardObj, Transform originalParent)
     {
+        if (!IsPlayInputAllowed || cardObj == null) return;
+
         CardDisplay display = cardObj.GetComponent<CardDisplay>();
         if (display == null || !display.IsFaceUp) return;
         
@@ -574,7 +579,7 @@ UnityEngine.UI.Button btn = stockPile.GetComponent<UnityEngine.UI.Button>();
 
     public void OnStockClicked()
     {
-        if (isResetting) return;
+        if (!IsPlayInputAllowed || isResetting) return;
 
         if (stock.Count > 0)
         {
@@ -710,7 +715,10 @@ UnityEngine.UI.Button btn = stockPile.GetComponent<UnityEngine.UI.Button>();
 
     public bool TryMoveCard(GameObject cardObj, GameObject target, Transform originalParent)
     {
+        if (!IsPlayInputAllowed || cardObj == null || target == null) return false;
+
         CardDisplay cardDisplay = cardObj.GetComponent<CardDisplay>();
+        if (cardDisplay == null) return false;
         CardData cardData = cardDisplay.cardData;
         Pile targetPile = target.GetComponentInParent<Pile>();
         if (targetPile == null) return false;
@@ -1196,6 +1204,8 @@ foundationCategories[index] = null; // Release the slot
 
     public void ShowHint(bool quiet = false)
     {
+        if (!IsPlayInputAllowed) return;
+
         float hold = quiet ? 3.4f : 1.9f;
         // 1. Foundation: waste first (recent draw), then tableau tops
         if (TryHintFoundation(GetTopCard(wastePile), hold)) return;
@@ -1735,6 +1745,7 @@ private IEnumerator FlashMoveCountColor(Color flash, float duration, float scale
 
 public void Undo()
 {
+    if (!IsPlayInputAllowed) return;
     if (solitaireHistory == null || !solitaireHistory.CanUndo)
     {
         PlayFeedbackToast.Ensure()?.Show("Nothing to undo", 1.15f);

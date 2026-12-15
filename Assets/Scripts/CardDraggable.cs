@@ -37,6 +37,9 @@ public class CardDraggable : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
         if (canvas == null) canvas = GetComponentInParent<Canvas>();
         if (canvas == null) return;
 
+        SolitaireManager playManager = Object.FindAnyObjectByType<SolitaireManager>();
+        if (playManager != null && !playManager.IsPlayInputAllowed) return;
+
         CardDisplay myDisplay = GetComponent<CardDisplay>();
         if (myDisplay == null || !myDisplay.IsFaceUp) return;
 
