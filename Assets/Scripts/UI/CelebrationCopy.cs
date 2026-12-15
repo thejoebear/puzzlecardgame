@@ -599,10 +599,12 @@ public static class CelebrationCopy
     }
 
     public static string UndoWord => "Undo";
+    public static string HitTipVerb => "Hit";
+    public static string HudWord => "HUD";
     public static string SalvageTipVerb => "salvage";
     public static string RewindTipVerb => "rewind";
     public static string LoseGuidanceUndoNearMiss =>
-        "Hit " + UndoWord + " on the HUD — you can still " + SalvageTipVerb + " this.";
+        HitTipVerb + " " + UndoWord + " on the " + HudWord + " — you can still " + SalvageTipVerb + " this.";
     public static string LoseGuidanceUndo =>
         UndoWord + " to " + RewindTipVerb + ", or spend coins on an ability — then " + LoseRestartDefaultSentence + " or " + MapLabel + " if needed.";
     public static string WellTimedAbilityLead => "A well-timed ability might finish it";
