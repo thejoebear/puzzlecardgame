@@ -188,7 +188,7 @@ public class VictoryPanelController : MonoBehaviour
         Transform coinGroup = transform.Find("CoinsEarnedText");
         if (coinGroup == null) return;
         TextMeshProUGUI coinText = coinGroup.GetComponentInChildren<TextMeshProUGUI>();
-        if (coinText != null) coinText.text = $"+{coinsEarned} Astral";
+        if (coinText != null) coinText.text = CelebrationCopy.CoinsLine(coinsEarned);
     }
 
     private void ApplyStarIgnition(int stars)
