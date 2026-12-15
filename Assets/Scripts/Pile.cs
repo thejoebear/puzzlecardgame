@@ -150,7 +150,7 @@ public class Pile : MonoBehaviour
         if (deckThicknessVisual != null)
         {
             deckThicknessVisual.SetActive(cardCount > 1);
-            float thicknessScale = Mathf.Min(2.0f, 1f + (cardCount * 0.025f));
+            float thicknessScale = Mathf.Min(2.2f, 1f + (cardCount * 0.03f));
             deckThicknessVisual.transform.localScale = new Vector3(1, thicknessScale, 1);
         }
 

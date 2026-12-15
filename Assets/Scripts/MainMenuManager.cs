@@ -107,6 +107,8 @@ public class MainMenuManager : MonoBehaviour
         int index = ProgressionManager.Instance != null ? ProgressionManager.Instance.GetContinueLevelIndex() : 0;
         if (index <= 0)
             label.text = "PLAY";
+        else if (index >= 9 && index % 10 == 9)
+            label.text = $"CONTINUE · BOSS L{index + 1}";
         else
             label.text = $"CONTINUE · L{index + 1}";
     }
