@@ -346,7 +346,7 @@ public class DrawStockCommand : ISolitaireCommand
             motion.MoveTo(targetPos, 0.14f, () =>
             {
                 // Draw should feel like a fresh opportunity, not a dead flick
-                motion.PopSnap(0.26f);
+                motion.PopSnap(0.28f);
             }, Quaternion.identity, Vector3.one);
         }
 

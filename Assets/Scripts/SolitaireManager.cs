@@ -666,7 +666,7 @@ UnityEngine.UI.Button btn = stockPile.GetComponent<UnityEngine.UI.Button>();
         {
             var stockMotion = stockPile.GetComponent<CardMotion>();
             if (stockMotion == null) stockMotion = stockPile.gameObject.AddComponent<CardMotion>();
-            stockMotion.PopSnap(0.24f);
+            stockMotion.PopSnap(0.26f);
             Pile stock = stockPile.GetComponent<Pile>();
             if (stock != null)
             {

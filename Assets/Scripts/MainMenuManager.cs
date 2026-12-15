@@ -112,7 +112,7 @@ public class MainMenuManager : MonoBehaviour
         else if (index >= 9 && index % 10 == 9)
             label.text = $"CONTINUE · BOSS L{index + 1}";
         else
-            label.text = $"CONTINUE · LEVEL {index + 1}";
+            label.text = $"CONTINUE · L{index + 1}";
     }
 
     private static Transform FindDeepChild(Transform root, string name)
