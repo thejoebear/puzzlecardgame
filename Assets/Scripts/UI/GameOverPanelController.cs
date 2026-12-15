@@ -47,7 +47,17 @@ public class GameOverPanelController : MonoBehaviour
                 else if (!string.IsNullOrEmpty(aid) && aid.EndsWith(".Tight")) titleText.text = "TIGHT VOID JAMMED";
                 else titleText.text = "VOID JAMMED";
             }
-            else if (isDaily) titleText.text = "ARCHIVE STALLED";
+            else if (isDaily)
+            {
+                string aid = manager.activeLevel != null ? manager.activeLevel.dailyArchetypeId : null;
+                if (aid == "CapSqueeze") titleText.text = "CAP SQUEEZE STALLED";
+                else if (aid == "LockArchive") titleText.text = "LOCK ARCHIVE STALLED";
+                else if (aid == "MysteryForge") titleText.text = "FORGE STALLED";
+                else if (aid == "TripleVeil") titleText.text = "VEIL STALLED";
+                else if (aid == "TwinBeams") titleText.text = "BEAMS STALLED";
+                else if (aid == "WideSky") titleText.text = "WIDE SKY STALLED";
+                else titleText.text = "ARCHIVE STALLED";
+            }
             else titleText.text = "NO MORE MOVES";
             LandscapePanelFit.EnsureOn(gameObject);
             StartCoroutine(PopTitle(titleText.transform));
