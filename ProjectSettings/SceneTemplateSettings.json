@@ -8,11 +8,6 @@
         },
         {
             "userAdded": false,
-            "type": "UnityEngine.ComputeShader",
-            "defaultInstantiationMode": 1
-        },
-        {
-            "userAdded": false,
             "type": "UnityEngine.GameObject",
             "defaultInstantiationMode": 0
         },
@@ -28,16 +23,6 @@
         },
         {
             "userAdded": false,
-            "type": "UnityEngine.PhysicsMaterial",
-            "defaultInstantiationMode": 0
-        },
-        {
-            "userAdded": false,
-            "type": "UnityEngine.PhysicsMaterial2D",
-            "defaultInstantiationMode": 0
-        },
-        {
-            "userAdded": false,
             "type": "UnityEngine.Rendering.VolumeProfile",
             "defaultInstantiationMode": 0
         },
@@ -49,11 +34,6 @@
         {
             "userAdded": false,
             "type": "UnityEngine.Shader",
-            "defaultInstantiationMode": 1
-        },
-        {
-            "userAdded": false,
-            "type": "UnityEngine.ShaderVariantCollection",
             "defaultInstantiationMode": 1
         },
         {
