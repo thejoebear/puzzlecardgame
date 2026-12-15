@@ -272,7 +272,7 @@ public class AdaptiveColumnScaler : MonoBehaviour
                 float room = landscape ? foundationMaxSpacing : (foundationMinSpacing + 24f);
                 spacing = Mathf.Lerp(foundationMinSpacing, room, Mathf.Clamp01(scale));
                 // Fewer slots → open the gaps so two foundations don't look stranded left
-                if (activeFoundations <= 2) spacing = Mathf.Max(spacing, landscape ? 48f : 56f);
+                if (activeFoundations <= 2) spacing = Mathf.Max(spacing, landscape ? 52f : 60f);
                 fg.spacing = spacing;
             }
             else spacing = foundationMinSpacing;
@@ -282,7 +282,7 @@ public class AdaptiveColumnScaler : MonoBehaviour
             {
                 float slotW = 150f;
                 float width = activeFoundations * slotW + Mathf.Max(0, activeFoundations - 1) * spacing;
-                float cap = landscape ? 580f : 660f;
+                float cap = landscape ? 600f : 680f;
                 fLe.preferredWidth = Mathf.Clamp(width + 24f, 280f, cap);
             }
         }
