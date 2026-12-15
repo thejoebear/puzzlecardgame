@@ -148,8 +148,8 @@ public class CardDraggable : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
         
         // Smoothly update velocity for tilt
         velocityX = Mathf.Lerp(velocityX, delta.x / Time.deltaTime, Time.deltaTime * 10f);
-        float tiltScale = Screen.width > Screen.height ? 0.0075f : 0.0055f;
-        float tiltMax = Screen.width > Screen.height ? 30f : 22f;
+        float tiltScale = Screen.width > Screen.height ? 0.008f : 0.006f;
+        float tiltMax = Screen.width > Screen.height ? 32f : 24f;
         float tilt = -velocityX * tiltScale;
         transform.localRotation = Quaternion.Euler(0, 0, Mathf.Clamp(tilt, -tiltMax, tiltMax));
 
@@ -197,7 +197,7 @@ public class CardDraggable : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
         {
             // Smooth return of the entire stack
             transform.SetParent(originalParent, true);
-            motion.MoveTo(originalLocalPos, 0.15f, () => {
+            motion.MoveTo(originalLocalPos, 0.13f, () => {
                 transform.localPosition = originalLocalPos;
                 // Re-parent stack back to the original pile
                 for (int i = 0; i < stackChildren.Count; i++)
