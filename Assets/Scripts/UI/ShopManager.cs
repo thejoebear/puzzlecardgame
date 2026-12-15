@@ -54,12 +54,13 @@ public class ShopManager : MonoBehaviour
         if (ProgressionManager.Instance != null && ProgressionManager.Instance.SpendCoins(costs[index]))
         {
             RefreshUI();
-            if (AudioManager.Instance != null) AudioManager.Instance.PlayLevelWin();
+            FeelFeedback.Ensure()?.StarIgnite(transform.position);
+            if (AudioManager.Instance != null) AudioManager.Instance.PlayUnlock();
         }
         else
         {
-            PlayFeedbackToast.Ensure()?.Show("Not enough Astral Coins.");
-            if (AudioManager.Instance != null) AudioManager.Instance.PlayError();
+            Debug.Log("Not enough coins!");
+            FeelFeedback.Ensure()?.InvalidMove(transform.position);
         }
     }
 

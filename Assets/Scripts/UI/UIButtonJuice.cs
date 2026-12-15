@@ -69,6 +69,7 @@ public class UIButtonJuice : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     public void OnPointerDown(PointerEventData eventData)
     {
         DoScale(originalScale * clickScale);
+        FeelFeedback.Ensure()?.UiClick();
     }
 
     public void OnPointerUp(PointerEventData eventData)

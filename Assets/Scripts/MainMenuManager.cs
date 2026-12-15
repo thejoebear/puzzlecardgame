@@ -129,56 +129,49 @@ public class MainMenuManager : MonoBehaviour
 
     public void OpenSettings()
     {
-        if (settingsPanel != null)
-        {
-            SettingsPanelBinder.AttachTo(settingsPanel);
-            settingsPanel.SetActive(true);
-        }
+        FeelFeedback.Ensure()?.UiClick();
+        if (settingsPanel != null) settingsPanel.SetActive(true);
     }
 
     public void OpenShop()
     {
-        // v1: shop unfinished — do not open a dead commerce surface.
-        if (!ShopEnabled)
-        {
-            HideShopUi();
-            PlayFeedbackToast.Ensure()?.Show("Astral Coins are earned from wins — no shop in this version.");
-            return;
-        }
+        FeelFeedback.Ensure()?.UiClick();
         if (shopPanel != null) shopPanel.SetActive(true);
     }
 
     public void CloseShop()
     {
+        FeelFeedback.Ensure()?.UiClick();
         if (shopPanel != null) shopPanel.SetActive(false);
     }
 
     public void CloseSettings()
     {
+        FeelFeedback.Ensure()?.UiClick();
         if (settingsPanel != null) settingsPanel.SetActive(false);
     }
 
     public void OpenMenu()
     {
+        FeelFeedback.Ensure()?.UiClick();
         if (menuPanel != null) menuPanel.SetActive(true);
     }
 
     public void CloseMenu()
     {
+        FeelFeedback.Ensure()?.UiClick();
         if (menuPanel != null) menuPanel.SetActive(false);
     }
 
     public void OpenCredits()
     {
-        if (creditsPanel != null)
-        {
-            CreditsPanelBinder.AttachTo(creditsPanel);
-            creditsPanel.SetActive(true);
-        }
+        FeelFeedback.Ensure()?.UiClick();
+        if (creditsPanel != null) creditsPanel.SetActive(true);
     }
 
     public void CloseCredits()
     {
+        FeelFeedback.Ensure()?.UiClick();
         if (creditsPanel != null) creditsPanel.SetActive(false);
     }
 
@@ -197,10 +190,21 @@ public class MainMenuManager : MonoBehaviour
     private void ApplyBatterySaver(bool isOn)
     {
         Application.targetFrameRate = isOn ? 30 : 60;
+        // Battery saver also dials back motion juice; SFX stays.
+        PlayerPrefs.SetInt("ReducedMotion", isOn ? 1 : 0);
+        FeelFeedback.Ensure()?.ApplyReducedMotionPrefs();
+        if (!isOn && FeelFeedback.Instance != null)
+        {
+            FeelFeedback.Instance.vfxEnabled = true;
+            FeelFeedback.Instance.postEnabled = true;
+            FeelFeedback.Instance.hapticsEnabled = true;
+            FeelFeedback.Instance.ApplyReducedMotionPrefs();
+        }
     }
 
     public void OpenLevelSelect()
     {
+        FeelFeedback.Ensure()?.UiClick();
         if (mainMenuPanel != null) mainMenuPanel.SetActive(false);
         if (boardPanel != null) boardPanel.SetActive(false);
         if (abilityBar != null) abilityBar.SetActive(false);
@@ -238,7 +242,7 @@ public class MainMenuManager : MonoBehaviour
 
     public void BackToMainMenu()
     {
-        Time.timeScale = 1f;
+        FeelFeedback.Ensure()?.UiClick();
         if (mainMenuPanel != null) mainMenuPanel.SetActive(true);
         if (menuPanel != null) menuPanel.SetActive(false);
         if (levelSelectPanel != null) levelSelectPanel.SetActive(false);
@@ -254,12 +258,14 @@ public class MainMenuManager : MonoBehaviour
 
     public void BacktoMainmenu2()
     {
+        FeelFeedback.Ensure()?.UiClick();
         if (menuPanel != null) menuPanel.SetActive(false);
         if (mainMenuPanel != null) mainMenuPanel.SetActive(true);
     }
 
     public void StartLevel(int index)
     {
+        FeelFeedback.Ensure()?.UiClick();
         if (levelSelectPanel != null) levelSelectPanel.SetActive(false);
         if (mainMenuPanel != null) mainMenuPanel.SetActive(false);
         if (menuPanel != null) menuPanel.SetActive(false);
@@ -282,6 +288,7 @@ public class MainMenuManager : MonoBehaviour
 
     public void StartDailyChallenge()
     {
+        FeelFeedback.Ensure()?.UiClick();
         if (mainMenuPanel != null) mainMenuPanel.SetActive(false);
         if (levelSelectPanel != null) levelSelectPanel.SetActive(false);
         if (menuPanel != null) menuPanel.SetActive(false);

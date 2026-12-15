@@ -5303,6 +5303,19 @@ MonoBehaviour:
   levelWin: {fileID: 8300000, guid: d6945231be24c7240a281458fc849e1f, type: 3}
   errorBuzzer: {fileID: 8300000, guid: ed32d74ae6a91524bb212764a19fd994, type: 3}
   celestialCleanup: {fileID: 8300000, guid: 2a71d8e8ea428e0409d3df636b9f0192, type: 3}
+  cardReveal: {fileID: 8300000, guid: f1b1193e32ebafa1e1ee60cef5214df8, type: 3}
+  foundationLand: {fileID: 8300000, guid: ac4e1a65bc61154ee1a2e2ed9bc499a5, type: 3}
+  starPop: {fileID: 8300000, guid: 7be3b2e0b72b178882795091fc87f960, type: 3}
+  loseSting: {fileID: 8300000, guid: f355376e906af86895cbfbbbc364ee87, type: 3}
+  uiClick: {fileID: 8300000, guid: 0e486e9cc4f9ea3a2700203d1d0d3d6c, type: 3}
+  hintChime: {fileID: 8300000, guid: 774e8ea0c163f338386fa02088bb159e, type: 3}
+  categoryClearAlt: {fileID: 8300000, guid: c9cc42d9d51e9d2619f04f107fcbade2, type: 3}
+  unlockChime: {fileID: 8300000, guid: b1ddb69b70c38a7580c7d1badc022883, type: 3}
+  anomalySting: {fileID: 8300000, guid: 41fd1d9479f64d1da8bc90bf2b140bb9, type: 3}
+  factDiscover: {fileID: 8300000, guid: a759a1363634403a10a1d72171d99f86, type: 3}
+  undoWhoosh: {fileID: 8300000, guid: 85345eaeadd653652dafd9dc89f6f557, type: 3}
+  coinGain: {fileID: 8300000, guid: 1d694612467d04a7d17a8669841ebf2e, type: 3}
+  comboTick: {fileID: 8300000, guid: 20ba7016820c44a4c9d28e2988237481, type: 3}
 --- !u!4 &1659624189
 Transform:
   m_ObjectHideFlags: 0

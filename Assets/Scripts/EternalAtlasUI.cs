@@ -32,6 +32,7 @@ public class EternalAtlasUI : MonoBehaviour
 
     public void OpenAtlas()
     {
+        FeelFeedback.Ensure()?.UiClick();
         panel.SetActive(true);
         InitializeSidebar();
         if (allFactPacks.Count > 0) SelectCategory(allFactPacks[0]);
@@ -39,6 +40,7 @@ public class EternalAtlasUI : MonoBehaviour
 
     public void CloseAtlas()
     {
+        FeelFeedback.Ensure()?.UiClick();
         panel.SetActive(false);
     }
 

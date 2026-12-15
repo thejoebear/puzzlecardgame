@@ -8,6 +8,7 @@ public class GravitationalPullAbility : AbilityEffect
     {
         bool movedAny = false;
         bool foundInLoop = true;
+        int cascadeIndex = 0;
 
         while (foundInLoop)
         {
@@ -17,7 +18,7 @@ public class GravitationalPullAbility : AbilityEffect
             if (manager.waste.Count > 0)
             {
                 CardData card = manager.waste[manager.waste.Count - 1];
-                if (TryMoveToAnyFoundation(card, manager.wastePile.GetComponent<Pile>(), manager))
+                if (TryMoveToAnyFoundation(card, manager.wastePile.GetComponent<Pile>(), manager, ref cascadeIndex))
                 {
                     movedAny = true;
                     foundInLoop = true;
@@ -31,7 +32,7 @@ public class GravitationalPullAbility : AbilityEffect
                 if (manager.tableaus[i].Count > 0)
                 {
                     CardData card = manager.tableaus[i][manager.tableaus[i].Count - 1];
-                    if (TryMoveToAnyFoundation(card, manager.tableauPiles[i].GetComponent<Pile>(), manager))
+                    if (TryMoveToAnyFoundation(card, manager.tableauPiles[i].GetComponent<Pile>(), manager, ref cascadeIndex))
                     {
                         movedAny = true;
                         foundInLoop = true;
@@ -43,19 +44,21 @@ public class GravitationalPullAbility : AbilityEffect
 
         if (movedAny)
         {
-            if (AudioManager.Instance != null) AudioManager.Instance.PlayCelestialCleanup();
-            if (CelestialVFXManager.Instance != null) CelestialVFXManager.Instance.PlayGravityEffect(manager.stockPile.position);
-            PlayFeedbackToast.Ensure()?.Show("Gravitational Pull — foundations magnetized", 1.65f);
+            // Cast whoosh owned by AbilitySystem.AbilityCastPull — avoid double-fire.
+            Vector3 finalePos = manager.stockPile != null ? manager.stockPile.position : Vector3.zero;
+            if (CelestialVFXManager.Instance != null) CelestialVFXManager.Instance.PlayGravityEffect(finalePos);
+            PullCascadeFinale.MaybePlay(cascadeIndex, finalePos);
+            AbilityPullShake.MaybePlay(cascadeIndex);
         }
         else
         {
             // Refund handled in AbilitySystem
             system.RefundLastAbility();
-            if (AudioManager.Instance != null) AudioManager.Instance.PlayError();
+            FeelFeedback.Ensure()?.InvalidMove(manager.stockPile != null ? manager.stockPile.position : Vector3.zero);
         }
     }
 
-    private bool TryMoveToAnyFoundation(CardData card, Pile source, SolitaireManager manager)
+    private bool TryMoveToAnyFoundation(CardData card, Pile source, SolitaireManager manager, ref int cascadeIndex)
     {
         for (int f = 0; f < manager.foundationPiles.Length; f++)
         {
@@ -64,7 +67,14 @@ public class GravitationalPullAbility : AbilityEffect
                 if (SolitaireRules.CanMoveToFoundation(card, manager.foundations[f], manager.foundationCategories[f]))
                 {
                     List<CardData> stack = new List<CardData> { card };
+                    Vector3 from = source.transform.position;
+                    Vector3 to = manager.foundationPiles[f].position;
+                    FeelFeedback.Ensure()?.AutoMoveTrail(from, to, true);
+                    PullTrailDensity.Play(from, to, cascadeIndex);
+                    if (cascadeIndex >= 1)
+                        CascadeStaggerSpark.Ensure()?.Play(from, to, Mathf.Min(cascadeIndex + 2, 5));
                     manager.solitaireHistory.PushAndExecute(new MoveCardCommand(manager, stack, source, manager.foundationPiles[f].GetComponent<Pile>()));
+                    cascadeIndex++;
                     return true;
                 }
             }

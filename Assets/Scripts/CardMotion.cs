@@ -102,6 +102,7 @@ public class CardMotion : MonoBehaviour
     public void Shake()
     {
         StopAll();
+        SoftGritOnShake.Play(transform.position);
         shakeCoroutine = StartCoroutine(ShakeRoutine());
     }
 

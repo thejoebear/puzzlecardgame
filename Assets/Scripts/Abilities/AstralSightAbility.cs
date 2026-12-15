@@ -7,6 +7,8 @@ public class AstralSightAbility : AbilityEffect
     public override void Execute(SolitaireManager manager, AbilitySystem system)
     {
         bool revealedAny = false;
+        int revealIndex = 0;
+        var fanPositions = new System.Collections.Generic.List<Vector3>(8);
 
         if (CardRegistry.Instance != null)
         {
@@ -16,15 +18,24 @@ public class AstralSightAbility : AbilityEffect
                 {
                     display.RevealMystery();
                     revealedAny = true;
+                    fanPositions.Add(display.transform.position);
                     display.GetComponent<CardMotion>()?.RevealPop();
                     if (CelestialVFXManager.Instance != null)
                     {
                         CelestialVFXManager.Instance.PlayFocusEffect(display.transform.position);
                     }
+                    // AbilityCastSight owns the cast SFX — visual focus only per reveal.
+                    revealIndex++;
                 }
             }
         }
 
+        if (fanPositions.Count >= 2)
+            SightRevealFan.Ensure()?.Play(fanPositions.ToArray());
+        SightFocusWhoosh.MaybePlay(fanPositions.Count);
+        SightCastWhooshDepth.MaybePlay(fanPositions.Count);
+
+        if (!revealedAny)
         if (revealedAny)
         {
             PlayFeedbackToast.Ensure()?.Show("Astral Sight — mysteries revealed", 1.55f);
@@ -32,7 +43,8 @@ public class AstralSightAbility : AbilityEffect
         else
         {
             system.RefundLastAbility();
-            if (AudioManager.Instance != null) AudioManager.Instance.PlayError();
+            FeelFeedback.Ensure()?.InvalidMove(manager.stockPile != null ? manager.stockPile.position : Vector3.zero);
         }
+        // Cast whoosh owned by AbilitySystem.AbilityCastSight — avoid double-fire.
     }
 }

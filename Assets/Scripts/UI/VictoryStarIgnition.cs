@@ -43,14 +43,7 @@ public class VictoryStarIgnition : MonoBehaviour
                 // Star is earned
                 StartCoroutine(AnimateStar(starIcons[i], true));
                 
-                // Play pop sound
-                if (AudioManager.Instance != null) AudioManager.Instance.PlayCardFlick(); // Use flick as a temp pop sound
-                
-                // Optional: Spawn stardust/sparkle at star position
-                if (CelestialVFXManager.Instance != null)
-                {
-                    // If there's a sparkle prefab we can use
-                }
+                FeelFeedback.Ensure()?.StarIgnite(starIcons[i].transform.position);
             }
             else
             {

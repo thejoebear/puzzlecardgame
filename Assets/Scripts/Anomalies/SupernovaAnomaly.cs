@@ -7,17 +7,8 @@ public class SupernovaAnomaly : AnomalyEffect
     {
         if (targetPile.type != PileType.Foundation) return;
 
-        ShipLog.Info("<color=orange>[Anomaly]</color> Supernova triggered!");
-        
-        if (CelestialJuiceManager.Instance != null)
-        {
-            CelestialJuiceManager.Instance.PulseBloom(3.0f, 0.8f);
-        }
-
-        if (CelestialVFXManager.Instance != null)
-{
-            CelestialVFXManager.Instance.PlayFocusEffect(card.transform.position);
-        }
+        Debug.Log("<color=orange>[Anomaly]</color> Supernova triggered!");
+        // SFX/VFX/haptics handled by FeelFeedback.AnomalyTrigger via AnomalySystem.
 
         // Reveal adjacent tableau cards (Standard logic moved here)
         for (int i = 0; i < manager.tableauPiles.Length; i++)

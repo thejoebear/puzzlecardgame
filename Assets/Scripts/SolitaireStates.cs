@@ -34,6 +34,9 @@ public class SolitaireInitState : SolitaireStateBase
             CelestialVFXManager.Instance.FadeHUD(1, 0.2f);
         }
 
+        FeelFeedback.Ensure()?.ResetCombos();
+        IdleHintPulse.Ensure()?.NoteInput();
+
         manager.StopAllCoroutines();
 manager.ClearBoard();
 manager.solitaireHistory.Clear();
@@ -125,6 +128,7 @@ public class SolitaireDealingState : SolitaireStateBase
 
     public override void Enter()
     {
+        DealFanfare.Play();
         manager.StartCoroutine(manager.InternalDealRoutine());
     }
 }
@@ -220,8 +224,7 @@ public class SolitaireWinState : SolitaireStateBase
 
     public override void Enter()
     {
-        if (AudioManager.Instance != null) AudioManager.Instance.PlayLevelWin();
-        MobileHaptics.WinCelebration();
+        FeelFeedback.Ensure()?.WinStart();
 
         // Gather all cards and play the celestial sequence
         if (CelestialVFXManager.Instance != null && manager.activeLevel != null)
@@ -243,8 +246,12 @@ public class SolitaireWinState : SolitaireStateBase
         if (CelestialVFXManager.Instance != null) delay = CelestialVFXManager.Instance.winSequenceDelay;
         yield return new WaitForSeconds(delay);
 
+        VictoryPanelJuice.EnsureOn(manager.victoryPanel);
+        if (manager.victoryPanel.GetComponent<PanelOpenJuice>() == null)
+            manager.victoryPanel.AddComponent<PanelOpenJuice>().sparkle = true;
         manager.victoryPanel.SetActive(true);
         if (manager.winParticles != null) manager.winParticles.Play();
+        CelestialVFXManager.Ensure()?.PlayWinFanfareBurst();
         
         int stars = 0;
         if (manager.activeLevel != null)
@@ -318,10 +325,11 @@ public class SolitaireGameOverState : SolitaireStateBase
 
     public override void Enter()
     {
-        if (ScreenShake.Instance != null) ScreenShake.Instance.Shake(0.16f, 0.12f);
-        PlayFeedbackToast.Ensure()?.Show("No legal moves — recover or restart", 2.0f);
+        FeelFeedback.Ensure()?.LoseStart();
+
         if (manager.gameOverPanel != null && !manager.gameOverPanel.activeSelf)
         {
+            GameOverPanelJuice.EnsureOn(manager.gameOverPanel);
             manager.gameOverPanel.SetActive(true);
             GameOverPanelController.AttachAndShow(manager.gameOverPanel, manager);
         }

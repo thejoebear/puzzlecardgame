@@ -25,25 +25,31 @@ public class MoveCountRoller : MonoBehaviour
     private IEnumerator RollRoutine(int targetValue)
     {
         float elapsed = 0;
-        
+        int lastTicked = -1;
+
         while (elapsed < rollDuration)
         {
             elapsed += Time.unscaledDeltaTime;
             float t = elapsed / rollDuration;
-            
+
             // Out-cubic easing
             t = 1f - Mathf.Pow(1f - t, 3);
-            
+
             int currentValue = Mathf.RoundToInt(Mathf.Lerp(0, targetValue, t));
             moveText.text = string.Format(labelFormat, currentValue);
-            
-            // Subtle rhythmic "tick" could be added here
-            
+
+            if (currentValue != lastTicked && currentValue > 0 && currentValue % 5 == 0)
+            {
+                lastTicked = currentValue;
+                if (AudioManager.Instance != null) AudioManager.Instance.PlayUiClick();
+            }
+
             yield return null;
         }
 
         moveText.text = string.Format(labelFormat, targetValue);
-        
+        if (AudioManager.Instance != null) AudioManager.Instance.PlayStarPop();
+
         // Final pop effect
         yield return StartCoroutine(PopRoutine());
     }

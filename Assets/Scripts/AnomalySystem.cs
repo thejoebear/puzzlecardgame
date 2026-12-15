@@ -22,6 +22,8 @@ public class AnomalySystem : MonoBehaviour
     {
         if (anomalyMap.TryGetValue(type, out AnomalyEffect effect))
         {
+            Vector3 pos = card != null ? card.transform.position : Vector3.zero;
+            FeelFeedback.Ensure()?.AnomalyTrigger(pos);
             effect.OnCardPlayed(manager, card, targetPile);
         }
     }

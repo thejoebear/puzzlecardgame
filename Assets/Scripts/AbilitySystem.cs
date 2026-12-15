@@ -65,16 +65,40 @@ public class AbilitySystem : MonoBehaviour
         // If nebula is active, we don't want to spend more coins to "use" it again if it's already running
         // Or if the user wants to overlap? Usually abilities are one-off or toggle.
         // Nebula is a state.
-        if (slot.effect is NebulaAbility && isNebulaActive) return;
+        if (slot.effect is NebulaAbility && isNebulaActive)
+        {
+            // Already active — soft nebula tick, no spend.
+            Vector3 busyPos = slot.buttonJuice != null ? slot.buttonJuice.transform.position : transform.position;
+            if (AudioManager.Instance != null)
+                AudioManager.Instance.PlayNebulaTick(2);
+            CelestialVFXManager.Ensure()?.PlaySoftSpark(busyPos);
+            ComboRingVfx.Ensure()?.Pulse(busyPos, 1);
+            if (slot.buttonJuice != null) slot.buttonJuice.Shake();
+            MobileHaptics.Light();
+            return;
+        }
 
         if (ProgressionManager.Instance != null && ProgressionManager.Instance.SpendCoins(chargeCost))
         {
             lastUsedSlot = slot;
             slot.effect.Execute(manager, this);
-            
+
+            Vector3 castPos = slot.buttonJuice != null ? slot.buttonJuice.transform.position : transform.position;
+            // Differentiated whooshes — Sight (bright), Pull (deep), Nebula (cosmic).
+            // Skip if Execute refunded (lastUsedSlot cleared) so failed casts stay silent.
             if (slot.effect is NebulaAbility)
             {
                 if (AudioManager.Instance != null) AudioManager.Instance.TransitionToCosmic(true, 1.5f);
+                FeelFeedback.Ensure()?.NebulaEngage(castPos);
+            }
+            else if (lastUsedSlot != null)
+            {
+                if (slot.effect is GravitationalPullAbility)
+                    FeelFeedback.Ensure()?.AbilityCastPull(castPos);
+                else if (slot.effect is AstralSightAbility)
+                    FeelFeedback.Ensure()?.AbilityCastSight(castPos);
+                else
+                    FeelFeedback.Ensure()?.AbilityCast(castPos);
             }
 
             if (slot.buttonJuice != null) slot.buttonJuice.SetPulse(true);
@@ -88,9 +112,10 @@ public class AbilitySystem : MonoBehaviour
         }
         else
         {
-            // Not enough coins feedback
+            // Not enough coins — ability-flavored fail SFX + toast (playability).
             if (slot.buttonJuice != null) slot.buttonJuice.Shake();
-            if (AudioManager.Instance != null) AudioManager.Instance.PlayError();
+            Vector3 pos = slot.buttonJuice != null ? slot.buttonJuice.transform.position : transform.position;
+            AbilityAffordFail.Play(pos, slot.effect);
             PlayFeedbackToast.Ensure()?.Show($"Need {chargeCost} coins", 1.4f);
         }
     }
@@ -120,13 +145,14 @@ public class AbilitySystem : MonoBehaviour
                 if (CelestialVFXManager.Instance != null) CelestialVFXManager.Instance.PlayNebulaEffect(false);
                 if (AudioManager.Instance != null) AudioManager.Instance.TransitionToCosmic(false, 2.0f);
                 if (CelestialJuiceManager.Instance != null) CelestialJuiceManager.Instance.SetNebulaJuice(false, 2.0f);
-                PlayFeedbackToast.Ensure()?.Show("Nebula fades — rules return", 1.7f);
+                Vector3 nebulaPos = manager != null && manager.stockPile != null
+                    ? manager.stockPile.position
+                    : transform.position;
+                // Nebula expire — soft grit exhale (distinct from Sight/Pull).
+                NebulaExpireWhoosh.Play(nebulaPos);
+                FeelFeedback.Ensure()?.PlayHintFallback();
                 if (CelestialJuiceManager.Instance != null)
-                    CelestialJuiceManager.Instance.PulseBloom(1.4f, 0.25f);
-            }
-            else if (nebulaMovesRemaining == 1)
-            {
-                PlayFeedbackToast.Ensure()?.Show("Nebula: one free move left", 1.45f);
+                    CelestialJuiceManager.Instance.PulseBloom(1.0f, 0.4f);
             }
             UpdateUI();
         }
