@@ -187,11 +187,11 @@ public static class CelebrationCopy
 
     public static string NextVoyageLabel => "NEXT VOYAGE";
 
-    public static string KeepGoingPrefix => "KEEP GOING: ";
+    public static string KeepGoingPrefix => "KEEP GOING · ";
 
-    public static string OnwardPrefix => "ONWARD: ";
+    public static string OnwardPrefix => "ONWARD · ";
 
-    public static string NextPrefix => "NEXT: ";
+    public static string NextPrefix => "NEXT · ";
 
     /// <summary>0-based level indices that use KEEP GOING CTAs (L1–L4).</summary>
     public const int EarlyCampaignKeepGoingCount = 4;
