@@ -149,8 +149,8 @@ public class MoveCardCommand : ISolitaireCommand
                 CelestialJuiceManager.Instance.PulseBloom(1.2f, 0.25f);
 
             // Brief gold flash on the foundation slot so the goal feels tangible
-            targetPile.SetHighlight(true, new Color(1f, 0.85f, 0.35f, 0.55f));
-            manager.FlashPileHighlight(targetPile, 0.45f);
+            targetPile.SetHighlight(true, new Color(1f, 0.85f, 0.35f, 0.6f));
+            manager.FlashPileHighlight(targetPile, 0.5f);
 
             CardCategory? cat = manager.foundationCategories[targetPile.index];
             // One-away punch wins over open-slot toast when a 2-card category opens
@@ -162,8 +162,8 @@ public class MoveCardCommand : ISolitaireCommand
                 if (have == need - 1)
                 {
                     CardDisplay top = manager.FindCardDisplay(cards[cards.Count - 1]);
-                    top?.GetComponent<CardMotion>()?.PopSnap(0.22f);
-                    PlayFeedbackToast.Ensure()?.Show("One more to clear!", 1.35f);
+                    top?.GetComponent<CardMotion>()?.PopSnap(0.24f);
+                    PlayFeedbackToast.Ensure()?.Show("One more to clear!", 1.45f);
                 }
                 else if (openedSlot)
                 {

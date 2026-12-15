@@ -30,9 +30,9 @@ public Deck deck;
     public StarProgressBar starProgressBar;
 
     [Header("Dynamic Spacing")]
-    public float baseCardSpacing = 44f;
-    public float minCardSpacing = 15f;
-    public float bottomPadding = 28f;
+    public float baseCardSpacing = 46f;
+    public float minCardSpacing = 16f;
+    public float bottomPadding = 26f;
     public float wasteFanSpacing = 32f;
     [Tooltip("Extra bottom pad in portrait so long stacks clear the home indicator.")]
     public float portraitBottomPadding = 30f;
@@ -993,8 +993,8 @@ foundationCategories[index] = null; // Release the slot
                 {
                     lockedPile.SetLocked(false);
                     lockedPile.SetHighlight(true, new Color(0.85f, 1f, 0.55f, 0.7f));
-                    FlashPileHighlight(lockedPile, 1.4f);
-                    PlayFeedbackToast.Ensure()?.Show("Foundation unlocked!", 2.0f);
+                    FlashPileHighlight(lockedPile, 1.15f);
+                    PlayFeedbackToast.Ensure()?.Show("Foundation unlocked!", 1.8f);
                     break;
                 }
             }
@@ -1719,7 +1719,7 @@ internal float GetVerticalSpacing(int cardCount, float containerHeight)
     float floor = minCardSpacing;
     // Landscape phones: keep a higher floor so ranks stay glanceable under chrome
     if (Screen.width > Screen.height)
-        floor = Mathf.Max(floor, 16f);
+        floor = Mathf.Max(floor, 17f);
     // Short stacks: don't crush the only cards you can see
     if (cardCount <= 3)
         floor = Mathf.Max(floor, baseCardSpacing * 0.58f);
