@@ -101,6 +101,8 @@ public Deck deck;
         if (victoryPanel != null) victoryPanel.SetActive(false);
         if (gameOverPanel != null) gameOverPanel.SetActive(false);
         VictoryPanelController.StopWinParticles(this);
+        // Reset star-band tracker so HUD doesn't inherit the previous deal's drop state
+        lastStarCount = CelebrationCopy.MaxStars;
 
         ChangeState(new SolitaireInitState(this, customLevel));
     }
