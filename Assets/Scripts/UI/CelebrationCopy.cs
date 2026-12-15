@@ -106,6 +106,9 @@ public static class CelebrationCopy
     public static string HeadlineConstellationCleared => "CONSTELLATION CLEARED";
     public static string HeadlineVoyageComplete => "VOYAGE COMPLETE";
 
+    /// <summary>
+    /// Headline priority: daily → apex → saga finale → campaign grade by stars.
+    /// </summary>
     public static string VictoryHeadline(int stars, bool isDaily, bool isBoss, bool hasNext)
     {
         if (isDaily)
