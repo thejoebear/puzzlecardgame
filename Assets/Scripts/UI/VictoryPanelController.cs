@@ -599,6 +599,7 @@ public class VictoryPanelController : MonoBehaviour
     public static void AttachAndPresent(GameObject panel, SolitaireManager manager, int stars, int coinsEarned, int previousBestStars = 0)
     {
         if (panel == null) return;
+        // Present activates the panel before ignition/gates (coroutines need an active GO)
         VictoryPanelController ctrl = panel.GetComponent<VictoryPanelController>();
         if (ctrl == null) ctrl = panel.AddComponent<VictoryPanelController>();
         ctrl.Present(manager, stars, coinsEarned, previousBestStars);

@@ -213,7 +213,8 @@ public class SolitaireWinState : SolitaireStateBase
             CelestialVFXManager.Instance.RefreshBackgroundStars();
         }
 
-        // Present copy/CTAs first (activates panel) so prefab defaults never flash; then juice particles
+        // Present copy/CTAs first (activates panel) so prefab defaults never flash; then juice particles.
+        // StopWinParticles already ran on Enter — only Play after Present.
         if (manager.gameOverPanel != null) manager.gameOverPanel.SetActive(false);
         manager.ShowVictoryUI(stars, coinsEarned, previousBestStars);
         if (manager.winParticles != null) manager.winParticles.Play();
