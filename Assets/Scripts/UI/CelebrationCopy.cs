@@ -258,10 +258,11 @@ public static class CelebrationCopy
         return (stars >= MaxStars ? OnwardPrefix : NextPrefix) + nextShortName;
     }
 
-    public static string ReplayDailyLabel => "REPLAY DAILY";
-    public static string ChaseDailyLabel => "CHASE DAILY";
-    public static string ChaseStarsLabel => "CHASE STARS";
+    public static string ChaseLabel => "CHASE";
     public static string ReplayLabelDefault => "REPLAY";
+    public static string ReplayDailyLabel => ReplayLabelDefault + " DAILY";
+    public static string ChaseDailyLabel => ChaseLabel + " DAILY";
+    public static string ChaseStarsLabel => ChaseLabel + " STARS";
 
     /// <summary>
     /// Replay CTA: daily under-perfect → CHASE DAILY; campaign under-best → CHASE STARS; else REPLAY/REPLAY DAILY.
@@ -336,7 +337,7 @@ public static class CelebrationCopy
     public static string SagaChartedMapLabel => "VIEW THE MAP";
 
     /// <summary>Finale CTA when stars remain (pairs with HeadlineSagaComplete / leftover beat).</summary>
-    public static string ChaseMapLabel => "CHASE ON MAP";
+    public static string ChaseMapLabel => ChaseLabel + " ON MAP";
 
     public static string KeepGoingLabel => "KEEP GOING";
 
