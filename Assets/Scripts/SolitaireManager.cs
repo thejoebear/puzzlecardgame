@@ -835,7 +835,7 @@ if (motion == null) motion = cardObj.AddComponent<CardMotion>();
 
     public bool IsDifferentColorGroup(CardCategory cat1, CardCategory cat2)
     {
-        return levelManager.IsDifferentColorGroup(cat1, cat2);
+        return levelManager != null && levelManager.IsDifferentColorGroup(cat1, cat2);
     }
 
     public void CheckAllCompletions()
@@ -1226,6 +1226,7 @@ foundationCategories[index] = null; // Release the slot
     public void ShowHint(bool quiet = false)
     {
         if (!IsPlayInputAllowed) return;
+        if (tableauPiles == null || foundationPiles == null) return;
 
         float hold = quiet ? 3.4f : 1.9f;
         // 1. Foundation: waste first (recent draw), then tableau tops
@@ -1233,6 +1234,7 @@ foundationCategories[index] = null; // Release the slot
 
         for (int i = 0; i < tableauPiles.Length; i++)
         {
+            if (tableauPiles[i] == null) continue;
             if (TryHintFoundation(GetTopCard(tableauPiles[i]), hold)) return;
         }
 
@@ -1403,6 +1405,10 @@ foundationCategories[index] = null; // Release the slot
             juice.pulseSpeed = 3.2f;
             juice.SetPulse(true);
         }
+        else if (stockPile != null)
+        {
+            stockPile.GetComponent<CardMotion>()?.Shake();
+        }
     }
 
     /// <summary>Orange pulse on columns one card from the level's height cap.</summary>
@@ -1412,6 +1418,7 @@ foundationCategories[index] = null; // Release the slot
         for (int i = 0; i < tableauPiles.Length && i < tableaus.Length; i++)
         {
             if (tableaus[i] == null || tableaus[i].Count != activeTableauCapacity - 1) continue;
+            if (tableauPiles[i] == null) continue;
             Pile pile = tableauPiles[i].GetComponent<Pile>();
             if (pile == null) continue;
             pile.SetHighlight(true, new Color(1f, 0.5f, 0.22f, 0.78f));
@@ -1425,7 +1432,7 @@ foundationCategories[index] = null; // Release the slot
         if (card == null || foundationPiles == null) return;
         for (int i = 0; i < foundationPiles.Length; i++)
         {
-            if (!foundationPiles[i].gameObject.activeSelf) continue;
+            if (foundationPiles[i] == null || !foundationPiles[i].gameObject.activeSelf) continue;
             if (!CanMoveToFoundation(card, i)) continue;
             Pile pile = foundationPiles[i].GetComponent<Pile>();
             if (pile == null) continue;
@@ -1437,11 +1444,15 @@ foundationCategories[index] = null; // Release the slot
 
     private bool MoveToTableauCheck(CardData cardData, int index, int cardsToPlace = 1)
     {
+        if (tableaus == null || index < 0 || index >= tableaus.Length || tableaus[index] == null)
+            return false;
         return SolitaireRules.CanMoveToTableau(cardData, tableaus[index], currentDeckPool, activeTableauCapacity, cardsToPlace);
     }
 
     public void NextLevel()
     {
+        if (levelManager == null) return;
+
         // Daily / custom runs: send player back to menu instead of free-play index 0
         if (levelManager.currentLevelIndex < 0)
         {
@@ -1450,7 +1461,8 @@ foundationCategories[index] = null; // Release the slot
         }
 
         levelManager.currentLevelIndex++;
-        if (levelManager.currentLevelIndex >= levelManager.levels.Count)
+        int levelCount = levelManager.levels != null ? levelManager.levels.Count : 0;
+        if (levelCount <= 0 || levelManager.currentLevelIndex >= levelCount)
         {
             var menu = Object.FindAnyObjectByType<MainMenuManager>();
             if (menu != null)

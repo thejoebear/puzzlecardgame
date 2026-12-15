@@ -281,7 +281,7 @@ public class MainMenuManager : MonoBehaviour
         }
         if (abilityBar != null) abilityBar.SetActive(true);
 
-        if (solitaireManager != null)
+        if (solitaireManager != null && solitaireManager.levelManager != null)
         {
             solitaireManager.levelManager.currentLevelIndex = index;
             solitaireManager.InitializeGame();
