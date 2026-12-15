@@ -48,6 +48,7 @@ public class AbilitySystem : MonoBehaviour
     private int lastDisplayedCoins = -1;
     private Coroutine coinPopRoutine;
     private TextMeshProUGUI spendFlashLabel;
+    private CoinDisplayUI cachedCoinDisplay;
 
     void Awake()
     {
@@ -83,8 +84,9 @@ public class AbilitySystem : MonoBehaviour
         }
 
         // Keep any satellite coin labels in sync after spends / refunds / wins.
-        CoinDisplayUI coinDisplay = FindAnyObjectByType<CoinDisplayUI>();
-        if (coinDisplay != null) coinDisplay.Refresh(animate: changed);
+        if (cachedCoinDisplay == null)
+            cachedCoinDisplay = FindAnyObjectByType<CoinDisplayUI>();
+        if (cachedCoinDisplay != null) cachedCoinDisplay.Refresh(animate: changed);
 
         UpdateUI();
         TryShowSightAffordableTip(previousCoins, coins);
