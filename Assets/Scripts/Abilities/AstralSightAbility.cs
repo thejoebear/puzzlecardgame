@@ -45,6 +45,23 @@ public class AstralSightAbility : AbilityEffect
                     ? "Astral Sight — 1 mystery revealed"
                     : $"Astral Sight — {revealed} mysteries revealed");
             PlayFeedbackToast.Ensure()?.Show(msg, first ? 2.2f : 1.5f);
+
+            // Soft follow-up: board is open — Pull can clean legal tops.
+            if (ProgressionManager.Instance != null
+                && !ProgressionManager.Instance.HasSeenTip("tip_sight_then_pull")
+                && ProgressionManager.Instance.GetCoins() >= AbilityEconomy.PullCostDefault
+                && system != null)
+            {
+                ProgressionManager.Instance.MarkTipSeen("tip_sight_then_pull");
+                system.StartCoroutine(DeferredSightPullTip());
+            }
         }
+    }
+
+    private static System.Collections.IEnumerator DeferredSightPullTip()
+    {
+        yield return new WaitForSecondsRealtime(1.6f);
+        PlayFeedbackToast.Ensure()?.Show(
+            $"Board open — Pull ({AbilityEconomy.PullCostDefault}) can tidy legal tops", 2.2f);
     }
 }

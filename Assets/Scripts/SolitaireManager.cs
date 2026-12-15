@@ -927,17 +927,18 @@ foundationCategories[index] = null; // Release the slot
                 AbilitySystem.Instance.UpdateHUDCoins();
         }
 
+        string coinWord = drip == 1 ? "Astral Coin" : "Astral Coins";
         bool firstDrip = ProgressionManager.Instance != null
             && !ProgressionManager.Instance.HasSeenTip("tip_category_drip");
         if (firstDrip && ProgressionManager.Instance != null)
         {
             ProgressionManager.Instance.MarkTipSeen("tip_category_drip");
             PlayFeedbackToast.Ensure()?.Show(
-                $"+{drip} Astral Coin · clears fund abilities mid-hand", 2.2f);
+                $"+{drip} {coinWord} · clears fund abilities mid-hand", 2.2f);
         }
         else
         {
-            PlayFeedbackToast.Ensure()?.Show($"+{drip} Astral Coins · category cleared", 1.1f);
+            PlayFeedbackToast.Ensure()?.Show($"+{drip} {coinWord} · category cleared", 1.1f);
         }
     }
 
@@ -1082,23 +1083,19 @@ foundationCategories[index] = null; // Release the slot
         lastAbilityHintTime = Time.unscaledTime;
 
         int coins = ProgressionManager.Instance.GetCoins();
+        bool hasMystery = AbilitySystem.Instance.HasMysteriesOnBoard();
+        bool hasPull = AbilitySystem.Instance.HasLegalPullTargets();
 
-        bool hasMystery = false;
-        if (CardRegistry.Instance != null)
-        {
-            foreach (var display in CardRegistry.Instance.GetAllCards())
-            {
-                if (display != null && display.IsMystery && display.gameObject.activeInHierarchy)
-                {
-                    hasMystery = true;
-                    break;
-                }
-            }
-        }
-
+        // Prefer a spend that can actually help right now.
         if (hasMystery && coins >= AbilityEconomy.SightCostDefault)
         {
             PlayFeedbackToast.Ensure()?.Show($"Hint: Astral Sight ({AbilityEconomy.SightCostDefault}) can reveal mysteries", 2.0f);
+            return;
+        }
+
+        if (hasPull && coins >= AbilityEconomy.PullCostDefault)
+        {
+            PlayFeedbackToast.Ensure()?.Show($"Hint: Gravitational Pull ({AbilityEconomy.PullCostDefault}) can tidy legal tops", 2.0f);
             return;
         }
 
@@ -1108,8 +1105,8 @@ foundationCategories[index] = null; // Release the slot
             return;
         }
 
-        if (coins >= AbilityEconomy.PullCostDefault)
-            PlayFeedbackToast.Ensure()?.Show($"Hint: Gravitational Pull ({AbilityEconomy.PullCostDefault}) may clear a path", 2.0f);
+        if (coins < AbilityEconomy.SightCostDefault)
+            PlayFeedbackToast.Ensure()?.Show("Hint: clear a category for +1 coin toward abilities", 2.0f);
     }
 
     private bool MoveToTableauCheck(CardData cardData, int index)
