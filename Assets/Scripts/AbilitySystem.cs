@@ -44,6 +44,7 @@ public class AbilitySystem : MonoBehaviour
     private bool shownSightAffordableTip;
     private bool shownPullAffordableTip;
     private bool shownBrokeTipThisDeal;
+    private int coinsSpentThisDeal;
     private int lastDisplayedCoins = -1;
     private Coroutine coinPopRoutine;
     private TextMeshProUGUI spendFlashLabel;
@@ -106,6 +107,7 @@ public class AbilitySystem : MonoBehaviour
         suppressNebulaConsume = false;
         warnedNebulaLastMove = false;
         shownBrokeTipThisDeal = false;
+        coinsSpentThisDeal = 0;
         lastUsedSlot = null;
         lastSpentCost = 0;
         WireHoldTips();
@@ -147,6 +149,7 @@ public class AbilitySystem : MonoBehaviour
         {
             lastUsedSlot = slot;
             lastSpentCost = cost;
+            coinsSpentThisDeal += cost;
             if (slot.chargeText != null)
                 StartCoroutine(FlashSpendCost(slot.chargeText, cost));
             slot.effect.Execute(manager, this);
@@ -191,6 +194,7 @@ public class AbilitySystem : MonoBehaviour
             if (ProgressionManager.Instance != null && refund > 0)
             {
                 ProgressionManager.Instance.AddCoins(refund);
+                coinsSpentThisDeal = Mathf.Max(0, coinsSpentThisDeal - refund);
                 if (lastUsedSlot.chargeText != null)
                     StartCoroutine(FlashRefundCost(lastUsedSlot.chargeText, refund));
                 UpdateHUDCoins();
@@ -552,4 +556,7 @@ public class AbilitySystem : MonoBehaviour
     public void UseCelestialPull() => UseGravitationalPull();
     public void UseGravitationalPull() => UseAbility(1);
     public void UseNebula() => UseAbility(2);
+
+    /// <summary>True if the player spent net Astral Coins on abilities this deal.</summary>
+    public bool SpentCoinsThisDeal => coinsSpentThisDeal > 0;
 }
