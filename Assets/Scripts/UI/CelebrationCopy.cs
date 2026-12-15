@@ -598,8 +598,11 @@ public static class CelebrationCopy
         // Early campaign mirrors first-session "keep going" energy without juice pulses
         if (IsEarlyCampaignKeepGoing(levelIndex))
             return KeepGoingPrefix + nextShortName;
-        return (InvitesStarChase(stars) ? NextPrefix : OnwardPrefix) + nextShortName;
+        return AdvanceContinuePrefix(stars) + nextShortName;
     }
+
+    public static string AdvanceContinuePrefix(int stars) =>
+        InvitesStarChase(stars) ? NextPrefix : OnwardPrefix;
 
     public static string ChaseLabel => "CHASE";
     /// <summary>Sentence-case chase verb for summary tips (pairs with ChaseLabel CTAs).</summary>
