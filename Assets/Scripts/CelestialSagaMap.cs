@@ -210,7 +210,7 @@ public class CelestialSagaMap : MonoBehaviour
             if (go != null) back = go.transform;
         }
         if (back is RectTransform backRt && backRt.anchorMin.y < 0.2f)
-            backRt.anchoredPosition = new Vector2(backRt.anchoredPosition.x, landscape ? 36f : 48f);
+            backRt.anchoredPosition = new Vector2(backRt.anchoredPosition.x, landscape ? 32f : 44f);
 
         if (nextButton != null)
         {
@@ -242,7 +242,7 @@ public class CelestialSagaMap : MonoBehaviour
         bool landscape = viewport.x >= viewport.y;
 
         // Landscape phones: less chrome tax so the ellipse doesn't squash into the boss
-        float titleTax = landscape ? 20f : 46f;
+        float titleTax = landscape ? 18f : 44f;
         float margin = landscape ? Mathf.Max(44f, edgeMargin * 0.6f) : edgeMargin;
         float usableW = Mathf.Max(280f, viewport.x - margin * 2f);
         float usableH = Mathf.Max(240f, viewport.y - margin * 2f - titleTax);
@@ -428,9 +428,9 @@ public class CelestialSagaMap : MonoBehaviour
         yield return new WaitForSeconds(0.24f);
         while (line != null && line.image != null && line.gameObject.activeInHierarchy)
         {
-            float t = Mathf.PingPong(Time.time * 1.8f, 1f);
+            float t = Mathf.PingPong(Time.time * 1.95f, 1f);
             Color c = line.image.color;
-            c.a = Mathf.Lerp(baseAlpha * 0.32f, Mathf.Min(1f, baseAlpha + 0.3f), t);
+            c.a = Mathf.Lerp(baseAlpha * 0.3f, Mathf.Min(1f, baseAlpha + 0.34f), t);
             line.image.color = c;
             yield return null;
         }
