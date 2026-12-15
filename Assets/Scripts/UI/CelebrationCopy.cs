@@ -116,6 +116,7 @@ public static class CelebrationCopy
     #endregion
 
     #region Copy — headlines, grades, CTAs, summary beats, lose guidance
+    // Vocabulary atoms below compose CTAs, headlines, and tips — prefer extending atoms over new literals.
     public static string SummarySeparator => "  ·  ";
 
     public static string DailyWord => "DAILY";
