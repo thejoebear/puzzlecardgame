@@ -120,16 +120,19 @@ public static class CelebrationCopy
     public static string DailyWord => "DAILY";
     public static string ApexWord => "APEX";
     public static string SagaWord => "SAGA";
-    public static string HeadlineDailyPerfect => DailyWord + " PERFECT";
-    public static string HeadlineDailyCleared => DailyWord + " CLEARED";
-    public static string HeadlineDailySurvived => DailyWord + " SURVIVED";
+    public static string PerfectWord => "PERFECT";
+    public static string ClearedWord => "CLEARED";
+    public static string SurvivedWord => "SURVIVED";
+    public static string HeadlineDailyPerfect => DailyWord + " " + PerfectWord;
+    public static string HeadlineDailyCleared => DailyWord + " " + ClearedWord;
+    public static string HeadlineDailySurvived => DailyWord + " " + SurvivedWord;
     public static string HeadlineApexAligned => ApexWord + " ALIGNED";
-    public static string HeadlineApexCleared => ApexWord + " CLEARED";
-    public static string HeadlineApexSurvived => ApexWord + " SURVIVED";
+    public static string HeadlineApexCleared => ApexWord + " " + ClearedWord;
+    public static string HeadlineApexSurvived => ApexWord + " " + SurvivedWord;
     public static string HeadlineSagaMastered => SagaWord + " MASTERED";
     public static string HeadlineSagaComplete => SagaWord + " CHARTED";
-    public static string HeadlinePerfectAlignment => "PERFECT ALIGNMENT";
-    public static string HeadlineConstellationCleared => "CONSTELLATION CLEARED";
+    public static string HeadlinePerfectAlignment => PerfectWord + " ALIGNMENT";
+    public static string HeadlineConstellationCleared => "CONSTELLATION " + ClearedWord;
     public static string HeadlineVoyageComplete => "VOYAGE COMPLETE";
 
     /// <summary>
