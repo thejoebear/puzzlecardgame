@@ -318,20 +318,22 @@ public class CelestialSagaMap : MonoBehaviour
 
         lineView.rectTransform.anchoredPosition = (p1 + p2) * 0.5f;
         bool landscape = lastOrientationSign >= 0;
-        float thickness = intoBoss ? (landscape ? 6f : 7f) : (landscape ? 4f : 5f);
+        bool isRevealed = cachedProg != null && cachedProg.IsLevelUnlocked(fromIndex) && cachedProg.IsLevelUnlocked(toIndex);
+        bool leadsToCurrent = cachedProg != null && cachedProg.IsLevelUnlocked(toIndex) && cachedProg.GetStars(toIndex) == 0;
+        float thickness = intoBoss
+            ? (landscape ? 6f : 7f)
+            : (leadsToCurrent ? (landscape ? 5.5f : 6.5f) : (landscape ? 4f : 5f));
         lineView.rectTransform.sizeDelta = new Vector2(drawDist, thickness);
         lineView.rectTransform.localRotation = Quaternion.Euler(0, 0, angle);
 
         if (lineView.image != null)
         {
-            bool isRevealed = cachedProg != null && cachedProg.IsLevelUnlocked(fromIndex) && cachedProg.IsLevelUnlocked(toIndex);
-            bool leadsToCurrent = cachedProg != null && cachedProg.IsLevelUnlocked(toIndex) && cachedProg.GetStars(toIndex) == 0;
             Color rgb;
             float targetA;
             if (isRevealed && leadsToCurrent)
             {
                 rgb = new Color(0.75f, 0.95f, 1f, 1f);
-                targetA = 0.85f;
+                targetA = 0.9f;
             }
             else if (isRevealed)
             {
@@ -346,6 +348,8 @@ public class CelestialSagaMap : MonoBehaviour
             rgb.a = 0f;
             lineView.image.color = rgb;
             pendingLineAlphas[lineView] = targetA;
+            if (leadsToCurrent && isRevealed)
+                StartCoroutine(PulseCurrentPath(lineView, targetA));
         }
 
         activeLines.Add(lineView);
@@ -372,6 +376,20 @@ public class CelestialSagaMap : MonoBehaviour
         {
             c.a = 1f;
             title.color = c;
+        }
+    }
+
+    private System.Collections.IEnumerator PulseCurrentPath(LineView line, float baseAlpha)
+    {
+        // Wait for fade-in, then soft pulse so the path to the current node stays findable
+        yield return new WaitForSeconds(0.55f);
+        while (line != null && line.image != null && line.gameObject.activeInHierarchy)
+        {
+            float t = Mathf.PingPong(Time.time * 0.9f, 1f);
+            Color c = line.image.color;
+            c.a = Mathf.Lerp(baseAlpha * 0.55f, Mathf.Min(1f, baseAlpha + 0.1f), t);
+            line.image.color = c;
+            yield return null;
         }
     }
 
