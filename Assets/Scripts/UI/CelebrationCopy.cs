@@ -610,6 +610,13 @@ public static class CelebrationCopy
 
     public static string ConstellationApexShort => ConstellationWord + " " + ApexTitle;
 
+    public static string LevelNamePrefix => "Level ";
+    public static string StarNamePrefix => "Star ";
+    public static string TitleDashSeparator => " - ";
+    public static string FinalStarOfConstellationPrefix => "Final Star of Constellation";
+    public static string ConstellationBossName => "Constellation Boss";
+    public static string BossName => "Boss";
+
     /// <summary>CTA-friendly short title from LevelData.levelName.</summary>
     public static string ShortLevelTitle(string levelName, int maxLen = ShortLevelTitleMaxLen)
     {
@@ -623,21 +630,21 @@ public static class CelebrationCopy
             name = name.Substring(colon + 1).Trim();
         else
         {
-            int dash = name.IndexOf(" - ");
-            if (dash >= 0 && dash + 3 < name.Length)
-                name = name.Substring(dash + 3).Trim();
+            int dash = name.IndexOf(TitleDashSeparator);
+            if (dash >= 0 && dash + TitleDashSeparator.Length < name.Length)
+                name = name.Substring(dash + TitleDashSeparator.Length).Trim();
         }
 
         if (string.IsNullOrEmpty(name)) return null;
 
-        if (name.StartsWith("Level ") && name.Length > 6 && char.IsDigit(name[6]))
-            name = VoyagePrefix + name.Substring(6).Trim();
-        else if (name.StartsWith("Star ") && name.Length > 5 && char.IsDigit(name[5]))
-            name = VoyagePrefix + name.Substring(5).Trim();
-        else if (name.StartsWith("Final Star of Constellation"))
+        if (name.StartsWith(LevelNamePrefix) && name.Length > LevelNamePrefix.Length && char.IsDigit(name[LevelNamePrefix.Length]))
+            name = VoyagePrefix + name.Substring(LevelNamePrefix.Length).Trim();
+        else if (name.StartsWith(StarNamePrefix) && name.Length > StarNamePrefix.Length && char.IsDigit(name[StarNamePrefix.Length]))
+            name = VoyagePrefix + name.Substring(StarNamePrefix.Length).Trim();
+        else if (name.StartsWith(FinalStarOfConstellationPrefix))
             name = ConstellationApexShort;
-        else if (name.Equals("Constellation Boss", System.StringComparison.OrdinalIgnoreCase) ||
-                 name.Equals("Boss", System.StringComparison.OrdinalIgnoreCase))
+        else if (name.Equals(ConstellationBossName, System.StringComparison.OrdinalIgnoreCase) ||
+                 name.Equals(BossName, System.StringComparison.OrdinalIgnoreCase))
             name = ConstellationApexShort;
 
         if (name.Length > maxLen)
