@@ -39,8 +39,16 @@ public class GameOverPanelController : MonoBehaviour
     {
         EnsureRestartReady();
         // Blank copy before hide — next ShowGuidance owns fresh text; avoids one-frame stale flash
-        if (titleText != null) titleText.text = "";
-        if (subText != null) subText.text = "";
+        if (titleText != null)
+        {
+            titleText.text = "";
+            titleText.characterSpacing = CelebrationCopy.TitleCharacterSpacing;
+        }
+        if (subText != null)
+        {
+            subText.text = "";
+            subText.maxVisibleLines = CelebrationCopy.SubtextMaxVisibleLines;
+        }
         if (restartLabel != null) restartLabel.text = "";
         if (menuLabel != null) menuLabel.text = "";
         if (restartButton != null) restartButton.interactable = false;
