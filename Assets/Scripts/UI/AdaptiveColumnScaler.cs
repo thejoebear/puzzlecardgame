@@ -14,7 +14,7 @@ public class AdaptiveColumnScaler : MonoBehaviour
     public float horizontalPadding = 60f; // Total L+R padding beyond HLG padding
     public bool useDynamicSpacing = true;
     public float maxScale = 1.0f;
-    public float minScale = 0.63f;
+    public float minScale = 0.64f;
 
     [Header("Landscape / Height")]
     public float landscapeMinScale = 0.75f;
@@ -222,7 +222,7 @@ public class AdaptiveColumnScaler : MonoBehaviour
         // Shorter top band in landscape to free tableau height
         LayoutElement topLe = topPilesContainer.GetComponent<LayoutElement>();
         if (topLe != null)
-            topLe.preferredHeight = landscape ? 118f : 186f;
+            topLe.preferredHeight = landscape ? 116f : 184f;
     }
 
     private void SyncStockWasteAndFoundations(bool landscape, float scale)
