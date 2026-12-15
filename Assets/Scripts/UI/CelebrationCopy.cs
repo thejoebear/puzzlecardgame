@@ -62,16 +62,20 @@ public static class CelebrationCopy
     public static string MatchedBestLine => "Matched your best";
     public static string MatchedBestClimbLine => "Matched your best — room to climb";
 
+    public static string NewBestPrefix => "New best — was ";
+    public static string BestRemainsPrefix => "Best remains ";
+    public static string BestRemainsSuffix => " — chase it";
+
     public static string BestLine(int stars, int previousBestStars)
     {
         if (previousBestStars <= 0 && stars > 0)
             return FirstClearLine;
         if (stars > previousBestStars)
-            return $"New best — was {StarGlyphs(previousBestStars)}";
+            return NewBestPrefix + StarGlyphs(previousBestStars);
         if (stars == previousBestStars && stars > 0)
             return stars >= 3 ? MatchedBestLine : MatchedBestClimbLine;
         if (stars < previousBestStars)
-            return $"Best remains {StarGlyphs(previousBestStars)} — chase it";
+            return BestRemainsPrefix + StarGlyphs(previousBestStars) + BestRemainsSuffix;
         return null;
     }
 
@@ -80,7 +84,10 @@ public static class CelebrationCopy
         if (isDaily) return ToTheMapLabel;
         if (!hasNext) return ReturnToMapLabel;
         // Leaving an apex node opens the next constellation page
-        if (isBoss) return NextConstellationLabel;
+        if (isBoss)
+            return string.IsNullOrEmpty(nextShortName)
+                ? NextConstellationLabel
+                : NextConstellationPrefix + nextShortName;
         // Approaching an apex node
         if (nextIsBoss) return NextApexLabel;
         if (string.IsNullOrEmpty(nextShortName)) return NextVoyageLabel;
@@ -135,6 +142,8 @@ public static class CelebrationCopy
     public static string NextApexLabel => "NEXT: Apex";
 
     public static string NextConstellationLabel => "NEXT CONSTELLATION";
+
+    public static string NextConstellationPrefix => "NEXT CONSTELLATION: ";
 
     public static string ToTheMapLabel => "TO THE MAP";
 
