@@ -199,7 +199,7 @@ public static class CelebrationCopy
     public const int EarlyCampaignKeepGoingCount = 4;
 
     public static string DailyStampPerfect => "Daily archive stamped — perfect";
-    public static string DailyStampDefault => "Daily archive stamped — return tomorrow or chase ★";
+    public static string DailyStampDefault => "Daily archive stamped — chase ★ or return tomorrow";
     public static string UnlockVoyageLine => "New voyage unlocked — check the map";
     public static string FinaleLeftoverStarsLine => "Saga charted — hunt leftover stars on the map";
     public static string BossApexMasteredLine => "Constellation apex mastered";
