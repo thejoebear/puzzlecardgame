@@ -18,7 +18,7 @@ public class Pile : MonoBehaviour
     public TMPro.TextMeshProUGUI countText;
 
     [Header("Refinement")]
-    public float pulseSpeed = 2.0f;
+    public float pulseSpeed = 2.2f;
     public float minHighlightAlpha = 0.36f;
     public float maxHighlightAlpha = 0.92f;
     public float silhouetteAlpha = 0.32f;
