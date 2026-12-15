@@ -298,7 +298,7 @@ public class Pile : MonoBehaviour
                 rt.anchorMax = Vector2.one;
                 rt.sizeDelta = Vector2.zero;
                 Image img = lockOverlay.GetComponent<Image>();
-                img.color = new Color(0.05f, 0.05f, 0.15f, 0.9f); // Celestial Navy
+                img.color = new Color(0.04f, 0.04f, 0.14f, 0.92f); // Celestial Navy
                 
                 // Add a text icon
                 GameObject lockIcon = new GameObject("Icon", typeof(RectTransform), typeof(TMPro.TextMeshProUGUI));

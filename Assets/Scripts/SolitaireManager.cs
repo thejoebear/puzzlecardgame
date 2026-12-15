@@ -898,9 +898,12 @@ foundationCategories[index] = null; // Release the slot
                     if (lockedPile != null && lockedPile.isLocked)
                     {
                         lockedPile.SetLocked(false);
-                        lockedPile.SetHighlight(true, new Color(0.85f, 1f, 0.55f, 0.78f));
-                        FlashPileHighlight(lockedPile, 1.35f);
-                        PlayFeedbackToast.Ensure()?.Show("Foundation unlocked!", 1.65f);
+                        lockedPile.SetHighlight(true, new Color(0.88f, 1f, 0.58f, 0.88f));
+                        FlashPileHighlight(lockedPile, 1.55f);
+                        var unlockMotion = lockedPile.GetComponent<CardMotion>()
+                            ?? lockedPile.gameObject.AddComponent<CardMotion>();
+                        unlockMotion.PopSnap(0.28f);
+                        PlayFeedbackToast.Ensure()?.Show("Foundation unlocked!", 1.8f);
                         ShipLog.Info($"[Unlocking] Foundation Slot {i} has been unlocked by celestial progress!");
                         break;
                     }
@@ -993,9 +996,12 @@ foundationCategories[index] = null; // Release the slot
                 if (lockedPile != null && lockedPile.isLocked)
                 {
                     lockedPile.SetLocked(false);
-                    lockedPile.SetHighlight(true, new Color(0.85f, 1f, 0.55f, 0.78f));
-                    FlashPileHighlight(lockedPile, 1.35f);
-                    PlayFeedbackToast.Ensure()?.Show("Foundation unlocked!", 1.65f);
+                    lockedPile.SetHighlight(true, new Color(0.88f, 1f, 0.58f, 0.88f));
+                    FlashPileHighlight(lockedPile, 1.55f);
+                    var unlockMotion = lockedPile.GetComponent<CardMotion>()
+                        ?? lockedPile.gameObject.AddComponent<CardMotion>();
+                    unlockMotion.PopSnap(0.28f);
+                    PlayFeedbackToast.Ensure()?.Show("Foundation unlocked!", 1.8f);
                     break;
                 }
             }
@@ -1007,7 +1013,7 @@ foundationCategories[index] = null; // Release the slot
         yield return new WaitForSeconds(delay);
         if (cm != null && cm.gameObject.activeInHierarchy)
         {
-            cm.MoveTo(Vector3.zero, 0.38f, () => {
+            cm.MoveTo(Vector3.zero, 0.34f, () => {
                 if (cm != null) cm.gameObject.SetActive(false); // Hide after reaching
             }, Quaternion.identity, Vector3.one);
         }
@@ -1315,7 +1321,7 @@ foundationCategories[index] = null; // Release the slot
             Pile pile = tableauPiles[i].GetComponent<Pile>();
             if (pile == null) continue;
             pile.SetHighlight(true, new Color(1f, 0.5f, 0.22f, 0.78f));
-            FlashPileHighlight(pile, 1.25f);
+            FlashPileHighlight(pile, 1.35f);
         }
     }
 
@@ -1330,7 +1336,7 @@ foundationCategories[index] = null; // Release the slot
             Pile pile = foundationPiles[i].GetComponent<Pile>();
             if (pile == null) continue;
             pile.SetHighlight(true, new Color(1f, 0.88f, 0.4f, 0.78f));
-            FlashPileHighlight(pile, 1.05f);
+            FlashPileHighlight(pile, 1.15f);
             break;
         }
     }
