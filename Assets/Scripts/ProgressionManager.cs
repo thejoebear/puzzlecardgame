@@ -150,9 +150,23 @@ public class ProgressionManager : MonoBehaviour
         if (currentSave.levelProgressList.Count == 0)
         {
             currentSave.levelProgressList.Add(new LevelProgress { levelIndex = 0, isUnlocked = true });
-            // Brand-new save: ensure starter ability budget even if older defaults loaded as 0
-            if (currentSave.astralCoins < 5)
-                currentSave.astralCoins = 5;
+            // Brand-new save: one ability's worth of coins before the first win
+            if (currentSave.astralCoins < AbilityEconomy.StarterCoins)
+                currentSave.astralCoins = AbilityEconomy.StarterCoins;
+        }
+        else
+        {
+            // Soft rescue for pre-economy saves stuck at 0 coins with no stars yet.
+            bool anyStars = false;
+            foreach (var level in currentSave.levelProgressList)
+            {
+                if (level != null && level.stars > 0) { anyStars = true; break; }
+            }
+            if (!anyStars && currentSave.astralCoins <= 0)
+            {
+                currentSave.astralCoins = AbilityEconomy.StarterCoins;
+                SaveProgress();
+            }
         }
 
         // Migrate older saves that predate campaignWins so first-session bonuses do not re-fire.
