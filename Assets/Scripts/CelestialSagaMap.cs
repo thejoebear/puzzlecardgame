@@ -38,6 +38,7 @@ public class CelestialSagaMap : MonoBehaviour
     private Vector2 lastLayoutSize;
     private int lastOrientationSign;
     private float nextRelayoutAllowed;
+    private int lastToastedPage = -1;
 
     private void Awake()
     {
@@ -171,6 +172,14 @@ public class CelestialSagaMap : MonoBehaviour
                 titleRt.anchoredPosition = new Vector2(0f, landscape ? -18f : -24f);
             }
             StartCoroutine(FadeInTitle(constellationTitle));
+            if (lastToastedPage != currentPage)
+            {
+                lastToastedPage = currentPage;
+                string toastName = (currentPage < constellationNames.Length)
+                    ? constellationNames[currentPage]
+                    : $"Constellation {currentPage + 1}";
+                PlayFeedbackToast.Ensure()?.Show(toastName, 1.6f);
+            }
         }
 
         List<Vector2> positions = BuildConstellationPositions(count, viewport);
