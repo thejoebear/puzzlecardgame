@@ -173,13 +173,13 @@ public static class CelebrationCopy
 
     public static string MapLabel => "MAP";
 
-    public static string NextApexLabel => "NEXT: Apex";
+    public static string NextApexLabel => "NEXT · Apex";
 
-    public static string NextApexPrefix => "NEXT: Apex · ";
+    public static string NextApexPrefix => "NEXT · Apex · ";
 
     public static string NextConstellationLabel => "NEXT CONSTELLATION";
 
-    public static string NextConstellationPrefix => "NEXT CONSTELLATION: ";
+    public static string NextConstellationPrefix => "NEXT CONSTELLATION · ";
 
     public static string ToTheMapLabel => "TO THE MAP";
 
