@@ -450,7 +450,10 @@ public class AbilitySystem : MonoBehaviour
                     slot.chargeText.text = nebulaMovesRemaining == 1
                         ? "1 left"
                         : $"{nebulaMovesRemaining} left";
-                    slot.chargeText.color = new Color(0.75f, 0.55f, 1f, 1f);
+                    // Coral on last free move so the dig window reads as urgent.
+                    slot.chargeText.color = nebulaMovesRemaining <= 1
+                        ? new Color(1f, 0.55f, 0.75f, 1f)
+                        : new Color(0.75f, 0.55f, 1f, 1f);
                 }
                 else
                 {
