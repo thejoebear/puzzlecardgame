@@ -258,8 +258,10 @@ public static class CelebrationCopy
     public static string LoseRestartNearMiss => "FRESH DEAL";
     public static string LoseRestartDefault => "RESTART";
 
+    /// <summary>Lose title: near-miss → SO CLOSE; else NO MORE MOVES.</summary>
     public static string LoseTitle(bool nearMiss) => nearMiss ? LoseTitleNearMiss : LoseTitleDefault;
 
+    /// <summary>Lose restart CTA: near-miss → FRESH DEAL; else RESTART.</summary>
     public static string LoseRestartLabel(bool nearMiss) => nearMiss ? LoseRestartNearMiss : LoseRestartDefault;
 
     public static string MapLabel => "MAP";
