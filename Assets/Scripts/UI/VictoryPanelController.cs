@@ -211,16 +211,36 @@ public class VictoryPanelController : MonoBehaviour
     private void OnContinueClicked()
     {
         EnsureContinueReady();
-        // SolitaireManager.NextLevel already routes OpenMap via TryResolveContinue
-        if (boundManager != null)
-            boundManager.NextLevel();
+        SolitaireManager mgr = boundManager;
+        if (mgr == null) return;
+
+        // Resolve OpenMap while continueMode is still sticky; then clear panel state
+        if (continueMode == ContinueMode.OpenMap)
+        {
+            ResetContinueMode();
+            boundManager = null;
+            OpenSagaMap(mgr);
+            return;
+        }
+
+        // Hide before next deal so prefab defaults never flash under InitializeGame
+        gameObject.SetActive(false);
+        ResetContinueMode();
+        boundManager = null;
+        StopWinParticles(mgr);
+        mgr.NextLevel();
     }
 
     private void OnReplayClicked()
     {
         EnsureContinueReady();
-        if (boundManager != null)
-            boundManager.RestartRound();
+        SolitaireManager mgr = boundManager;
+        if (mgr == null) return;
+        gameObject.SetActive(false);
+        ResetContinueMode();
+        boundManager = null;
+        StopWinParticles(mgr);
+        mgr.RestartRound();
     }
 
     private void ApplyMoveReadout(SolitaireManager manager)
