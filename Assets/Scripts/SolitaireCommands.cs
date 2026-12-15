@@ -317,6 +317,7 @@ public class DrawStockCommand : ISolitaireCommand
     private bool countedMove;
     private bool nebulaWasActive;
     private int nebulaMovesBefore;
+    private bool executed;
 
     public DrawStockCommand(SolitaireManager manager, CardData card)
     {
@@ -326,9 +327,6 @@ public class DrawStockCommand : ISolitaireCommand
 
     public void Execute()
     {
-        manager.stock.Remove(card);
-        manager.waste.Add(card);
-
         GameObject cardObj = manager.FindCardDisplay(card)?.gameObject;
         if (cardObj == null)
         {
@@ -337,13 +335,27 @@ public class DrawStockCommand : ISolitaireCommand
             else if (manager.cardPrefab != null)
                 cardObj = Object.Instantiate(manager.cardPrefab, manager.wastePile);
 
-            if (cardObj == null) return;
+            if (cardObj == null)
+            {
+                Debug.LogError("[DrawStockCommand] Could not create card visual; draw aborted.");
+                return;
+            }
             cardObj.GetComponent<CardDisplay>()?.SetCard(card);
         }
 
-        cardObj.transform.SetParent(manager.wastePile, true);
         CardDisplay display = cardObj.GetComponent<CardDisplay>();
-        if (display == null) return;
+        if (display == null)
+        {
+            Debug.LogError("[DrawStockCommand] Card visual missing CardDisplay; draw aborted.");
+            return;
+        }
+
+        // Mutate lists only after a visual exists so a failed spawn cannot desync data
+        manager.stock.Remove(card);
+        manager.waste.Add(card);
+        executed = true;
+
+        cardObj.transform.SetParent(manager.wastePile, true);
         display.Flip(true, animate: true);
 
         VisualTheme theme = manager.currentLevelTheme;
@@ -384,6 +396,8 @@ public class DrawStockCommand : ISolitaireCommand
 
     public void Undo()
     {
+        if (!executed) return;
+
         manager.waste.Remove(card);
         manager.stock.Insert(0, card);
 
