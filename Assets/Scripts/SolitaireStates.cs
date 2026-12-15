@@ -145,7 +145,7 @@ public class SolitairePlayState : SolitaireStateBase
         lastMoveCount = manager.moveCount;
         // L1 breathes; late campaign nudges sooner when boards are denser
         int idx = manager.levelManager != null ? manager.levelManager.currentLevelIndex : 0;
-        idleHintSeconds = idx == 0 ? 9.8f : (idx >= 10 ? 5.0f : (idx >= 5 ? 5.5f : 6.2f));
+        idleHintSeconds = idx == 0 ? 9.5f : (idx >= 10 ? 4.8f : (idx >= 5 ? 5.3f : 6.0f));
         manager.StartCoroutine(LevelKickoffToast());
     }
 
