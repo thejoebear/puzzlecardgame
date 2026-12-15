@@ -464,6 +464,9 @@ public static class CelebrationCopy
     /// <summary>Daily ArcHive levels use a negative level index.</summary>
     public static bool IsDailyLevel(int levelIndex) => levelIndex < 0;
 
+    /// <summary>Campaign has a next voyage node (not daily).</summary>
+    public static bool IsCampaignAdvance(bool hasNext, bool isDaily) => hasNext && !isDaily;
+
     /// <summary>Campaign saga end (not daily, no next voyage).</summary>
     public static bool IsSagaFinale(bool hasNext, bool isDaily) => !hasNext && !isDaily;
 

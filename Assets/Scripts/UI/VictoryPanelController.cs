@@ -376,7 +376,9 @@ public class VictoryPanelController : MonoBehaviour
         if (nextButton == null) return;
 
         bool isBoss = IsBossNode(manager);
-        continueMode = (!isDaily && hasNext) ? ContinueMode.NextLevel : ContinueMode.OpenMap;
+        continueMode = CelebrationCopy.IsCampaignAdvance(hasNext, isDaily)
+            ? ContinueMode.NextLevel
+            : ContinueMode.OpenMap;
         nextButton.gameObject.SetActive(true);
 
         if (nextLabel == null) return;
