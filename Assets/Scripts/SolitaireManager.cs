@@ -1435,7 +1435,16 @@ private IEnumerator FlashMoveCountRed()
 
 public void Undo()
 {
+    if (solitaireHistory == null || !solitaireHistory.CanUndo) return;
     solitaireHistory.Undo();
+    // Soft settle so rewind reads as intentional, not a teleport
+    RefreshAllPileLayouts();
+    if (wastePile != null)
+    {
+        CardDisplay top = GetTopCard(wastePile);
+        top?.GetComponent<CardMotion>()?.PopSnap(0.08f);
+    }
+    PlayFeedbackToast.Ensure()?.Show("Undone", 0.9f);
 }
 
 public CardDisplay FindCardDisplay(CardData data)

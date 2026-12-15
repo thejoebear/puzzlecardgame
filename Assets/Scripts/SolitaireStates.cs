@@ -142,6 +142,25 @@ public class SolitairePlayState : SolitaireStateBase
         idleTimer = 0f;
         hintedThisIdle = false;
         lastMoveCount = manager.moveCount;
+        manager.StartCoroutine(LevelKickoffToast());
+    }
+
+    private IEnumerator LevelKickoffToast()
+    {
+        // Delay past onboarding tips; only spotlight boss / page-start beats
+        yield return new WaitForSeconds(2.0f);
+        if (manager == null || manager.activeLevel == null || manager.levelManager == null) yield break;
+        int idx = manager.levelManager.currentLevelIndex;
+        string name = manager.activeLevel.levelName ?? "";
+        bool boss = idx >= 0 && ((idx % 10) == 9
+            || name.IndexOf("Boss", System.StringComparison.OrdinalIgnoreCase) >= 0);
+        bool pageStart = idx == 0 || idx == 10;
+        if (!boss && !pageStart) yield break;
+        int colon = name.IndexOf(':');
+        if (colon > 0 && colon < name.Length - 1)
+            name = name.Substring(colon + 1).Trim();
+        if (string.IsNullOrEmpty(name)) yield break;
+        PlayFeedbackToast.Ensure()?.Show(boss ? $"Boss — {name}" : name, 2.0f);
     }
 
     public override void Update()
