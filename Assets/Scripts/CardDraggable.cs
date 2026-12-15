@@ -85,7 +85,7 @@ public class CardDraggable : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
         transform.SetParent(canvas.transform, true);
         
         // Lift Effect — more present in landscape so the grab reads above crowded chrome
-        float lift = Screen.width > Screen.height ? 1.62f : 1.56f;
+        float lift = Screen.width > Screen.height ? 2.88f : 2.82f;
         transform.localScale = originalScale * lift;
 
         // Shadow Effect
@@ -100,10 +100,10 @@ public class CardDraggable : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
             sRT.anchorMax = Vector2.one;
             sRT.sizeDelta = Vector2.zero;
             bool landscape = Screen.width > Screen.height;
-            sRT.anchoredPosition = landscape ? new Vector2(16, -14) : new Vector2(11, -11);
+            sRT.anchoredPosition = landscape ? new Vector2(18, -15) : new Vector2(12, -12);
 
             UnityEngine.UI.Image sImg = shadowObj.GetComponent<UnityEngine.UI.Image>();
-            sImg.color = new Color(0, 0, 0, landscape ? 0.65f : 0.55f);
+            sImg.color = new Color(0, 0, 0, landscape ? 0.7f : 0.58f);
             sImg.raycastTarget = false;
             
             // Try to match the card sprite if possible, else solid color is fine
@@ -148,14 +148,14 @@ public class CardDraggable : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
         
         // Smoothly update velocity for tilt
         velocityX = Mathf.Lerp(velocityX, delta.x / Time.deltaTime, Time.deltaTime * 10f);
-        float tiltScale = Screen.width > Screen.height ? 0.014f : 0.01f;
-        float tiltMax = Screen.width > Screen.height ? 44f : 36f;
+        float tiltScale = Screen.width > Screen.height ? 0.02f : 0.016f;
+        float tiltMax = Screen.width > Screen.height ? 56f : 48f;
         float tilt = -velocityX * tiltScale;
         transform.localRotation = Quaternion.Euler(0, 0, Mathf.Clamp(tilt, -tiltMax, tiltMax));
 
         // Premium Fanning: readable stagger + horizontal motion accent
-        float fanStrength = Mathf.Abs(velocityX) * 0.0026f;
-        float baseGap = 38f;
+        float fanStrength = Mathf.Abs(velocityX) * 0.0028f;
+        float baseGap = 40f;
         SolitaireManager dragMgr = GetManager();
         if (dragMgr != null)
             baseGap = Mathf.Max(30f, dragMgr.baseCardSpacing * 0.88f);

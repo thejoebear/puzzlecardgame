@@ -145,14 +145,14 @@ public class SolitairePlayState : SolitaireStateBase
         lastMoveCount = manager.moveCount;
         // L1 breathes; late campaign nudges sooner when boards are denser
         int idx = manager.levelManager != null ? manager.levelManager.currentLevelIndex : 0;
-        idleHintSeconds = idx == 0 ? 9.5f : (idx >= 10 ? 4.8f : (idx >= 5 ? 5.3f : 6.0f));
+        idleHintSeconds = idx == 0 ? 5.0f : (idx >= 10 ? 2.4f : (idx >= 5 ? 3.0f : 3.6f));
         manager.StartCoroutine(LevelKickoffToast());
     }
 
     private IEnumerator LevelKickoffToast()
     {
         // Delay past onboarding tips; spotlight bosses, page starts, and first-of-kind lessons
-        yield return new WaitForSeconds(1.5f);
+        yield return new WaitForSeconds(1.35f);
         if (manager == null || manager.activeLevel == null || manager.levelManager == null) yield break;
         int idx = manager.levelManager.currentLevelIndex;
         LevelData level = manager.activeLevel;
@@ -239,7 +239,7 @@ public class SolitaireWinState : SolitaireStateBase
 
     private IEnumerator DelayedVictoryPanel()
     {
-        float delay = 1.45f;
+        float delay = 0.06f;
         if (CelestialVFXManager.Instance != null) delay = CelestialVFXManager.Instance.winSequenceDelay;
         yield return new WaitForSeconds(delay);
 
@@ -295,7 +295,7 @@ public class SolitaireWinState : SolitaireStateBase
 
     private IEnumerator DeferredContinueNudge()
     {
-        yield return new WaitForSecondsRealtime(0.95f);
+        yield return new WaitForSecondsRealtime(0.08f);
 
         int sessionNew = CollectionManager.Instance != null ? CollectionManager.Instance.GetSessionNewCount() : 0;
         // First-ever atlas restores: point players at the journal once (in-level toasts already fire per clear).

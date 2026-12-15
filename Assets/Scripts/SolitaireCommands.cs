@@ -99,14 +99,15 @@ public class MoveCardCommand : ISolitaireCommand
                 if (motion == null) motion = display.gameObject.AddComponent<CardMotion>();
 
                 bool toFoundation = targetPile.type == PileType.Foundation;
-                motion.MoveTo(targetLocalPos, toFoundation ? 0.11f : 0.17f, () =>
+                motion.MoveTo(targetLocalPos, toFoundation ? 0.055f : 0.095f, () =>
                 {
                     if (display != null)
                     {
                         display.transform.SetParent(targetPile.transform, true);
                         display.transform.localPosition = targetLocalPos;
                         // Land juice: foundation snaps feel punchier than tableau parks
-                        display.GetComponent<CardMotion>()?.PopSnap(toFoundation ? 0.38f : 0.19f);
+                        display.GetComponent<CardMotion>()?.PopSnap(toFoundation ? 1.0f : 0.5f);
+                        if (toFoundation) MobileHaptics.Light();
                     }
                     if (AudioManager.Instance != null) AudioManager.Instance.PlayCardSnap();
                 }, Quaternion.identity, Vector3.one);
@@ -162,7 +163,7 @@ public class MoveCardCommand : ISolitaireCommand
                 if (have == need - 1)
                 {
                     CardDisplay top = manager.FindCardDisplay(cards[cards.Count - 1]);
-                    top?.GetComponent<CardMotion>()?.PopSnap(0.4f);
+                    top?.GetComponent<CardMotion>()?.PopSnap(1.0f);
                     PlayFeedbackToast.Ensure()?.Show("One more to clear!", 1.45f);
                 }
                 else if (openedSlot)
@@ -258,7 +259,7 @@ public class MoveCardCommand : ISolitaireCommand
         if (cards.Count > 0)
         {
             CardDisplay rewind = manager.FindCardDisplay(cards[cards.Count - 1]);
-            rewind?.GetComponent<CardMotion>()?.PopSnap(0.2f);
+            rewind?.GetComponent<CardMotion>()?.PopSnap(0.22f);
         }
 
         if (targetPile.type == PileType.Foundation)
@@ -346,7 +347,7 @@ public class DrawStockCommand : ISolitaireCommand
             motion.MoveTo(targetPos, 0.14f, () =>
             {
                 // Draw should feel like a fresh opportunity, not a dead flick
-                motion.PopSnap(0.28f);
+                motion.PopSnap(0.32f);
             }, Quaternion.identity, Vector3.one);
         }
 

@@ -21,13 +21,13 @@ public class CelestialSagaMap : MonoBehaviour
     private int currentPage = 0;
 
     [Header("Layout Settings")]
-    public float nodeSpacing = 276f;
+    public float nodeSpacing = 460f;
     public Vector2 centerOffset = new Vector2(0, -2f);
     [Tooltip("Minimum gap between node centers as a fraction of the shorter ellipse radius.")]
-    public float minNodeClearance = 0.49f;
-    public float landscapeWiden = 1.8f;
-    public float portraitWiden = 1.38f;
-    public float edgeMargin = 70f;
+    public float minNodeClearance = 0.5f;
+    public float landscapeWiden = 2.64f;
+    public float portraitWiden = 1.82f;
+    public float edgeMargin = 62f;
 
     private SolitaireLevelManager levelManager;
     private MainMenuManager mainMenuManager;
@@ -210,7 +210,7 @@ public class CelestialSagaMap : MonoBehaviour
             if (go != null) back = go.transform;
         }
         if (back is RectTransform backRt && backRt.anchorMin.y < 0.2f)
-            backRt.anchoredPosition = new Vector2(backRt.anchoredPosition.x, landscape ? 40f : 52f);
+            backRt.anchoredPosition = new Vector2(backRt.anchoredPosition.x, landscape ? 32f : 44f);
 
         if (nextButton != null)
         {
@@ -220,8 +220,8 @@ public class CelestialSagaMap : MonoBehaviour
             nextButton.interactable = canNext;
             var nextJuice = nextButton.GetComponent<UIButtonJuice>();
             if (nextJuice == null) nextJuice = nextButton.gameObject.AddComponent<UIButtonJuice>();
-            nextJuice.pulseScaleAmount = 0.14f;
-            nextJuice.pulseSpeed = 3.2f;
+            nextJuice.pulseScaleAmount = 0.43f;
+            nextJuice.pulseSpeed = 6.1f;
             nextJuice.SetPulse(canNext);
             RectTransform nrt = nextButton.transform as RectTransform;
             if (nrt != null) nrt.anchoredPosition = new Vector2(-corner, corner);
@@ -242,14 +242,14 @@ public class CelestialSagaMap : MonoBehaviour
         bool landscape = viewport.x >= viewport.y;
 
         // Landscape phones: less chrome tax so the ellipse doesn't squash into the boss
-        float titleTax = landscape ? 28f : 54f;
-        float margin = landscape ? Mathf.Max(46f, edgeMargin * 0.62f) : edgeMargin;
+        float titleTax = landscape ? 8f : 34f;
+        float margin = landscape ? Mathf.Max(44f, edgeMargin * 0.6f) : edgeMargin;
         float usableW = Mathf.Max(280f, viewport.x - margin * 2f);
         float usableH = Mathf.Max(240f, viewport.y - margin * 2f - titleTax);
 
         float widen = landscape ? landscapeWiden : portraitWiden;
-        float radiusX = Mathf.Min(nodeSpacing * widen, usableW * 0.45f);
-        float radiusY = Mathf.Min(nodeSpacing * (landscape ? 0.86f : 1.0f), usableH * (landscape ? 0.45f : 0.42f));
+        float radiusX = Mathf.Min(nodeSpacing * widen, usableW * 0.46f);
+        float radiusY = Mathf.Min(nodeSpacing * (landscape ? 0.92f : 1.06f), usableH * (landscape ? 0.48f : 0.45f));
 
         // Keep nodes from stacking when the ellipse is tight
         float clearance = landscape ? Mathf.Max(minNodeClearance, 0.5f) : minNodeClearance;
@@ -260,8 +260,8 @@ public class CelestialSagaMap : MonoBehaviour
             if (chord < minGap && minGap > 1f)
             {
                 float grow = minGap / chord;
-                radiusX = Mathf.Min(radiusX * grow, usableW * 0.48f);
-                radiusY = Mathf.Min(radiusY * grow, usableH * (landscape ? 0.45f : 0.43f));
+                radiusX = Mathf.Min(radiusX * grow, usableW * 0.49f);
+                radiusY = Mathf.Min(radiusY * grow, usableH * (landscape ? 0.47f : 0.45f));
             }
         }
 
@@ -278,7 +278,7 @@ public class CelestialSagaMap : MonoBehaviour
             // Clockwise from top; slight radial stagger so adjacent labels don't collide
             float t = ringCount <= 1 ? 0f : (float)localIdx / ringCount;
             float angle = (-Mathf.PI * 0.5f) + t * (2f * Mathf.PI);
-            float stagger = 1f + (localIdx % 2 == 0 ? 0.065f : -0.05f);
+            float stagger = 1f + (localIdx % 2 == 0 ? 0.075f : -0.06f);
             Vector2 pos = new Vector2(
                 Mathf.Cos(angle) * radiusX * stagger,
                 Mathf.Sin(angle) * radiusY * stagger
@@ -324,15 +324,15 @@ public class CelestialSagaMap : MonoBehaviour
         if (view.rectTransform != null)
         {
             bool landscape = lastOrientationSign >= 0;
-            float boss = landscape ? 148f : 158f;
-            float current = landscape ? 134f : 144f;
-            float rest = landscape ? 98f : 108f;
+            float boss = landscape ? 234f : 244f;
+            float current = landscape ? 220f : 230f;
+            float rest = landscape ? 184f : 194f;
             float size = isBoss ? boss : (isCurrent ? current : rest);
             view.rectTransform.sizeDelta = new Vector2(size, size);
         }
 
         // Soft staggered appear — uses LevelNodeView scale lerp (no fight)
-        view.PlayAppear(activeNodes.Count * 0.022f);
+        view.PlayAppear(activeNodes.Count * 0.02f);
 
         if (view.button != null)
         {
@@ -357,15 +357,15 @@ public class CelestialSagaMap : MonoBehaviour
 
         // Stop short of node centers so lines don't eat stars
         bool landscape = lastOrientationSign >= 0;
-        float trim = intoBoss ? (landscape ? 50f : 54f) : (landscape ? 42f : 46f);
+        float trim = intoBoss ? (landscape ? 54f : 58f) : (landscape ? 46f : 50f);
         float drawDist = Mathf.Max(12f, dist - trim);
 
         lineView.rectTransform.anchoredPosition = (p1 + p2) * 0.5f;
         bool isRevealed = cachedProg != null && cachedProg.IsLevelUnlocked(fromIndex) && cachedProg.IsLevelUnlocked(toIndex);
         bool leadsToCurrent = cachedProg != null && cachedProg.IsLevelUnlocked(toIndex) && cachedProg.GetStars(toIndex) == 0;
         float thickness = intoBoss
-            ? (landscape ? 9f : 9.5f)
-            : (leadsToCurrent ? (landscape ? 9f : 9.5f) : (landscape ? 6f : 6.5f));
+            ? (landscape ? 10.5f : 11f)
+            : (leadsToCurrent ? (landscape ? 10.5f : 11f) : (landscape ? 7.5f : 8f));
         lineView.rectTransform.sizeDelta = new Vector2(drawDist, thickness);
         lineView.rectTransform.localRotation = Quaternion.Euler(0, 0, angle);
 
@@ -428,9 +428,9 @@ public class CelestialSagaMap : MonoBehaviour
         yield return new WaitForSeconds(0.24f);
         while (line != null && line.image != null && line.gameObject.activeInHierarchy)
         {
-            float t = Mathf.PingPong(Time.time * 1.65f, 1f);
+            float t = Mathf.PingPong(Time.time * 1.95f, 1f);
             Color c = line.image.color;
-            c.a = Mathf.Lerp(baseAlpha * 0.36f, Mathf.Min(1f, baseAlpha + 0.26f), t);
+            c.a = Mathf.Lerp(baseAlpha * 0.3f, Mathf.Min(1f, baseAlpha + 0.34f), t);
             line.image.color = c;
             yield return null;
         }

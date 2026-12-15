@@ -106,7 +106,7 @@ public class CardMotion : MonoBehaviour
     }
 
     /// <summary>Satisfying land pop after a legal drop — short overshoot, no clutter.</summary>
-    public void PopSnap(float strength = 0.14f)
+    public void PopSnap(float strength = 0.15f)
     {
         if (!isActiveAndEnabled) return;
         if (juiceCoroutine != null) StopCoroutine(juiceCoroutine);
@@ -118,7 +118,7 @@ public class CardMotion : MonoBehaviour
     {
         if (!isActiveAndEnabled) return;
         if (juiceCoroutine != null) StopCoroutine(juiceCoroutine);
-        juiceCoroutine = StartCoroutine(PopSnapRoutine(0.34f));
+        juiceCoroutine = StartCoroutine(PopSnapRoutine(0.76f));
     }
 
     /// <summary>Quick Y-squash flip cue when a buried card turns face-up.</summary>
@@ -134,7 +134,7 @@ public class CardMotion : MonoBehaviour
         Vector3 baseScale = transform.localScale;
         if (baseScale == Vector3.zero) baseScale = Vector3.one;
         float elapsed = 0f;
-        float duration = 0.13f;
+        float duration = 0.12f;
         while (elapsed < duration)
         {
             elapsed += Time.deltaTime;
@@ -146,7 +146,7 @@ public class CardMotion : MonoBehaviour
             yield return null;
         }
         transform.localScale = baseScale;
-        yield return PopSnapRoutine(0.22f);
+        yield return PopSnapRoutine(0.26f);
         juiceCoroutine = null;
     }
 
@@ -155,7 +155,7 @@ public class CardMotion : MonoBehaviour
         Vector3 baseScale = transform.localScale;
         if (baseScale == Vector3.zero) baseScale = Vector3.one;
         float elapsed = 0f;
-        float duration = 0.14f;
+        float duration = 0.12f;
         while (elapsed < duration)
         {
             elapsed += Time.deltaTime;
@@ -176,7 +176,7 @@ public class CardMotion : MonoBehaviour
         Vector3 originalPos = transform.localPosition;
         Quaternion originalRot = transform.localRotation;
         float elapsed = 0;
-        float duration = 0.22f;
+        float duration = 0.24f;
         while (elapsed < duration)
         {
             elapsed += Time.deltaTime;

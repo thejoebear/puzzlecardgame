@@ -11,22 +11,22 @@ public class AdaptiveColumnScaler : MonoBehaviour
     public float targetColumnWidth = 200f;
     public float minSpacing = 16f;
     public float maxSpacing = 90f;
-    public float horizontalPadding = 48f; // Total L+R padding beyond HLG padding
+    public float horizontalPadding = 44f; // Total L+R padding beyond HLG padding
     public bool useDynamicSpacing = true;
     public float maxScale = 1.0f;
     public float minScale = 0.9f;
 
     [Header("Landscape / Height")]
     public float landscapeMinScale = 0.88f;
-    public float landscapeMaxSpacing = 56f;
-    public float portraitSidePadding = 38f;
-    public float landscapeSidePadding = 14f;
-    public float portraitVerticalPadding = 20f;
+    public float landscapeMaxSpacing = 62f;
+    public float portraitSidePadding = 36f;
+    public float landscapeSidePadding = 6f;
+    public float portraitVerticalPadding = 18f;
     public float landscapeVerticalPadding = 1f;
     public float stockWasteMinSpacing = 22f;
-    public float stockWasteMaxSpacing = 70f;
+    public float stockWasteMaxSpacing = 74f;
     public float foundationMinSpacing = 38f;
-    public float foundationMaxSpacing = 88f;
+    public float foundationMaxSpacing = 96f;
 
     [Header("Optional Alignment")]
     public RectTransform topPilesContainer;
@@ -90,13 +90,13 @@ public class AdaptiveColumnScaler : MonoBehaviour
             hlgPad = tableauHLG.padding.left + tableauHLG.padding.right;
         }
 
-        float colWidth = landscape ? Mathf.Min(targetColumnWidth, 146f) : targetColumnWidth;
+        float colWidth = landscape ? Mathf.Min(targetColumnWidth, 166f) : targetColumnWidth;
         float baseNeededWidth = (columnCount * colWidth) + ((columnCount - 1) * minSpacing) + horizontalPadding + hlgPad;
 
         // Height budget: top piles + tableau flexible area. Prefer shrinking scale over crushing cards.
         float topHeight = EstimateTopPilesHeight();
         float heightBudget = Mathf.Max(180f, availableHeight - topHeight - vertPad * 2f - 10f);
-        float heightScale = Mathf.Clamp(heightBudget / 460f, scaleFloor, maxScale);
+        float heightScale = Mathf.Clamp(heightBudget / 370f, scaleFloor, maxScale);
 
         float widthScale = 1f;
         if (baseNeededWidth > availableWidth)
@@ -166,9 +166,9 @@ public class AdaptiveColumnScaler : MonoBehaviour
         if (le == null) return;
 
         if (le.preferredHeight > 0f)
-            le.preferredHeight = landscape ? Mathf.Min(le.preferredHeight, 28f) : Mathf.Max(le.preferredHeight, 104f);
+            le.preferredHeight = landscape ? Mathf.Min(le.preferredHeight, 18f) : Mathf.Max(le.preferredHeight, 100f);
         else if (landscape)
-            le.preferredHeight = 28f;
+            le.preferredHeight = 18f;
     }
 
     private float EstimateTopPilesHeight()
@@ -209,7 +209,7 @@ public class AdaptiveColumnScaler : MonoBehaviour
             }
         }
 
-        if (stockWidth <= 0) stockWidth = landscape ? 280f : 320f;
+        if (stockWidth <= 0) stockWidth = landscape ? 288f : 328f;
         if (foundationWidth <= 0) foundationWidth = landscape ? 560f : 660f;
 
         float neededSpacing = (tableauTotalWidth * 0.5f) - (foundationWidth * 0.5f) - stockWidth;
@@ -222,7 +222,7 @@ public class AdaptiveColumnScaler : MonoBehaviour
         // Shorter top band in landscape to free tableau height
         LayoutElement topLe = topPilesContainer.GetComponent<LayoutElement>();
         if (topLe != null)
-            topLe.preferredHeight = landscape ? 96f : 166f;
+            topLe.preferredHeight = landscape ? 50f : 120f;
     }
 
     private void SyncStockWasteAndFoundations(bool landscape, float scale)
@@ -242,14 +242,14 @@ public class AdaptiveColumnScaler : MonoBehaviour
 
             LayoutElement swLe = stockGroup.GetComponent<LayoutElement>();
             if (swLe != null)
-                swLe.preferredWidth = landscape ? 420f : 410f;
+                swLe.preferredWidth = landscape ? 452f : 442f;
 
             // Give waste room for a 3-card fan without clipping into stock
             if (stockGroup.childCount >= 2)
             {
                 LayoutElement wasteLe = stockGroup.GetChild(1).GetComponent<LayoutElement>();
                 if (wasteLe != null)
-                    wasteLe.preferredWidth = landscape ? 272f : 276f;
+                    wasteLe.preferredWidth = landscape ? 392f : 396f;
             }
         }
 
@@ -272,8 +272,8 @@ public class AdaptiveColumnScaler : MonoBehaviour
                 float room = landscape ? foundationMaxSpacing : (foundationMinSpacing + 24f);
                 spacing = Mathf.Lerp(foundationMinSpacing, room, Mathf.Clamp01(scale));
                 // Fewer slots → open the gaps so two foundations don't look stranded left
-                if (activeFoundations <= 2) spacing = Mathf.Max(spacing, landscape ? 64f : 72f);
-                else if (activeFoundations == 3) spacing = Mathf.Max(spacing, landscape ? 44f : 52f);
+                if (activeFoundations <= 2) spacing = Mathf.Max(spacing, landscape ? 76f : 84f);
+                else if (activeFoundations == 3) spacing = Mathf.Max(spacing, landscape ? 50f : 58f);
                 fg.spacing = spacing;
             }
             else spacing = foundationMinSpacing;

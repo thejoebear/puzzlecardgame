@@ -13,14 +13,14 @@ public class LevelNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     public GameObject[] starIndicators;
 
     [Header("Interaction Settings")]
-    public float hoverScale = 1.16f;
-    public float pressScale = 0.8f;
-    public float transitionSpeed = 19f;
+    public float hoverScale = 1.2f;
+    public float pressScale = 0.76f;
+    public float transitionSpeed = 20f;
 
     private Vector3 targetScale = Vector3.one;
 
     [Header("State Colors")]
-    public float glowIntensity = 1.65f;
+    public float glowIntensity = 1.8f;
     public Color lockedColor = new Color(0.3f, 0.3f, 0.3f, 0.5f);
     public Color lockedGlow = new Color(0.0f, 1.0f, 1.0f, 0.15f);
     
@@ -44,7 +44,7 @@ public class LevelNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
         isPulsing = isCurrent;
 
         // Scale boss / current nodes for hierarchy; keep base for hover restore
-        baseScale = isBoss ? Vector3.one * 1.5f : (isCurrent ? Vector3.one * 1.22f : Vector3.one);
+        baseScale = isBoss ? Vector3.one * 2.34f : (isCurrent ? Vector3.one * 2.06f : Vector3.one);
         targetScale = baseScale;
 
         if (!isUnlocked)
@@ -203,14 +203,14 @@ public class LevelNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
             pulseTime += Time.deltaTime * 4.2f;
             if (glowImage != null)
             {
-                float alpha = 0.46f + Mathf.PingPong(pulseTime, 0.54f);
+                float alpha = 0.48f + Mathf.PingPong(pulseTime, 0.52f);
                 Color c = glowImage.color;
                 c.a = alpha;
                 glowImage.color = c;
             }
             // Soft breathe on idle current node (skip while hovered/pressed)
             if (targetScale == baseScale)
-                desired = baseScale * (1f + Mathf.Sin(pulseTime * 1.35f) * 0.095f);
+                desired = baseScale * (1f + Mathf.Sin(pulseTime * 1.55f) * 0.115f);
         }
 
         transform.localScale = Vector3.Lerp(transform.localScale, desired, Time.deltaTime * transitionSpeed);

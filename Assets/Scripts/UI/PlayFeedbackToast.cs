@@ -75,7 +75,7 @@ public class PlayFeedbackToast : MonoBehaviour
         if (rt != null)
         {
             bool landscape = Screen.width > Screen.height;
-            float yAnchor = landscape ? 0.26f : 0.16f;
+            float yAnchor = landscape ? 0.3f : 0.18f;
             rt.anchorMin = new Vector2(0.5f, yAnchor);
             rt.anchorMax = new Vector2(0.5f, yAnchor);
             rt.sizeDelta = new Vector2(landscape ? 680f : 740f, landscape ? 52f : 64f);
@@ -92,10 +92,10 @@ public class PlayFeedbackToast : MonoBehaviour
     private IEnumerator ShowThenHide(float seconds)
     {
         float t = 0f;
-        while (t < 0.12f)
+        while (t < 0.1f)
         {
             t += Time.unscaledDeltaTime;
-            canvasGroup.alpha = Mathf.Clamp01(t / 0.12f);
+            canvasGroup.alpha = Mathf.Clamp01(t / 0.1f);
             yield return null;
         }
         canvasGroup.alpha = 1f;

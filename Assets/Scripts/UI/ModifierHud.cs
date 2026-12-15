@@ -27,7 +27,7 @@ public class ModifierHud : MonoBehaviour
         rt.anchorMin = new Vector2(0f, 1f);
         rt.anchorMax = new Vector2(0f, 1f);
         rt.pivot = new Vector2(0f, 1f);
-        rt.anchoredPosition = new Vector2(24f, -96f);
+        rt.anchoredPosition = new Vector2(20f, -88f);
         rt.sizeDelta = new Vector2(420f, 120f);
 
         GameObject textGo = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI));
@@ -89,8 +89,8 @@ public class ModifierHud : MonoBehaviour
             {
                 bool landscape = Screen.width > Screen.height;
                 // Single compact strip — stay out of the tableau
-                rt.anchoredPosition = landscape ? new Vector2(6f, -32f) : new Vector2(10f, -64f);
-                rt.sizeDelta = new Vector2(landscape ? 640f : 560f, landscape ? 22f : 30f);
+                rt.anchoredPosition = landscape ? new Vector2(4f, -28f) : new Vector2(8f, -60f);
+                rt.sizeDelta = new Vector2(landscape ? 660f : 580f, landscape ? 20f : 28f);
                 if (label != null)
                 {
                     label.fontSize = landscape ? 12.5f : 15f;
