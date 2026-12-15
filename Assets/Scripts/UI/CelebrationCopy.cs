@@ -434,6 +434,12 @@ public static class CelebrationCopy
     }
 
     /// <summary>
+    /// Under-perfect daily or finale: chase-primary continue (CHASE DAILY / CHASE ON MAP) — skip settle gate.
+    /// </summary>
+    public static bool IsChasePrimaryContinue(bool isDaily, bool hasNext, int stars) =>
+        stars < MaxStars && (isDaily || !hasNext);
+
+    /// <summary>
     /// Continue CTA priority: daily map → finale map → leave apex → approach apex →
     /// nameless next → early KEEP GOING → ONWARD/NEXT + short title.
     /// </summary>
