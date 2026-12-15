@@ -318,6 +318,7 @@ public class GameOverPanelController : MonoBehaviour
         // Activate before ShowGuidance so Restart-gate coroutine can StartCoroutine
         // (inactive GameObjects cannot run coroutines — mirrors Victory Present order).
         panel.SetActive(true);
+        LandscapePanelFit.EnsureOn(panel);
         GameOverPanelController ctrl = panel.GetComponent<GameOverPanelController>();
         if (ctrl == null) ctrl = panel.AddComponent<GameOverPanelController>();
         ctrl.ShowGuidance(manager);

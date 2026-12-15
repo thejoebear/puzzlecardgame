@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using TMPro;
 
 public class MainMenuManager : MonoBehaviour
 {
@@ -11,25 +12,139 @@ public class MainMenuManager : MonoBehaviour
     public GameObject menuPanel;
     public GameObject creditsPanel;
     public GameObject shopPanel;
-  //  public GameObject MenuPanel;
 
     public SolitaireManager solitaireManager;
 
     private const string BATTERY_SAVER_KEY = "BatterySaver";
+    /// <summary>Unfinished cosmetics shop stays hidden for v1 App Store.</summary>
+    public const bool ShopEnabled = false;
 
     void Start()
     {
         ApplyBatterySaver(PlayerPrefs.GetInt(BATTERY_SAVER_KEY, 0) == 1);
+        SettingsPanelBinder.AttachTo(settingsPanel);
+        PauseController.Attach(this);
+        HideShopUi();
+        CreditsPanelBinder.AttachTo(creditsPanel);
+        WirePlayButtonToContinue();
+        EnsureConstellationMapButton();
+        RefreshVersionFooter();
+        RefreshPlayButtonLabel();
         BackToMainMenu();
+
+        if (HowToPlayOverlay.ShouldAutoShow())
+            HowToPlayOverlay.Ensure()?.Show(markSeen: true);
+    }
+
+    /// <summary>
+    /// Primary CTA: jump into furthest unlocked campaign level.
+    /// Falls back to the constellation map when there is no campaign progress yet
+    /// and the player explicitly wants browsing — fresh saves still start Level 1.
+    /// </summary>
+    public void PlayCampaign()
+    {
+        int index = 0;
+        if (ProgressionManager.Instance != null)
+            index = ProgressionManager.Instance.GetContinueLevelIndex();
+
+        // Brand-new save: start Level 1 immediately (hook), map stays available via Map button.
+        StartLevel(index);
+    }
+
+    private void WirePlayButtonToContinue()
+    {
+        if (mainMenuPanel == null) return;
+        Transform play = mainMenuPanel.transform.Find("ButtonContainer/PlayButton")
+            ?? FindDeepChild(mainMenuPanel.transform, "PlayButton");
+        if (play == null) return;
+        var btn = play.GetComponent<UnityEngine.UI.Button>();
+        if (btn == null) return;
+        btn.onClick.RemoveAllListeners();
+        btn.onClick.AddListener(PlayCampaign);
+
+        // Soft pulse so Play/Continue stays the hero action on the title screen
+        var juice = play.GetComponent<UIButtonJuice>();
+        if (juice == null) juice = play.gameObject.AddComponent<UIButtonJuice>();
+        juice.SetPulse(true);
+        juice.pulseScaleAmount = 0.505f;
+        juice.pulseSpeed = 6.85f;
+    }
+
+    private void EnsureConstellationMapButton()
+    {
+        if (mainMenuPanel == null) return;
+        if (FindDeepChild(mainMenuPanel.transform, "MapButton") != null) return;
+
+        Transform play = FindDeepChild(mainMenuPanel.transform, "PlayButton");
+        Transform container = play != null ? play.parent : mainMenuPanel.transform.Find("ButtonContainer");
+        if (container == null || play == null) return;
+
+        GameObject mapGo = Instantiate(play.gameObject, container);
+        mapGo.name = "MapButton";
+        mapGo.transform.SetSiblingIndex(play.GetSiblingIndex() + 1);
+
+        var label = mapGo.GetComponentInChildren<TMPro.TextMeshProUGUI>(true);
+        if (label != null) label.text = "CONSTELLATION MAP";
+
+        var btn = mapGo.GetComponent<UnityEngine.UI.Button>();
+        if (btn != null)
+        {
+            btn.onClick.RemoveAllListeners();
+            btn.onClick.AddListener(OpenLevelSelect);
+        }
+
+        // Map is secondary — no pulse; keep Play as the only breathing CTA
+        var mapJuice = mapGo.GetComponent<UIButtonJuice>();
+        if (mapJuice != null) mapJuice.SetPulse(false);
+    }
+
+    private void RefreshPlayButtonLabel()
+    {
+        if (mainMenuPanel == null) return;
+        Transform play = FindDeepChild(mainMenuPanel.transform, "PlayButton");
+        if (play == null) return;
+        var label = play.GetComponentInChildren<TMPro.TextMeshProUGUI>(true);
+        if (label == null) return;
+
+        int index = ProgressionManager.Instance != null ? ProgressionManager.Instance.GetContinueLevelIndex() : 0;
+        if (index <= 0)
+            label.text = "PLAY";
+        else if (index >= 9 && index % 10 == 9)
+            label.text = $"CONTINUE · BOSS L{index + 1}";
+        else
+            label.text = $"CONTINUE · L{index + 1}";
+    }
+
+    private static Transform FindDeepChild(Transform root, string name)
+    {
+        if (root == null) return null;
+        if (root.name == name) return root;
+        for (int i = 0; i < root.childCount; i++)
+        {
+            Transform found = FindDeepChild(root.GetChild(i), name);
+            if (found != null) return found;
+        }
+        return null;
     }
 
     public void OpenSettings()
     {
-        if (settingsPanel != null) settingsPanel.SetActive(true);
+        if (settingsPanel != null)
+        {
+            SettingsPanelBinder.AttachTo(settingsPanel);
+            settingsPanel.SetActive(true);
+        }
     }
 
     public void OpenShop()
     {
+        // v1: shop unfinished — do not open a dead commerce surface.
+        if (!ShopEnabled)
+        {
+            HideShopUi();
+            PlayFeedbackToast.Ensure()?.Show("Astral Coins are earned from wins — no shop in this version.");
+            return;
+        }
         if (shopPanel != null) shopPanel.SetActive(true);
     }
 
@@ -55,12 +170,21 @@ public class MainMenuManager : MonoBehaviour
 
     public void OpenCredits()
     {
-        if (creditsPanel != null) creditsPanel.SetActive(true);
+        if (creditsPanel != null)
+        {
+            CreditsPanelBinder.AttachTo(creditsPanel);
+            creditsPanel.SetActive(true);
+        }
     }
 
     public void CloseCredits()
     {
         if (creditsPanel != null) creditsPanel.SetActive(false);
+    }
+
+    public void OpenHowToPlay()
+    {
+        HowToPlayOverlay.Ensure()?.Show(markSeen: true);
     }
 
     public void ToggleBatterySaver(bool isOn)
@@ -80,11 +204,14 @@ public class MainMenuManager : MonoBehaviour
         if (mainMenuPanel != null) mainMenuPanel.SetActive(false);
         if (boardPanel != null) boardPanel.SetActive(false);
         if (abilityBar != null) abilityBar.SetActive(false);
-        
+        if (menuPanel != null) menuPanel.SetActive(false);
+        HideShopUi();
+
         if (levelSelectPanel != null)
         {
             levelSelectPanel.SetActive(true);
-            
+            EnsureSafeArea(levelSelectPanel);
+
             CelestialSagaMap saga = levelSelectPanel.GetComponentInChildren<CelestialSagaMap>(true);
             if (saga != null)
             {
@@ -98,29 +225,52 @@ public class MainMenuManager : MonoBehaviour
         }
     }
 
+    private static void EnsureSafeArea(GameObject host)
+    {
+        if (host == null) return;
+        if (host.GetComponent<SafeAreaController>() == null
+            && host.GetComponentInChildren<SafeAreaController>(true) == null)
+            host.AddComponent<SafeAreaController>();
+    }
+
+    /// <summary>Alias for PlayCampaign — furthest unlocked level; map via Map button.</summary>
+    public void ContinueCampaign() => PlayCampaign();
+
     public void BackToMainMenu()
     {
+        Time.timeScale = 1f;
         if (mainMenuPanel != null) mainMenuPanel.SetActive(true);
         if (menuPanel != null) menuPanel.SetActive(false);
         if (levelSelectPanel != null) levelSelectPanel.SetActive(false);
         if (boardPanel != null) boardPanel.SetActive(false);
         if (abilityBar != null) abilityBar.SetActive(false);
-        
+        if (settingsPanel != null) settingsPanel.SetActive(false);
+        if (creditsPanel != null) creditsPanel.SetActive(false);
+        HideShopUi();
+        ModifierHud.Instance?.Hide();
+        RefreshVersionFooter();
+        RefreshPlayButtonLabel();
     }
 
     public void BacktoMainmenu2()
     {
         if (menuPanel != null) menuPanel.SetActive(false);
         if (mainMenuPanel != null) mainMenuPanel.SetActive(true);
-             
     }
 
     public void StartLevel(int index)
     {
         if (levelSelectPanel != null) levelSelectPanel.SetActive(false);
-        //if (mainMenuPanel != null) mainMenuPanel.SetActive(false);
-        
-        if (boardPanel != null) boardPanel.SetActive(true);
+        if (mainMenuPanel != null) mainMenuPanel.SetActive(false);
+        if (menuPanel != null) menuPanel.SetActive(false);
+        HideShopUi();
+
+        if (boardPanel != null)
+        {
+            boardPanel.SetActive(true);
+            LandscapePlayChrome.EnsureOn(boardPanel);
+            EnsureSafeArea(boardPanel);
+        }
         if (abilityBar != null) abilityBar.SetActive(true);
 
         if (solitaireManager != null)
@@ -134,18 +284,60 @@ public class MainMenuManager : MonoBehaviour
     {
         if (mainMenuPanel != null) mainMenuPanel.SetActive(false);
         if (levelSelectPanel != null) levelSelectPanel.SetActive(false);
+        if (menuPanel != null) menuPanel.SetActive(false);
+        HideShopUi();
 
-        if (boardPanel != null) boardPanel.SetActive(true);
+        if (boardPanel != null)
+        {
+            boardPanel.SetActive(true);
+            LandscapePlayChrome.EnsureOn(boardPanel);
+            EnsureSafeArea(boardPanel);
+        }
         if (abilityBar != null) abilityBar.SetActive(true);
 
         if (DailyChallengeManager.Instance != null && solitaireManager != null)
         {
+            // Mark daily so RestartRound keeps this LevelData (index -1).
+            solitaireManager.levelManager.currentLevelIndex = -1;
             LevelData dailyLevel = DailyChallengeManager.Instance.GenerateDailyLevel();
             solitaireManager.InitializeGame(dailyLevel);
         }
     }
-        public void CloseSettingsPanel()
+
+    public void CloseSettingsPanel()
     {
         if (settingsPanel != null) settingsPanel.SetActive(false);
+    }
+
+    private void HideShopUi()
+    {
+        if (shopPanel != null) shopPanel.SetActive(false);
+
+        // Hide any ShopButton under the canvas / main menu (scene may still serialize it active).
+        if (ShopEnabled) return;
+        Transform[] roots =
+        {
+            mainMenuPanel != null ? mainMenuPanel.transform : null,
+            transform.root
+        };
+        foreach (Transform root in roots)
+        {
+            if (root == null) continue;
+            foreach (Transform t in root.GetComponentsInChildren<Transform>(true))
+            {
+                if (t != null && t.name == "ShopButton")
+                    t.gameObject.SetActive(false);
+            }
+        }
+    }
+
+    private void RefreshVersionFooter()
+    {
+        if (mainMenuPanel == null) return;
+        Transform footer = mainMenuPanel.transform.Find("FooterText");
+        if (footer == null) return;
+        TextMeshProUGUI tmp = footer.GetComponent<TextMeshProUGUI>();
+        if (tmp == null) return;
+        tmp.text = $"v{Application.version} · landscape iOS · progress saved on device";
     }
 }

@@ -79,10 +79,11 @@ manager.solitaireHistory.Clear();
             solvable = SolitaireSolver.FastSimulation(solveDeck, activeSlotLimit, manager.foundationPiles.Length, manager.currentDeckPool.Count, manager.activeCategorySizes, manager.currentDeckPool, manager.activeTableauCapacity, manager.activeLockedSlots);
         }
         sw.Stop();
-        Debug.Log($"Level initialization: Solvable={solvable} in {attempts} attempts ({sw.ElapsedMilliseconds}ms).");
+        ShipLog.Info($"Level initialization: Solvable={solvable} in {attempts} attempts ({sw.ElapsedMilliseconds}ms).");
 
         manager.completedCardsCount = 0;
         manager.moveCount = 0;
+        manager.lastStarCount = 3;
         manager.totalCardsInCurrentGame = manager.currentDeckPool.Count;
         manager.foundationCategories = new CardCategory?[manager.foundationPiles.Length];
         manager.stock.Clear();
@@ -110,7 +111,10 @@ manager.solitaireHistory.Clear();
         manager.SetupPileComponents(activeSlotLimit);
         if (manager.GetComponent<AbilitySystem>() != null) manager.GetComponent<AbilitySystem>().Initialize(manager.activeLevel);
         manager.UpdateMoveCountText();
-        
+
+        ModifierHud.Ensure()?.ShowForLevel(manager.activeLevel, manager);
+        OnboardingTipSystem.Ensure()?.NotifyLevelStarted(manager.activeLevel);
+
         manager.ChangeState(new SolitaireDealingState(manager));
     }
 }
@@ -127,13 +131,84 @@ public class SolitaireDealingState : SolitaireStateBase
 
 public class SolitairePlayState : SolitaireStateBase
 {
+    private float idleTimer;
+    private int lastMoveCount;
+    private bool hintedThisIdle;
+    private float idleHintSeconds = 9f;
+
     public SolitairePlayState(SolitaireManager manager) : base(manager) { }
+
+    public override void Enter()
+    {
+        idleTimer = 0f;
+        hintedThisIdle = false;
+        lastMoveCount = manager.moveCount;
+        // L1 breathes; late campaign nudges sooner when boards are denser
+        int idx = manager.levelManager != null ? manager.levelManager.currentLevelIndex : 0;
+        idleHintSeconds = idx == 0 ? 5.0f : (idx >= 10 ? 2.4f : (idx >= 5 ? 3.0f : 3.6f));
+        manager.StartCoroutine(LevelKickoffToast());
+    }
+
+    private IEnumerator LevelKickoffToast()
+    {
+        // Delay past onboarding tips; spotlight bosses, page starts, and first-of-kind lessons
+        yield return new WaitForSeconds(1.35f);
+        if (manager == null || manager.activeLevel == null || manager.levelManager == null) yield break;
+        int idx = manager.levelManager.currentLevelIndex;
+        LevelData level = manager.activeLevel;
+        string name = level.levelName ?? "";
+        bool boss = idx >= 0 && ((idx % 10) == 9
+            || name.IndexOf("Boss", System.StringComparison.OrdinalIgnoreCase) >= 0);
+        bool apex = idx == 14
+            || name.IndexOf("Apex", System.StringComparison.OrdinalIgnoreCase) >= 0;
+        bool pageStart = idx == 0 || idx == 10;
+        bool firstMystery = idx == 1 && level.useMysteryCards;
+        bool firstLock = level.lockedFoundationSlots > 0 && idx == 3;
+        bool vaultLesson = idx == 6 && level.lockedFoundationSlots >= 2;
+        bool firstCap = idx == 2 && level.tableauCapacity > 0;
+        bool nebula = level.isNebulaNode;
+        if (!boss && !apex && !pageStart && !firstMystery && !firstLock && !vaultLesson && !firstCap && !nebula) yield break;
+        int colon = name.IndexOf(':');
+        if (colon > 0 && colon < name.Length - 1)
+            name = name.Substring(colon + 1).Trim();
+        if (string.IsNullOrEmpty(name)) yield break;
+
+        string msg;
+        if (boss) msg = $"Boss — {name}";
+        else if (apex) msg = $"Apex — {name}";
+        else if (firstMystery) msg = "Mystery cards — peek with a flip";
+        else if (firstCap) msg = $"Column cap {level.tableauCapacity} — plan ahead";
+        else if (firstLock) msg = "Locked foundations — clear to unlock";
+        else if (vaultLesson) msg = "Two locks — clear categories to open them";
+        else if (nebula) msg = $"Nebula — {name}";
+        else msg = name;
+        PlayFeedbackToast.Ensure()?.Show(msg, 2.15f);
+    }
 
     public override void Update()
     {
         manager.CheckWinCondition();
-        // CheckGameOver is called inside UpdateMoveCountText in manager, 
-        // which is fine as long as manager knows it's in PlayState.
+
+        if (manager.moveCount != lastMoveCount)
+        {
+            lastMoveCount = manager.moveCount;
+            idleTimer = 0f;
+            hintedThisIdle = false;
+            GameObject hintBtn = GameObject.Find("HintButton");
+            if (hintBtn != null)
+            {
+                var juice = hintBtn.GetComponent<UIButtonJuice>();
+                if (juice != null) juice.SetPulse(false);
+            }
+            return;
+        }
+
+        idleTimer += Time.deltaTime;
+        if (!hintedThisIdle && idleTimer >= idleHintSeconds)
+        {
+            hintedThisIdle = true;
+            manager.SoftIdleHint();
+        }
     }
 }
 
@@ -150,6 +225,7 @@ public class SolitaireWinState : SolitaireStateBase
     public override void Enter()
     {
         if (AudioManager.Instance != null) AudioManager.Instance.PlayLevelWin();
+        MobileHaptics.WinCelebration();
 
         // Never leave a lose panel up under a win sequence
         if (manager.gameOverPanel != null) manager.gameOverPanel.SetActive(false);
@@ -173,7 +249,8 @@ public class SolitaireWinState : SolitaireStateBase
 
     private IEnumerator DelayedVictoryPanel()
     {
-        float delay = CelebrationCopy.VictoryPresentDelayFallbackSeconds;
+        // Snappy fallback from playability #3; VFX manager still owns constellation beat when present
+        float delay = 0.06f;
         if (CelestialVFXManager.Instance != null) delay = CelestialVFXManager.Instance.winSequenceDelay;
         yield return new WaitForSeconds(delay);
 
@@ -185,6 +262,12 @@ public class SolitaireWinState : SolitaireStateBase
                 manager.activeLevel.twoStarMoves);
 
         int coinsEarned = CelebrationCopy.CoinsFromStars(stars);
+        // Boss / page-climax nodes pay a flat bonus so abilities stay funded for harder maps (#3).
+        bool bossNode = manager.activeLevel != null && manager.activeLevel.levelName != null &&
+            (manager.activeLevel.levelName.IndexOf("Boss", System.StringComparison.OrdinalIgnoreCase) >= 0
+             || manager.activeLevel.levelName.IndexOf("Final Star", System.StringComparison.OrdinalIgnoreCase) >= 0
+             || manager.activeLevel.levelName.IndexOf("Apex", System.StringComparison.OrdinalIgnoreCase) >= 0);
+        if (bossNode) coinsEarned += 10;
         int previousBestStars = 0;
 
         if (!rewardsGranted && ProgressionManager.Instance != null)
@@ -218,6 +301,27 @@ public class SolitaireWinState : SolitaireStateBase
         if (manager.gameOverPanel != null) manager.gameOverPanel.SetActive(false);
         manager.ShowVictoryUI(stars, coinsEarned, previousBestStars);
         if (manager.winParticles != null) manager.winParticles.Play();
+
+        // Campaign hook after the star/coins toast so both read (#3 playability)
+        manager.StartCoroutine(DeferredContinueNudge());
+    }
+
+    private IEnumerator DeferredContinueNudge()
+    {
+        yield return new WaitForSecondsRealtime(0.08f);
+        int idx = manager.levelManager != null ? manager.levelManager.currentLevelIndex : -1;
+        if (idx == 0)
+            PlayFeedbackToast.Ensure()?.Show("Nice clear — Play continues into Level 2!", 2.8f);
+        else if (idx > 0 && idx < 9)
+            PlayFeedbackToast.Ensure()?.Show("Constellation grows. One more level?", 2.45f);
+        else if (idx == 9)
+            PlayFeedbackToast.Ensure()?.Show("Boss down — the next map page awaits!", 2.9f);
+        else if (idx == 10)
+            PlayFeedbackToast.Ensure()?.Show("New constellation — keep going!", 2.45f);
+        else if (idx > 10 && idx < 14)
+            PlayFeedbackToast.Ensure()?.Show("Keep climbing — Apex awaits!", 2.45f);
+        else if (idx == 14)
+            PlayFeedbackToast.Ensure()?.Show("Apex cleared — hunt leftover stars on the map!", 2.9f);
     }
 }
 
@@ -231,6 +335,8 @@ public class SolitaireGameOverState : SolitaireStateBase
 
     public override void Enter()
     {
+        if (ScreenShake.Instance != null) ScreenShake.Instance.Shake(0.16f, 0.12f);
+        PlayFeedbackToast.Ensure()?.Show("No legal moves — recover or restart", 2.0f);
         if (manager.gameOverPanel != null)
         {
             // Always refresh guidance (near-miss / undo / ability) — juice settle-in is separate.

@@ -45,6 +45,7 @@ public class GravitationalPullAbility : AbilityEffect
         {
             if (AudioManager.Instance != null) AudioManager.Instance.PlayCelestialCleanup();
             if (CelestialVFXManager.Instance != null) CelestialVFXManager.Instance.PlayGravityEffect(manager.stockPile.position);
+            PlayFeedbackToast.Ensure()?.Show("Gravitational Pull — foundations magnetized", 1.65f);
         }
         else
         {

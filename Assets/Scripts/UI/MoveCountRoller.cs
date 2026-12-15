@@ -8,9 +8,10 @@ public class MoveCountRoller : MonoBehaviour
     public TextMeshProUGUI moveText;
 
     [Header("Animation Settings")]
-    public float rollDuration = 1.2f;
-    public float finalPopAmount = 1.2f;
-    public float popDuration = 0.3f;
+    // Timing from playability #3; label format from celebration vocabulary
+    public float rollDuration = 0.36f;
+    public float finalPopAmount = 1.46f;
+    public float popDuration = 0.22f;
     public string labelFormat;
 
     void Awake()
@@ -35,7 +36,7 @@ public class MoveCountRoller : MonoBehaviour
         
         while (elapsed < rollDuration)
         {
-            elapsed += Time.deltaTime;
+            elapsed += Time.unscaledDeltaTime;
             float t = elapsed / rollDuration;
             
             // Out-cubic easing
@@ -62,7 +63,7 @@ public class MoveCountRoller : MonoBehaviour
 
         while (elapsed < popDuration)
         {
-            elapsed += Time.deltaTime;
+            elapsed += Time.unscaledDeltaTime;
             float t = elapsed / popDuration;
             float s = 1.0f + Mathf.Sin(t * Mathf.PI) * (finalPopAmount - 1.0f);
             moveText.transform.localScale = originalScale * s;
