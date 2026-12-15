@@ -43,13 +43,17 @@ public class CardPool : MonoBehaviour
 
     public GameObject GetCard(Transform parent)
     {
-        GameObject card;
-        if (pool.Count > 0)
-        {
+        GameObject card = null;
+        while (pool.Count > 0 && card == null)
             card = pool.Pop();
-        }
-        else
+
+        if (card == null)
         {
+            if (cardPrefab == null)
+            {
+                Debug.LogError("[CardPool] cardPrefab is not assigned.");
+                return null;
+            }
             card = Instantiate(cardPrefab);
         }
 

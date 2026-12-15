@@ -889,7 +889,7 @@ ShipLog.Info($"[Completion] Foundation {index} completed category {cat.Value} ({
                     {
                         CelestialVFXManager.Instance.PlayCleanupEffect(cardsToMove, Vector3.zero);
                     }
-                    else
+                    else if (completedPile != null)
                     {
                         for (int i = 0; i < cardsToMove.Count; i++)
                         {
@@ -899,6 +899,11 @@ ShipLog.Info($"[Completion] Foundation {index} completed category {cat.Value} ({
                             if (cm == null) cm = card.gameObject.AddComponent<CardMotion>();
                             StartCoroutine(DelayedMoveToCompleted(cm, i * 0.03f));
                         }
+                    }
+                    else
+                    {
+                        foreach (var card in cardsToMove)
+                            if (card != null) card.gameObject.SetActive(false);
                     }
                 }
 
