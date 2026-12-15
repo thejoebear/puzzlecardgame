@@ -21,7 +21,7 @@ public class CelestialSagaMap : MonoBehaviour
     private int currentPage = 0;
 
     [Header("Layout Settings")]
-    public float nodeSpacing = 336f;
+    public float nodeSpacing = 340f;
     public Vector2 centerOffset = new Vector2(0, -2f);
     [Tooltip("Minimum gap between node centers as a fraction of the shorter ellipse radius.")]
     public float minNodeClearance = 0.5f;
@@ -324,9 +324,9 @@ public class CelestialSagaMap : MonoBehaviour
         if (view.rectTransform != null)
         {
             bool landscape = lastOrientationSign >= 0;
-            float boss = landscape ? 174f : 184f;
-            float current = landscape ? 160f : 170f;
-            float rest = landscape ? 124f : 134f;
+            float boss = landscape ? 176f : 186f;
+            float current = landscape ? 162f : 172f;
+            float rest = landscape ? 126f : 136f;
             float size = isBoss ? boss : (isCurrent ? current : rest);
             view.rectTransform.sizeDelta = new Vector2(size, size);
         }

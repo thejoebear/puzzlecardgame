@@ -13,8 +13,8 @@ public class LevelNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     public GameObject[] starIndicators;
 
     [Header("Interaction Settings")]
-    public float hoverScale = 1.18f;
-    public float pressScale = 0.78f;
+    public float hoverScale = 1.2f;
+    public float pressScale = 0.76f;
     public float transitionSpeed = 20f;
 
     private Vector3 targetScale = Vector3.one;
@@ -44,7 +44,7 @@ public class LevelNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
         isPulsing = isCurrent;
 
         // Scale boss / current nodes for hierarchy; keep base for hover restore
-        baseScale = isBoss ? Vector3.one * 1.74f : (isCurrent ? Vector3.one * 1.46f : Vector3.one);
+        baseScale = isBoss ? Vector3.one * 1.76f : (isCurrent ? Vector3.one * 1.48f : Vector3.one);
         targetScale = baseScale;
 
         if (!isUnlocked)
