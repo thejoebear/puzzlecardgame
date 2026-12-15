@@ -134,12 +134,13 @@ public class PlayFeedbackToast : MonoBehaviour
     {
         if (string.IsNullOrEmpty(message)) return BgNeutral;
         string m = message.ToLowerInvariant();
-        if (m.Contains("need ") || m.Contains(" short") || m.Contains("out of"))
+        if (m.Contains("need ") || m.Contains(" short") || m.Contains("out of")
+            || m.Contains(" was ") || m.Contains("now — stake"))
             return BgRefuse;
         if (m.Contains("refund"))
             return BgRefund;
         if (m.StartsWith("+") || m.Contains("banked") || m.Contains("paid off")
-            || m.Contains("stake ") || m.Contains("wallet ") || m.Contains("moves to keep"))
+            || m.Contains("wallet ") || m.Contains("moves to keep"))
             return BgEarn;
         return BgNeutral;
     }

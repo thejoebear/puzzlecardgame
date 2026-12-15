@@ -713,28 +713,27 @@ public class AbilitySystem : MonoBehaviour
 
     private IEnumerator FlashSpendCost(TextMeshProUGUI label, int cost)
     {
-        yield return FlashCostLabel(label, $"-{cost}", new Color(1f, 0.45f, 0.4f, 1f));
+        yield return FlashCostLabel(label, $"-{cost}", new Color(1f, 0.45f, 0.4f, 1f), 0.48f);
     }
 
     private IEnumerator FlashRefundCost(TextMeshProUGUI label, int cost)
     {
-        yield return FlashCostLabel(label, $"+{cost}", new Color(0.45f, 1f, 0.55f, 1f));
+        yield return FlashCostLabel(label, $"+{cost}", new Color(0.45f, 1f, 0.55f, 1f), 0.55f);
     }
 
-    private IEnumerator FlashCostLabel(TextMeshProUGUI label, string text, Color color)
+    private IEnumerator FlashCostLabel(TextMeshProUGUI label, string text, Color color, float dur = 0.4f)
     {
         if (label == null) yield break;
         spendFlashLabel = label;
         label.text = text;
         label.color = color;
-        float dur = 0.4f;
         float elapsed = 0f;
         Vector3 baseScale = Vector3.one;
         while (elapsed < dur)
         {
             elapsed += Time.unscaledDeltaTime;
             float u = Mathf.Clamp01(elapsed / dur);
-            label.transform.localScale = baseScale * (1f + 0.15f * Mathf.Sin(u * Mathf.PI));
+            label.transform.localScale = baseScale * (1f + 0.18f * Mathf.Sin(u * Mathf.PI));
             yield return null;
         }
         label.transform.localScale = baseScale;
