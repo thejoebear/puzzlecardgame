@@ -443,7 +443,9 @@ public static class CelebrationCopy
     public static string CardTipWord => "card";
     public static string CardsTipWord => CardTipWord + "s";
     public static string LoseTitleOneCard => "ONE " + CardTipWord.ToUpperInvariant() + " LEFT";
-    public static string LoseTitleNearMiss => "SO CLOSE";
+    public static string SoWord => "SO";
+    public static string CloseWord => "CLOSE";
+    public static string LoseTitleNearMiss => SoWord + " " + CloseWord;
     public static string LoseTitleDefault => "NO MORE " + MovesWord;
     // Lose titles stay ALL CAPS like victory headlines for panel hierarchy.
     public static string FreshWord => "FRESH";
