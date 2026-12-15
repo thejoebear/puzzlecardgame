@@ -860,7 +860,7 @@ ShipLog.Info($"[Completion] Foundation {index} completed category {cat.Value} ({
                             card.SetParent(completedPile, true);
                             CardMotion cm = card.GetComponent<CardMotion>();
                             if (cm == null) cm = card.gameObject.AddComponent<CardMotion>();
-                            StartCoroutine(DelayedMoveToCompleted(cm, i * 0.05f));
+                            StartCoroutine(DelayedMoveToCompleted(cm, i * 0.035f));
                         }
                     }
                 }
@@ -876,8 +876,8 @@ foundationCategories[index] = null; // Release the slot
                 }
 
                 // Clear juice: punchier than a normal move — this is the mid-run dopamine beat
-                if (ScreenShake.Instance != null) ScreenShake.Instance.Shake(0.18f, 0.14f);
-                if (CelestialJuiceManager.Instance != null) CelestialJuiceManager.Instance.PulseBloom(2.4f, 0.45f);
+                if (ScreenShake.Instance != null) ScreenShake.Instance.Shake(0.16f, 0.12f);
+                if (CelestialJuiceManager.Instance != null) CelestialJuiceManager.Instance.PulseBloom(2.6f, 0.38f);
                 MobileHaptics.Light();
                 if (!isFinalPile)
                 {
@@ -958,7 +958,7 @@ foundationCategories[index] = null; // Release the slot
                         card.SetParent(completedPile, true);
                         CardMotion cm = card.GetComponent<CardMotion>();
                         if (cm == null) cm = card.gameObject.AddComponent<CardMotion>();
-                        StartCoroutine(DelayedMoveToCompleted(cm, i * 0.05f));
+                        StartCoroutine(DelayedMoveToCompleted(cm, i * 0.035f));
                     }
                 }
             }
@@ -1006,7 +1006,7 @@ foundationCategories[index] = null; // Release the slot
         yield return new WaitForSeconds(delay);
         if (cm != null && cm.gameObject.activeInHierarchy)
         {
-            cm.MoveTo(Vector3.zero, 0.5f, () => {
+            cm.MoveTo(Vector3.zero, 0.38f, () => {
                 if (cm != null) cm.gameObject.SetActive(false); // Hide after reaching
             }, Quaternion.identity, Vector3.one);
         }
