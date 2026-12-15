@@ -27,8 +27,8 @@ public class Pile : MonoBehaviour
 
     [Header("Foundation Milestones")]
     public Image auraImage;
-    public float maxAuraScale = 1.2f;
-    public float auraPulseSpeed = 0.25f;
+    public float maxAuraScale = 1.24f;
+    public float auraPulseSpeed = 0.28f;
 
     public bool isLocked = false;
     private GameObject lockOverlay;

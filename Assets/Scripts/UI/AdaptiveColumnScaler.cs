@@ -24,7 +24,7 @@ public class AdaptiveColumnScaler : MonoBehaviour
     public float portraitVerticalPadding = 20f;
     public float landscapeVerticalPadding = 1f;
     public float stockWasteMinSpacing = 22f;
-    public float stockWasteMaxSpacing = 62f;
+    public float stockWasteMaxSpacing = 66f;
     public float foundationMinSpacing = 36f;
     public float foundationMaxSpacing = 84f;
 
@@ -242,7 +242,7 @@ public class AdaptiveColumnScaler : MonoBehaviour
 
             LayoutElement swLe = stockGroup.GetComponent<LayoutElement>();
             if (swLe != null)
-                swLe.preferredWidth = landscape ? 400f : 390f;
+                swLe.preferredWidth = landscape ? 410f : 400f;
 
             // Give waste room for a 3-card fan without clipping into stock
             if (stockGroup.childCount >= 2)
