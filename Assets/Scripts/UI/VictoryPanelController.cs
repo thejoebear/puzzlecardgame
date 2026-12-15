@@ -336,6 +336,15 @@ public class VictoryPanelController : MonoBehaviour
         // Keep Next as the rightmost / trailing sibling so it reads as the primary CTA
         nextButton.SetAsLastSibling();
 
+        HorizontalLayoutGroup row = nextButton.parent != null
+            ? nextButton.parent.GetComponent<HorizontalLayoutGroup>()
+            : null;
+        if (row != null)
+        {
+            row.childForceExpandWidth = false;
+            row.childControlWidth = true;
+        }
+
         // Prefer a wider Next slot in the horizontal button row (layout only — no juice pops)
         LayoutElement nextLe = nextButton.GetComponent<LayoutElement>();
         if (nextLe == null) nextLe = nextButton.gameObject.AddComponent<LayoutElement>();

@@ -188,6 +188,15 @@ public class GameOverPanelController : MonoBehaviour
         if (restartLabel != null) restartLabel.color = CtaPrimaryColor;
         if (menuLabel != null) menuLabel.color = CtaSecondaryColor;
 
+        Transform rowParent = restartButton != null ? restartButton.transform.parent
+            : (menuButton != null ? menuButton.transform.parent : null);
+        HorizontalLayoutGroup row = rowParent != null ? rowParent.GetComponent<HorizontalLayoutGroup>() : null;
+        if (row != null)
+        {
+            row.childForceExpandWidth = false;
+            row.childControlWidth = true;
+        }
+
         if (restartButton != null)
         {
             restartButton.transform.SetAsLastSibling();
