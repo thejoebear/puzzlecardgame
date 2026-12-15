@@ -1279,6 +1279,8 @@ public void ResumeFromLoseIfNeeded()
 {
     if (!(currentState is SolitaireGameOverState)) return;
     if (gameOverPanel != null) gameOverPanel.SetActive(false);
+    // Celebration egress hygiene (lose panel may have cleared particles on show; keep board clean)
+    VictoryPanelController.StopWinParticles(this);
     ChangeState(new SolitairePlayState(this));
     UpdateMoveCountText();
 }
