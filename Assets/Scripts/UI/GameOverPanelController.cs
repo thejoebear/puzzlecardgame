@@ -166,10 +166,12 @@ public class GameOverPanelController : MonoBehaviour
 
         if (titleText != null)
         {
-            titleText.text = CelebrationCopy.LoseTitle(nearMiss, remaining);
+            titleText.text = CelebrationCopy.LoseTitle(nearMiss, remaining, isDaily);
             titleText.color = CelebrationCopy.LoseTitleColor(nearMiss);
-            // Counted titles (N CARDS LEFT) need tighter tracking than SO CLOSE / NO MORE MOVES
-            titleText.characterSpacing = CelebrationCopy.IsCountedNearMiss(nearMiss, remaining)
+            // Counted / Daily-prefixed titles need tighter tracking than SO CLOSE / NO MORE MOVES
+            bool tightTitle = CelebrationCopy.IsCountedNearMiss(nearMiss, remaining)
+                || (isDaily && nearMiss);
+            titleText.characterSpacing = tightTitle
                 ? CelebrationCopy.TitleCharacterSpacing * 0.5f
                 : CelebrationCopy.TitleCharacterSpacing;
         }

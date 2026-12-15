@@ -853,12 +853,21 @@ public static class CelebrationCopy
     public static bool IsOneCardNearMiss(bool nearMiss, int remaining) => nearMiss && remaining == 1;
     public static bool IsCountedNearMiss(bool nearMiss, int remaining) => nearMiss && remaining > 1;
 
-    /// <summary>Lose title: 1 card → ONE CARD LEFT; multi near-miss → N CARDS LEFT; else NO MORE MOVES.</summary>
-    public static string LoseTitle(bool nearMiss, int remaining = 0)
+    /// <summary>Daily near-miss title prefix so Daily identity is on the headline, not only in subtext.</summary>
+    public static string DailyLoseTitlePrefix => DailyWord + CtaDotSeparator;
+
+    /// <summary>
+    /// Lose title: 1 card → ONE CARD LEFT; multi near-miss → N CARDS LEFT; else NO MORE MOVES.
+    /// Daily near-miss prefixes DAILY · so the headline owns the mode.
+    /// </summary>
+    public static string LoseTitle(bool nearMiss, int remaining = 0, bool isDaily = false)
     {
-        if (IsOneCardNearMiss(nearMiss, remaining)) return LoseTitleOneCard;
-        if (IsCountedNearMiss(nearMiss, remaining)) return LoseTitleNearMissCount(remaining);
-        return nearMiss ? LoseTitleNearMiss : LoseTitleDefault;
+        string title;
+        if (IsOneCardNearMiss(nearMiss, remaining)) title = LoseTitleOneCard;
+        else if (IsCountedNearMiss(nearMiss, remaining)) title = LoseTitleNearMissCount(remaining);
+        else title = nearMiss ? LoseTitleNearMiss : LoseTitleDefault;
+        if (isDaily && nearMiss) return DailyLoseTitlePrefix + title;
+        return title;
     }
 
     /// <summary>Lose restart CTA: near-miss → FRESH DEAL; else RESTART.</summary>
@@ -1197,12 +1206,15 @@ public static class CelebrationCopy
         return LoseGuidanceDefault;
     }
 
-    /// <summary>Near-miss lead: Daily owns "on today's Daily"; else foundation-away / Almost there.</summary>
+    /// <summary>
+    /// Near-miss lead: Daily title already says DAILY · — multi-card uses Almost there;
+    /// one-card Daily keeps "on today's Daily" under ONE CARD LEFT.
+    /// </summary>
     public static string ResolveLoseNearLead(bool nearMiss, int remaining, bool isDaily = false) =>
         !nearMiss ? ""
-        : isDaily
-            ? (IsOneCardNearMiss(nearMiss, remaining) ? LoseOneCardDailyLead : LoseNearMissDailyLead(remaining))
-            : (IsOneCardNearMiss(nearMiss, remaining) ? LoseOneCardLead : LoseNearMissLead(remaining));
+        : IsOneCardNearMiss(nearMiss, remaining)
+            ? (isDaily ? LoseOneCardDailyLead : LoseOneCardLead)
+            : LoseNearMissLead(remaining);
 
     /// <summary>
     /// Near-miss: prefer star-band nudge over "Ended at N moves" when both apply —

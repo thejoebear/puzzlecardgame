@@ -1294,14 +1294,17 @@ public void ResumeFromLoseIfNeeded()
 private IEnumerator FlashResumeFromLoseHud()
 {
     if (moveCountText == null) yield break;
+    // Abort if lose re-appeared mid-frame after CheckGameOver
+    if (!(currentState is SolitairePlayState)) yield break;
     Color originalColor = moveCountText.color;
     // Reset any mid-band-flash scale so resume pulse always starts clean
     moveCountText.transform.localScale = Vector3.one;
-    Vector3 originalScale = Vector3.one;
     moveCountText.color = CelebrationCopy.ResumeFromLoseHudFlashColor;
-    moveCountText.transform.localScale = originalScale * CelebrationCopy.ResumeFromLoseHudFlashScale;
+    moveCountText.transform.localScale = Vector3.one * CelebrationCopy.ResumeFromLoseHudFlashScale;
     yield return new WaitForSeconds(CelebrationCopy.ResumeFromLoseHudFlashSeconds);
     if (moveCountText == null) yield break;
+    // Don't restore chase tint over a fresh lose panel
+    if (!(currentState is SolitairePlayState)) yield break;
     moveCountText.color = originalColor;
     moveCountText.transform.localScale = Vector3.one;
 }
