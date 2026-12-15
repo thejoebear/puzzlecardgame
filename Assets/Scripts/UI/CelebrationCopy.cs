@@ -439,7 +439,16 @@ public static class CelebrationCopy
     public static string LoseRestartNearMiss => "FRESH DEAL";
     public static string LoseRestartDefault => "RESTART";
     /// <summary>Sentence-case companions for lose guidance tips (buttons stay ALL CAPS).</summary>
-    public static string LoseRestartNearMissSentence => "Fresh Deal";
+    public static string LoseRestartNearMissSentence
+    {
+        get
+        {
+            string[] parts = LoseRestartNearMiss.Split(' ');
+            for (int i = 0; i < parts.Length; i++)
+                parts[i] = TitleCaseWord(parts[i]);
+            return string.Join(" ", parts);
+        }
+    }
     public static string LoseRestartDefaultSentence => TitleCaseWord(LoseRestartDefault);
 
     /// <summary>Lose title: 1 card → ONE CARD LEFT; near-miss → SO CLOSE; else NO MORE MOVES.</summary>
