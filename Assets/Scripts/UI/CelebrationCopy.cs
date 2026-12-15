@@ -2,7 +2,7 @@ using UnityEngine;
 
 /// <summary>
 /// Central win/lose celebration copy + presentation tuning (layout/typography/color/gates).
-/// Vocabulary atoms (CHASE/NEXT/MAP/DAILY/APEX/…) compose CTAs, headlines, and tips.
+/// Vocabulary atoms (CHASE/NEXT/MAP/DAILY/APEX/SAGA/PERFECT/MOVES/…) compose CTAs, headlines, and tips.
 /// Iterate here without touching juice VFX. Do not wire FeelFeedback / panel juice here.
 /// </summary>
 public static class CelebrationCopy
@@ -413,7 +413,8 @@ public static class CelebrationCopy
     public static string DailyArchiveStampLead => DailyTitle + " archive stamped — ";
     public static string DailyStampPerfectPrefix => DailyArchiveStampLead + PerfectTipVerb + " ";
     public static string DailyStampDefault => DailyArchiveStampLead + ChaseDailyLabel + " today or return tomorrow";
-    public static string UnlockVoyageLine => "New " + VoyageWord.ToLowerInvariant() + " unlocked — head to the " + MapLabel.ToLowerInvariant();
+    public static string UnlockVoyageLine =>
+        "New " + VoyageWord.ToLowerInvariant() + " unlocked — head " + ToThePrefix.TrimEnd().ToLowerInvariant() + " " + MapLabel.ToLowerInvariant();
     /// <summary>Shared leftover-star chase tip for finale map + apex CHASE STARS beats.</summary>
     public static string LeftoverStarsChaseTip => ChaseTipVerb + " leftover " + StarFilledGlyph;
     public static string FinalePerfectLine => SagaTitle + " " + MasteredTipVerb + " — every " + StarFilledGlyph + " " + ClaimedWord + " (" + SagaChartedMapLabel + ")";
