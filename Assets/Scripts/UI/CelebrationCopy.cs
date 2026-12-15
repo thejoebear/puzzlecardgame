@@ -170,9 +170,10 @@ public static class CelebrationCopy
             : (stars == TwoStarCount ? HeadlineConstellationCleared : HeadlineVoyageComplete);
     }
 
-    public static string GradePerfect => PerfectTitle + " clear";
-    public static string GradeStrong => "Strong clear";
-    public static string GradeCleared => "Clear";
+    public static string ClearGradeWord => "clear";
+    public static string GradePerfect => PerfectTitle + " " + ClearGradeWord;
+    public static string GradeStrong => "Strong " + ClearGradeWord;
+    public static string GradeCleared => char.ToUpperInvariant(ClearGradeWord[0]) + ClearGradeWord.Substring(1);
     public static string GradeComplete => CompleteWord[0] + CompleteWord.Substring(1).ToLowerInvariant();
     // Grade* stay sentence-case for summary rows; PerfectWord/ClearedWord stay ALL CAPS for headlines.
 
@@ -222,8 +223,9 @@ public static class CelebrationCopy
         return new string(StarFilledGlyph, stars) + new string(StarEmptyGlyph, MaxStars - stars);
     }
 
-    public static string FirstClearPrefix => "First clear — ";
-    public static string FirstClearSuffix => " claimed";
+    public static string ClaimedWord => "claimed";
+    public static string FirstClearPrefix => "First " + ClearGradeWord + " — ";
+    public static string FirstClearSuffix => " " + ClaimedWord;
     public static string MatchedBestLine => "Matched your best";
     public static string MatchedBestClimbLine => "Matched your best — " + ChaseTipVerb + " more " + StarFilledGlyph;
 
@@ -398,7 +400,7 @@ public static class CelebrationCopy
     public static string DailyStampPerfectPrefix => DailyArchiveStampLead + PerfectTipVerb + " ";
     public static string DailyStampDefault => DailyArchiveStampLead + ChaseDailyLabel + " today or return tomorrow";
     public static string UnlockVoyageLine => "New " + VoyageWord.ToLowerInvariant() + " unlocked — head to the " + MapLabel.ToLowerInvariant();
-    public static string FinalePerfectLine => SagaTitle + " " + MasteredTipVerb + " — every " + StarFilledGlyph + " claimed (" + SagaChartedMapLabel + ")";
+    public static string FinalePerfectLine => SagaTitle + " " + MasteredTipVerb + " — every " + StarFilledGlyph + " " + ClaimedWord + " (" + SagaChartedMapLabel + ")";
     public static string FinaleLeftoverStarsLine => SagaTitle + " " + ChartedTipVerb + " — " + ChaseTipVerb + " leftover " + StarFilledGlyph + " (" + ChaseMapLabel + ")";
     public static string BossApexMasteredPrefix => ConstellationWord + " " + ApexTitle.ToLowerInvariant() + " " + MasteredTipVerb + " ";
     public static string BossApexClearedLine => ApexTitle + " " + ClearedTipVerb + " — " + ChaseTipVerb + " leftover " + StarFilledGlyph + " (" + ChaseStarsLabel + ")";
