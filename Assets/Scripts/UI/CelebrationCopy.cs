@@ -14,6 +14,21 @@ public static class CelebrationCopy
     /// <summary>Max lines in the victory star summary block (grade + context).</summary>
     public const int SummaryMaxLines = 4;
 
+    /// <summary>0-based level indices that use KEEP GOING CTAs (L1–L4).</summary>
+    public const int EarlyCampaignKeepGoingCount = 4;
+
+    /// <summary>Remaining cards at or below this count read as SO CLOSE near-miss.</summary>
+    public const int NearMissRemainingCards = 8;
+
+    /// <summary>Coins needed before lose guidance mentions ability spend.</summary>
+    public const int AbilityAffordCoinThreshold = 5;
+
+    /// <summary>Saga map levels per constellation page (matches CelestialSagaMap).</summary>
+    public const int SagaLevelsPerPage = 10;
+
+    /// <summary>Default max length for Next CTA short titles.</summary>
+    public const int ShortLevelTitleMaxLen = 22;
+
     /// <summary>Shared dim alpha while continue/restart CTAs are gated.</summary>
     public const float GateDimAlpha = 0.45f;
 
@@ -261,15 +276,6 @@ public static class CelebrationCopy
 
     public static string NextPrefix => "NEXT · ";
 
-    /// <summary>0-based level indices that use KEEP GOING CTAs (L1–L4).</summary>
-    public const int EarlyCampaignKeepGoingCount = 4;
-
-    /// <summary>Remaining cards at or below this count read as SO CLOSE near-miss.</summary>
-    public const int NearMissRemainingCards = 8;
-
-    /// <summary>Coins needed before lose guidance mentions ability spend.</summary>
-    public const int AbilityAffordCoinThreshold = 5;
-
     public static string DailyStampPerfectPrefix => "Daily archive stamped — perfect ";
     public static string DailyStampDefault => "Daily archive stamped — chase " + StarFilledGlyph + " or return tomorrow";
     public static string UnlockVoyageLine => "New voyage unlocked — open the map";
@@ -340,15 +346,9 @@ public static class CelebrationCopy
         return near + LoseGuidanceDefault + movesLine + starNudge;
     }
 
-    /// <summary>Saga map levels per constellation page (matches CelestialSagaMap).</summary>
-    public const int SagaLevelsPerPage = 10;
-
     /// <summary>Saga map treats every page-end node as boss/apex.</summary>
     public static bool IsBossIndex(int levelIndex) =>
         levelIndex >= 0 && ((levelIndex + 1) % SagaLevelsPerPage) == 0;
-
-    /// <summary>Default max length for Next CTA short titles.</summary>
-    public const int ShortLevelTitleMaxLen = 22;
 
     public static string TruncationEllipsis => "…";
 
