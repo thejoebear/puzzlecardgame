@@ -23,7 +23,7 @@ public class AdaptiveColumnScaler : MonoBehaviour
     public float landscapeSidePadding = 24f;
     public float portraitVerticalPadding = 20f;
     public float landscapeVerticalPadding = 4f;
-    public float stockWasteMinSpacing = 20f;
+    public float stockWasteMinSpacing = 22f;
     public float stockWasteMaxSpacing = 58f;
     public float foundationMinSpacing = 34f;
     public float foundationMaxSpacing = 84f;

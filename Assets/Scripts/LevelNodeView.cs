@@ -114,7 +114,7 @@ public class LevelNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
 
         if (starIndicators != null)
         {
-            float starScale = Screen.width > Screen.height ? 0.9f : 1f;
+            float starScale = Screen.width > Screen.height ? 0.92f : 1.02f;
             for (int i = 0; i < starIndicators.Length; i++)
             {
                 bool active = i < stars;

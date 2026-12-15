@@ -75,7 +75,7 @@ public class LandscapePlayChrome : MonoBehaviour
             // Slightly tighter ability button cluster in landscape
             HorizontalLayoutGroup hlg = abilityBar.GetComponent<HorizontalLayoutGroup>();
             if (hlg == null) hlg = abilityBar.GetComponentInChildren<HorizontalLayoutGroup>();
-            if (hlg != null) hlg.spacing = landscape ? 8f : 18f;
+            if (hlg != null) hlg.spacing = landscape ? 6f : 18f;
         }
 
         if (headerBar != null)

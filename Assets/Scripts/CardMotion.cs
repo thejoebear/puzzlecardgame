@@ -182,8 +182,8 @@ public class CardMotion : MonoBehaviour
             elapsed += Time.deltaTime;
             float t = elapsed / duration;
             float damp = 1f - t;
-            float x = Mathf.Sin(elapsed * 68f) * 6.5f * damp;
-            float z = Mathf.Sin(elapsed * 50f) * 3.8f * damp;
+            float x = Mathf.Sin(elapsed * 70f) * 7f * damp;
+            float z = Mathf.Sin(elapsed * 52f) * 4.1f * damp;
             transform.localPosition = originalPos + new Vector3(x, 0, 0);
             transform.localRotation = originalRot * Quaternion.Euler(0, 0, z);
             yield return null;
