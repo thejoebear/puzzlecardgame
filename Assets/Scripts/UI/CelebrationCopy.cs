@@ -6,17 +6,29 @@ using UnityEngine;
 /// </summary>
 public static class CelebrationCopy
 {
+    public static string HeadlineDailyPerfect => "DAILY PERFECT";
+    public static string HeadlineDailyCleared => "DAILY CLEARED";
+    public static string HeadlineDailySurvived => "DAILY SURVIVED";
+    public static string HeadlineApexAligned => "APEX ALIGNED";
+    public static string HeadlineApexCleared => "APEX CLEARED";
+    public static string HeadlineApexSurvived => "APEX SURVIVED";
+    public static string HeadlineSagaMastered => "SAGA MASTERED";
+    public static string HeadlineSagaComplete => "SAGA COMPLETE";
+    public static string HeadlinePerfectAlignment => "PERFECT ALIGNMENT";
+    public static string HeadlineConstellationCleared => "CONSTELLATION CLEARED";
+    public static string HeadlineVoyageComplete => "VOYAGE COMPLETE";
+
     public static string VictoryHeadline(int stars, bool isDaily, bool isBoss, bool hasNext)
     {
         if (isDaily)
-            return stars >= 3 ? "DAILY PERFECT" : (stars == 2 ? "DAILY CLEARED" : "DAILY SURVIVED");
+            return stars >= 3 ? HeadlineDailyPerfect : (stars == 2 ? HeadlineDailyCleared : HeadlineDailySurvived);
         if (isBoss)
-            return stars >= 3 ? "APEX ALIGNED" : (stars == 2 ? "APEX CLEARED" : "APEX SURVIVED");
+            return stars >= 3 ? HeadlineApexAligned : (stars == 2 ? HeadlineApexCleared : HeadlineApexSurvived);
         if (!hasNext)
-            return stars >= 3 ? "SAGA MASTERED" : "SAGA COMPLETE";
+            return stars >= 3 ? HeadlineSagaMastered : HeadlineSagaComplete;
         return stars >= 3
-            ? "PERFECT ALIGNMENT"
-            : (stars == 2 ? "CONSTELLATION CLEARED" : "VOYAGE COMPLETE");
+            ? HeadlinePerfectAlignment
+            : (stars == 2 ? HeadlineConstellationCleared : HeadlineVoyageComplete);
     }
 
     public static string GradePerfect => "Perfect clear";
