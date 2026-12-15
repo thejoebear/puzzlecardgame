@@ -675,7 +675,7 @@ UnityEngine.UI.Button btn = stockPile.GetComponent<UnityEngine.UI.Button>();
             }
         }
         if (recycled > 0)
-            PlayFeedbackToast.Ensure()?.Show($"Stock refreshed — {recycled} cards", 1.3f);
+            PlayFeedbackToast.Ensure()?.Show($"Stock refreshed — {recycled} cards", 1.45f);
 
         isResetting = false;
         resetStockCoroutine = null;
@@ -1090,7 +1090,7 @@ foundationCategories[index] = null; // Release the slot
         }
 
         string starLine = stars >= 3 ? "Perfect clear — 3★!" : (stars == 2 ? "Solid clear — 2★" : "Cleared — 1★");
-        PlayFeedbackToast.Ensure()?.Show($"{starLine}  ·  +{coinsEarned} coins", 2.2f);
+        PlayFeedbackToast.Ensure()?.Show($"{starLine}  ·  +{coinsEarned} coins", 2.35f);
         if (stars >= 3)
         {
             if (CelestialJuiceManager.Instance != null) CelestialJuiceManager.Instance.PulseBloom(3.7f, 0.52f);
@@ -1498,7 +1498,7 @@ public void UpdateMoveCountText()
         if (currentState is SolitairePlayState)
         {
             string msg = currentStars == 2 ? "3★ slipped — still chasing 2★" : "2★ slipped — finish strong for 1★";
-            PlayFeedbackToast.Ensure()?.Show(msg, 1.4f);
+            PlayFeedbackToast.Ensure()?.Show(msg, 1.55f);
         }
     }
     else if (currentState is SolitairePlayState && activeLevel != null && currentStars == 3)
@@ -1506,12 +1506,12 @@ public void UpdateMoveCountText()
         int slack = activeLevel.threeStarMoves - moveCount;
         if (slack == 2)
         {
-            PlayFeedbackToast.Ensure()?.Show("3★ on the line — two moves of slack", 1.4f);
+            PlayFeedbackToast.Ensure()?.Show("3★ on the line — two moves of slack", 1.55f);
             if (moveCountText != null) StartCoroutine(FlashMoveCountAmber());
         }
         else if (slack == 1)
         {
-            PlayFeedbackToast.Ensure()?.Show("Last move for 3★", 1.25f);
+            PlayFeedbackToast.Ensure()?.Show("Last move for 3★", 1.4f);
             if (moveCountText != null) StartCoroutine(FlashMoveCountAmber());
         }
     }
