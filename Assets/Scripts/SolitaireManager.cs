@@ -901,15 +901,32 @@ foundationCategories[index] = null; // Release the slot
             moveFormat = "MOVES: {0}  ·  3★≤" + activeLevel.threeStarMoves + "  ·  2★≤" + activeLevel.twoStarMoves;
 
         MoveCountRoller roller = victoryPanel.GetComponentInChildren<MoveCountRoller>(true);
+        TMPro.TextMeshProUGUI moveText = victoryPanel.transform.Find("MoveCountText")?.GetComponent<TMPro.TextMeshProUGUI>();
+        if (moveText == null)
+        {
+            foreach (var tmp in victoryPanel.GetComponentsInChildren<TMPro.TextMeshProUGUI>(true))
+            {
+                if (tmp != null && tmp.gameObject.name == "MoveCountText") { moveText = tmp; break; }
+            }
+        }
+        if (moveText != null)
+        {
+            RectTransform moveRt = moveText.transform as RectTransform;
+            if (moveRt != null)
+                moveRt.sizeDelta = new Vector2(Mathf.Max(moveRt.sizeDelta.x, 560f), Mathf.Max(moveRt.sizeDelta.y, 40f));
+            moveText.enableAutoSizing = true;
+            moveText.fontSizeMin = 16f;
+            moveText.fontSizeMax = 35f;
+        }
         if (roller != null)
         {
             roller.labelFormat = moveFormat;
+            if (roller.moveText == null) roller.moveText = moveText;
             roller.RollTo(moveCount);
         }
-        else
+        else if (moveText != null)
         {
-            TMPro.TextMeshProUGUI moveText = victoryPanel.transform.Find("MoveCountText")?.GetComponent<TMPro.TextMeshProUGUI>();
-            if (moveText != null) moveText.text = string.Format(moveFormat, moveCount);
+            moveText.text = string.Format(moveFormat, moveCount);
         }
 
         // Coin Display (optional child — star summary also shows coins)
