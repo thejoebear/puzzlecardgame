@@ -18,7 +18,7 @@ public class AdaptiveColumnScaler : MonoBehaviour
 
     [Header("Landscape / Height")]
     public float landscapeMinScale = 0.88f;
-    public float landscapeMaxSpacing = 56f;
+    public float landscapeMaxSpacing = 58f;
     public float portraitSidePadding = 38f;
     public float landscapeSidePadding = 12f;
     public float portraitVerticalPadding = 20f;
@@ -209,7 +209,7 @@ public class AdaptiveColumnScaler : MonoBehaviour
             }
         }
 
-        if (stockWidth <= 0) stockWidth = landscape ? 280f : 320f;
+        if (stockWidth <= 0) stockWidth = landscape ? 288f : 328f;
         if (foundationWidth <= 0) foundationWidth = landscape ? 560f : 660f;
 
         float neededSpacing = (tableauTotalWidth * 0.5f) - (foundationWidth * 0.5f) - stockWidth;
@@ -242,14 +242,14 @@ public class AdaptiveColumnScaler : MonoBehaviour
 
             LayoutElement swLe = stockGroup.GetComponent<LayoutElement>();
             if (swLe != null)
-                swLe.preferredWidth = landscape ? 420f : 410f;
+                swLe.preferredWidth = landscape ? 428f : 418f;
 
             // Give waste room for a 3-card fan without clipping into stock
             if (stockGroup.childCount >= 2)
             {
                 LayoutElement wasteLe = stockGroup.GetChild(1).GetComponent<LayoutElement>();
                 if (wasteLe != null)
-                    wasteLe.preferredWidth = landscape ? 272f : 276f;
+                    wasteLe.preferredWidth = landscape ? 280f : 284f;
             }
         }
 

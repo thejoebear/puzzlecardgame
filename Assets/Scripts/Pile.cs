@@ -86,15 +86,15 @@ public class Pile : MonoBehaviour
         // Aura pulse — amp when one card from clear so the finish reads
         if (auraImage != null && auraImage.gameObject.activeSelf)
         {
-            float speed = nearCompleteAura ? auraPulseSpeed * 5.0f : auraPulseSpeed;
-            float amp = nearCompleteAura ? 0.3f : 0.1f;
+            float speed = nearCompleteAura ? auraPulseSpeed * 5.4f : auraPulseSpeed;
+            float amp = nearCompleteAura ? 0.34f : 0.12f;
             float pulse = Mathf.PingPong(Time.time * speed, amp);
             auraImage.transform.localScale = Vector3.one * (baseAuraScale + pulse);
 
             if (nearCompleteAura)
             {
                 Color c = auraBaseColor;
-                c.a = Mathf.Lerp(0.34f, 0.6f, Mathf.PingPong(Time.time * 3.0f, 1f));
+                c.a = Mathf.Lerp(0.36f, 0.66f, Mathf.PingPong(Time.time * 3.2f, 1f));
                 auraImage.color = c;
             }
         }
@@ -118,11 +118,11 @@ public class Pile : MonoBehaviour
         nearCompleteAura = currentCount >= targetCount - 1 && currentCount < targetCount;
         auraBaseColor = color;
         Color auraColor = color;
-        auraColor.a = nearCompleteAura ? 0.76f : 0.42f;
+        auraColor.a = nearCompleteAura ? 0.8f : 0.44f;
         auraImage.color = auraColor;
         
         float progress = (float)currentCount / targetCount;
-        baseAuraScale = 1.0f + (progress * (nearCompleteAura ? 0.28f : 0.14f));
+        baseAuraScale = 1.0f + (progress * (nearCompleteAura ? 0.3f : 0.15f));
         auraImage.transform.localScale = Vector3.one * baseAuraScale;
     }
 
@@ -184,7 +184,7 @@ public class Pile : MonoBehaviour
                 }
                 
                 // Add a subtle rotation to the recycle icon
-                silhouetteImage.transform.localRotation = Quaternion.Euler(0, 0, Time.time * 90f);
+                silhouetteImage.transform.localRotation = Quaternion.Euler(0, 0, Time.time * 100f);
             }
             else
             {

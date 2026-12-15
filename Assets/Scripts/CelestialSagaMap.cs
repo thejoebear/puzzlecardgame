@@ -21,10 +21,10 @@ public class CelestialSagaMap : MonoBehaviour
     private int currentPage = 0;
 
     [Header("Layout Settings")]
-    public float nodeSpacing = 320f;
+    public float nodeSpacing = 324f;
     public Vector2 centerOffset = new Vector2(0, -2f);
     [Tooltip("Minimum gap between node centers as a fraction of the shorter ellipse radius.")]
-    public float minNodeClearance = 0.49f;
+    public float minNodeClearance = 0.5f;
     public float landscapeWiden = 2.0f;
     public float portraitWiden = 1.6f;
     public float edgeMargin = 70f;
@@ -332,7 +332,7 @@ public class CelestialSagaMap : MonoBehaviour
         }
 
         // Soft staggered appear — uses LevelNodeView scale lerp (no fight)
-        view.PlayAppear(activeNodes.Count * 0.022f);
+        view.PlayAppear(activeNodes.Count * 0.02f);
 
         if (view.button != null)
         {
