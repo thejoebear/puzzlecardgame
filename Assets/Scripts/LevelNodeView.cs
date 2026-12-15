@@ -59,7 +59,7 @@ public class LevelNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
             {
                 label.gameObject.SetActive(true);
                 label.text = "???";
-                label.color = new Color(1, 1, 1, 0.45f);
+                label.color = new Color(1, 1, 1, 0.4f);
                 ApplyLabelLayout(compact: true, emphasized: false);
             }
         }
