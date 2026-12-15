@@ -556,9 +556,12 @@ UnityEngine.UI.Button btn = stockPile.GetComponent<UnityEngine.UI.Button>();
 
     private bool CanMoveToFoundation(CardData cardData, int index)
     {
+        if (foundationPiles == null || index < 0 || index >= foundationPiles.Length) return false;
+        if (foundationPiles[index] == null || foundations == null || index >= foundations.Length) return false;
+
         Pile p = foundationPiles[index].GetComponent<Pile>();
         if (p != null && p.isLocked) return false;
-        
+
         return SolitaireRules.CanMoveToFoundation(cardData, foundations[index], foundationCategories[index]);
     }
 
@@ -1862,7 +1865,8 @@ public void RefreshPileVisuals(PileType type, int index)
         int totalCards = 0;
         foreach (Transform t in pileTransform) if (t.GetComponent<CardDisplay>() != null) totalCards++;
 
-        float tableauSpacing = (type == PileType.Tableau) ? GetVerticalSpacing(totalCards, tableausContainer.rect.height) : 0;
+        float containerHeight = tableausContainer != null ? tableausContainer.rect.height : 800f;
+        float tableauSpacing = (type == PileType.Tableau) ? GetVerticalSpacing(totalCards, containerHeight) : 0;
 
         int cardIndex = 0;
         foreach (Transform child in pileTransform)
