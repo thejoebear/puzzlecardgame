@@ -315,7 +315,8 @@ public class VictoryPanelController : MonoBehaviour
         if (starRatingText == null) return;
 
         bool isDaily = manager != null && manager.levelManager != null && manager.levelManager.currentLevelIndex < 0;
-        string bestLine = CelebrationCopy.BestLine(stars, previousBestStars);
+        int levelIndex = manager?.levelManager != null ? manager.levelManager.currentLevelIndex : -1;
+        string bestLine = CelebrationCopy.BestLine(stars, previousBestStars, levelIndex);
         string thresholdHint = BuildThresholdHint(stars, manager);
         bool isBoss = IsBossNode(manager);
         // First-clear best beat already signals a new voyage claim; skip UnlockVoyageLine echo

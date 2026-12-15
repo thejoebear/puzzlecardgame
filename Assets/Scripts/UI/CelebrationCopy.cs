@@ -211,11 +211,17 @@ public static class CelebrationCopy
 
     /// <summary>
     /// Personal-best beat: first clear → new best (+ chase more if under-perfect) → matched → remains.
+    /// Optional earlyCampaign appends KEEP GOING energy on first clear.
     /// </summary>
-    public static string BestLine(int stars, int previousBestStars)
+    public static string BestLine(int stars, int previousBestStars, int levelIndex = -1)
     {
         if (previousBestStars <= 0 && stars > 0)
-            return FirstClearPrefix + StarGlyphs(stars) + FirstClearSuffix;
+        {
+            string line = FirstClearPrefix + StarGlyphs(stars) + FirstClearSuffix;
+            if (levelIndex >= 0 && levelIndex < EarlyCampaignKeepGoingCount)
+                line += " — " + KeepGoingPrefix.TrimEnd(' ', '·').TrimEnd();
+            return line;
+        }
         if (stars > previousBestStars)
             return NewBestPrefix + StarGlyphs(previousBestStars)
                 + (stars < MaxStars ? NewBestSuffix : "");
