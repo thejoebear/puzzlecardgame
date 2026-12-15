@@ -1418,8 +1418,11 @@ foundationCategories[index] = null; // Release the slot
             (activeLevel.isTheVoid || activeLevel.foundationSlots == 0);
         if (voidBoard && nearCap > 0 && activeTableauCapacity > 1)
         {
+            string flavor = DailyChallengeManager.DisplayNameForArchetypeId(
+                activeLevel != null ? activeLevel.dailyArchetypeId : null);
+            string head = string.IsNullOrEmpty(flavor) ? "Void" : flavor;
             PlayFeedbackToast.Ensure()?.Show(
-                $"Void column at {activeTableauCapacity - 1}/{activeTableauCapacity} — pure run soon", 1.55f);
+                $"{head} column at {activeTableauCapacity - 1}/{activeTableauCapacity} — pure run soon", 1.55f);
         }
         else if (activeLevel != null && activeLevel.isDailyChallenge
             && ProgressionManager.Instance != null
