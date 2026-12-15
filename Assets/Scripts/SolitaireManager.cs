@@ -205,7 +205,7 @@ if (motion == null) motion = cardObj.AddComponent<CardMotion>();
             if (tableauPiles[i] == null || tableaus[i] == null || tableaus[i].Count == 0) continue;
             CardDisplay top = FindCardDisplay(tableaus[i][tableaus[i].Count - 1]);
             if (top != null && top.IsFaceUp)
-                top.GetComponent<CardMotion>()?.PopSnap(0.14f);
+                top.GetComponent<CardMotion>()?.PopSnap(0.15f);
             yield return new WaitForSecondsRealtime(0.015f);
         }
 
@@ -1309,8 +1309,8 @@ foundationCategories[index] = null; // Release the slot
             if (!CanMoveToFoundation(card, i)) continue;
             Pile pile = foundationPiles[i].GetComponent<Pile>();
             if (pile == null) continue;
-            pile.SetHighlight(true, new Color(1f, 0.85f, 0.35f, 0.7f));
-            FlashPileHighlight(pile, 0.95f);
+            pile.SetHighlight(true, new Color(1f, 0.88f, 0.4f, 0.78f));
+            FlashPileHighlight(pile, 1.05f);
             break;
         }
     }
