@@ -25,11 +25,6 @@ public class VictoryPanelController : MonoBehaviour
     private ContinueMode continueMode = ContinueMode.NextLevel;
     private Coroutine continueGateRoutine;
 
-    private const float ContinueGateMinSeconds = 0.2f;
-    private const float ContinueGateMaxSeconds = 2.5f;
-    private const float ContinueGateFallbackSeconds = 0.35f;
-    private const float IgnitionPopSettleFactor = 0.5f;
-
     private const float TitleMinWidth = 640f;
     private const float TitleMinHeight = 70f;
     private const float StarSummaryMinWidth = 560f;
@@ -404,9 +399,9 @@ public class VictoryPanelController : MonoBehaviour
         if (btn == null) return;
 
         VictoryStarIgnition ignition = GetComponentInChildren<VictoryStarIgnition>(true);
-        float delay = ContinueGateFallbackSeconds;
+        float delay = CelebrationCopy.ContinueGateFallbackSeconds;
         if (ignition != null)
-            delay = ignition.initialDelay + ignition.delayBetweenStars * Mathf.Max(1, stars) + ignition.popDuration * IgnitionPopSettleFactor;
+            delay = ignition.initialDelay + ignition.delayBetweenStars * Mathf.Max(1, stars) + ignition.popDuration * CelebrationCopy.IgnitionPopSettleFactor;
 
         if (continueGateRoutine != null)
             StopCoroutine(continueGateRoutine);
@@ -430,7 +425,7 @@ public class VictoryPanelController : MonoBehaviour
             nextLabel.color = dim;
         }
 
-        yield return new WaitForSeconds(Mathf.Clamp(delay, ContinueGateMinSeconds, ContinueGateMaxSeconds));
+        yield return new WaitForSeconds(Mathf.Clamp(delay, CelebrationCopy.ContinueGateMinSeconds, CelebrationCopy.ContinueGateMaxSeconds));
 
         if (btn != null) btn.interactable = true;
         if (nextLabel != null) nextLabel.color = labelColor;

@@ -19,6 +19,11 @@ public static class CelebrationCopy
     /// <summary>Brief beat before lose Restart accepts input.</summary>
     public const float LoseRestartGateSeconds = 0.45f;
 
+    public const float ContinueGateMinSeconds = 0.2f;
+    public const float ContinueGateMaxSeconds = 2.5f;
+    public const float ContinueGateFallbackSeconds = 0.35f;
+    public const float IgnitionPopSettleFactor = 0.5f;
+
     public static string SummarySeparator => "  ·  ";
 
     public static string HeadlineDailyPerfect => "DAILY PERFECT";
