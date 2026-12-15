@@ -19,6 +19,9 @@ public class GameOverPanelController : MonoBehaviour
     private bool buttonsWired;
     private Coroutine restartGateRoutine;
 
+    private const float RestartGateSeconds = 0.45f;
+    private const float RestartGateDimAlpha = 0.45f;
+
     void Awake()
     {
         CacheTexts();
@@ -164,7 +167,7 @@ public class GameOverPanelController : MonoBehaviour
         if (restartButton != null)
         {
             if (restartGateRoutine != null) StopCoroutine(restartGateRoutine);
-            restartGateRoutine = StartCoroutine(EnableRestartAfterBeat(restartButton, 0.45f));
+            restartGateRoutine = StartCoroutine(EnableRestartAfterBeat(restartButton, RestartGateSeconds));
         }
     }
 
@@ -175,7 +178,7 @@ public class GameOverPanelController : MonoBehaviour
         if (restartLabel != null)
         {
             Color dim = labelColor;
-            dim.a = 0.45f;
+            dim.a = RestartGateDimAlpha;
             restartLabel.color = dim;
         }
 
