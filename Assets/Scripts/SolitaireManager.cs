@@ -1124,8 +1124,8 @@ foundationCategories[index] = null; // Release the slot
             // Soft pulse so the continue CTA reads as the victory climax
             var juice = nlBtn.GetComponent<UIButtonJuice>();
             if (juice == null) juice = nlBtn.gameObject.AddComponent<UIButtonJuice>();
-            juice.pulseScaleAmount = 0.08f;
-            juice.pulseSpeed = 2.5f;
+            juice.pulseScaleAmount = 0.09f;
+            juice.pulseSpeed = 2.65f;
             juice.SetPulse(true);
         }
     }
@@ -1609,7 +1609,7 @@ private IEnumerator PopVictoryCoin(Transform coin)
         elapsed += Time.unscaledDeltaTime;
         float t = Mathf.Clamp01(elapsed / 0.34f);
         // Overshoot pop
-        float s = t < 0.6f ? Mathf.Lerp(0f, 1.3f, t / 0.6f) : Mathf.Lerp(1.3f, 1f, (t - 0.6f) / 0.4f);
+        float s = t < 0.6f ? Mathf.Lerp(0f, 1.35f, t / 0.6f) : Mathf.Lerp(1.35f, 1f, (t - 0.6f) / 0.4f);
         coin.localScale = baseScale * s;
         yield return null;
     }

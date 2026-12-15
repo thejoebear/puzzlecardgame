@@ -103,7 +103,7 @@ public class CardDraggable : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
             sRT.anchoredPosition = landscape ? new Vector2(16, -14) : new Vector2(11, -11);
 
             UnityEngine.UI.Image sImg = shadowObj.GetComponent<UnityEngine.UI.Image>();
-            sImg.color = new Color(0, 0, 0, landscape ? 0.52f : 0.42f);
+            sImg.color = new Color(0, 0, 0, landscape ? 0.56f : 0.46f);
             sImg.raycastTarget = false;
             
             // Try to match the card sprite if possible, else solid color is fine
