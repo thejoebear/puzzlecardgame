@@ -81,11 +81,8 @@ public class ModifierHud : MonoBehaviour
                 && !ProgressionManager.Instance.HasClearedDailyToday())
             {
                 int streak = ProgressionManager.Instance.GetDailyStreak();
-                int hours = DailyChallengeManager.HoursUntilLocalMidnight();
-                if (streak > 0 && hours <= 6)
-                    lines.Add($"streak {streak} · {DailyChallengeManager.StreakClockLabel()}");
-                else if (streak > 0)
-                    lines.Add($"streak {streak}");
+                if (streak > 0)
+                    lines.Add(DailyRetentionCopy.AtRiskClock(streak));
             }
         }
 

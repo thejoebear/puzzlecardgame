@@ -65,8 +65,8 @@ public class DailyArchiveNudge : MonoBehaviour
             return;
         }
 
-        // Dusk warn (streak ≥ 4) — clock gets louder.
-        if (hour >= DuskHourLocal && streak >= 4)
+        // Dusk warn (streak ≥ 3) — clock gets louder before last-chance.
+        if (hour >= DuskHourLocal && streak >= 3)
         {
             string tipId = "daily_dusk_" + DailyChallengeManager.TodayYmd();
             if (ProgressionManager.Instance.HasSeenTip(tipId)) return;
