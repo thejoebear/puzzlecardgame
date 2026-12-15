@@ -1130,8 +1130,8 @@ foundationCategories[index] = null; // Release the slot
             // Soft pulse so the continue CTA reads as the victory climax
             var juice = nlBtn.GetComponent<UIButtonJuice>();
             if (juice == null) juice = nlBtn.gameObject.AddComponent<UIButtonJuice>();
-            juice.pulseScaleAmount = 0.18f;
-            juice.pulseSpeed = 3.75f;
+            juice.pulseScaleAmount = 0.19f;
+            juice.pulseSpeed = 3.8f;
             juice.SetPulse(true);
         }
     }
