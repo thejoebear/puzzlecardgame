@@ -188,7 +188,10 @@ if (motion == null) motion = cardObj.AddComponent<CardMotion>();
                 yield return new WaitForSeconds(firstLevel ? 0.04f : 0.05f);
             }
         }
-        
+
+        // Settle stagger after deal motions using final container height
+        yield return null;
+        RefreshAllPileLayouts();
         ChangeState(new SolitairePlayState(this));
     }
 
@@ -389,7 +392,8 @@ UnityEngine.UI.Button btn = stockPile.GetComponent<UnityEngine.UI.Button>();
 
         Color highlightColor = Color.yellow;
         if (currentLevelTheme != null) highlightColor = currentLevelTheme.primaryUIColor;
-        highlightColor.a = 0.5f;
+        // Slightly stronger on landscape so legal drops read at arm's length
+        highlightColor.a = Screen.width > Screen.height ? 0.62f : 0.5f;
 
         // Check Foundations (single cards only)
         if (cardsToPlace <= 1)
