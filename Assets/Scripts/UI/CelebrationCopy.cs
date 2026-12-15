@@ -59,9 +59,9 @@ public static class CelebrationCopy
         if (isDaily) return "TO THE MAP";
         if (!hasNext) return "RETURN TO MAP";
         // Leaving an apex node opens the next constellation page
-        if (isBoss) return "NEXT CONSTELLATION";
+        if (isBoss) return NextConstellationLabel;
         // Approaching an apex node
-        if (nextIsBoss) return "NEXT: Apex";
+        if (nextIsBoss) return NextApexLabel;
         if (string.IsNullOrEmpty(nextShortName)) return "NEXT VOYAGE";
         // Early campaign mirrors first-session "keep going" energy without juice pulses
         if (levelIndex >= 0 && levelIndex < 4)
@@ -101,6 +101,10 @@ public static class CelebrationCopy
     public static string LoseRestartLabel(bool nearMiss) => nearMiss ? "FRESH DEAL" : "RESTART";
 
     public static string MapLabel => "MAP";
+
+    public static string NextApexLabel => "NEXT: Apex";
+
+    public static string NextConstellationLabel => "NEXT CONSTELLATION";
 
     public static string DailyStampLine(int stars) =>
         stars >= 3 ? "Daily archive stamped — perfect run" : "Daily archive stamped — return tomorrow or chase stars";
