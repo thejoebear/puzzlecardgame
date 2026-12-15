@@ -91,7 +91,7 @@ public class MoveCardCommand : ISolitaireCommand
                     targetLocalPos = new Vector3(0, -(pileCount - 1) * spacing, 0);
                 else if (targetPile.type == PileType.Foundation)
                 {
-                    float depth = Mathf.Min(pileCount - 1, 8) * 3.45f;
+                    float depth = Mathf.Min(pileCount - 1, 8) * 3.55f;
                     targetLocalPos = new Vector3(depth * 0.48f, depth * 0.38f, 0f);
                 }
 
