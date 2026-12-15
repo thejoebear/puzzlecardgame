@@ -168,8 +168,8 @@ public class CelestialSagaMap : MonoBehaviour
             RectTransform titleRt = constellationTitle.rectTransform;
             if (titleRt != null)
             {
-                titleRt.sizeDelta = new Vector2(landscape ? 820f : 680f, landscape ? 78f : 92f);
-                titleRt.anchoredPosition = new Vector2(0f, landscape ? -18f : -24f);
+                titleRt.sizeDelta = new Vector2(landscape ? 820f : 680f, landscape ? 70f : 92f);
+                titleRt.anchoredPosition = new Vector2(0f, landscape ? -14f : -24f);
             }
             StartCoroutine(FadeInTitle(constellationTitle));
             if (lastToastedPage != currentPage)
@@ -240,7 +240,7 @@ public class CelestialSagaMap : MonoBehaviour
         bool landscape = viewport.x >= viewport.y;
 
         // Landscape phones: less chrome tax so the ellipse doesn't squash into the boss
-        float titleTax = landscape ? 52f : 70f;
+        float titleTax = landscape ? 48f : 70f;
         float margin = landscape ? Mathf.Max(56f, edgeMargin * 0.7f) : edgeMargin;
         float usableW = Mathf.Max(280f, viewport.x - margin * 2f);
         float usableH = Mathf.Max(240f, viewport.y - margin * 2f - titleTax);
