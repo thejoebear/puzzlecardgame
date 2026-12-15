@@ -25,13 +25,6 @@ public class VictoryPanelController : MonoBehaviour
     private ContinueMode continueMode = ContinueMode.NextLevel;
     private Coroutine continueGateRoutine;
 
-    private const float TitleMinWidth = 640f;
-    private const float TitleMinHeight = 70f;
-    private const float StarSummaryMinWidth = 560f;
-    private const float StarSummaryMinHeight = 130f;
-    private const float StarSummaryFallbackY = -56f;
-    private const float MoveReadoutMinWidth = 560f;
-    private const float MoveReadoutMinHeight = 40f;
     private const float TitleFontSizeMin = 28f;
     private const float TitleFontSizeMax = 60f;
     private const float SummaryFontSizeMin = 18f;
@@ -80,7 +73,7 @@ public class VictoryPanelController : MonoBehaviour
             titleText = title.GetComponent<TextMeshProUGUI>();
             RectTransform titleRt = title as RectTransform;
             if (titleRt != null)
-                titleRt.sizeDelta = new Vector2(Mathf.Max(titleRt.sizeDelta.x, TitleMinWidth), Mathf.Max(titleRt.sizeDelta.y, TitleMinHeight));
+                titleRt.sizeDelta = new Vector2(Mathf.Max(titleRt.sizeDelta.x, CelebrationCopy.TitleMinWidth), Mathf.Max(titleRt.sizeDelta.y, CelebrationCopy.TitleMinHeight));
             if (titleText != null)
             {
                 titleText.enableAutoSizing = true;
@@ -103,10 +96,10 @@ public class VictoryPanelController : MonoBehaviour
             RectTransform rt = stars as RectTransform;
             if (rt != null)
             {
-                rt.sizeDelta = new Vector2(Mathf.Max(rt.sizeDelta.x, StarSummaryMinWidth), Mathf.Max(rt.sizeDelta.y, StarSummaryMinHeight));
+                rt.sizeDelta = new Vector2(Mathf.Max(rt.sizeDelta.x, CelebrationCopy.StarSummaryMinWidth), Mathf.Max(rt.sizeDelta.y, CelebrationCopy.StarSummaryMinHeight));
                 // Sit just under the title / above buttons without fighting aura art
                 if (Mathf.Approximately(rt.anchoredPosition.x, 0f) && Mathf.Abs(rt.anchoredPosition.y) < 1f)
-                    rt.anchoredPosition = new Vector2(0f, StarSummaryFallbackY);
+                    rt.anchoredPosition = new Vector2(0f, CelebrationCopy.StarSummaryFallbackY);
             }
             if (starRatingText != null)
             {
@@ -207,7 +200,7 @@ public class VictoryPanelController : MonoBehaviour
         {
             RectTransform moveRt = moveText.transform as RectTransform;
             if (moveRt != null)
-                moveRt.sizeDelta = new Vector2(Mathf.Max(moveRt.sizeDelta.x, MoveReadoutMinWidth), Mathf.Max(moveRt.sizeDelta.y, MoveReadoutMinHeight));
+                moveRt.sizeDelta = new Vector2(Mathf.Max(moveRt.sizeDelta.x, CelebrationCopy.MoveReadoutMinWidth), Mathf.Max(moveRt.sizeDelta.y, CelebrationCopy.MoveReadoutMinHeight));
             moveText.enableAutoSizing = true;
             moveText.fontSizeMin = MoveFontSizeMin;
             moveText.fontSizeMax = MoveFontSizeMax;

@@ -19,10 +19,6 @@ public class GameOverPanelController : MonoBehaviour
     private bool buttonsWired;
     private Coroutine restartGateRoutine;
 
-    private const float TitleMinWidth = 640f;
-    private const float TitleMinHeight = 70f;
-    private const float SubtextMinWidth = 560f;
-    private const float SubtextMinHeight = 90f;
     private const float TitleFontSizeMin = 26f;
     private const float TitleFontSizeMax = 48f;
     private const float SubtextFontSizeMin = 16f;
@@ -67,7 +63,7 @@ public class GameOverPanelController : MonoBehaviour
             titleText = title.GetComponent<TextMeshProUGUI>();
             RectTransform titleRt = title as RectTransform;
             if (titleRt != null)
-                titleRt.sizeDelta = new Vector2(Mathf.Max(titleRt.sizeDelta.x, TitleMinWidth), Mathf.Max(titleRt.sizeDelta.y, TitleMinHeight));
+                titleRt.sizeDelta = new Vector2(Mathf.Max(titleRt.sizeDelta.x, CelebrationCopy.TitleMinWidth), Mathf.Max(titleRt.sizeDelta.y, CelebrationCopy.TitleMinHeight));
             if (titleText != null)
             {
                 titleText.enableAutoSizing = true;
@@ -87,7 +83,7 @@ public class GameOverPanelController : MonoBehaviour
             subText = sub.GetComponent<TextMeshProUGUI>();
             RectTransform rt = sub as RectTransform;
             if (rt != null)
-                rt.sizeDelta = new Vector2(Mathf.Max(rt.sizeDelta.x, SubtextMinWidth), Mathf.Max(rt.sizeDelta.y, SubtextMinHeight));
+                rt.sizeDelta = new Vector2(Mathf.Max(rt.sizeDelta.x, CelebrationCopy.SubtextMinWidth), Mathf.Max(rt.sizeDelta.y, CelebrationCopy.SubtextMinHeight));
             if (subText != null)
             {
                 subText.enableAutoSizing = true;

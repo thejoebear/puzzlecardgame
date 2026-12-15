@@ -40,6 +40,16 @@ public static class CelebrationCopy
     public const float RestartCtaFlexibleWidth = 1.15f;
     public const float MapCtaFlexibleWidth = 1f;
 
+    public const float TitleMinWidth = 640f;
+    public const float TitleMinHeight = 70f;
+    public const float StarSummaryMinWidth = 560f;
+    public const float StarSummaryMinHeight = 130f;
+    public const float StarSummaryFallbackY = -56f;
+    public const float MoveReadoutMinWidth = 560f;
+    public const float MoveReadoutMinHeight = 40f;
+    public const float SubtextMinWidth = 560f;
+    public const float SubtextMinHeight = 90f;
+
     public static string SummarySeparator => "  ·  ";
 
     public static string HeadlineDailyPerfect => "DAILY PERFECT";
