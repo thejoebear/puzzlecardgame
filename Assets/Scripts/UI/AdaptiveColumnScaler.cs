@@ -236,7 +236,15 @@ public class AdaptiveColumnScaler : MonoBehaviour
 
             LayoutElement swLe = stockGroup.GetComponent<LayoutElement>();
             if (swLe != null)
-                swLe.preferredWidth = landscape ? 300f : 320f;
+                swLe.preferredWidth = landscape ? 340f : 360f;
+
+            // Give waste room for a 3-card fan without clipping into stock
+            if (stockGroup.childCount >= 2)
+            {
+                LayoutElement wasteLe = stockGroup.GetChild(1).GetComponent<LayoutElement>();
+                if (wasteLe != null)
+                    wasteLe.preferredWidth = landscape ? 190f : 210f;
+            }
         }
 
         // FoundationsGroup

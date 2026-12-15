@@ -586,6 +586,7 @@ UnityEngine.UI.Button btn = stockPile.GetComponent<UnityEngine.UI.Button>();
     private IEnumerator ResetStockRoutine()
     {
         isResetting = true;
+        int recycled = 0;
         // Get all cards in waste in reverse order (top to bottom)
         List<Transform> wasteCards = new List<Transform>();
         foreach (Transform child in wastePile) wasteCards.Add(child);
@@ -593,8 +594,9 @@ UnityEngine.UI.Button btn = stockPile.GetComponent<UnityEngine.UI.Button>();
 
         foreach (Transform card in wasteCards)
         {
+            recycled++;
             card.SetParent(stockPile, true);
-            card.GetComponent<CardMotion>()?.MoveTo(Vector3.zero, 0.2f, () => {
+            card.GetComponent<CardMotion>()?.MoveTo(Vector3.zero, 0.16f, () => {
                 if (CardPool.Instance != null)
                 {
                     CardPool.Instance.ReturnCard(card.gameObject);
@@ -607,8 +609,25 @@ UnityEngine.UI.Button btn = stockPile.GetComponent<UnityEngine.UI.Button>();
             }, Quaternion.identity, Vector3.zero);
             
             if (AudioManager.Instance != null) AudioManager.Instance.PlayCardFlick();
-            yield return new WaitForSeconds(0.02f);
+            yield return new WaitForSeconds(0.015f);
         }
+
+        // Stock pile “refilled” beat
+        if (stockPile != null)
+        {
+            var stockMotion = stockPile.GetComponent<CardMotion>();
+            if (stockMotion == null) stockMotion = stockPile.gameObject.AddComponent<CardMotion>();
+            stockMotion.PopSnap(0.12f);
+            Pile stock = stockPile.GetComponent<Pile>();
+            if (stock != null)
+            {
+                stock.SetHighlight(true, new Color(0.7f, 0.9f, 1f, 0.4f));
+                FlashPileHighlight(stock, 0.35f);
+            }
+        }
+        if (recycled > 0)
+            PlayFeedbackToast.Ensure()?.Show("Stock refreshed", 1.4f);
+
         isResetting = false;
         resetStockCoroutine = null;
     }
