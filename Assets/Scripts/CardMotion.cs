@@ -5,6 +5,7 @@ public class CardMotion : MonoBehaviour
 {
     private Coroutine moveCoroutine;
     private Coroutine shakeCoroutine;
+    private Coroutine juiceCoroutine;
     private CardDisplay cardDisplay;
 
     private void Awake()
@@ -36,8 +37,10 @@ public class CardMotion : MonoBehaviour
     {
         if (moveCoroutine != null) StopCoroutine(moveCoroutine);
         if (shakeCoroutine != null) StopCoroutine(shakeCoroutine);
+        if (juiceCoroutine != null) StopCoroutine(juiceCoroutine);
         moveCoroutine = null;
         shakeCoroutine = null;
+        juiceCoroutine = null;
     }
 
     private IEnumerator MoveRoutine(Vector3 targetPos, Quaternion? targetRot, Vector3? targetScale, float duration, System.Action onComplete, bool worldSpace)
@@ -77,7 +80,7 @@ public class CardMotion : MonoBehaviour
             float liftScale = 1f + (lift * 0.05f);
             transform.localScale = Vector3.Lerp(startScale, endScale, easedT) * liftScale;
             yield return null;
-}
+        }
 
         cardDisplay?.SetLift(0);
 
@@ -106,21 +109,24 @@ public class CardMotion : MonoBehaviour
     public void PopSnap(float strength = 0.12f)
     {
         if (!isActiveAndEnabled) return;
-        StartCoroutine(PopSnapRoutine(strength));
+        if (juiceCoroutine != null) StopCoroutine(juiceCoroutine);
+        juiceCoroutine = StartCoroutine(PopSnapRoutine(strength));
     }
 
     /// <summary>Soft pop when a face-down card flips into play.</summary>
     public void RevealPop()
     {
         if (!isActiveAndEnabled) return;
-        StartCoroutine(PopSnapRoutine(0.18f));
+        if (juiceCoroutine != null) StopCoroutine(juiceCoroutine);
+        juiceCoroutine = StartCoroutine(PopSnapRoutine(0.18f));
     }
 
     /// <summary>Quick Y-squash flip cue when a buried card turns face-up.</summary>
     public void FlipReveal()
     {
         if (!isActiveAndEnabled) return;
-        StartCoroutine(FlipRevealRoutine());
+        if (juiceCoroutine != null) StopCoroutine(juiceCoroutine);
+        juiceCoroutine = StartCoroutine(FlipRevealRoutine());
     }
 
     private IEnumerator FlipRevealRoutine()
@@ -140,7 +146,8 @@ public class CardMotion : MonoBehaviour
             yield return null;
         }
         transform.localScale = baseScale;
-        StartCoroutine(PopSnapRoutine(0.12f));
+        yield return PopSnapRoutine(0.12f);
+        juiceCoroutine = null;
     }
 
     private IEnumerator PopSnapRoutine(float strength)
@@ -161,6 +168,7 @@ public class CardMotion : MonoBehaviour
             yield return null;
         }
         transform.localScale = baseScale;
+        juiceCoroutine = null;
     }
 
     private IEnumerator ShakeRoutine()
