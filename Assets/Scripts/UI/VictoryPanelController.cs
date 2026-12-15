@@ -361,7 +361,7 @@ public class VictoryPanelController : MonoBehaviour
         AddCapped(dailyLine);
         AddCapped(unlockLine);
         AddCapped(finaleLine);
-        starRatingText.text = string.Join("\n", lines);
+        starRatingText.text = string.Join(CelebrationCopy.SummaryLineBreak, lines);
     }
 
     private static string BuildThresholdHint(int stars, SolitaireManager manager)

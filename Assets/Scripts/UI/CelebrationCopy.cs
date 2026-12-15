@@ -116,6 +116,8 @@ public static class CelebrationCopy
     /// <summary>Max lines in the victory star summary block (grade + context).</summary>
     public const int SummaryMaxLines = 4;
 
+    public static string SummaryLineBreak => "\n";
+
     /// <summary>0-based level indices that use KEEP GOING CTAs (L1–L4). Aligns with first-session energy without owning onboarding tips.</summary>
     public const int EarlyCampaignKeepGoingCount = 4;
 
