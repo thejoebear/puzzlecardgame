@@ -72,6 +72,9 @@ public static class AbilityEconomy
     public static string TierCostsLine() =>
         $"Sight {SightCostDefault} / Pull {PullCostDefault} / Nebula {NebulaCostDefault}";
 
+    /// <summary>Compact wallet readout for cast / drip / victory toasts.</summary>
+    public static string WalletCue(int wallet) => $"wallet {wallet}";
+
     public static bool IsBossLevel(string levelName, int levelIndex)
     {
         if (levelIndex >= 0 && (levelIndex % 10) == 9) return true;

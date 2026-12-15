@@ -248,17 +248,17 @@ public class SolitaireWinState : SolitaireStateBase
         if (spent <= 0 && coinsEarned > 0)
         {
             PlayFeedbackToast.Ensure()?.Show(
-                $"Coins banked — abilities ready · wallet {wallet}", 2.0f);
+                $"Coins banked — abilities ready · {AbilityEconomy.WalletCue(wallet)}", 2.0f);
         }
         else if (spent > 0 && coinsEarned >= spent)
         {
             PlayFeedbackToast.Ensure()?.Show(
-                $"Abilities paid off — net +{coinsEarned - spent} · wallet {wallet}", 2.2f);
+                $"Abilities paid off — net +{coinsEarned - spent} · {AbilityEconomy.WalletCue(wallet)}", 2.2f);
         }
         else if (spent > coinsEarned)
         {
             PlayFeedbackToast.Ensure()?.Show(
-                $"Abilities carried the dig — wallet {wallet} · next clear restocks", 2.2f);
+                $"Abilities carried the dig — {AbilityEconomy.WalletCue(wallet)} · next clear restocks", 2.2f);
         }
     }
 }
@@ -294,7 +294,7 @@ public class SolitaireGameOverState : SolitaireStateBase
             AbilitySystem.Instance.UpdateHUDCoins();
             int wallet = ProgressionManager.Instance.GetCoins();
             PlayFeedbackToast.Ensure()?.Show(
-                $"+{grant} {AbilityEconomy.CoinWord(grant)} — Sight ready · wallet {wallet}", 2.8f);
+                $"+{grant} {AbilityEconomy.CoinWord(grant)} — Sight ready · {AbilityEconomy.WalletCue(wallet)}", 2.8f);
             yield break;
         }
 

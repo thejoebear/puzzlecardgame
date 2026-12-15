@@ -175,12 +175,15 @@ public class AbilitySystem : MonoBehaviour
                 int walletAfter = ProgressionManager.Instance != null
                     ? ProgressionManager.Instance.GetCoins()
                     : 0;
-                string nebulaMsg = $"Nebula (−{cost}) — free stacks for {moves} moves · wallet {walletAfter}";
+                string nebulaMsg =
+                    $"Nebula (−{cost}) — free stacks for {moves} moves · {AbilityEconomy.WalletCue(walletAfter)}";
                 if (manager != null)
                 {
                     int stakeNow = manager.GetCurrentWinStake(out int starsNow);
                     if (starsNow >= 2 && stakeNow > 0)
                         nebulaMsg += $" · protects {stakeNow}c @{starsNow}★";
+                    else
+                        nebulaMsg += " · free stacks pause the move counter";
                 }
                 PlayFeedbackToast.Ensure()?.Show(nebulaMsg, 2.2f);
                 TryMarkFirstCastTip("tip_cast_nebula");
@@ -249,13 +252,14 @@ public class AbilitySystem : MonoBehaviour
             }
             string abilityName = lastUsedSlot.effect != null ? lastUsedSlot.effect.DisplayName : "Ability";
             int wallet = ProgressionManager.Instance != null ? ProgressionManager.Instance.GetCoins() : 0;
+            string walletCue = AbilityEconomy.WalletCue(wallet);
             string msg;
             if (string.IsNullOrEmpty(reason))
                 msg = refund > 0
-                    ? $"{abilityName}: nothing to do · +{refund} refunded · wallet {wallet}"
+                    ? $"{abilityName}: nothing to do · +{refund} refunded · {walletCue}"
                     : $"{abilityName}: nothing to do";
             else if (refund > 0 && reason.IndexOf("refund", System.StringComparison.OrdinalIgnoreCase) < 0)
-                msg = $"{abilityName}: {reason} · +{refund} refunded · wallet {wallet}";
+                msg = $"{abilityName}: {reason} · +{refund} refunded · {walletCue}";
             else
                 msg = $"{abilityName}: {reason}";
             // Refunds jump the queue so failed casts feel instant.
@@ -268,7 +272,7 @@ public class AbilitySystem : MonoBehaviour
             {
                 int cost = GetCost(lastUsedSlot.effect);
                 if (wallet == cost)
-                    StartCoroutine(DeferredToast($"{abilityName} ready again — wallet {wallet}", 1.8f, 1.4f));
+                    StartCoroutine(DeferredToast($"{abilityName} ready again — {walletCue}", 1.8f, 1.4f));
             }
 
             lastUsedSlot = null;
@@ -332,7 +336,7 @@ public class AbilitySystem : MonoBehaviour
             if (wallet >= AbilityEconomy.PullCostDefault && BoardHasLegalPull())
             {
                 StartCoroutine(DeferredToast(
-                    $"Pull ({AbilityEconomy.PullCostDefault}) can tidy tops · wallet {wallet}", 2.0f, 1.5f));
+                    $"Pull ({AbilityEconomy.PullCostDefault}) can tidy tops · {AbilityEconomy.WalletCue(wallet)}", 2.0f, 1.5f));
             }
             else if (wallet > 0 && wallet < AbilityEconomy.PullCostDefault && BoardHasLegalPull())
             {
@@ -766,11 +770,30 @@ public class AbilitySystem : MonoBehaviour
     private IEnumerator FlashSpendCost(TextMeshProUGUI label, int cost)
     {
         yield return FlashCostLabel(label, $"-{cost}", new Color(1f, 0.45f, 0.4f, 1f), 0.48f);
+        // Brief wallet beat so the spend lands as a balance change, not only −cost.
+        int wallet = ProgressionManager.Instance != null ? ProgressionManager.Instance.GetCoins() : 0;
+        yield return FlashCostLabel(label, wallet.ToString(), new Color(1f, 0.92f, 0.55f, 1f), 0.32f);
     }
 
     private IEnumerator FlashRefundCost(TextMeshProUGUI label, int cost)
     {
         yield return FlashCostLabel(label, $"+{cost}", new Color(0.45f, 1f, 0.55f, 1f), 0.55f);
+        int wallet = ProgressionManager.Instance != null ? ProgressionManager.Instance.GetCoins() : 0;
+        yield return FlashCostLabel(label, wallet.ToString(), new Color(0.55f, 1f, 0.7f, 1f), 0.32f);
+    }
+
+    /// <summary>Once: after a stake slip, point at Nebula as a move-counter pause if affordable.</summary>
+    public void TryTipNebulaForStake()
+    {
+        if (isNebulaActive) return;
+        if (ProgressionManager.Instance == null) return;
+        if (ProgressionManager.Instance.HasSeenTip("tip_stake_nebula")) return;
+        int wallet = ProgressionManager.Instance.GetCoins();
+        if (wallet < AbilityEconomy.NebulaCostDefault) return;
+
+        ProgressionManager.Instance.MarkTipSeen("tip_stake_nebula");
+        StartCoroutine(DeferredToast(
+            $"Nebula ({AbilityEconomy.NebulaCostDefault}) pauses the move counter — protect the stake", 2.4f, 1.5f));
     }
 
     private IEnumerator FlashCostLabel(TextMeshProUGUI label, string text, Color color, float dur = 0.4f)

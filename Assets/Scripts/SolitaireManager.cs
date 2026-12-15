@@ -987,18 +987,21 @@ foundationCategories[index] = null; // Release the slot
         if (firstDrip && ProgressionManager.Instance != null)
         {
             ProgressionManager.Instance.MarkTipSeen("tip_category_drip");
-            string firstMsg = $"+{drip} {coinWord} · clears fund abilities mid-hand · wallet {wallet}";
+            string walletCue = AbilityEconomy.WalletCue(wallet);
+            string firstMsg = $"+{drip} {coinWord} · clears fund abilities mid-hand · {walletCue}";
             if (!string.IsNullOrEmpty(unlock))
-                firstMsg = $"+{drip} {coinWord} · {unlock} · clears fund abilities · wallet {wallet}";
+                firstMsg = $"+{drip} {coinWord} · {unlock} · clears fund abilities · {walletCue}";
             PlayFeedbackToast.Ensure()?.Show(firstMsg, 2.2f);
         }
         else if (!string.IsNullOrEmpty(unlock))
         {
-            PlayFeedbackToast.Ensure()?.Show($"+{drip} {coinWord} · {unlock} · wallet {wallet}", 1.8f);
+            PlayFeedbackToast.Ensure()?.Show(
+                $"+{drip} {coinWord} · {unlock} · {AbilityEconomy.WalletCue(wallet)}", 1.8f);
         }
         else
         {
-            PlayFeedbackToast.Ensure()?.Show($"+{drip} {coinWord} · wallet {wallet}", 1.2f);
+            PlayFeedbackToast.Ensure()?.Show(
+                $"+{drip} {coinWord} · {AbilityEconomy.WalletCue(wallet)}", 1.2f);
         }
     }
 
@@ -1349,6 +1352,10 @@ public void UpdateMoveCountText()
             PlayFeedbackToast.Ensure()?.Show(
                 "Nebula free stacks still skip the move counter", 1.8f);
         }
+        else if (AbilitySystem.Instance != null)
+        {
+            AbilitySystem.Instance.TryTipNebulaForStake();
+        }
     }
     else if (activeLevel != null && currentStars >= 2)
     {
@@ -1376,6 +1383,15 @@ public void UpdateMoveCountText()
                 ? $"Last move to keep {currentStars}★ — slip costs {slip}c"
                 : $"Last move to keep {currentStars}★ — next stake {nextStake}c";
             PlayFeedbackToast.Ensure()?.Show(warn, 1.6f, urgent: true);
+            if (AbilitySystem.Instance != null && AbilitySystem.Instance.isNebulaActive)
+            {
+                PlayFeedbackToast.Ensure()?.Show(
+                    "Nebula free stacks still skip the move counter", 1.6f);
+            }
+            else if (AbilitySystem.Instance != null)
+            {
+                AbilitySystem.Instance.TryTipNebulaForStake();
+            }
         }
     }
     lastStarCount = currentStars;
