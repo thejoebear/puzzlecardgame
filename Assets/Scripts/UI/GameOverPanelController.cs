@@ -91,7 +91,11 @@ public class GameOverPanelController : MonoBehaviour
             titleText.text = CelebrationCopy.LoseTitle(nearMiss);
 
         if (subText != null)
-            subText.text = BuildSubtext(canUndo, canAbility, remaining, nearMiss, manager);
+        {
+            string starNudge = StarNudge(manager);
+            int moves = manager != null ? manager.moveCount : 0;
+            subText.text = CelebrationCopy.LoseSubtext(canUndo, canAbility, remaining, nearMiss, moves, starNudge);
+        }
 
         if (restartLabel != null)
             restartLabel.text = CelebrationCopy.LoseRestartLabel(nearMiss);
@@ -139,30 +143,6 @@ public class GameOverPanelController : MonoBehaviour
             boundManager.ReturnToMap();
         else
             VictoryPanelController.OpenSagaMap(null);
-    }
-
-    private static string BuildSubtext(bool canUndo, bool canAbility, int remaining, bool nearMiss, SolitaireManager manager)
-    {
-        string near = nearMiss
-            ? $"Only {remaining} card{(remaining == 1 ? "" : "s")} left on the table. "
-            : "";
-
-        string movesLine = manager != null ? $" Ended at {manager.moveCount} moves." : "";
-        string starNudge = StarNudge(manager);
-
-        if (canUndo && nearMiss)
-            return near + "Hit Undo on the HUD — you can still salvage this clear." + movesLine + starNudge;
-
-        if (canUndo)
-            return near + "Undo to rewind, or spend Astral Coins on an ability — then Restart if needed." + movesLine + starNudge;
-
-        if (canAbility && nearMiss)
-            return near + "A well-timed ability might finish it — or take a Fresh Deal." + movesLine + starNudge;
-
-        if (canAbility)
-            return near + "Spend Astral Coins on Astral Sight, Gravitational Pull, or Nebula — or Restart for a fresh deal." + movesLine + starNudge;
-
-        return near + "Out of moves. Restart for a new solvable deal, or clear a level to earn coins for abilities." + movesLine + starNudge;
     }
 
     private static string StarNudge(SolitaireManager manager)

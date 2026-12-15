@@ -92,4 +92,23 @@ public static class CelebrationCopy
 
     public static string UnlockLine(bool hasNext, int previousBestStars) =>
         hasNext && previousBestStars <= 0 ? "New voyage unlocked on the map" : null;
+
+    public static string LoseSubtext(bool canUndo, bool canAbility, int remaining, bool nearMiss, int moveCount, string starNudge)
+    {
+        string near = nearMiss
+            ? $"Only {remaining} card{(remaining == 1 ? "" : "s")} left on the table. "
+            : "";
+        string movesLine = moveCount > 0 ? $" Ended at {moveCount} moves." : "";
+        starNudge ??= "";
+
+        if (canUndo && nearMiss)
+            return near + "Hit Undo on the HUD — you can still salvage this clear." + movesLine + starNudge;
+        if (canUndo)
+            return near + "Undo to rewind, or spend Astral Coins on an ability — then Restart if needed." + movesLine + starNudge;
+        if (canAbility && nearMiss)
+            return near + "A well-timed ability might finish it — or take a Fresh Deal." + movesLine + starNudge;
+        if (canAbility)
+            return near + "Spend Astral Coins on Astral Sight, Gravitational Pull, or Nebula — or Restart for a fresh deal." + movesLine + starNudge;
+        return near + "Out of moves. Restart for a new solvable deal, or clear a level to earn coins for abilities." + movesLine + starNudge;
+    }
 }
