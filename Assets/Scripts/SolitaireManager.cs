@@ -1190,6 +1190,13 @@ foundationCategories[index] = null; // Release the slot
     public void SoftIdleHint()
     {
         ShowHint(quiet: true);
+        GameObject hintBtn = GameObject.Find("HintButton");
+        if (hintBtn != null)
+        {
+            var juice = hintBtn.GetComponent<UIButtonJuice>();
+            if (juice == null) juice = hintBtn.AddComponent<UIButtonJuice>();
+            juice.SetPulse(true);
+        }
     }
 
     private bool MoveToTableauCheck(CardData cardData, int index, int cardsToPlace = 1)
