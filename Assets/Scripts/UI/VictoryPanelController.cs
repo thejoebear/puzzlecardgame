@@ -41,7 +41,6 @@ public class VictoryPanelController : MonoBehaviour
     private const float ReplayCtaPreferredWidth = 160f;
     private const float NextCtaFlexibleWidth = 1.15f;
     private const float ReplayCtaFlexibleWidth = 1f;
-    private const int SummaryMaxLines = 4;
     private const float TitleFontSizeMin = 28f;
     private const float TitleFontSizeMax = 60f;
     private const float SummaryFontSizeMin = 18f;
@@ -128,7 +127,7 @@ public class VictoryPanelController : MonoBehaviour
                 starRatingText.fontSizeMax = SummaryFontSizeMax;
                 starRatingText.enableWordWrapping = true;
                 starRatingText.overflowMode = TextOverflowModes.Ellipsis;
-                starRatingText.maxVisibleLines = SummaryMaxLines;
+                starRatingText.maxVisibleLines = CelebrationCopy.SummaryMaxLines;
                 starRatingText.raycastTarget = false;
                 starRatingText.alignment = TextAlignmentOptions.Center;
                 starRatingText.lineSpacing = SummaryLineSpacing;
@@ -292,7 +291,7 @@ public class VictoryPanelController : MonoBehaviour
         };
         void AddCapped(string line)
         {
-            if (string.IsNullOrEmpty(line) || lines.Count >= SummaryMaxLines) return;
+            if (string.IsNullOrEmpty(line) || lines.Count >= CelebrationCopy.SummaryMaxLines) return;
             lines.Add(line);
         }
         AddCapped(bestLine);

@@ -10,6 +10,9 @@ public static class CelebrationCopy
     public const int TwoStarCount = 2;
     public const int OneStarCount = 1;
 
+    /// <summary>Max lines in the victory star summary block (grade + context).</summary>
+    public const int SummaryMaxLines = 4;
+
     /// <summary>Shared dim alpha while continue/restart CTAs are gated.</summary>
     public const float GateDimAlpha = 0.45f;
 
