@@ -675,7 +675,7 @@ UnityEngine.UI.Button btn = stockPile.GetComponent<UnityEngine.UI.Button>();
             }
         }
         if (recycled > 0)
-            PlayFeedbackToast.Ensure()?.Show($"Stock refreshed — {recycled} cards", 1.5f);
+            PlayFeedbackToast.Ensure()?.Show($"Stock refreshed — {recycled} cards", 1.3f);
 
         isResetting = false;
         resetStockCoroutine = null;
