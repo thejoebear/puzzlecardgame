@@ -1779,14 +1779,8 @@ public void UpdateMoveCountText()
         {
             stakeWarnedForStars = currentStars;
             if (moveCountText != null) StartCoroutine(FlashMoveCountAmber());
-            string warn = slip > 0
-                ? $"2 moves to keep {currentStars}★ — slip costs {slip}c"
-                : $"2 moves to keep {currentStars}★ — next stake {nextStake}c";
-            if (slip >= AbilityEconomy.NebulaCostDefault)
-                warn += " · covers Nebula";
-            else if (slip >= AbilityEconomy.PullCostDefault)
-                warn += " · covers Pull";
-            PlayFeedbackToast.Ensure()?.Show(warn, 1.8f);
+            PlayFeedbackToast.Ensure()?.Show(
+                AbilityEconomy.SlipWarn(2, currentStars, nextStake, slip), 1.8f);
             if (AbilitySystem.Instance != null && AbilitySystem.Instance.isNebulaActive)
             {
                 if (ProgressionManager.Instance != null
@@ -1806,10 +1800,8 @@ public void UpdateMoveCountText()
         {
             stakeFinalWarnedForStars = currentStars;
             if (moveCountText != null) StartCoroutine(FlashMoveCountAmber());
-            string warn = slip > 0
-                ? $"Last move to keep {currentStars}★ — slip costs {slip}c"
-                : $"Last move to keep {currentStars}★ — next stake {nextStake}c";
-            PlayFeedbackToast.Ensure()?.Show(warn, 1.6f, urgent: true);
+            PlayFeedbackToast.Ensure()?.Show(
+                AbilityEconomy.SlipWarn(1, currentStars, nextStake, slip), 1.6f, urgent: true);
             if (AbilitySystem.Instance != null && AbilitySystem.Instance.isNebulaActive)
             {
                 PlayFeedbackToast.Ensure()?.Show(

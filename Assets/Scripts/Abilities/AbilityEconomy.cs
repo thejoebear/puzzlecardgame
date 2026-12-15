@@ -103,6 +103,19 @@ public static class AbilityEconomy
     /// <summary>Stake slip marker for star-drop / warn toasts.</summary>
     public static string SlipCue(int coinsLost) => coinsLost > 0 ? $" (−{coinsLost}c)" : "";
 
+    /// <summary>Warn line when N moves remain before a star (and coin stake) drop.</summary>
+    public static string SlipWarn(int movesLeft, int currentStars, int nextStake, int slip)
+    {
+        string when = movesLeft <= 1 ? "Last move" : $"{movesLeft} moves";
+        string core = slip > 0
+            ? $"{when} to keep {currentStars}★ — slip costs {slip}c"
+            : $"{when} to keep {currentStars}★ — next stake {nextStake}c";
+        if (slip >= NebulaCostDefault) core += " · covers Nebula";
+        else if (slip >= PullCostDefault) core += " · covers Pull";
+        else if (slip >= SightCostDefault) core += " · covers Sight";
+        return core;
+    }
+
     public static bool IsBossLevel(string levelName, int levelIndex)
     {
         if (levelIndex >= 0 && (levelIndex % 10) == 9) return true;
