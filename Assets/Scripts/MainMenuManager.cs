@@ -444,13 +444,7 @@ public class MainMenuManager : MonoBehaviour
                             ? $" · {DailyRetentionCopy.DiesInClock(streak)}"
                             : $" · Streak {streak} on the line";
                     }
-                    // Void-eve is baked into brief.OneLiner; Void-day / in-Nd still need the tease.
-                    if (!brief.IsVoid && DailyChallengeManager.DaysUntilNextVoid() != 1)
-                    {
-                        string voidTease = DailyRetentionCopy.UpcomingVoidTease();
-                        if (!string.IsNullOrEmpty(voidTease) && toast.IndexOf(voidTease, System.StringComparison.OrdinalIgnoreCase) < 0)
-                            toast += $" · {voidTease}";
-                    }
+                    // Void-eve and Void-in-Nd are baked into brief.OneLiner — don't double-speak.
                 }
             }
             PlayFeedbackToast.Ensure()?.Show(toast, 3.8f);
