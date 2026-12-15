@@ -287,7 +287,7 @@ public class DailyChallengeManager : MonoBehaviour
             string label = brief.IsVoid
                 ? DisplayNameForArchetypeId($"TheVoid.{brief.VoidFlavor}")
                 : DisplayNameForArchetypeId(brief.Archetype.ToString());
-            if (brief.IsVoid) label = "★ " + label;
+            if (brief.IsVoid) label = i == 0 ? "★ " + label + " (tomorrow)" : "★ " + label;
             parts.Add(label);
         }
         return parts.Count == 0 ? "" : "Coming up: " + string.Join(" → ", parts);
