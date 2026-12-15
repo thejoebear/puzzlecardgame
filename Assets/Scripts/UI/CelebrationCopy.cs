@@ -217,6 +217,10 @@ public static class CelebrationCopy
     public static string PerfectTitle => TitleCaseWord(PerfectWord);
     public static string SurvivedTitle => TitleCaseWord(SurvivedWord);
     public static string ClearedTitle => TitleCaseWord(ClearedWord);
+    public static string AlignedTitle => TitleCaseWord(AlignedWord);
+    public static string MasteredTitle => TitleCaseWord(MasteredWord);
+    public static string ChartedTitle => TitleCaseWord(ChartedWord);
+    public static string AlignmentTitle => TitleCaseWord(AlignmentWord);
     /// <summary>Sentence-case tip verbs from headline grade atoms.</summary>
     public static string PerfectTipVerb => PerfectWord.ToLowerInvariant();
     public static string ClearedTipVerb => ClearedWord.ToLowerInvariant();
