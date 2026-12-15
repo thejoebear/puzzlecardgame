@@ -367,7 +367,9 @@ public class SolitaireWinState : SolitaireStateBase
                             MobileHaptics.Light();
                         }
                     }
-                    string voidTease = DailyRetentionCopy.UpcomingVoidTease();
+                    string voidTease = isVoid
+                        ? DailyRetentionCopy.NextVoidAfterTodayOrNull()
+                        : DailyRetentionCopy.UpcomingVoidTease();
                     if (!string.IsNullOrEmpty(voidTease))
                         dailySummary += $" · {voidTease}";
                     else if (dailyResult.streak == 2)

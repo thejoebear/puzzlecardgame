@@ -55,11 +55,15 @@ public static class DailyRetentionCopy
         {
             bool cleared = ProgressionManager.Instance != null
                 && ProgressionManager.Instance.HasClearedDailyToday();
-            if (cleared) return null;
-            string today = ModeLabelToday();
-            if (!string.IsNullOrEmpty(today) && today.IndexOf("Void", System.StringComparison.OrdinalIgnoreCase) >= 0)
-                return $"{today} tonight";
-            return "Void tonight";
+            if (!cleared)
+            {
+                string today = ModeLabelToday();
+                if (!string.IsNullOrEmpty(today) && today.IndexOf("Void", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                    return $"{today} tonight";
+                return "Void tonight";
+            }
+            // Post-clear on Void day — tease the next calendar Void (not "tonight").
+            return NextVoidAfterTodayOrNull();
         }
         string eve = VoidEveOrNull();
         if (!string.IsNullOrEmpty(eve)) return $"{eve} tomorrow";
@@ -67,6 +71,23 @@ public static class DailyRetentionCopy
         {
             string next = DailyChallengeManager.NextVoidShortLabel();
             if (!string.IsNullOrEmpty(next)) return $"{next} in {days}d";
+        }
+        return null;
+    }
+
+    /// <summary>Named Void after today (for post-clear practice / win calendar hooks).</summary>
+    public static string NextVoidAfterTodayOrNull()
+    {
+        var t = System.DateTime.Today.AddDays(1);
+        int tomorrowYmd = t.Year * 10000 + t.Month * 100 + t.Day;
+        string eve = DailyChallengeManager.TomorrowVoidShortLabel();
+        if (!string.IsNullOrEmpty(eve)) return $"{eve} tomorrow";
+        int daysFromTomorrow = DailyChallengeManager.DaysUntilNextVoid(tomorrowYmd);
+        // daysFromTomorrow==0 already handled; 1–2 → within 3 calendar days of today.
+        if (daysFromTomorrow >= 1 && daysFromTomorrow <= 2)
+        {
+            string next = DailyChallengeManager.NextVoidShortLabel(tomorrowYmd);
+            if (!string.IsNullOrEmpty(next)) return $"{next} in {daysFromTomorrow + 1}d";
         }
         return null;
     }
