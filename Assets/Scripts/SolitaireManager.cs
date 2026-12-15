@@ -1421,8 +1421,16 @@ foundationCategories[index] = null; // Release the slot
             string flavor = DailyChallengeManager.DisplayNameForArchetypeId(
                 activeLevel != null ? activeLevel.dailyArchetypeId : null);
             string head = string.IsNullOrEmpty(flavor) ? "Void" : flavor;
-            PlayFeedbackToast.Ensure()?.Show(
-                $"{head} column at {activeTableauCapacity - 1}/{activeTableauCapacity} — pure run soon", 1.55f);
+            string msg = $"{head} column at {activeTableauCapacity - 1}/{activeTableauCapacity} — pure run soon";
+            if (ProgressionManager.Instance != null
+                && !ProgressionManager.Instance.HasClearedDailyToday())
+            {
+                int streak = ProgressionManager.Instance.GetDailyStreak();
+                int hours = DailyChallengeManager.HoursUntilLocalMidnight();
+                if (streak > 0 && hours <= 3)
+                    msg += $" · {DailyRetentionCopy.DiesInClock(streak)}";
+            }
+            PlayFeedbackToast.Ensure()?.Show(msg, 1.7f);
         }
         else if (activeLevel != null && activeLevel.isDailyChallenge
             && ProgressionManager.Instance != null
