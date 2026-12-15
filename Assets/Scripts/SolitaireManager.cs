@@ -1042,7 +1042,7 @@ foundationCategories[index] = null; // Release the slot
         return null;
     }
 
-    public void ShowHint()
+    public void ShowHint(bool quiet = false)
     {
         // 1. Foundation: waste first (recent draw), then tableau tops
         if (TryHintFoundation(GetTopCard(wastePile))) return;
@@ -1075,11 +1075,19 @@ foundationCategories[index] = null; // Release the slot
         // 5. Draw / recycle stock
         if (stockPile != null)
         {
-            stockPile.GetComponent<Pile>()?.SetHighlight(true, new Color(1f, 0.9f, 0.4f, 0.55f));
+            Pile stockVisual = stockPile.GetComponent<Pile>();
+            if (stockVisual != null)
+            {
+                stockVisual.SetHighlight(true, new Color(1f, 0.9f, 0.4f, 0.55f));
+                FlashPileHighlight(stockVisual, quiet ? 1.4f : 1.1f);
+            }
             stockPile.GetComponent<CardMotion>()?.Shake();
-            PlayFeedbackToast.Ensure()?.Show(
-                stock != null && stock.Count > 0 ? "Draw from the stock." : "Recycle the waste into the stock.",
-                2.2f);
+            if (!quiet)
+            {
+                PlayFeedbackToast.Ensure()?.Show(
+                    this.stock != null && this.stock.Count > 0 ? "Draw from the stock." : "Recycle the waste into the stock.",
+                    2.2f);
+            }
         }
     }
 
@@ -1152,16 +1160,10 @@ foundationCategories[index] = null; // Release the slot
             CelestialVFXManager.Instance.ShowStarlightPath(cardObj.transform.position, target.position);
     }
 
-    /// <summary>Soft nudge after idle — same as hint button, no extra toast spam.</summary>
+    /// <summary>Soft nudge after idle — visual cue only, no toast spam.</summary>
     public void SoftIdleHint()
     {
-        ShowHint();
-        // Clear stock highlight if that was the only cue
-        if (stockPile != null)
-        {
-            Pile stock = stockPile.GetComponent<Pile>();
-            if (stock != null) FlashPileHighlight(stock, 1.2f);
-        }
+        ShowHint(quiet: true);
     }
 
     private bool MoveToTableauCheck(CardData cardData, int index, int cardsToPlace = 1)
