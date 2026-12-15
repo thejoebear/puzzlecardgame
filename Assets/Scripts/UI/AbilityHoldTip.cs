@@ -68,7 +68,7 @@ public class AbilityHoldTip : MonoBehaviour, IPointerDownHandler, IPointerUpHand
             string afford = wallet >= cost
                 ? "ready"
                 : (wallet > 0 ? $"{cost - wallet} short" : "need coins");
-            PlayFeedbackToast.Ensure()?.Show($"{name} · {cost} ({afford}) — {body}", 3.2f);
+            PlayFeedbackToast.Ensure()?.Show($"{name} · {wallet}/{cost} ({afford}) — {body}", 3.2f);
         }
         // Swallow the click that fires when the finger lifts after a long-press.
         if (system != null)
