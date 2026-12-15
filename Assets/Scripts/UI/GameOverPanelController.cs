@@ -29,7 +29,7 @@ public class GameOverPanelController : MonoBehaviour
         EnsureRestartReady();
     }
 
-    /// <summary>Stop restart gate and restore Restart interactable + full alpha.</summary>
+    /// <summary>Stop restart gate and restore Restart interactable + full alpha; keep MAP available.</summary>
     private void EnsureRestartReady()
     {
         if (restartGateRoutine != null)
@@ -45,6 +45,9 @@ public class GameOverPanelController : MonoBehaviour
             c.a = 1f;
             restartLabel.color = c;
         }
+        // MAP stays available for egress (same as during gate)
+        if (menuButton != null)
+            menuButton.interactable = true;
     }
 
     private void CacheTexts()
@@ -288,9 +291,11 @@ public class GameOverPanelController : MonoBehaviour
     public static void AttachAndShow(GameObject panel, SolitaireManager manager)
     {
         if (panel == null) return;
+        // Activate before ShowGuidance so Restart-gate coroutine can StartCoroutine
+        // (inactive GameObjects cannot run coroutines — mirrors Victory Present order).
+        panel.SetActive(true);
         GameOverPanelController ctrl = panel.GetComponent<GameOverPanelController>();
         if (ctrl == null) ctrl = panel.AddComponent<GameOverPanelController>();
         ctrl.ShowGuidance(manager);
-        panel.SetActive(true);
     }
 }
