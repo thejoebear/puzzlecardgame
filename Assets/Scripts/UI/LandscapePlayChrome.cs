@@ -75,7 +75,7 @@ public class LandscapePlayChrome : MonoBehaviour
             // Slightly tighter ability button cluster in landscape
             HorizontalLayoutGroup hlg = abilityBar.GetComponent<HorizontalLayoutGroup>();
             if (hlg == null) hlg = abilityBar.GetComponentInChildren<HorizontalLayoutGroup>();
-            if (hlg != null) hlg.spacing = landscape ? 6f : 18f;
+            if (hlg != null) hlg.spacing = landscape ? 5f : 16f;
         }
 
         if (headerBar != null)
@@ -112,12 +112,12 @@ public class LandscapePlayChrome : MonoBehaviour
             {
                 LayoutElement starLe = starBar.GetComponent<LayoutElement>();
                 if (starLe != null && starLe.preferredHeight > 0f)
-                    starLe.preferredHeight = landscape ? 24f : 32f;
+                    starLe.preferredHeight = landscape ? 22f : 32f;
                 RectTransform starRt = starBar as RectTransform;
                 if (starRt != null)
                 {
                     Vector2 size = starRt.sizeDelta;
-                    size.y = landscape ? 24f : 36f;
+                    size.y = landscape ? 22f : 36f;
                     starRt.sizeDelta = size;
                 }
             }

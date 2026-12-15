@@ -91,7 +91,7 @@ public class MoveCardCommand : ISolitaireCommand
                     targetLocalPos = new Vector3(0, -(pileCount - 1) * spacing, 0);
                 else if (targetPile.type == PileType.Foundation)
                 {
-                    float depth = Mathf.Min(pileCount - 1, 8) * 5.2f;
+                    float depth = Mathf.Min(pileCount - 1, 8) * 5.4f;
                     targetLocalPos = new Vector3(depth * 0.48f, depth * 0.38f, 0f);
                 }
 
@@ -106,7 +106,7 @@ public class MoveCardCommand : ISolitaireCommand
                         display.transform.SetParent(targetPile.transform, true);
                         display.transform.localPosition = targetLocalPos;
                         // Land juice: foundation snaps feel punchier than tableau parks
-                        display.GetComponent<CardMotion>()?.PopSnap(toFoundation ? 0.32f : 0.16f);
+                        display.GetComponent<CardMotion>()?.PopSnap(toFoundation ? 0.34f : 0.17f);
                     }
                     if (AudioManager.Instance != null) AudioManager.Instance.PlayCardSnap();
                 }, Quaternion.identity, Vector3.one);
@@ -162,7 +162,7 @@ public class MoveCardCommand : ISolitaireCommand
                 if (have == need - 1)
                 {
                     CardDisplay top = manager.FindCardDisplay(cards[cards.Count - 1]);
-                    top?.GetComponent<CardMotion>()?.PopSnap(0.34f);
+                    top?.GetComponent<CardMotion>()?.PopSnap(0.36f);
                     PlayFeedbackToast.Ensure()?.Show("One more to clear!", 1.45f);
                 }
                 else if (openedSlot)
@@ -346,7 +346,7 @@ public class DrawStockCommand : ISolitaireCommand
             motion.MoveTo(targetPos, 0.15f, () =>
             {
                 // Draw should feel like a fresh opportunity, not a dead flick
-                motion.PopSnap(0.22f);
+                motion.PopSnap(0.24f);
             }, Quaternion.identity, Vector3.one);
         }
 
