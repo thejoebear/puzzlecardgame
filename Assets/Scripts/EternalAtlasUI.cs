@@ -38,6 +38,7 @@ public class EternalAtlasUI : MonoBehaviour
     private TextMeshProUGUI emptyCoachLabel;
     private VerticalLayoutGroup factsLayout;
     private ScrollRect factsScroll;
+    private AtlasLeafDetailPanel leafDetail;
 
     void Awake()
     {
@@ -67,6 +68,7 @@ public class EternalAtlasUI : MonoBehaviour
         if (panel != null) panel.SetActive(true);
         EnsureFactsLayout();
         EnsureSummaryLabel();
+        EnsureLeafDetail();
         InitializeSidebar();
 
         FactPack openPack = selectedPack;
@@ -85,6 +87,8 @@ public class EternalAtlasUI : MonoBehaviour
             revealRoutine = null;
         }
 
+        if (leafDetail != null) leafDetail.Hide();
+
         if (CollectionManager.Instance != null)
         {
             if (selectedPack != null)
@@ -95,6 +99,21 @@ public class EternalAtlasUI : MonoBehaviour
         if (panel != null) panel.SetActive(false);
         if (MainMenuManager.Instance != null)
             MainMenuManager.Instance.RefreshAtlasBadge();
+    }
+
+    private void EnsureLeafDetail()
+    {
+        if (panel == null) return;
+        leafDetail = AtlasLeafDetailPanel.Ensure(panel.transform);
+    }
+
+    private void HandleLeafSelected(AtlasFactEntryView view)
+    {
+        if (view == null || !view.Discovered) return;
+        EnsureLeafDetail();
+        leafDetail?.Show(view.Index, view.Title, view.Body, view.Category);
+        if (CollectionManager.Instance != null && selectedPack != null)
+            CollectionManager.Instance.MarkFactSeen(selectedPack, view.Index);
     }
 
     private FactPack PickBestCategoryToShow()
@@ -279,7 +298,6 @@ public class EternalAtlasUI : MonoBehaviour
 
             GameObject entry = Instantiate(factEntryPrefab, factsContent);
             AtlasFactEntryView view = AtlasFactEntryView.Bind(entry);
-            bool categoryComplete = collected == total; // temporary; fixed after loop
             view.Apply(
                 i,
                 selectedPack.GetTitle(i),
@@ -288,6 +306,7 @@ public class EternalAtlasUI : MonoBehaviour
                 isNew,
                 false,
                 selectedPack.category);
+            view.BindClick(HandleLeafSelected);
 
             if (animateNew && isNew)
                 newViews.Add(view);

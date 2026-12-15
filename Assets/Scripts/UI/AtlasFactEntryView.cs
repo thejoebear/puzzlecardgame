@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
+using System;
 using System.Collections;
 
 /// <summary>
@@ -14,6 +15,14 @@ public class AtlasFactEntryView : MonoBehaviour
     public TextMeshProUGUI bodyLabel;
     public Image accentBar;
     public CanvasGroup canvasGroup;
+    public Button hitButton;
+
+    private int boundIndex;
+    private string boundTitle;
+    private string boundBody;
+    private bool boundDiscovered;
+    private CardCategory boundCategory;
+    private Action<AtlasFactEntryView> onSelected;
 
     private static readonly Color RevealedInk = new Color(0.92f, 0.95f, 1f, 1f);
     private static readonly Color RevealedTitle = new Color(0.78f, 0.88f, 1f, 1f);
@@ -101,7 +110,42 @@ public class AtlasFactEntryView : MonoBehaviour
             accentBar = barGo.GetComponent<Image>();
             accentBar.raycastTarget = false;
         }
+
+        if (hitButton == null)
+        {
+            hitButton = gameObject.GetComponent<Button>();
+            if (hitButton == null) hitButton = gameObject.AddComponent<Button>();
+            hitButton.transition = Selectable.Transition.None;
+            // Need a graphic for raycasts — use accent or an invisible image.
+            Image hitGraphic = gameObject.GetComponent<Image>();
+            if (hitGraphic == null)
+            {
+                hitGraphic = gameObject.AddComponent<Image>();
+                hitGraphic.color = new Color(1f, 1f, 1f, 0.01f);
+            }
+            hitGraphic.raycastTarget = true;
+            hitButton.targetGraphic = hitGraphic;
+            hitButton.onClick.RemoveAllListeners();
+            hitButton.onClick.AddListener(() => onSelected?.Invoke(this));
+        }
     }
+
+    public void BindClick(Action<AtlasFactEntryView> handler)
+    {
+        onSelected = handler;
+        EnsureLayout();
+        if (hitButton != null)
+        {
+            hitButton.onClick.RemoveAllListeners();
+            hitButton.onClick.AddListener(() => onSelected?.Invoke(this));
+        }
+    }
+
+    public int Index => boundIndex;
+    public string Title => boundTitle;
+    public string Body => boundBody;
+    public bool Discovered => boundDiscovered;
+    public CardCategory Category => boundCategory;
 
     private TextMeshProUGUI FindOrCreateLabel(string name, Vector2 anchorMin, Vector2 anchorMax, float size, FontStyles style)
     {
@@ -134,6 +178,12 @@ public class AtlasFactEntryView : MonoBehaviour
     {
         EnsureLayout();
 
+        boundIndex = index;
+        boundTitle = title;
+        boundBody = body;
+        boundDiscovered = discovered;
+        boundCategory = category;
+
         Color catInk = AtlasCategoryPalette.For(category);
         string leaf = $"LEAF {(index + 1):00}";
         if (indexLabel != null)
@@ -152,7 +202,8 @@ public class AtlasFactEntryView : MonoBehaviour
 
             if (bodyLabel != null)
             {
-                bodyLabel.text = body;
+                // List rows keep a compact preview; full text opens in the detail panel.
+                bodyLabel.text = TruncatePreview(body, 110);
                 bodyLabel.color = RevealedInk;
             }
 
@@ -162,6 +213,8 @@ public class AtlasFactEntryView : MonoBehaviour
                 else if (categoryComplete) accentBar.color = AccentComplete;
                 else accentBar.color = catInk;
             }
+
+            if (hitButton != null) hitButton.interactable = true;
         }
         else
         {
@@ -179,10 +232,18 @@ public class AtlasFactEntryView : MonoBehaviour
 
             if (accentBar != null)
                 accentBar.color = AtlasCategoryPalette.Dim(category, 0.28f);
+
+            if (hitButton != null) hitButton.interactable = false;
         }
 
         if (canvasGroup != null)
             canvasGroup.alpha = discovered ? 1f : 0.72f;
+    }
+
+    private static string TruncatePreview(string text, int max)
+    {
+        if (string.IsNullOrEmpty(text) || text.Length <= max) return text;
+        return text.Substring(0, max - 1).TrimEnd() + "…";
     }
 
     public IEnumerator PlayRevealPulse(float delay)
