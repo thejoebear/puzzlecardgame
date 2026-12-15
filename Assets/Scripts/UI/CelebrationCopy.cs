@@ -214,6 +214,11 @@ public static class CelebrationCopy
 
     public static float ClampLoseRestartGateSeconds(float delay) =>
         Mathf.Clamp(delay, LoseRestartGateMinSeconds, LoseRestartGateMaxSeconds);
+
+    /// <summary>Continue-gate delay from star ignition timing (scaled time; matches VictoryStarIgnition).</summary>
+    public static float ContinueGateDelayFromIgnition(float initialDelay, float delayBetweenStars, float popDuration, int stars) =>
+        ClampContinueGateSeconds(
+            initialDelay + delayBetweenStars * Mathf.Max(1, stars) + popDuration * IgnitionPopSettleFactor);
     public const float IgnitionPopSettleFactor = 0.5f;
     /// <summary>Fallback delay before Present when CelestialVFXManager has no winSequenceDelay.</summary>
     public const float VictoryPresentDelayFallbackSeconds = 2.0f;

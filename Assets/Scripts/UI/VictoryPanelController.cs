@@ -461,7 +461,8 @@ public class VictoryPanelController : MonoBehaviour
         VictoryStarIgnition ignition = GetComponentInChildren<VictoryStarIgnition>(true);
         float delay = CelebrationCopy.ContinueGateFallbackSeconds;
         if (ignition != null)
-            delay = ignition.initialDelay + ignition.delayBetweenStars * Mathf.Max(1, stars) + ignition.popDuration * CelebrationCopy.IgnitionPopSettleFactor;
+            delay = CelebrationCopy.ContinueGateDelayFromIgnition(
+                ignition.initialDelay, ignition.delayBetweenStars, ignition.popDuration, stars);
 
         EnsureContinueReady();
         continueGateRoutine = StartCoroutine(EnableContinueAfterDelay(btn, delay));
@@ -480,7 +481,7 @@ public class VictoryPanelController : MonoBehaviour
         CelebrationCopy.SetLabelAlpha(nextLabel, CelebrationCopy.GateDimAlpha);
 
         // Scaled WaitForSeconds — matches VictoryStarIgnition timing (same timeScale)
-        yield return new WaitForSeconds(CelebrationCopy.ClampContinueGateSeconds(delay));
+        yield return new WaitForSeconds(delay);
 
         if (btn != null) btn.interactable = true;
         if (nextLabel != null) nextLabel.color = labelColor;
