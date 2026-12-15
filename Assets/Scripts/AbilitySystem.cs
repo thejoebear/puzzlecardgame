@@ -77,6 +77,10 @@ public class AbilitySystem : MonoBehaviour
                 if (AudioManager.Instance != null) AudioManager.Instance.TransitionToCosmic(true, 1.5f);
             }
 
+            if (slot.buttonJuice != null) slot.buttonJuice.SetPulse(true);
+            string abilityName = slot.effect.GetType().Name.Replace("Ability", "");
+            PlayFeedbackToast.Ensure()?.Show(abilityName, 1.2f);
+
             UpdateUI();
             UpdateHUDCoins();
         }
@@ -85,6 +89,7 @@ public class AbilitySystem : MonoBehaviour
             // Not enough coins feedback
             if (slot.buttonJuice != null) slot.buttonJuice.Shake();
             if (AudioManager.Instance != null) AudioManager.Instance.PlayError();
+            PlayFeedbackToast.Ensure()?.Show($"Need {chargeCost} coins", 1.4f);
         }
     }
 
