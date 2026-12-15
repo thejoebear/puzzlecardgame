@@ -494,9 +494,12 @@ public static class CelebrationCopy
 
     public static bool IsOneStarClear(int stars) => stars == OneStarCount;
 
+    /// <summary>No prior star save for this voyage node.</summary>
+    public static bool IsUnchartedVoyage(int previousBestStars) => previousBestStars <= 0;
+
     /// <summary>First clear of a voyage node (no prior star save).</summary>
     public static bool IsFirstClear(int previousBestStars, int stars) =>
-        previousBestStars <= 0 && stars > 0;
+        IsUnchartedVoyage(previousBestStars) && stars > 0;
 
     /// <summary>Daily ArcHive levels use a negative level index.</summary>
     public static bool IsDailyLevel(int levelIndex) => levelIndex < 0;
@@ -749,7 +752,7 @@ public static class CelebrationCopy
         isDaily ? DailyStampLine(stars) : null;
 
     public static string UnlockLine(bool hasNext, int previousBestStars) =>
-        hasNext && previousBestStars <= 0 ? UnlockVoyageLine : null;
+        hasNext && IsUnchartedVoyage(previousBestStars) ? UnlockVoyageLine : null;
 
     /// <summary>First-clear best beat already signals a new voyage claim; skip UnlockVoyageLine echo.</summary>
     public static string ResolveUnlockLine(bool hasNext, int previousBestStars, int stars) =>
