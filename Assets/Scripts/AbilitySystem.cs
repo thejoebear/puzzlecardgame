@@ -88,6 +88,7 @@ public class AbilitySystem : MonoBehaviour
     {
         isNebulaActive = false;
         nebulaMovesRemaining = 0;
+        suppressNebulaConsume = false;
         warnedNebulaLastMove = false;
         lastUsedSlot = null;
         lastSpentCost = 0;
