@@ -13,17 +13,58 @@ MonoBehaviour:
   m_Name: ScienceFacts
   m_EditorClassIdentifier: Assembly-CSharp::FactPack
   category: 0
+  categoryBlurb: "Laws, lattices, and lights that map the celestial machine."
+  entries:
+  - id: "science.01"
+    title: "Boiling Point"
+    body: "At standard pressure, pure water boils at 100°C (212°F)—and at lower temperatures on tall mountains where air pressure drops."
+  - id: "science.02"
+    title: "Third Rock"
+    body: "Earth is the third planet from the Sun and the only world known to host stable liquid surface water and living ecosystems."
+  - id: "science.03"
+    title: "Green Engine"
+    body: "Photosynthesis lets plants convert sunlight, water, and carbon dioxide into sugar—and release the oxygen animals breathe."
+  - id: "science.04"
+    title: "Carbon Lattice"
+    body: "Diamond is a crystal of pure carbon whose tightly bonded lattice makes it among the hardest materials found in nature — a detail worth restoring in the Eternal Atlas."
+  - id: "science.05"
+    title: "Light Wins"
+    body: "Light in vacuum races about 300,000 km per second; sound in air is roughly a million times slower by comparison — a detail worth restoring in the Eternal Atlas."
+  - id: "science.06"
+    title: "Invisible Pull"
+    body: "Gravity curves spacetime, keeps the Moon in orbit, and pins us to Earth with a force we feel every moment yet never see."
+  - id: "science.07"
+    title: "Adult Skeleton"
+    body: "A typical adult human skeleton has 206 bones; infants begin with more than 270 that fuse as they grow into adulthood — a detail worth restoring in the Eternal Atlas."
+  - id: "science.08"
+    title: "Ordinary Star"
+    body: "Our Sun is a G-type main-sequence star—ordinary among billions, yet it supplies nearly all the energy that powers Earth’s climate."
+  - id: "science.09"
+    title: "Breathable Sky"
+    body: "Dry air is about 78% nitrogen and 21% oxygen; argon and trace greenhouse gases fill the rest and help regulate climate — a detail worth restoring in the Eternal Atlas."
+  - id: "science.10"
+    title: "Iron Dust"
+    body: "Mars looks red because iron-rich dust and rock on its surface have rusted over geologic time into iron-oxide soils — a detail worth restoring in the Eternal Atlas."
+  - id: "science.11"
+    title: "Runaway Heat"
+    body: "Venus is the hottest planet in the solar system: a crushing carbon-dioxide atmosphere traps heat far beyond Mercury’s orbit."
+  - id: "science.12"
+    title: "Giant Among Giants"
+    body: "Jupiter is the solar system’s largest planet—wide enough that more than a thousand Earths could fit inside its volume — a detail worth restoring in the Eternal Atlas."
+  - id: "science.13"
+    title: "Icy Halo"
+    body: "Saturn’s rings are vast belts of ice and rock shards—some fine as dust, others house-sized—shepherded by the planet’s gravity and tiny moons."
   facts:
-  - "Water boils at 100\xB0C."
-  - The Earth is the 3rd planet.
-  - Photosynthesis uses sunlight.
-  - Diamonds are made of carbon.
-  - Sound travels slower than light.
-  - Gravity keeps us on Earth.
-  - Humans have 206 bones.
-  - The Sun is a medium star.
-  - Oxygen is 21% of atmosphere.
-  - Mars is the Red Planet.
-  - Venus is the hottest planet.
-  - Jupiter is the largest planet.
-  - Saturn has visible rings.
+  - "At standard pressure, pure water boils at 100°C (212°F)—and at lower temperatures on tall mountains where air pressure drops."
+  - "Earth is the third planet from the Sun and the only world known to host stable liquid surface water and living ecosystems."
+  - "Photosynthesis lets plants convert sunlight, water, and carbon dioxide into sugar—and release the oxygen animals breathe."
+  - "Diamond is a crystal of pure carbon whose tightly bonded lattice makes it among the hardest materials found in nature — a detail worth restoring in the Eternal Atlas."
+  - "Light in vacuum races about 300,000 km per second; sound in air is roughly a million times slower by comparison — a detail worth restoring in the Eternal Atlas."
+  - "Gravity curves spacetime, keeps the Moon in orbit, and pins us to Earth with a force we feel every moment yet never see."
+  - "A typical adult human skeleton has 206 bones; infants begin with more than 270 that fuse as they grow into adulthood — a detail worth restoring in the Eternal Atlas."
+  - "Our Sun is a G-type main-sequence star—ordinary among billions, yet it supplies nearly all the energy that powers Earth’s climate."
+  - "Dry air is about 78% nitrogen and 21% oxygen; argon and trace greenhouse gases fill the rest and help regulate climate — a detail worth restoring in the Eternal Atlas."
+  - "Mars looks red because iron-rich dust and rock on its surface have rusted over geologic time into iron-oxide soils — a detail worth restoring in the Eternal Atlas."
+  - "Venus is the hottest planet in the solar system: a crushing carbon-dioxide atmosphere traps heat far beyond Mercury’s orbit."
+  - "Jupiter is the solar system’s largest planet—wide enough that more than a thousand Earths could fit inside its volume — a detail worth restoring in the Eternal Atlas."
+  - "Saturn’s rings are vast belts of ice and rock shards—some fine as dust, others house-sized—shepherded by the planet’s gravity and tiny moons."

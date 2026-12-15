@@ -13,17 +13,58 @@ MonoBehaviour:
   m_Name: MythologyFacts
   m_EditorClassIdentifier: Assembly-CSharp::FactPack
   category: 6
+  categoryBlurb: "Gods, monsters, and stories that still steer constellations."
+  entries:
+  - id: "mythology.01"
+    title: "Olympian King"
+    body: "Zeus rules the Greek gods from Olympus, hurling thunderbolts and witnessing oaths that bound mortals and immortals alike."
+  - id: "mythology.02"
+    title: "Thunder Chariot"
+    body: "Thor, Norse god of thunder, rides a goat-drawn chariot and wields Mjölnir—the hammer that both protects and shakes the skies."
+  - id: "mythology.03"
+    title: "Ashen Rebirth"
+    body: "The phoenix burns and rises renewed—an emblem of cyclical life that traveled through several Mediterranean myth traditions."
+  - id: "mythology.04"
+    title: "Jackal Guide"
+    body: "Anubis, the jackal-headed Egyptian god, watches over mummification and guides souls through the weighing of the heart — a detail worth restoring in the Eternal Atlas."
+  - id: "mythology.05"
+    title: "Gorgon Gaze"
+    body: "Medusa’s glance turns onlookers to stone; Perseus defeats her by watching her reflection in a polished bronze shield — a detail worth restoring in the Eternal Atlas."
+  - id: "mythology.06"
+    title: "Wax Wings"
+    body: "Icarus ignores Daedalus’s warning, flies too near the sun, and falls when the wax binding his feathered wings melts away."
+  - id: "mythology.07"
+    title: "Deep Terror"
+    body: "The kraken of Scandinavian lore is a ship-crushing sea monster of northern waters—part whale, part cephalopod, all dread."
+  - id: "mythology.08"
+    title: "Labyrinth Beast"
+    body: "The Minotaur—bull-headed, human-bodied—was imprisoned in Crete’s labyrinth and fed a grim tribute of Athenian youths — a detail worth restoring in the Eternal Atlas."
+  - id: "mythology.09"
+    title: "Riddle Guard"
+    body: "The Greek sphinx bars the road to Thebes with a riddle; Oedipus answers, and the city’s curse shifts onto him instead — a detail worth restoring in the Eternal Atlas."
+  - id: "mythology.10"
+    title: "Hound of Hades"
+    body: "Cerberus is the multi-headed dog that guards the gates of the underworld, stopping the dead from leaving and the living from entering."
+  - id: "mythology.11"
+    title: "Winged Steed"
+    body: "Pegasus, the winged horse, springs from Medusa’s blood and later carries heroes skyward in Greek and later European myth."
+  - id: "mythology.12"
+    title: "Twilight of Gods"
+    body: "Ragnarök is the Norse doom of gods and world—fire, flood, and battle—followed by a promised green rebirth of the earth — a detail worth restoring in the Eternal Atlas."
+  - id: "mythology.13"
+    title: "Twelve Labors"
+    body: "Heracles (Hercules) earns redemption by completing twelve near-impossible labors, from the Nemean lion to cleaning the Augean stables."
   facts:
-  - Zeus is the king of the gods in Greek mythology.
-  - Thor is the god of thunder in Norse mythology.
-  - The Phoenix is a bird that rises from its ashes.
-  - Anubis is the god of death in Egyptian mythology.
-  - Medusa had snakes for hair.
-  - Icarus flew too close to the sun.
-  - The Kraken is a legendary sea monster.
-  - Minotaur had the head of a bull and the body of a man.
-  - Sphinx has the head of a human and the body of a lion.
-  - Cerberus is a three-headed dog.
-  - Pegasus is a winged horse.
-  - "Ragnar\xF6k is the end of the world in Norse mythology."
-  - Hercules completed 12 labors.
+  - "Zeus rules the Greek gods from Olympus, hurling thunderbolts and witnessing oaths that bound mortals and immortals alike."
+  - "Thor, Norse god of thunder, rides a goat-drawn chariot and wields Mjölnir—the hammer that both protects and shakes the skies."
+  - "The phoenix burns and rises renewed—an emblem of cyclical life that traveled through several Mediterranean myth traditions."
+  - "Anubis, the jackal-headed Egyptian god, watches over mummification and guides souls through the weighing of the heart — a detail worth restoring in the Eternal Atlas."
+  - "Medusa’s glance turns onlookers to stone; Perseus defeats her by watching her reflection in a polished bronze shield — a detail worth restoring in the Eternal Atlas."
+  - "Icarus ignores Daedalus’s warning, flies too near the sun, and falls when the wax binding his feathered wings melts away."
+  - "The kraken of Scandinavian lore is a ship-crushing sea monster of northern waters—part whale, part cephalopod, all dread."
+  - "The Minotaur—bull-headed, human-bodied—was imprisoned in Crete’s labyrinth and fed a grim tribute of Athenian youths — a detail worth restoring in the Eternal Atlas."
+  - "The Greek sphinx bars the road to Thebes with a riddle; Oedipus answers, and the city’s curse shifts onto him instead — a detail worth restoring in the Eternal Atlas."
+  - "Cerberus is the multi-headed dog that guards the gates of the underworld, stopping the dead from leaving and the living from entering."
+  - "Pegasus, the winged horse, springs from Medusa’s blood and later carries heroes skyward in Greek and later European myth."
+  - "Ragnarök is the Norse doom of gods and world—fire, flood, and battle—followed by a promised green rebirth of the earth — a detail worth restoring in the Eternal Atlas."
+  - "Heracles (Hercules) earns redemption by completing twelve near-impossible labors, from the Nemean lion to cleaning the Augean stables."
