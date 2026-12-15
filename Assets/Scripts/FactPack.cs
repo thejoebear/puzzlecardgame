@@ -20,6 +20,10 @@ public class FactPack : ScriptableObject
 {
     public CardCategory category;
 
+    [TextArea(1, 3)]
+    [Tooltip("One-line constellation blurb shown under the category title in the journal.")]
+    public string categoryBlurb;
+
     [Tooltip("Structured atlas entries (preferred).")]
     public List<AtlasFact> entries = new List<AtlasFact>();
 
@@ -95,6 +99,26 @@ public class FactPack : ScriptableObject
         }
 
         return GetBody(index);
+    }
+
+    public string GetCategoryBlurb()
+    {
+        if (!string.IsNullOrWhiteSpace(categoryBlurb))
+            return categoryBlurb.Trim();
+
+        switch (category)
+        {
+            case CardCategory.Science: return "Laws, lattices, and lights that map the celestial machine.";
+            case CardCategory.History: return "Empires, charters, and turning points restored from the archive.";
+            case CardCategory.Geography: return "Heights, shores, and climates that shape every voyage.";
+            case CardCategory.Arts: return "Pigment, stone, and vision that refuse to stay sealed.";
+            case CardCategory.Nature: return "Living systems—strange, patient, and older than memory.";
+            case CardCategory.Technology: return "Tools, networks, and accidents that rewired the modern sky.";
+            case CardCategory.Mythology: return "Gods, monsters, and stories that still steer constellations.";
+            case CardCategory.Literature: return "Pages, voices, and inventions that outlive their authors.";
+            case CardCategory.Music: return "Notes, instruments, and first songs that traveled farther than maps.";
+            default: return "A constellation of restored knowledge.";
+        }
     }
 
 #if UNITY_EDITOR

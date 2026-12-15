@@ -151,15 +151,15 @@ public class CollectionManager : MonoBehaviour
 
         if (constellationComplete)
         {
-            toast.Show($"Constellation restored · {category} archive complete", 4.2f);
+            toast.Show($"✦ Constellation restored · {category} archive complete — open the Atlas", 4.2f);
             return;
         }
 
         string sample = pendingRevealBuffer.Count > 0 ? PreferTitle(pendingRevealBuffer[0], 48) : category.ToString();
         if (newCount == 1)
-            toast.Show($"Atlas leaf restored · {category}: {sample}", 3.6f);
+            toast.Show($"Atlas leaf · {category}: {sample}", 3.4f);
         else
-            toast.Show($"Atlas +{newCount} · {category} · {sample}", 3.8f);
+            toast.Show($"Atlas +{newCount} leaves · {category} · {sample}", 3.6f);
     }
 
     private static string PreferTitle(string text, int max)

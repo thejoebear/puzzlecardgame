@@ -43,6 +43,7 @@ public class EternalAtlasUI : MonoBehaviour
     private readonly Dictionary<FactPack, Button> sidebarButtons = new Dictionary<FactPack, Button>();
     private Coroutine revealRoutine;
     private TextMeshProUGUI summaryLabel;
+    private TextMeshProUGUI categoryBlurbLabel;
     private TextMeshProUGUI emptyCoachLabel;
     private GameObject emptyStatePanel;
     private TextMeshProUGUI emptyStateTitle;
@@ -583,6 +584,15 @@ public class EternalAtlasUI : MonoBehaviour
         string catName = selectedPack.category.ToString();
         if (categoryTitleText != null)
             categoryTitleText.text = catName.ToUpperInvariant();
+        EnsureCategoryBlurbLabel();
+        if (categoryBlurbLabel != null)
+        {
+            categoryBlurbLabel.text = selectedPack.GetCategoryBlurb();
+            categoryBlurbLabel.color = Color.Lerp(
+                new Color(0.75f, 0.82f, 0.95f, 0.95f),
+                AtlasCategoryPalette.For(selectedPack.category),
+                0.35f);
+        }
 
         if (factsContent != null)
         {
@@ -784,6 +794,35 @@ public class EternalAtlasUI : MonoBehaviour
             if (emptyShowAllButton != null)
                 emptyShowAllButton.gameObject.SetActive(offerShowAll);
         }
+    }
+
+    private void EnsureCategoryBlurbLabel()
+    {
+        if (categoryBlurbLabel != null || categoryTitleText == null) return;
+        Transform parent = categoryTitleText.transform.parent;
+        if (parent == null) return;
+
+        Transform existing = parent.Find("AtlasCategoryBlurb");
+        GameObject go = existing != null ? existing.gameObject : null;
+        if (go == null)
+        {
+            go = new GameObject("AtlasCategoryBlurb", typeof(RectTransform), typeof(TextMeshProUGUI));
+            go.transform.SetParent(parent, false);
+            RectTransform rt = go.GetComponent<RectTransform>();
+            RectTransform titleRt = categoryTitleText.rectTransform;
+            rt.anchorMin = titleRt.anchorMin;
+            rt.anchorMax = titleRt.anchorMax;
+            rt.pivot = titleRt.pivot;
+            rt.sizeDelta = new Vector2(Mathf.Max(320f, titleRt.sizeDelta.x), 36f);
+            rt.anchoredPosition = titleRt.anchoredPosition + new Vector2(0f, -30f);
+        }
+
+        categoryBlurbLabel = go.GetComponent<TextMeshProUGUI>();
+        categoryBlurbLabel.fontSize = 15f;
+        categoryBlurbLabel.fontStyle = FontStyles.Italic;
+        categoryBlurbLabel.enableWordWrapping = true;
+        categoryBlurbLabel.alignment = TextAlignmentOptions.Left;
+        categoryBlurbLabel.raycastTarget = false;
     }
 
     private void EnsureEmptyCoach()

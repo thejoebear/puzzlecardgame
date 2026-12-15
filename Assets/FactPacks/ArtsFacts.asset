@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: ArtsFacts
   m_EditorClassIdentifier: Assembly-CSharp::FactPack
   category: 3
+  categoryBlurb: "Pigment, stone, and vision that refuse to stay sealed."
   entries:
   - id: "arts.01"
     title: "Mona’s Gaze"

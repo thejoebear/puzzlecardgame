@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: MythologyFacts
   m_EditorClassIdentifier: Assembly-CSharp::FactPack
   category: 6
+  categoryBlurb: "Gods, monsters, and stories that still steer constellations."
   entries:
   - id: "mythology.01"
     title: "Olympian King"

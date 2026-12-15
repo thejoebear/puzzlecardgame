@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: ScienceFacts
   m_EditorClassIdentifier: Assembly-CSharp::FactPack
   category: 0
+  categoryBlurb: "Laws, lattices, and lights that map the celestial machine."
   entries:
   - id: "science.01"
     title: "Boiling Point"

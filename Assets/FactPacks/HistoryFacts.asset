@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: HistoryFacts
   m_EditorClassIdentifier: Assembly-CSharp::FactPack
   category: 1
+  categoryBlurb: "Empires, charters, and turning points restored from the archive."
   entries:
   - id: "history.01"
     title: "Founding Myth"

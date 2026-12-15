@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: TechnologyFacts
   m_EditorClassIdentifier: Assembly-CSharp::FactPack
   category: 5
+  categoryBlurb: "Tools, networks, and accidents that rewired the modern sky."
   entries:
   - id: "technology.01"
     title: "First Bug"

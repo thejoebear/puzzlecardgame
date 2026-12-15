@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: GeographyFacts
   m_EditorClassIdentifier: Assembly-CSharp::FactPack
   category: 2
+  categoryBlurb: "Heights, shores, and climates that shape every voyage."
   entries:
   - id: "geography.01"
     title: "Roof of Earth"

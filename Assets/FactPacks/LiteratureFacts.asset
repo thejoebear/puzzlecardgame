@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: LiteratureFacts
   m_EditorClassIdentifier: Assembly-CSharp::FactPack
   category: 7
+  categoryBlurb: "Pages, voices, and inventions that outlive their authors."
   entries:
   - id: "literature.01"
     title: "Not So Elementary"

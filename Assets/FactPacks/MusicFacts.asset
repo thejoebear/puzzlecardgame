@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: MusicFacts
   m_EditorClassIdentifier: Assembly-CSharp::FactPack
   category: 8
+  categoryBlurb: "Notes, instruments, and first songs that traveled farther than maps."
   entries:
   - id: "music.01"
     title: "Deaf Ninth"

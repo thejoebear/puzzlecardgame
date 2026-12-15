@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: NatureFacts
   m_EditorClassIdentifier: Assembly-CSharp::FactPack
   category: 4
+  categoryBlurb: "Living systems—strange, patient, and older than memory."
   entries:
   - id: "nature.01"
     title: "Wood Wide Web"

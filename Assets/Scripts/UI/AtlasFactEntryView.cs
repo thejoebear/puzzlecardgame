@@ -54,13 +54,13 @@ public class AtlasFactEntryView : MonoBehaviour
             root.anchorMin = new Vector2(0f, 1f);
             root.anchorMax = new Vector2(1f, 1f);
             root.pivot = new Vector2(0.5f, 1f);
-            root.sizeDelta = new Vector2(0f, 86f);
+            root.sizeDelta = new Vector2(0f, 96f);
         }
 
         LayoutElement layout = gameObject.GetComponent<LayoutElement>();
         if (layout == null) layout = gameObject.AddComponent<LayoutElement>();
-        layout.minHeight = 78f;
-        layout.preferredHeight = 86f;
+        layout.minHeight = 88f;
+        layout.preferredHeight = 96f;
         layout.flexibleWidth = 1f;
 
         // Legacy prefab is a single TMP on the root — repurpose it as the body.
@@ -229,7 +229,7 @@ public class AtlasFactEntryView : MonoBehaviour
             if (bodyLabel != null)
             {
                 // List rows keep a compact preview; full text opens in the detail panel.
-                bodyLabel.text = TruncatePreview(body, 110);
+                bodyLabel.text = TruncatePreview(body, 140);
                 bodyLabel.color = RevealedInk;
             }
 
