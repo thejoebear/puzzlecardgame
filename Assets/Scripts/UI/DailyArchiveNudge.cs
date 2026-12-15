@@ -71,9 +71,17 @@ public class DailyArchiveNudge : MonoBehaviour
             if (ProgressionManager.Instance.HasSeenTip(tipId)) return;
             ProgressionManager.Instance.MarkTipSeen(tipId);
 
-            string msg = !string.IsNullOrEmpty(voidEve)
-                ? $"Streak {streak} still open — {voidEve} tomorrow. Clear {mode} tonight."
-                : $"Streak {streak} still open — clear {mode} before midnight.";
+            string msg;
+            if (!string.IsNullOrEmpty(voidEve))
+                msg = $"Streak {streak} still open — {voidEve} tomorrow. Clear {mode} tonight.";
+            else
+            {
+                int days = DailyChallengeManager.DaysUntilNextVoid();
+                string next = days > 1 && days <= 3 ? DailyChallengeManager.NextVoidShortLabel() : null;
+                msg = !string.IsNullOrEmpty(next)
+                    ? $"Streak {streak} still open — {next} in {days}d. Clear {mode} tonight."
+                    : $"Streak {streak} still open — clear {mode} before midnight.";
+            }
             PlayFeedbackToast.Ensure()?.Show(msg, 3.6f);
             return;
         }
@@ -85,9 +93,17 @@ public class DailyArchiveNudge : MonoBehaviour
             if (ProgressionManager.Instance.HasSeenTip(tipId)) return;
             ProgressionManager.Instance.MarkTipSeen(tipId);
 
-            string msg = !string.IsNullOrEmpty(voidEve)
-                ? $"Week streak {streak} — clear {mode} today. {voidEve} tomorrow."
-                : $"Week streak {streak} — clear {mode} before midnight.";
+            string msg;
+            if (!string.IsNullOrEmpty(voidEve))
+                msg = $"Week streak {streak} — clear {mode} today. {voidEve} tomorrow.";
+            else
+            {
+                int days = DailyChallengeManager.DaysUntilNextVoid();
+                string next = days > 1 && days <= 3 ? DailyChallengeManager.NextVoidShortLabel() : null;
+                msg = !string.IsNullOrEmpty(next)
+                    ? $"Week streak {streak} — clear {mode} today. {next} in {days}d."
+                    : $"Week streak {streak} — clear {mode} before midnight.";
+            }
             PlayFeedbackToast.Ensure()?.Show(msg, 3.2f);
         }
     }

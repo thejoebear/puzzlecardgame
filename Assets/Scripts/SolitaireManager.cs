@@ -1431,6 +1431,7 @@ foundationCategories[index] = null; // Release the slot
             {
                 PlayFeedbackToast.Ensure()?.Show(
                     $"{DailyRetentionCopy.DiesInClock(streak)} — one clear saves it", 1.7f);
+                MobileHaptics.Light();
             }
         }
         // Soft pop on the waste tip so the playable card reads without a toast
