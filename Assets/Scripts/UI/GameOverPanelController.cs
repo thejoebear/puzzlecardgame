@@ -160,6 +160,9 @@ public class GameOverPanelController : MonoBehaviour
         HorizontalLayoutGroup row = rowParent != null ? rowParent.GetComponent<HorizontalLayoutGroup>() : null;
         CelebrationCopy.ApplyCtaRowLayout(row);
 
+        // Trailing sibling reads as primary: FRESH DEAL / RESTART; MAP stays secondary egress
+        if (menuButton != null)
+            menuButton.transform.SetAsFirstSibling();
         if (restartButton != null)
         {
             restartButton.transform.SetAsLastSibling();

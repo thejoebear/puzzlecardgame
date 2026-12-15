@@ -424,7 +424,8 @@ public static class CelebrationCopy
     public static string ChaseLabel => "CHASE";
     /// <summary>Sentence-case chase verb for summary tips (pairs with ChaseLabel CTAs).</summary>
     public static string ChaseTipVerb => ChaseLabel.ToLowerInvariant();
-    public static string ReplayLabelDefault => "REPLAY";
+    public static string ReplayWord => "REPLAY";
+    public static string ReplayLabelDefault => ReplayWord;
     public static string ReplayDailyLabel => ReplayLabelDefault + " " + DailyWord;
     public static string ChaseDailyLabel => ChaseLabel + " " + DailyWord;
     public static string StarsCtaWord => "STARS";
@@ -740,12 +741,14 @@ public static class CelebrationCopy
 
     public static string ConstellationApexShort => ConstellationWord + " " + ApexTitle;
 
-    public static string LevelNamePrefix => "Level ";
-    public static string StarNamePrefix => "Star ";
+    public static string LevelTitleWord => "Level";
+    public static string StarTitleWord => "Star";
+    public static string LevelNamePrefix => LevelTitleWord + " ";
+    public static string StarNamePrefix => StarTitleWord + " ";
     public static string TitleDashSeparator => " - ";
     public static string FinalTipWord => "Final";
     public static string FinalStarOfConstellationPrefix =>
-        FinalTipWord + " " + StarNamePrefix.TrimEnd() + " " + OfTipWord + " " + ConstellationWord;
+        FinalTipWord + " " + StarTitleWord + " " + OfTipWord + " " + ConstellationWord;
     public static string BossName => "Boss";
     public static string ConstellationBossName => ConstellationWord + " " + BossName;
 
