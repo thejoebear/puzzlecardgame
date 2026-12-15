@@ -897,6 +897,7 @@ foundationCategories[index] = null; // Release the slot
     }
 
     internal int lastStarCount = CelebrationCopy.MaxStars;
+    private Coroutine moveHudFlashRoutine;
 
     public void ShowVictoryUI(int stars, int coinsEarned, int previousBestStars = 0)
     {
@@ -1139,7 +1140,11 @@ public void UpdateMoveCountText()
 
     if (currentStars < lastStarCount)
     {
-        if (moveCountText != null) StartCoroutine(FlashMoveCountStarBand());
+        if (moveCountText != null)
+        {
+            if (moveHudFlashRoutine != null) StopCoroutine(moveHudFlashRoutine);
+            moveHudFlashRoutine = StartCoroutine(FlashMoveCountStarBand());
+        }
     }
     lastStarCount = currentStars;
 
@@ -1253,13 +1258,16 @@ private IEnumerator FlashMoveCountStarBand()
     Color originalColor = moveCountText.color;
     // Chase-tint flash (celebration owns star-band HUD feedback; not juice VFX)
     moveCountText.color = CelebrationCopy.StarBandDropFlashColor;
-    Vector3 originalScale = moveCountText.transform.localScale;
-    moveCountText.transform.localScale = originalScale * CelebrationCopy.StarBandDropFlashScale;
+    moveCountText.transform.localScale = Vector3.one * CelebrationCopy.StarBandDropFlashScale;
 
     yield return new WaitForSeconds(CelebrationCopy.StarBandDropFlashSeconds);
 
-    moveCountText.color = originalColor;
-    moveCountText.transform.localScale = originalScale;
+    if (moveCountText != null)
+    {
+        moveCountText.color = originalColor;
+        moveCountText.transform.localScale = Vector3.one;
+    }
+    moveHudFlashRoutine = null;
 }
 
 public void Undo()
@@ -1288,25 +1296,41 @@ public void ResumeFromLoseIfNeeded()
     UpdateMoveCountText();
     // Soft HUD pulse only when still in play — skip if CheckGameOver immediately re-showed lose
     if (currentState is SolitairePlayState && moveCountText != null)
-        StartCoroutine(FlashResumeFromLoseHud());
+    {
+        if (moveHudFlashRoutine != null) StopCoroutine(moveHudFlashRoutine);
+        moveHudFlashRoutine = StartCoroutine(FlashResumeFromLoseHud());
+    }
 }
 
 private IEnumerator FlashResumeFromLoseHud()
 {
     if (moveCountText == null) yield break;
     // Abort if lose re-appeared mid-frame after CheckGameOver
-    if (!(currentState is SolitairePlayState)) yield break;
+    if (!(currentState is SolitairePlayState))
+    {
+        moveHudFlashRoutine = null;
+        yield break;
+    }
     Color originalColor = moveCountText.color;
     // Reset any mid-band-flash scale so resume pulse always starts clean
     moveCountText.transform.localScale = Vector3.one;
     moveCountText.color = CelebrationCopy.ResumeFromLoseHudFlashColor;
     moveCountText.transform.localScale = Vector3.one * CelebrationCopy.ResumeFromLoseHudFlashScale;
     yield return new WaitForSeconds(CelebrationCopy.ResumeFromLoseHudFlashSeconds);
-    if (moveCountText == null) yield break;
+    if (moveCountText == null)
+    {
+        moveHudFlashRoutine = null;
+        yield break;
+    }
     // Don't restore chase tint over a fresh lose panel
-    if (!(currentState is SolitairePlayState)) yield break;
+    if (!(currentState is SolitairePlayState))
+    {
+        moveHudFlashRoutine = null;
+        yield break;
+    }
     moveCountText.color = originalColor;
     moveCountText.transform.localScale = Vector3.one;
+    moveHudFlashRoutine = null;
 }
 
 public CardDisplay FindCardDisplay(CardData data)
