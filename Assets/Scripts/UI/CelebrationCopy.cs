@@ -6,6 +6,7 @@ using UnityEngine;
 /// </summary>
 public static class CelebrationCopy
 {
+    #region Tuning — stars, gates, layout, typography, color
     public const int MaxStars = 3;
     public const int TwoStarCount = 2;
     public const int OneStarCount = 1;
@@ -73,7 +74,9 @@ public static class CelebrationCopy
     public static readonly Color LoseCtaPrimaryColor = new Color(1f, 0.92f, 0.78f, 1f);
     public static readonly Color LoseCtaSecondaryColor = new Color(0.75f, 0.8f, 0.9f, 0.9f);
     public static readonly Color TitleDefaultColor = Color.white;
+    #endregion
 
+    #region Copy — headlines, grades, CTAs, summary beats, lose guidance
     public static string SummarySeparator => "  ·  ";
 
     public static string HeadlineDailyPerfect => "DAILY PERFECT";
@@ -382,4 +385,5 @@ public static class CelebrationCopy
             name = name.Substring(0, maxLen - TruncationEllipsis.Length).TrimEnd() + TruncationEllipsis;
         return name;
     }
+    #endregion
 }
