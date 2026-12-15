@@ -17,7 +17,7 @@ public class AdaptiveColumnScaler : MonoBehaviour
     public float minScale = 0.66f;
 
     [Header("Landscape / Height")]
-    public float landscapeMinScale = 0.77f;
+    public float landscapeMinScale = 0.78f;
     public float landscapeMaxSpacing = 60f;
     public float portraitSidePadding = 42f;
     public float landscapeSidePadding = 20f;
@@ -166,9 +166,9 @@ public class AdaptiveColumnScaler : MonoBehaviour
         if (le == null) return;
 
         if (le.preferredHeight > 0f)
-            le.preferredHeight = landscape ? Mathf.Min(le.preferredHeight, 42f) : Mathf.Max(le.preferredHeight, 110f);
+            le.preferredHeight = landscape ? Mathf.Min(le.preferredHeight, 40f) : Mathf.Max(le.preferredHeight, 110f);
         else if (landscape)
-            le.preferredHeight = 42f;
+            le.preferredHeight = 40f;
     }
 
     private float EstimateTopPilesHeight()
@@ -222,7 +222,7 @@ public class AdaptiveColumnScaler : MonoBehaviour
         // Shorter top band in landscape to free tableau height
         LayoutElement topLe = topPilesContainer.GetComponent<LayoutElement>();
         if (topLe != null)
-            topLe.preferredHeight = landscape ? 116f : 184f;
+            topLe.preferredHeight = landscape ? 114f : 182f;
     }
 
     private void SyncStockWasteAndFoundations(bool landscape, float scale)
