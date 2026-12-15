@@ -914,7 +914,7 @@ foundationCategories[index] = null; // Release the slot
             core = gained > 0 ? $"{shown}c improve" : $"{shown}c revisit";
         }
 
-        if (bossNode) core += "+boss";
+        if (bossNode) core += " · boss";
         return core;
     }
 
@@ -974,7 +974,7 @@ foundationCategories[index] = null; // Release the slot
             TMPro.TextMeshProUGUI coinText = coinGroup.GetComponentInChildren<TMPro.TextMeshProUGUI>();
             if (coinText != null)
             {
-                coinText.text = $"+{coinsEarned} Astral Coins";
+                coinText.text = $"+{coinsEarned} {AbilityEconomy.CoinWord(coinsEarned)}";
                 StartCoroutine(PopVictoryCoins(coinText.transform));
             }
         }
@@ -1266,7 +1266,9 @@ public void UpdateMoveCountText()
     {
         if (moveCountText != null) StartCoroutine(FlashMoveCountRed());
         string grade = currentStars == 2 ? "2★" : "1★";
-        PlayFeedbackToast.Ensure()?.Show($"{grade} now — win pays {fullStake} coins", 1.6f);
+        // Stake drop is urgent so it isn't buried under move feedback.
+        PlayFeedbackToast.Ensure()?.Show(
+            $"{grade} now — stake {fullStake}c", 1.6f, urgent: true);
     }
     lastStarCount = currentStars;
 

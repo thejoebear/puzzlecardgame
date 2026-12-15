@@ -69,9 +69,19 @@ public class PlayFeedbackToast : MonoBehaviour
         return toast;
     }
 
-    public void Show(string message, float seconds = 3.2f)
+    public void Show(string message, float seconds = 3.2f, bool urgent = false)
     {
         if (string.IsNullOrEmpty(message) || label == null) return;
+
+        // Urgent (refunds / refuse) replaces the current strip so failed casts feel instant.
+        if (urgent && gameObject.activeSelf && hideRoutine != null)
+        {
+            if (hideRoutine != null) StopCoroutine(hideRoutine);
+            hideRoutine = null;
+            queue.Clear();
+            ShowImmediate(message, seconds);
+            return;
+        }
 
         // If a toast is already up, queue so mid-hand economy beats aren't lost.
         if (gameObject.activeSelf && hideRoutine != null)

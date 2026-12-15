@@ -187,15 +187,16 @@ public class AbilitySystem : MonoBehaviour
             if (AudioManager.Instance != null) AudioManager.Instance.PlayError();
 
             int shortfall = Mathf.Max(0, cost - wallet);
+            string abilityName = slot.effect.DisplayName;
             if (wallet > 0)
             {
-                string msg = $"Need {cost} — have {wallet} ({shortfall} short)";
+                string msg = $"{abilityName}: need {cost} — have {wallet} ({shortfall} short)";
                 if (shortfall <= 2)
                     msg += " · clear a category";
-                PlayFeedbackToast.Ensure()?.Show(msg, 1.8f);
+                PlayFeedbackToast.Ensure()?.Show(msg, 1.8f, urgent: true);
             }
             else
-                PlayFeedbackToast.Ensure()?.Show($"Need {cost} Astral Coins", 1.4f);
+                PlayFeedbackToast.Ensure()?.Show($"{abilityName}: need {cost} Astral Coins", 1.5f, urgent: true);
         }
     }
 
@@ -212,10 +213,15 @@ public class AbilitySystem : MonoBehaviour
                     StartCoroutine(FlashRefundCost(lastUsedSlot.chargeText, refund));
                 UpdateHUDCoins();
             }
-            string msg = string.IsNullOrEmpty(reason)
-                ? "Nothing to do — coins refunded"
-                : reason;
-            PlayFeedbackToast.Ensure()?.Show(msg, 1.5f);
+            string msg;
+            if (string.IsNullOrEmpty(reason))
+                msg = refund > 0 ? $"Nothing to do — +{refund} refunded" : "Nothing to do — coins refunded";
+            else if (refund > 0 && reason.IndexOf("refund", System.StringComparison.OrdinalIgnoreCase) < 0)
+                msg = $"{reason} · +{refund} refunded";
+            else
+                msg = reason;
+            // Refunds jump the queue so failed casts feel instant.
+            PlayFeedbackToast.Ensure()?.Show(msg, 1.6f, urgent: true);
             UpdateUI();
             lastUsedSlot = null;
             lastSpentCost = 0;
@@ -331,14 +337,15 @@ public class AbilitySystem : MonoBehaviour
                 }
                 else
                 {
-                    // Leading · keeps the numeral from reading as a star rating.
-                    slot.chargeText.text = $"·{cost}";
                     int shortfall = cost - wallet;
+                    bool nearMissCost = wallet > 0 && shortfall > 0 && shortfall <= 2;
+                    // Leading · = cost; ~ = almost affordable (near-miss).
+                    slot.chargeText.text = nearMissCost ? $"~{cost}" : $"·{cost}";
                     if (canAfford && useful)
                         slot.chargeText.color = new Color(1f, 0.92f, 0.55f, 1f);
                     else if (canAfford)
                         slot.chargeText.color = new Color(0.85f, 0.85f, 0.7f, 0.9f);
-                    else if (wallet > 0 && shortfall > 0 && shortfall <= 2)
+                    else if (nearMissCost)
                         // Warm near-miss: one category clear away.
                         slot.chargeText.color = new Color(1f, 0.72f, 0.42f, 0.95f);
                     else

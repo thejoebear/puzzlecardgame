@@ -28,7 +28,7 @@ public class AstralSightAbility : AbilityEffect
 
         if (!revealedAny)
         {
-            system.RefundLastAbility("No mysteries left — coins refunded");
+            system.RefundLastAbility("No mysteries left");
             if (AudioManager.Instance != null) AudioManager.Instance.PlayError();
         }
         else

@@ -238,7 +238,8 @@ public class SolitaireWinState : SolitaireStateBase
         if (dripPaid > 0) extras += $" · mid-hand clears +{dripPaid}";
         int spent = AbilitySystem.Instance != null ? AbilitySystem.Instance.CoinsSpentThisDeal : 0;
         if (spent > 0) extras += $" · spent {spent}";
-        PlayFeedbackToast.Ensure()?.Show($"{payout} · +{coinsEarned} Astral Coins{extras}", 2.8f);
+        PlayFeedbackToast.Ensure()?.Show(
+            $"{payout} · +{coinsEarned} {AbilityEconomy.CoinWord(coinsEarned)}{extras}", 2.8f);
 
         // Quiet banked / net payoff beat after the breakdown toast.
         if (spent <= 0 && coinsEarned > 0)
