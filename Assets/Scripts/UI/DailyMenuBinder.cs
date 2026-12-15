@@ -58,12 +58,20 @@ public class DailyMenuBinder : MonoBehaviour
                     : ShortArchetypeLabel(tomorrow.Archetype);
                 if (tomorrow.IsVoid)
                     subtitle = streak > 1
-                        ? $"Cleared · streak {streak} · {nextLabel} tomorrow"
+                        ? $"Cleared · streak {streak} · {nextLabel} tomorrow — prepare"
                         : $"Cleared · {nextLabel} tomorrow — prepare";
                 else
                 {
                     string soon = DailyRetentionCopy.UpcomingVoidTease();
-                    if (!string.IsNullOrEmpty(soon))
+                    if (streak == 2)
+                        subtitle = !string.IsNullOrEmpty(soon)
+                            ? $"Cleared · Triad tomorrow · {soon}"
+                            : "Cleared · Triad tomorrow if you clear";
+                    else if (streak == 6)
+                        subtitle = !string.IsNullOrEmpty(soon)
+                            ? $"Cleared · Week streak tomorrow · {soon}"
+                            : "Cleared · Week streak tomorrow if you clear";
+                    else if (!string.IsNullOrEmpty(soon))
                         subtitle = streak > 1
                             ? $"Cleared · streak {streak} · {soon}"
                             : $"Cleared · tomorrow: {nextLabel} · {soon}";

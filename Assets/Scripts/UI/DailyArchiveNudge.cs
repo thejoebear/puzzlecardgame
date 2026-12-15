@@ -100,6 +100,8 @@ public class DailyArchiveNudge : MonoBehaviour
             else
                 msg = $"Streak {streak} still open — clear {mode} before midnight.";
             PlayFeedbackToast.Ensure()?.Show(msg, 3.6f);
+            if (DailyChallengeManager.DaysUntilNextVoid() <= 1)
+                MobileHaptics.Light();
             return;
         }
 
