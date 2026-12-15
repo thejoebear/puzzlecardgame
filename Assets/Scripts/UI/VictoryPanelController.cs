@@ -24,6 +24,8 @@ public class VictoryPanelController : MonoBehaviour
 
     private ContinueMode continueMode = ContinueMode.NextLevel;
     private Coroutine continueGateRoutine;
+    private SolitaireManager boundManager;
+    private bool buttonsWired;
 
     void Awake()
     {
@@ -168,6 +170,8 @@ public class VictoryPanelController : MonoBehaviour
 
         ApplyHeadline(stars, isDaily, isBoss, hasNext);
         ApplyStarSummary(stars, coinsEarned, manager, previousBestStars, hasNext);
+        boundManager = manager;
+        WireButtons();
         ApplyContinueCta(manager, isDaily, hasNext, stars);
         ApplyReplayLabel(isDaily, stars, previousBestStars);
         bool inviteStarChase = stars < CelebrationCopy.MaxStars;
@@ -176,6 +180,45 @@ public class VictoryPanelController : MonoBehaviour
         PromoteContinueButton(dailyChasePrimary);
         ApplyCtaEmphasis(inviteStarChase, finaleChaseMap, dailyChasePrimary);
         GateContinueUntilStarsSettle(stars);
+    }
+
+    private void WireButtons()
+    {
+        if (buttonsWired) return;
+        buttonsWired = true;
+
+        if (nextButton != null)
+        {
+            Button btn = nextButton.GetComponent<Button>();
+            if (btn != null)
+            {
+                btn.onClick.RemoveAllListeners();
+                btn.onClick.AddListener(OnContinueClicked);
+            }
+        }
+
+        if (replayButton != null)
+        {
+            Button btn = replayButton.GetComponent<Button>();
+            if (btn != null)
+            {
+                btn.onClick.RemoveAllListeners();
+                btn.onClick.AddListener(OnReplayClicked);
+            }
+        }
+    }
+
+    private void OnContinueClicked()
+    {
+        // SolitaireManager.NextLevel already routes OpenMap via TryResolveContinue
+        if (boundManager != null)
+            boundManager.NextLevel();
+    }
+
+    private void OnReplayClicked()
+    {
+        if (boundManager != null)
+            boundManager.RestartRound();
     }
 
     private void ApplyMoveReadout(SolitaireManager manager)
