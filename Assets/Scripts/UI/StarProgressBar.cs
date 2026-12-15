@@ -55,7 +55,8 @@ public class StarProgressBar : MonoBehaviour
         if (moves <= 0) lastWarnedThreshold = -1;
 
         float maxMovesForBar = twoStar * maxMovesMultiplier;
-        float progress = Mathf.Clamp01((float)moves / maxMovesForBar);
+        if (maxMovesForBar <= 0f) maxMovesForBar = 1f;
+        float progress = Mathf.Clamp01(moves / maxMovesForBar);
 
         SetFillAmount(progress);
 
