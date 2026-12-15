@@ -1051,8 +1051,7 @@ public static class CelebrationCopy
     public static string ShortLevelTitle(string levelName, int maxLen = ShortLevelTitleMaxLen)
     {
         if (!HasLevelName(levelName)) return null;
-        if (maxLen < TruncationEllipsis.Length)
-            maxLen = TruncationEllipsis.Length;
+        maxLen = EnsureTitleMaxLen(maxLen);
 
         string name = StripTitleLead(levelName);
         if (string.IsNullOrEmpty(name)) return null;
@@ -1061,6 +1060,9 @@ public static class CelebrationCopy
         name = TruncateTitle(name, maxLen);
         return string.IsNullOrEmpty(name) ? null : name;
     }
+
+    public static int EnsureTitleMaxLen(int maxLen) =>
+        maxLen < TruncationEllipsis.Length ? TruncationEllipsis.Length : maxLen;
 
     public static string MapShortLevelName(string name)
     {
