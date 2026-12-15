@@ -864,8 +864,8 @@ foundationCategories[index] = null; // Release the slot
                 {
                     int remaining = totalCardsInCurrentGame - completedCardsCount;
                     string clearMsg = remaining <= 8
-                        ? $"{cat.Value} cleared — finish them!"
-                        : $"{cat.Value} cleared — constellation grows!";
+                        ? $"{cat.Value} cleared — {remaining} left, finish them!"
+                        : $"{cat.Value} cleared — {remaining} cards remain";
                     PlayFeedbackToast.Ensure()?.Show(clearMsg, 2.4f);
                 }
 
@@ -959,8 +959,8 @@ foundationCategories[index] = null; // Release the slot
             {
                 int remaining = totalCardsInCurrentGame - completedCardsCount;
                 string clearMsg = remaining <= 8
-                    ? $"{cat} cleared — finish them!"
-                    : $"{cat} cleared in the columns!";
+                    ? $"{cat} cleared in columns — {remaining} left!"
+                    : $"{cat} cleared in columns — {remaining} remain";
                 PlayFeedbackToast.Ensure()?.Show(clearMsg, 2.4f);
             }
 
@@ -972,6 +972,8 @@ foundationCategories[index] = null; // Release the slot
                 if (lockedPile != null && lockedPile.isLocked)
                 {
                     lockedPile.SetLocked(false);
+                    lockedPile.SetHighlight(true, new Color(0.85f, 1f, 0.55f, 0.7f));
+                    FlashPileHighlight(lockedPile, 1.4f);
                     PlayFeedbackToast.Ensure()?.Show("Foundation unlocked!", 2.0f);
                     break;
                 }
@@ -1386,7 +1388,10 @@ public void UpdateMoveCountText()
     {
         int remaining = totalCardsInCurrentGame - completedCardsCount;
         int inStock = stock != null ? stock.Count : 0;
-        totalCardsText.text = $"Cards: {remaining} / {totalCardsInCurrentGame} (Stock: {inStock})";
+        if (Screen.width > Screen.height)
+            totalCardsText.text = $"{remaining}/{totalCardsInCurrentGame} · stock {inStock}";
+        else
+            totalCardsText.text = $"Cards: {remaining} / {totalCardsInCurrentGame} (Stock: {inStock})";
     }
 
     int currentStars = 3;
