@@ -254,6 +254,7 @@ public class AbilitySystem : MonoBehaviour
             UpdateUI();
             UpdateHUDCoins();
             TryShowSpentBudgetTip();
+            FirstSessionHook.Instance?.NotifyAbilityUsed(slot.effect != null ? slot.effect.GetType().Name : "ability");
         }
         else
         {

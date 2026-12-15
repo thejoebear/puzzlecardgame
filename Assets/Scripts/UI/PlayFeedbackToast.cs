@@ -36,7 +36,8 @@ public class PlayFeedbackToast : MonoBehaviour
         rt.anchorMin = new Vector2(0.5f, 0.12f);
         rt.anchorMax = new Vector2(0.5f, 0.12f);
         rt.pivot = new Vector2(0.5f, 0.5f);
-        rt.sizeDelta = new Vector2(720f, 64f);
+        // Tall enough for two-line first-session coaching without clipping.
+        rt.sizeDelta = new Vector2(760f, 78f);
         rt.anchoredPosition = Vector2.zero;
 
         GameObject bg = new GameObject("Bg", typeof(RectTransform), typeof(UnityEngine.UI.Image));
@@ -59,9 +60,10 @@ public class PlayFeedbackToast : MonoBehaviour
         textRt.offsetMax = new Vector2(-16f, -8f);
 
         TextMeshProUGUI tmp = textGo.GetComponent<TextMeshProUGUI>();
-        tmp.fontSize = 22f;
+        tmp.fontSize = 21f;
         tmp.alignment = TextAlignmentOptions.Center;
         tmp.enableWordWrapping = true;
+        tmp.overflowMode = TextOverflowModes.Overflow;
         tmp.color = Color.white;
         tmp.raycastTarget = false;
 
@@ -123,8 +125,9 @@ public class PlayFeedbackToast : MonoBehaviour
             float yAnchor = landscape ? 0.18f : 0.12f;
             rt.anchorMin = new Vector2(0.5f, yAnchor);
             rt.anchorMax = new Vector2(0.5f, yAnchor);
-            rt.sizeDelta = new Vector2(landscape ? 640f : 720f, landscape ? 56f : 64f);
-            if (label != null) label.fontSize = landscape ? 20f : 22f;
+            // Tall enough for two-line first-session coaching; keep #3 landscape width.
+            rt.sizeDelta = new Vector2(landscape ? 680f : 740f, landscape ? 70f : 74f);
+            if (label != null) label.fontSize = landscape ? 18.5f : 21f;
         }
 
         gameObject.SetActive(true);

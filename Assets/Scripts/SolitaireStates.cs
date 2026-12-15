@@ -116,7 +116,9 @@ manager.solitaireHistory.Clear();
         manager.UpdateMoveCountText();
 
         ModifierHud.Ensure()?.ShowForLevel(manager.activeLevel, manager);
-        OnboardingTipSystem.Ensure()?.NotifyLevelStarted(manager.activeLevel);
+        int startIndex = manager.levelManager != null ? manager.levelManager.currentLevelIndex : -1;
+        OnboardingTipSystem.Ensure()?.NotifyLevelStarted(manager.activeLevel, startIndex);
+        FirstSessionHook.Instance?.NotifyLevelStarted(manager.activeLevel, startIndex);
 
         manager.ChangeState(new SolitaireDealingState(manager));
     }
@@ -153,7 +155,9 @@ public class SolitairePlayState : SolitaireStateBase
         lastMoveCount = manager.moveCount;
         // L1 breathes; late campaign nudges sooner when boards are denser
         int idx = manager.levelManager != null ? manager.levelManager.currentLevelIndex : 0;
+        // Keep PR #3 soft-idle timings; first-session stock tip fires earlier (~3.25s) and ends before this.
         idleHintSeconds = idx == 0 ? 5.0f : (idx >= 10 ? 2.4f : (idx >= 5 ? 3.0f : 3.6f));
+        manager.MarkPlayerInteraction();
         manager.StartCoroutine(LevelKickoffToast());
     }
 
@@ -170,12 +174,20 @@ public class SolitairePlayState : SolitaireStateBase
         bool apex = idx == 14
             || name.IndexOf("Apex", System.StringComparison.OrdinalIgnoreCase) >= 0;
         bool pageStart = idx == 0 || idx == 10;
-        bool firstMystery = idx == 1 && level.useMysteryCards;
+        // L2 ships without mystery (first-session teach pace); first mystery lesson is L3.
+        bool firstMystery = idx == 2 && level.useMysteryCards;
         bool firstLock = level.lockedFoundationSlots > 0 && idx == 3;
         bool vaultLesson = idx == 6 && level.lockedFoundationSlots >= 2;
         bool firstCap = idx == 2 && level.tableauCapacity > 0;
         bool nebula = level.isNebulaNode;
         if (!boss && !apex && !pageStart && !firstMystery && !firstLock && !vaultLesson && !firstCap && !nebula) yield break;
+        bool early = FirstSessionHook.Instance != null && FirstSessionHook.Instance.IsEarlySession();
+        // First-session L1 already has stack coaching — skip the duplicate name toast.
+        if (pageStart && idx == 0 && early)
+            yield break;
+        // Early session: OnboardingTipSystem already queues tip_mystery / tip_capacity / tip_locks.
+        if (early && (firstMystery || firstCap || firstLock))
+            yield break;
         int colon = name.IndexOf(':');
         if (colon > 0 && colon < name.Length - 1)
             name = name.Substring(colon + 1).Trim();
@@ -208,6 +220,7 @@ public class SolitairePlayState : SolitaireStateBase
                 var juice = hintBtn.GetComponent<UIButtonJuice>();
                 if (juice != null) juice.SetPulse(false);
             }
+            manager.MarkPlayerInteraction();
             return;
         }
 
@@ -216,6 +229,8 @@ public class SolitairePlayState : SolitaireStateBase
         {
             hintedThisIdle = true;
             manager.SoftIdleHint();
+            // Layer first-session copy on PR #3's visual idle hint (once).
+            FirstSessionHook.Instance?.NotifySoftIdleHint();
         }
     }
 }
@@ -284,6 +299,7 @@ public class SolitaireWinState : SolitaireStateBase
         bool isCampaign = levelIndex >= 0;
         int coinsEarned = AbilityEconomy.WinPayout(stars, prevStars, isCampaign, bossNode, out starImprove);
 
+        int earlyBonus = 0;
         if (!rewardsGranted && ProgressionManager.Instance != null)
         {
             rewardsGranted = true;
@@ -298,6 +314,15 @@ public class SolitaireWinState : SolitaireStateBase
             ProgressionManager.Instance.AddCoins(coinsEarned);
             if (AbilitySystem.Instance != null)
                 AbilitySystem.Instance.UpdateHUDCoins();
+
+            // First-session sugar — campaign only; Daily/Void untouched.
+            if (manager.levelManager != null)
+            {
+                MainMenuManager menu = Object.FindAnyObjectByType<MainMenuManager>();
+                FirstSessionHook hook = FirstSessionHook.Ensure(menu);
+                if (hook != null)
+                    earlyBonus = hook.GrantEarlyWinBonus(manager.levelManager.currentLevelIndex, stars);
+            }
         }
 
         if (levelIndex == -1)
@@ -311,7 +336,7 @@ public class SolitaireWinState : SolitaireStateBase
             CelestialVFXManager.Instance.RefreshBackgroundStars();
         }
 
-        manager.ShowVictoryUI(stars, coinsEarned);
+        manager.ShowVictoryUI(stars, coinsEarned + earlyBonus);
 
         // Readable payout breakdown so reward pacing feels intentional.
         string payout = stars == 3 ? "3★" : (stars == 2 ? "2★" : "1★");
@@ -358,8 +383,16 @@ public class SolitaireWinState : SolitaireStateBase
                 "Abilities carried the dig — next clear restocks", 2.2f);
         }
 
-        // Campaign hook after the star/coins toast so both read
-        manager.StartCoroutine(DeferredContinueNudge());
+        if (earlyBonus > 0 || (FirstSessionHook.Instance != null && FirstSessionHook.Instance.IsEarlySession()))
+        {
+            // First-session owns the post-victory toast lane (bonus copy).
+            FirstSessionHook.Instance?.DecorateVictory(stars, coinsEarned, earlyBonus);
+        }
+        else
+        {
+            // Campaign hook after the star/coins toast so both read.
+            manager.StartCoroutine(DeferredContinueNudge());
+        }
     }
 
     private IEnumerator DeferredContinueNudge()
@@ -399,7 +432,11 @@ public class SolitaireGameOverState : SolitaireStateBase
     public override void Enter()
     {
         if (ScreenShake.Instance != null) ScreenShake.Instance.Shake(0.16f, 0.12f);
-        PlayFeedbackToast.Ensure()?.Show("No legal moves — recover or restart", 2.0f);
+        // First jam / early session: panel + TipFirstLoss own the recovery copy — skip the generic toast.
+        bool firstLoss = FirstSessionHook.Instance != null && FirstSessionHook.Instance.IsFirstLossPending();
+        bool early = FirstSessionHook.Instance != null && FirstSessionHook.Instance.IsEarlySession();
+        if (!firstLoss && !early)
+            PlayFeedbackToast.Ensure()?.Show("No legal moves — recover or restart", 2.0f);
         if (CelestialVFXManager.Instance != null)
             CelestialVFXManager.Instance.FadeHUD(1f, 0.2f);
 

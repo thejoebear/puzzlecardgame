@@ -28,6 +28,7 @@ internal static class SolitaireMoveAccounting
         if (countedMove)
             manager.moveCount++;
 
+        manager.MarkPlayerInteraction();
         manager.UpdateMoveCountText();
         if (AbilitySystem.Instance != null)
         {
@@ -36,6 +37,8 @@ internal static class SolitaireMoveAccounting
             else
                 AbilitySystem.Instance.RefreshAffordance();
         }
+        if (countedMove)
+            FirstSessionHook.Instance?.NotifyMoveMade(manager);
     }
 
     public static void RecordUndo(
@@ -102,10 +105,14 @@ public class MoveCardCommand : ISolitaireCommand
         prevFoundationLocked = SnapshotFoundationLocks();
 
         float spacing = 30f;
+        bool parkedOnEmptyColumn = false;
         if (targetPile.type == PileType.Tableau)
         {
-            int finalCount = manager.GetPileList(targetPile.type, targetPile.index).Count + cards.Count;
-            spacing = manager.GetVerticalSpacing(finalCount, manager.tableausContainer.rect.height);
+            int beforeCount = manager.GetPileList(targetPile.type, targetPile.index).Count;
+            parkedOnEmptyColumn = beforeCount == 0;
+            int finalCount = beforeCount + cards.Count;
+            float height = manager.tableausContainer != null ? manager.tableausContainer.rect.height : 800f;
+            spacing = manager.GetVerticalSpacing(finalCount, height);
         }
 
         foreach (var card in cards)
@@ -171,7 +178,10 @@ public class MoveCardCommand : ISolitaireCommand
         {
             bool openedSlot = manager.foundationCategories[targetPile.index] == null;
             if (openedSlot)
+            {
                 manager.foundationCategories[targetPile.index] = cards[0].category;
+                FirstSessionHook.Instance?.NotifyFoundationStarted();
+            }
 
             if (JuiceManager.Instance != null)
             {
@@ -223,6 +233,7 @@ public class MoveCardCommand : ISolitaireCommand
                     nextDisplay.Flip(true, animate: true);
                     if (lastChild.GetComponent<CardDraggable>() == null)
                         lastChild.gameObject.AddComponent<CardDraggable>();
+                    FirstSessionHook.Instance?.NotifyTableauCardRevealed();
                 }
 
                 if (nextDisplay.IsMystery)
@@ -233,6 +244,9 @@ public class MoveCardCommand : ISolitaireCommand
                 }
             }
         }
+
+        if (parkedOnEmptyColumn)
+            FirstSessionHook.Instance?.NotifyEmptyColumnPark();
 
         SolitaireMoveAccounting.RecordExecute(manager, out countedMove, out nebulaWasActive, out nebulaMovesBefore, out burnedNebula);
         manager.WarnNearCapacityColumns();
@@ -415,6 +429,7 @@ public class DrawStockCommand : ISolitaireCommand
             PlayFeedbackToast.Ensure()?.Show(
                 "Stock keeps the Nebula window — but still costs a star-move", 2.2f);
         }
+        FirstSessionHook.Instance?.NotifyStockDrawn();
     }
 
     public void Undo()
@@ -470,6 +485,7 @@ public class ResetStockCommand : ISolitaireCommand
             PlayFeedbackToast.Ensure()?.Show(
                 "Recycle keeps the Nebula window — but still costs a star-move", 2.2f);
         }
+        FirstSessionHook.Instance?.NotifyStockRecycled();
     }
 
     public void Undo()

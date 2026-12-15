@@ -53,8 +53,10 @@ public class MainMenuManager : MonoBehaviour
         RefreshAtlasBadge();
         BackToMainMenu();
 
-        if (HowToPlayOverlay.ShouldAutoShow())
-            HowToPlayOverlay.Ensure()?.Show(markSeen: true);
+        // First-session funnel: paced How to Play + Play label refresh (PR #3 owns Play→Continue wiring).
+        FirstSessionHook.Ensure(this).BeginMenuFlow();
+        RefreshPlayButtonLabel();
+        FirstSessionHook.Instance?.RefreshDailyVisibility();
     }
 
     public void RefreshAtlasBadge()
@@ -64,8 +66,7 @@ public class MainMenuManager : MonoBehaviour
 
     /// <summary>
     /// Primary CTA: jump into furthest unlocked campaign level.
-    /// Falls back to the constellation map when there is no campaign progress yet
-    /// and the player explicitly wants browsing — fresh saves still start Level 1.
+    /// Brand-new saves still start Level 1; map stays available via Map button.
     /// </summary>
     public void PlayCampaign()
     {
@@ -73,7 +74,6 @@ public class MainMenuManager : MonoBehaviour
         if (ProgressionManager.Instance != null)
             index = ProgressionManager.Instance.GetContinueLevelIndex();
 
-        // Brand-new save: start Level 1 immediately (hook), map stays available via Map button.
         StartLevel(index);
     }
 
@@ -251,6 +251,7 @@ public class MainMenuManager : MonoBehaviour
 
     public void OpenHowToPlay()
     {
+        // Settings / return visit: full primer (includes Daily). First-run uses ShowFirstRun.
         HowToPlayOverlay.Ensure()?.Show(markSeen: true);
     }
 
@@ -336,6 +337,8 @@ public class MainMenuManager : MonoBehaviour
                 if (orrery != null && orrery.enabled) orrery.InitializeOrrery();
             }
         }
+
+        FirstSessionHook.Instance?.NotifyMapOpened();
     }
 
     private static void EnsureSafeArea(GameObject host)
@@ -346,8 +349,11 @@ public class MainMenuManager : MonoBehaviour
             host.AddComponent<SafeAreaController>();
     }
 
-    /// <summary>Alias for PlayCampaign — furthest unlocked level; map via Map button.</summary>
+    /// <summary>Alias for PlayCampaign — furthest unlocked / frontier level; map via Map button.</summary>
     public void ContinueCampaign() => PlayCampaign();
+
+    /// <summary>Alias kept for prefab / inspector wiring.</summary>
+    public void PlayPrimary() => PlayCampaign();
 
     /// <summary>Stops win/recycle work and hides end panels so menu/level-select cannot race rewards.</summary>
     private void TeardownBoardSession()
@@ -392,6 +398,9 @@ public class MainMenuManager : MonoBehaviour
         RefreshVersionFooter();
         RefreshPlayButtonLabel();
         RefreshAtlasBadge();
+        FirstSessionHook.Instance?.RefreshPlayButton();
+        FirstSessionHook.Instance?.RefreshDailyVisibility();
+        FirstSessionHook.Instance?.NotifyReturnedToMenu();
     }
 
     public void BacktoMainmenu2()

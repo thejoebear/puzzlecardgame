@@ -214,6 +214,14 @@ if (motion == null) motion = cardObj.AddComponent<CardMotion>();
         ChangeState(new SolitairePlayState(this));
     }
 
+    /// <summary>Used by first-session idle coaching to know the player is still exploring.</summary>
+    public float LastInteractionUnscaledTime { get; private set; }
+
+    public void MarkPlayerInteraction()
+    {
+        LastInteractionUnscaledTime = Time.unscaledTime;
+    }
+
     internal void ShuffleList(List<CardData> list)
     {
         for (int i = 0; i < list.Count; i++)
@@ -781,6 +789,7 @@ UnityEngine.UI.Button btn = stockPile.GetComponent<UnityEngine.UI.Button>();
                             nextDisplay.Flip(true, animate: true);
                             if (lastChild.GetComponent<CardDraggable>() == null)
                                 lastChild.gameObject.AddComponent<CardDraggable>();
+                            FirstSessionHook.Instance?.NotifyTableauCardRevealed();
                         }
                         
                         // If it's face-up but was a mystery card, reveal it now
@@ -842,10 +851,15 @@ UnityEngine.UI.Button btn = stockPile.GetComponent<UnityEngine.UI.Button>();
             {
 ShipLog.Info($"[Completion] Foundation {index} completed category {cat.Value} ({foundation.Count}/{targetSizeFinal})!");
 
+                int factsBefore = CollectionManager.Instance != null ? CollectionManager.Instance.GetDiscoveredCount() : 0;
                 if (CollectionManager.Instance != null)
                 {
                     CollectionManager.Instance.DiscoverCardBatch(foundation, cat);
                 }
+                int factsGained = CollectionManager.Instance != null
+                    ? CollectionManager.Instance.GetDiscoveredCount() - factsBefore
+                    : 0;
+                FirstSessionHook.Instance?.NotifyCategoryCleared(Mathf.Max(1, factsGained));
 
                 GrantCategoryClearCoins(cat.Value);
                 completedCardsCount += foundation.Count;
@@ -945,10 +959,15 @@ foundationCategories[index] = null; // Release the slot
 
             ShipLog.Info($"[Completion] Tableau {index} completed category {cat}!");
 
+            int factsBefore = CollectionManager.Instance != null ? CollectionManager.Instance.GetDiscoveredCount() : 0;
             if (CollectionManager.Instance != null)
             {
                 CollectionManager.Instance.DiscoverCardBatch(tableau, cat);
             }
+            int factsGained = CollectionManager.Instance != null
+                ? CollectionManager.Instance.GetDiscoveredCount() - factsBefore
+                : 0;
+            FirstSessionHook.Instance?.NotifyCategoryCleared(Mathf.Max(1, factsGained));
 
             GrantCategoryClearCoins(cat);
             completedCardsCount += requiredSize;
@@ -1238,7 +1257,7 @@ foundationCategories[index] = null; // Release the slot
 
         EnsureVictoryAtlasLine();
 
-        // One-more-level hook: label Next with the upcoming node when campaign continues
+        // One-more-level hook: name the next node; early session uses KEEP GOING.
         Transform nlBtn = victoryPanel.transform.Find("NextLevelButton");
         if (nlBtn != null && levelManager != null && levelManager.currentLevelIndex >= 0)
         {
@@ -1246,7 +1265,17 @@ foundationCategories[index] = null; // Release the slot
             var label = nlBtn.GetComponentInChildren<TMPro.TextMeshProUGUI>(true);
             if (label != null)
             {
-                if (nextIdx < levelManager.levels.Count && levelManager.levels[nextIdx] != null)
+                bool early = FirstSessionHook.Instance != null && FirstSessionHook.Instance.IsEarlySession();
+                if (early)
+                {
+                    // Name the next board so KEEP GOING reads as a deal, not a vague CTA.
+                    label.text = nextIdx < levelManager.levels.Count
+                        ? $"KEEP GOING · L{nextIdx + 1}"
+                        : "KEEP GOING";
+                    UIButtonJuice juice = nlBtn.GetComponent<UIButtonJuice>();
+                    if (juice != null) juice.SetPulse(true);
+                }
+                else if (nextIdx < levelManager.levels.Count && levelManager.levels[nextIdx] != null)
                 {
                     LevelData next = levelManager.levels[nextIdx];
                     string name = next.levelName;
@@ -1264,15 +1293,28 @@ foundationCategories[index] = null; // Release the slot
                         label.text = $"NEXT: {name}";
                 }
                 else
+                {
                     label.text = "MAP";
+                }
             }
 
-            // Soft pulse so the continue CTA reads as the victory climax
+            // Soft pulse so the continue CTA reads as the victory climax (PR #3)
             var juice = nlBtn.GetComponent<UIButtonJuice>();
             if (juice == null) juice = nlBtn.gameObject.AddComponent<UIButtonJuice>();
             juice.pulseScaleAmount = 0.505f;
             juice.pulseSpeed = 6.85f;
             juice.SetPulse(true);
+        }
+
+        Transform replayBtn = victoryPanel.transform.Find("PlayAgainButton");
+        if (replayBtn != null)
+        {
+            TMPro.TextMeshProUGUI replayLabel = replayBtn.GetComponentInChildren<TMPro.TextMeshProUGUI>(true);
+            if (replayLabel != null)
+            {
+                bool early = FirstSessionHook.Instance != null && FirstSessionHook.Instance.IsEarlySession();
+                replayLabel.text = early ? "RETRY DEAL" : "REPLAY";
+            }
         }
     }
 
@@ -1347,6 +1389,9 @@ foundationCategories[index] = null; // Release the slot
     public void ShowHint(bool quiet = false)
     {
         float hold = quiet ? 3.4f : 1.9f;
+        if (!quiet)
+            FirstSessionHook.Instance?.NotifyHintUsed();
+
         // 1. Foundation: waste first (recent draw), then tableau tops
         if (TryHintFoundation(GetTopCard(wastePile), hold)) return;
 
@@ -1651,6 +1696,7 @@ foundationCategories[index] = null; // Release the slot
     {
         PlayFeedbackToast.Ensure()?.Show("Fresh deal — same stars", 1.5f);
         lastStarCount = 3;
+        FirstSessionHook.Instance?.NotifyRestart();
         // Daily/custom levels use index -1; keep the same LevelData instead of falling into Free Play
         if (levelManager != null && levelManager.currentLevelIndex < 0 && activeLevel != null)
             InitializeGame(activeLevel);
@@ -2031,6 +2077,8 @@ public void Undo()
         top?.GetComponent<CardMotion>()?.PopSnap(0.2f);
     }
     PlayFeedbackToast.Ensure()?.Show("Undone", 0.7f);
+    FirstSessionHook.Instance?.NotifyUndo();
+    MarkPlayerInteraction();
 }
 
 public CardDisplay FindCardDisplay(CardData data)
