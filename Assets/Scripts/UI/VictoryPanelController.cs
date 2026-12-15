@@ -195,6 +195,8 @@ public class VictoryPanelController : MonoBehaviour
             moveText.fontSizeMax = CelebrationCopy.MoveFontSizeMax;
             moveText.raycastTarget = false;
             moveText.overflowMode = TextOverflowModes.Ellipsis;
+            moveText.enableWordWrapping = false;
+            moveText.alignment = TextAlignmentOptions.Center;
         }
 
         int moves = manager != null ? manager.moveCount : 0;
