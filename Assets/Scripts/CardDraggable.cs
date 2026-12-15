@@ -85,7 +85,7 @@ public class CardDraggable : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
         transform.SetParent(canvas.transform, true);
         
         // Lift Effect — more present in landscape so the grab reads above crowded chrome
-        float lift = Screen.width > Screen.height ? 2.38f : 2.32f;
+        float lift = Screen.width > Screen.height ? 2.4f : 2.34f;
         transform.localScale = originalScale * lift;
 
         // Shadow Effect
