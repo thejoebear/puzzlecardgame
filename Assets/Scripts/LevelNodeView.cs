@@ -200,7 +200,7 @@ public class LevelNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
         Vector3 desired = targetScale;
         if (isPulsing)
         {
-            pulseTime += Time.deltaTime * 3.6f;
+            pulseTime += Time.deltaTime * 3.8f;
             if (glowImage != null)
             {
                 float alpha = 0.5f + Mathf.PingPong(pulseTime, 0.5f);

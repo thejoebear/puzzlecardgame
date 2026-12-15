@@ -152,7 +152,7 @@ public class SolitairePlayState : SolitaireStateBase
     private IEnumerator LevelKickoffToast()
     {
         // Delay past onboarding tips; spotlight bosses, page starts, and first-of-kind lessons
-        yield return new WaitForSeconds(1.65f);
+        yield return new WaitForSeconds(1.5f);
         if (manager == null || manager.activeLevel == null || manager.levelManager == null) yield break;
         int idx = manager.levelManager.currentLevelIndex;
         LevelData level = manager.activeLevel;
@@ -182,7 +182,7 @@ public class SolitairePlayState : SolitaireStateBase
         else if (vaultLesson) msg = "Two locks — clear categories to open them";
         else if (nebula) msg = $"Nebula — {name}";
         else msg = name;
-        PlayFeedbackToast.Ensure()?.Show(msg, 2.0f);
+        PlayFeedbackToast.Ensure()?.Show(msg, 2.15f);
     }
 
     public override void Update()
@@ -298,17 +298,17 @@ public class SolitaireWinState : SolitaireStateBase
         yield return new WaitForSecondsRealtime(1.6f);
         int idx = manager.levelManager != null ? manager.levelManager.currentLevelIndex : -1;
         if (idx == 0)
-            PlayFeedbackToast.Ensure()?.Show("Nice clear — Play continues into Level 2!", 2.6f);
+            PlayFeedbackToast.Ensure()?.Show("Nice clear — Play continues into Level 2!", 2.7f);
         else if (idx > 0 && idx < 9)
-            PlayFeedbackToast.Ensure()?.Show("Constellation grows. One more level?", 2.2f);
+            PlayFeedbackToast.Ensure()?.Show("Constellation grows. One more level?", 2.35f);
         else if (idx == 9)
-            PlayFeedbackToast.Ensure()?.Show("Boss down — the next map page awaits!", 2.7f);
+            PlayFeedbackToast.Ensure()?.Show("Boss down — the next map page awaits!", 2.8f);
         else if (idx == 10)
-            PlayFeedbackToast.Ensure()?.Show("New constellation — keep going!", 2.2f);
+            PlayFeedbackToast.Ensure()?.Show("New constellation — keep going!", 2.35f);
         else if (idx > 10 && idx < 14)
-            PlayFeedbackToast.Ensure()?.Show("Keep climbing — Apex awaits!", 2.2f);
+            PlayFeedbackToast.Ensure()?.Show("Keep climbing — Apex awaits!", 2.35f);
         else if (idx == 14)
-            PlayFeedbackToast.Ensure()?.Show("Apex cleared — hunt leftover stars on the map!", 2.7f);
+            PlayFeedbackToast.Ensure()?.Show("Apex cleared — hunt leftover stars on the map!", 2.8f);
     }
 }
 
