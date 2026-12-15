@@ -112,7 +112,21 @@ public class GameOverPanelController : MonoBehaviour
         if (menuLabel != null) menuLabel.color = secondary;
 
         if (restartButton != null)
+        {
             restartButton.transform.SetAsLastSibling();
+            LayoutElement le = restartButton.GetComponent<LayoutElement>();
+            if (le == null) le = restartButton.gameObject.AddComponent<LayoutElement>();
+            le.preferredWidth = Mathf.Max(le.preferredWidth, 200f);
+            le.flexibleWidth = 1.15f;
+        }
+
+        if (menuButton != null)
+        {
+            LayoutElement le = menuButton.GetComponent<LayoutElement>();
+            if (le == null) le = menuButton.gameObject.AddComponent<LayoutElement>();
+            le.preferredWidth = Mathf.Max(le.preferredWidth, 140f);
+            le.flexibleWidth = 1f;
+        }
     }
 
     private void WireButtons()
