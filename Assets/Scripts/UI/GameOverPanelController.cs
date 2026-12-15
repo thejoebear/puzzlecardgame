@@ -192,7 +192,7 @@ public class GameOverPanelController : MonoBehaviour
         if (restartLabel != null)
         {
             CelebrationCopy.PrepareCtaLabel(restartLabel);
-            restartLabel.text = CelebrationCopy.LoseRestartLabel(nearMiss);
+            restartLabel.text = CelebrationCopy.LoseRestartLabel(nearMiss, isDaily);
         }
 
         if (menuLabel != null)

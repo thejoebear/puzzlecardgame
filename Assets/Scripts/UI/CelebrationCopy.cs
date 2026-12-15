@@ -842,12 +842,16 @@ public static class CelebrationCopy
     public static string DealWord => "DEAL";
     public static string DealTipWord => DealWord.ToLowerInvariant();
     public static string LoseRestartNearMiss => FreshWord + " " + DealWord;
+    /// <summary>Daily near-miss primary CTA — pairs with victory CHASE DAILY language.</summary>
+    public static string LoseRestartNearMissDaily => FreshWord + " " + DailyWord;
     public static string RestartWord => "RESTART";
     public static string LoseRestartDefault => RestartWord;
     public static string RestartTipWord => TitleCaseWord(RestartWord);
     /// <summary>Sentence-case companions for lose guidance tips (buttons stay ALL CAPS).</summary>
     public static string LoseRestartNearMissSentence => TitleCaseWord(FreshWord) + " " + TitleCaseWord(DealWord);
+    public static string LoseRestartNearMissDailySentence => TitleCaseWord(FreshWord) + " " + DailyTitle;
     public static string FreshDealTipSentence => LoseRestartNearMissSentence;
+    public static string FreshDailyTipSentence => LoseRestartNearMissDailySentence;
     public static string LoseRestartDefaultSentence => RestartTipWord;
 
     public static bool IsOneCardNearMiss(bool nearMiss, int remaining) => nearMiss && remaining == 1;
@@ -870,8 +874,14 @@ public static class CelebrationCopy
         return title;
     }
 
-    /// <summary>Lose restart CTA: near-miss → FRESH DEAL; else RESTART.</summary>
-    public static string LoseRestartLabel(bool nearMiss) => nearMiss ? LoseRestartNearMiss : LoseRestartDefault;
+    /// <summary>Lose restart CTA: Daily near-miss → FRESH DAILY; near-miss → FRESH DEAL; else RESTART.</summary>
+    public static string LoseRestartLabel(bool nearMiss, bool isDaily = false) =>
+        nearMiss
+            ? (isDaily ? LoseRestartNearMissDaily : LoseRestartNearMiss)
+            : LoseRestartDefault;
+
+    public static string LoseRestartNearMissTipSentence(bool isDaily) =>
+        isDaily ? FreshDailyTipSentence : FreshDealTipSentence;
 
     public static string MapLabel => "MAP";
     public static string ToCtaWord => "TO";
@@ -1054,11 +1064,11 @@ public static class CelebrationCopy
         TapTipVerb + " " + UndoWord + " " + OnTipWord + TheTipWord + " " + HudWord + EmDashSeparator
         + YouCanStillPhrase + SalvageTipVerb + " " + ThisTipWord + " " + DealLowerTipWord
         + EmDashSeparator + OrTipWord + TakeAPhrase + " " + LoseRestartNearMissSentence + SentencePeriod;
-    /// <summary>Daily near-miss undo: salvage today's Daily before Fresh Deal.</summary>
+    /// <summary>Daily near-miss undo: salvage today's Daily before Fresh Daily.</summary>
     public static string LoseGuidanceUndoNearMissDaily =>
         TapTipVerb + " " + UndoWord + " " + OnTipWord + TheTipWord + " " + HudWord + EmDashSeparator
         + YouCanStillPhrase + SalvageTipVerb + " " + TodaysDailyPhrase
-        + EmDashSeparator + OrTipWord + TakeAPhrase + " " + LoseRestartNearMissSentence + SentencePeriod;
+        + EmDashSeparator + OrTipWord + TakeAPhrase + " " + FreshDailyTipSentence + SentencePeriod;
     public static string IfWord => "if";
     public static string IfTipWord => IfWord;
     public static string NeededWord => "needed";
@@ -1108,10 +1118,10 @@ public static class CelebrationCopy
     public static string LoseGuidanceAbilityNearMiss =>
         WellTimedAbilityMightPhrase + FinishTheLastCardsPhrase + EmDashSeparator
         + OrTipWord + TakeAPhrase + " " + LoseRestartNearMissSentence + SlashSeparator + MapLabel + SentencePeriod;
-    /// <summary>Daily near-miss ability: finish today's Daily — or Fresh Deal / MAP.</summary>
+    /// <summary>Daily near-miss ability: finish today's Daily — or Fresh Daily / MAP.</summary>
     public static string LoseGuidanceAbilityNearMissDaily =>
         WellTimedAbilityMightPhrase + FinishTipPhrase + TodaysDailyPhrase + EmDashSeparator
-        + OrTipWord + TakeAPhrase + " " + LoseRestartNearMissSentence + SlashSeparator + MapLabel + SentencePeriod;
+        + OrTipWord + TakeAPhrase + " " + FreshDailyTipSentence + SlashSeparator + MapLabel + SentencePeriod;
     public static string SightAbilityWord => "Sight";
     public static string AbilityAstralSight => AstralWord + " " + SightAbilityWord;
     public static string GravitationalAbilityWord => "Gravitational";
@@ -1148,10 +1158,10 @@ public static class CelebrationCopy
     /// <summary>Near-miss with no undo/ability: own the almost-clear beat before Fresh Deal.</summary>
     public static string LoseGuidanceNearMissDefault =>
         YouWereClosePhrase + EmDashSeparator + FreshDealTipSentence + " " + AndTipWord + FinishTheLastCardsPhrase + SentencePeriod;
-    /// <summary>Daily near-miss default: close on today's Daily before Fresh Deal.</summary>
+    /// <summary>Daily near-miss default: close on today's Daily before Fresh Daily.</summary>
     public static string LoseGuidanceNearMissDefaultDaily =>
         YouWereClosePhrase + " " + OnTipWord + TodaysDailyPhrase + EmDashSeparator
-        + FreshDealTipSentence + " " + AndTipWord + FinishTheLastCardsPhrase + SentencePeriod;
+        + FreshDailyTipSentence + " " + AndTipWord + FinishTheLastCardsPhrase + SentencePeriod;
 
     public static string OnlyWord => "Only";
     public static string OnlyTipWord => OnlyWord;
