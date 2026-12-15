@@ -19,14 +19,19 @@ public static class CelebrationCopy
             : (stars == 2 ? "CONSTELLATION CLEARED" : "VOYAGE COMPLETE");
     }
 
+    public static string GradePerfect => "Perfect clear";
+    public static string GradeStrong => "Strong clear";
+    public static string GradeCleared => "Cleared";
+    public static string GradeComplete => "Complete";
+
     public static string StarGrade(int stars)
     {
         return stars switch
         {
-            3 => "Perfect clear",
-            2 => "Strong clear",
-            1 => "Cleared",
-            _ => "Complete"
+            3 => GradePerfect,
+            2 => GradeStrong,
+            1 => GradeCleared,
+            _ => GradeComplete
         };
     }
 
