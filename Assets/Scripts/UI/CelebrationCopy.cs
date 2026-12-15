@@ -120,6 +120,10 @@ public static class CelebrationCopy
     /// <summary>Remaining cards at or below this count read as SO CLOSE near-miss.</summary>
     public const int NearMissRemainingCards = 8;
 
+    /// <summary>Near-miss when cards remain within the SO CLOSE band.</summary>
+    public static bool IsNearMiss(int remaining) =>
+        remaining > 0 && remaining <= NearMissRemainingCards;
+
     /// <summary>Fallback coins needed before lose guidance mentions ability spend (overridden by AbilitySystem.chargeCost when present).</summary>
     public const int AbilityAffordCoinThreshold = 5;
 

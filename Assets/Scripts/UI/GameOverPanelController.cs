@@ -127,7 +127,7 @@ public class GameOverPanelController : MonoBehaviour
             abilityCost = abilities.chargeCost;
         bool canAbility = coins >= abilityCost;
         int remaining = RemainingCards(manager);
-        bool nearMiss = remaining > 0 && remaining <= CelebrationCopy.NearMissRemainingCards;
+        bool nearMiss = CelebrationCopy.IsNearMiss(remaining);
 
         if (titleText != null)
         {
