@@ -364,8 +364,8 @@ public class CelestialSagaMap : MonoBehaviour
         bool isRevealed = cachedProg != null && cachedProg.IsLevelUnlocked(fromIndex) && cachedProg.IsLevelUnlocked(toIndex);
         bool leadsToCurrent = cachedProg != null && cachedProg.IsLevelUnlocked(toIndex) && cachedProg.GetStars(toIndex) == 0;
         float thickness = intoBoss
-            ? (landscape ? 9f : 9.5f)
-            : (leadsToCurrent ? (landscape ? 9f : 9.5f) : (landscape ? 6f : 6.5f));
+            ? (landscape ? 9.5f : 10f)
+            : (leadsToCurrent ? (landscape ? 9.5f : 10f) : (landscape ? 6.5f : 7f));
         lineView.rectTransform.sizeDelta = new Vector2(drawDist, thickness);
         lineView.rectTransform.localRotation = Quaternion.Euler(0, 0, angle);
 
@@ -428,9 +428,9 @@ public class CelestialSagaMap : MonoBehaviour
         yield return new WaitForSeconds(0.24f);
         while (line != null && line.image != null && line.gameObject.activeInHierarchy)
         {
-            float t = Mathf.PingPong(Time.time * 1.65f, 1f);
+            float t = Mathf.PingPong(Time.time * 1.8f, 1f);
             Color c = line.image.color;
-            c.a = Mathf.Lerp(baseAlpha * 0.36f, Mathf.Min(1f, baseAlpha + 0.26f), t);
+            c.a = Mathf.Lerp(baseAlpha * 0.32f, Mathf.Min(1f, baseAlpha + 0.3f), t);
             line.image.color = c;
             yield return null;
         }
