@@ -147,6 +147,9 @@ public class SolitaireWinState : SolitaireStateBase
     {
         if (AudioManager.Instance != null) AudioManager.Instance.PlayLevelWin();
 
+        // Never leave a lose panel up under a win sequence
+        if (manager.gameOverPanel != null) manager.gameOverPanel.SetActive(false);
+
         // Gather all cards and play the celestial sequence
         if (CelestialVFXManager.Instance != null && manager.activeLevel != null)
         {
