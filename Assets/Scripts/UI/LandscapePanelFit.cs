@@ -9,7 +9,7 @@ public class LandscapePanelFit : MonoBehaviour
 {
     public float landscapeScale = 0.79f;
     public float portraitScale = 1f;
-    public float landscapeSpacing = 5f;
+    public float landscapeSpacing = 4f;
     public float portraitSpacing = 14f;
 
     private Vector2Int lastSize;
