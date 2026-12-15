@@ -9,7 +9,7 @@ public class AdaptiveColumnScaler : MonoBehaviour
 
     [Header("Settings")]
     public float targetColumnWidth = 200f;
-    public float minSpacing = 20f;
+    public float minSpacing = 18f;
     public float maxSpacing = 90f;
     public float horizontalPadding = 60f; // Total L+R padding beyond HLG padding
     public bool useDynamicSpacing = true;
@@ -118,7 +118,7 @@ public class AdaptiveColumnScaler : MonoBehaviour
 
         if (tableauHLG != null)
         {
-            if (useDynamicSpacing && columnCount > 1 && scale >= 0.98f)
+            if (useDynamicSpacing && columnCount > 1 && scale >= 0.96f)
             {
                 float scaledNeed = (columnCount * colWidth) + ((columnCount - 1) * minSpacing) + horizontalPadding + hlgPad;
                 float extraWidth = availableWidth - scaledNeed;

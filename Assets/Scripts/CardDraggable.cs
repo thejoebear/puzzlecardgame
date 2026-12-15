@@ -154,15 +154,15 @@ public class CardDraggable : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
         transform.localRotation = Quaternion.Euler(0, 0, Mathf.Clamp(tilt, -tiltMax, tiltMax));
 
         // Premium Fanning: readable stagger + horizontal motion accent
-        float fanStrength = Mathf.Abs(velocityX) * 0.002f;
-        float baseGap = 34f;
+        float fanStrength = Mathf.Abs(velocityX) * 0.0024f;
+        float baseGap = 36f;
         SolitaireManager dragMgr = GetManager();
         if (dragMgr != null)
-            baseGap = Mathf.Max(28f, dragMgr.baseCardSpacing * 0.85f);
+            baseGap = Mathf.Max(30f, dragMgr.baseCardSpacing * 0.88f);
         for (int i = 0; i < stackChildren.Count; i++)
         {
             Vector3 targetLocalPos = new Vector3(0, -(i + 1) * (baseGap + fanStrength), 0);
-            stackChildren[i].localPosition = Vector3.Lerp(stackChildren[i].localPosition, targetLocalPos, Time.deltaTime * 15f);
+            stackChildren[i].localPosition = Vector3.Lerp(stackChildren[i].localPosition, targetLocalPos, Time.deltaTime * 16f);
         }
 
         lastMousePos = currentMousePos;
