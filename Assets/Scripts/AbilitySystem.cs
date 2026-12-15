@@ -237,6 +237,8 @@ public class AbilitySystem : MonoBehaviour
                 button.interactable = true;
             }
         }
+
+        NebulaStatusHud.Ensure()?.Refresh(isNebulaActive, nebulaMovesRemaining);
     }
 
     private void TryShowFirstAbilityTip()

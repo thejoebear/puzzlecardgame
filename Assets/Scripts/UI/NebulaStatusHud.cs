@@ -1,0 +1,115 @@
+using UnityEngine;
+using UnityEngine.UI;
+using TMPro;
+
+/// <summary>
+/// Runtime Nebula status strip so the free-stack window stays readable mid-hand.
+/// No prefab required — attaches under the active Canvas.
+/// </summary>
+public class NebulaStatusHud : MonoBehaviour
+{
+    public static NebulaStatusHud Instance { get; private set; }
+
+    private TextMeshProUGUI label;
+    private CanvasGroup canvasGroup;
+    private Image accent;
+
+    public static NebulaStatusHud Ensure()
+    {
+        if (Instance != null) return Instance;
+
+        Canvas canvas = Object.FindAnyObjectByType<Canvas>();
+        if (canvas == null) return null;
+
+        GameObject go = new GameObject("NebulaStatusHud", typeof(RectTransform), typeof(CanvasGroup), typeof(NebulaStatusHud));
+        go.transform.SetParent(canvas.transform, false);
+
+        RectTransform rt = go.GetComponent<RectTransform>();
+        rt.anchorMin = new Vector2(0.5f, 0.92f);
+        rt.anchorMax = new Vector2(0.5f, 0.92f);
+        rt.pivot = new Vector2(0.5f, 0.5f);
+        rt.sizeDelta = new Vector2(420f, 40f);
+        rt.anchoredPosition = Vector2.zero;
+
+        GameObject bg = new GameObject("Bg", typeof(RectTransform), typeof(Image));
+        bg.transform.SetParent(go.transform, false);
+        RectTransform bgRt = bg.GetComponent<RectTransform>();
+        bgRt.anchorMin = Vector2.zero;
+        bgRt.anchorMax = Vector2.one;
+        bgRt.offsetMin = Vector2.zero;
+        bgRt.offsetMax = Vector2.zero;
+        Image img = bg.GetComponent<Image>();
+        img.color = new Color(0.18f, 0.08f, 0.32f, 0.82f);
+        img.raycastTarget = false;
+
+        GameObject accentGo = new GameObject("Accent", typeof(RectTransform), typeof(Image));
+        accentGo.transform.SetParent(go.transform, false);
+        RectTransform accentRt = accentGo.GetComponent<RectTransform>();
+        accentRt.anchorMin = new Vector2(0f, 0f);
+        accentRt.anchorMax = new Vector2(0f, 1f);
+        accentRt.pivot = new Vector2(0f, 0.5f);
+        accentRt.sizeDelta = new Vector2(6f, 0f);
+        accentRt.anchoredPosition = Vector2.zero;
+        Image accentImg = accentGo.GetComponent<Image>();
+        accentImg.color = new Color(0.72f, 0.45f, 1f, 1f);
+        accentImg.raycastTarget = false;
+
+        GameObject textGo = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI));
+        textGo.transform.SetParent(go.transform, false);
+        RectTransform textRt = textGo.GetComponent<RectTransform>();
+        textRt.anchorMin = Vector2.zero;
+        textRt.anchorMax = Vector2.one;
+        textRt.offsetMin = new Vector2(14f, 4f);
+        textRt.offsetMax = new Vector2(-10f, -4f);
+
+        TextMeshProUGUI tmp = textGo.GetComponent<TextMeshProUGUI>();
+        tmp.fontSize = 18f;
+        tmp.alignment = TextAlignmentOptions.Center;
+        tmp.color = new Color(0.92f, 0.85f, 1f, 1f);
+        tmp.raycastTarget = false;
+
+        NebulaStatusHud hud = go.GetComponent<NebulaStatusHud>();
+        hud.label = tmp;
+        hud.canvasGroup = go.GetComponent<CanvasGroup>();
+        hud.canvasGroup.blocksRaycasts = false;
+        hud.accent = accentImg;
+        Instance = hud;
+        go.SetActive(false);
+        return hud;
+    }
+
+    public void Refresh(bool active, int movesRemaining)
+    {
+        if (!active || movesRemaining <= 0)
+        {
+            gameObject.SetActive(false);
+            return;
+        }
+
+        bool landscape = Screen.width > Screen.height;
+        RectTransform rt = transform as RectTransform;
+        if (rt != null)
+        {
+            float y = landscape ? 0.90f : 0.93f;
+            rt.anchorMin = new Vector2(0.5f, y);
+            rt.anchorMax = new Vector2(0.5f, y);
+            rt.sizeDelta = new Vector2(landscape ? 380f : 420f, landscape ? 36f : 40f);
+            if (label != null) label.fontSize = landscape ? 16f : 18f;
+        }
+
+        string moveWord = movesRemaining == 1 ? "free move" : "free moves";
+        if (label != null)
+            label.text = $"Nebula · {movesRemaining} {moveWord} · stacks ignore topic";
+
+        if (accent != null)
+        {
+            float pulse = 0.75f + 0.25f * Mathf.Sin(Time.unscaledTime * 3.2f);
+            Color c = accent.color;
+            c.a = pulse;
+            accent.color = c;
+        }
+
+        gameObject.SetActive(true);
+        if (canvasGroup != null) canvasGroup.alpha = 1f;
+    }
+}

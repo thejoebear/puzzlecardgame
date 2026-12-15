@@ -67,7 +67,7 @@ Costs are tiered so info stays cheap and Nebula stays a deliberate spend. Failed
 | --- | --- | --- |
 | **Astral Sight** | 3 | Reveals every mystery card still hidden on the board |
 | **Gravitational Pull** | 5 | Auto-moves every currently legal top card from waste and tableaus into foundations, looping until nothing else fits |
-| **Nebula** | 8 | For 5 moves, stacking and drag rules ignore category; those moves do not add to the move counter |
+| **Nebula** | 8 | For 5 card reorganizations, stacking/drag ignore category and skip the move counter (stock draws do not burn the window) |
 
 New saves start with **5** Astral Coins. Wins pay **5 per star**, plus **+5** on a campaign level's first clear and **+10** on boss nodes.
 
