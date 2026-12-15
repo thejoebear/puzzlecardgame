@@ -167,7 +167,7 @@ public class AbilitySystem : MonoBehaviour
                 int moves = nebulaMovesRemaining > 0 ? nebulaMovesRemaining : AbilityEconomy.NebulaMovesDefault;
                 string nebulaMsg = $"Nebula — free stacks for {moves} moves (no move cost)";
                 if (manager != null && manager.lastStarCount >= 2)
-                    nebulaMsg += $" · guards {manager.lastStarCount}★ stake";
+                    nebulaMsg += $" · protects {manager.lastStarCount}★";
                 PlayFeedbackToast.Ensure()?.Show(nebulaMsg, 2.2f);
                 TryMarkFirstCastTip("tip_cast_nebula");
                 StartCoroutine(FlashNebulaBoardHint());
@@ -285,6 +285,12 @@ public class AbilitySystem : MonoBehaviour
             if (CelestialVFXManager.Instance != null) CelestialVFXManager.Instance.PlayNebulaEffect(true);
             if (AudioManager.Instance != null) AudioManager.Instance.TransitionToCosmic(true, 0.5f);
             if (CelestialJuiceManager.Instance != null) CelestialJuiceManager.Instance.SetNebulaJuice(true, 0.5f);
+            if (ProgressionManager.Instance != null
+                && !ProgressionManager.Instance.HasSeenTip("tip_nebula_undo"))
+            {
+                ProgressionManager.Instance.MarkTipSeen("tip_nebula_undo");
+                PlayFeedbackToast.Ensure()?.Show("Undo restored Nebula — free stacks are back", 2.0f);
+            }
         }
 
         UpdateUI();

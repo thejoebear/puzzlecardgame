@@ -340,6 +340,13 @@ public class DrawStockCommand : ISolitaireCommand
 
         // Stock draws never burn Nebula's free-stack window.
         SolitaireMoveAccounting.RecordExecute(manager, out countedMove, out nebulaWasActive, out nebulaMovesBefore, out burnedNebula, consumesNebula: false);
+        if (nebulaWasActive
+            && ProgressionManager.Instance != null
+            && !ProgressionManager.Instance.HasSeenTip("tip_nebula_stock_safe"))
+        {
+            ProgressionManager.Instance.MarkTipSeen("tip_nebula_stock_safe");
+            PlayFeedbackToast.Ensure()?.Show("Stock draws keep your Nebula window", 1.8f);
+        }
     }
 
     public void Undo()

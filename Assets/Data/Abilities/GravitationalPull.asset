@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: GravitationalPull
   m_EditorClassIdentifier: Assembly-CSharp::GravitationalPullAbility
   abilityName: Gravitational Pull
-  description: Auto-sorts every legal top card into foundations, looping until nothing else fits. Refunds if nothing moves. Safe during Nebula.
+  description: Auto-sorts every legal top into foundations until none fit. Refunds if nothing moves. Safe during Nebula.
   icon: {fileID: 0}
   coinCost: 5
   castHint: Gravitational Pull — legal tops sorted
