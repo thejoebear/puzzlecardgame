@@ -1200,7 +1200,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Focus Pack (5) - 50\u2605"
+  m_text: Sight Theme — Coming Soon
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -2395,7 +2395,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Nebula Mist (1) - 200\u2605"
+  m_text: Nebula Theme — Coming Soon
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -2543,7 +2543,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Gravity Core (2) - 100\u2605"
+  m_text: Gravity Theme — Coming Soon
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -4628,7 +4628,7 @@ MonoBehaviour:
   - effect: {fileID: 11400000, guid: eb2fba632382bc44e8a827f88fc9dee8, type: 2}
     chargeText: {fileID: 1459391248}
     buttonJuice: {fileID: 1706282135}
-  chargeCost: 10
+  chargeCost: 5
   hudCoinText: {fileID: 1865787336}
   isNebulaActive: 0
   nebulaMovesRemaining: 0

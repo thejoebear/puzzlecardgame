@@ -25,13 +25,13 @@ Solo project: systems design, content design, Unity implementation, and UI.
 | --- | --- |
 | Core rules | Category-based tableau and foundation stacking; same-category drag stacks; empty tableaus accept any card |
 | Solvable deals | Every deal is shuffled until `SolitaireSolver` finds a solvable layout (up to 5,000 tries) |
-| Abilities | Astral Sight, Gravitational Pull, and Nebula, each spending 5 Astral Coins (refunded if the cast does nothing) |
+| Abilities | Astral Sight (3), Gravitational Pull (5), and Nebula (8) Astral Coins — failed casts refund |
 | Mystery cards | Face-up cards with identity hidden until revealed (used in campaign levels and daily) |
 | Saga map | Constellation pages of 10 nodes (ring + centre boss); beat the boss to open the next page |
 | Campaign | 15 authored levels with a modifier spiral (mystery, locks, column caps, anomalies) across two constellation pages |
 | Daily challenge | Date-seeded puzzle for everyone that day; optional Void variant with zero foundations |
-| Eternal Atlas | 9 categories × 13 facts = **117** collectible facts; restoration progress per category |
-| Economy | Astral Coins: 5 starter on new saves, 5 per star on wins (+10 boss bonus); spent on abilities (in-game only) |
+| Eternal Atlas | 9 categories × 13 titled facts = **117** collectible leaves; sidebar progress + constellation restore |
+| Economy | Astral Coins: +1 per category clear, 5 per star, +5 first clear, +10 bosses; spent on abilities |
 | Mobile shell | Landscape, safe-area controller, touch drag, undo, hints, battery-saver frame-rate toggle |
 
 ---
@@ -61,13 +61,15 @@ Stars: 3 / 2 / 1 from finishing under the level's three-star and two-star move t
 
 ## Abilities (Astral Coins)
 
-Each use costs **5 Astral Coins**. Failed casts refund.
+Costs are tiered so info stays cheap and Nebula stays a deliberate spend. Failed casts refund. Hold an ability button to read its cost and effect.
 
-| Ability | What it does |
-| --- | --- |
-| **Astral Sight** | Reveals every mystery card still hidden on the board |
-| **Gravitational Pull** | Auto-moves every currently legal top card from waste and tableaus into foundations, looping until nothing else fits |
-| **Nebula** | For 5 moves, stacking and drag rules ignore category so you can reorganize freely |
+| Ability | Cost | What it does |
+| --- | --- | --- |
+| **Astral Sight** | 3 | Reveals every mystery card still hidden on the board |
+| **Gravitational Pull** | 5 | Auto-moves every currently legal top card from waste and tableaus into foundations, looping until nothing else fits |
+| **Nebula** | 8 | For 5 card reorganizations, stacking/drag ignore category and skip the move counter (Pull auto-sorts keep the window; stock draws keep the window but still cost a star-move) |
+
+New saves start with **5** Astral Coins. Clearing a category mid-hand pays **+1** (once per category per deal) and celebrates when that drip unlocks Sight / Pull / Nebula. First clears pay **5 per star** (+5 first-clear, +10 bosses). Revisits pay only newly earned star tiers (or +2 consolation). The move HUD shows live coin stake (including first-clear/boss) and warns two moves and one move before a star tier slips. Casts and refunds cite wallet; near-miss tips tease the next ability when you're 1–2 coins short. Nebula free stacks pause the star counter (stock/recycle still cost a star-move). Game-over after spending can top you up to Sight cost for the retry.
 
 ---
 
@@ -76,7 +78,7 @@ Each use costs **5 Astral Coins**. Failed casts refund.
 - **Constellation saga map:** pages of 10 levels (9 around a centre boss). Named pages in code include The Silver Veil, Glow of the Ancients, The Celestial Forge, Obsidian Expanse, and Nebula's Whisper. Beat the boss to open the next page.
 - **Campaign levels:** 15 ScriptableObject levels with per-level star targets and modifiers.
 - **Daily Challenge:** seeded from the calendar date. 2–4 random categories, scaled star targets, optional mystery cards / column caps / locked slots, and a 15% chance of **The Void** (zero foundation slots; clear only in the tableau).
-- **Eternal Atlas:** 117 facts across nine categories. Undiscovered entries show as Hidden Archive; each category tracks restoration progress.
+- **Eternal Atlas:** 117 titled trivia leaves across nine categories. Sealed leaves stay dim until a category clears; sidebar shows per-constellation progress, and a full restore gilds the topic.
 - **Astral Coins:** in-game currency only. Earned from stars; spent on abilities.
 
 ---

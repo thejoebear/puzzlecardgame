@@ -94,6 +94,7 @@ public TextMeshProUGUI categoryText;
             GetComponent<CardMotion>()?.RevealPop();
             if (borderImage != null)
                 StartCoroutine(FlashRevealBorder());
+            FirstSessionHook.Instance?.NotifyMysteryRevealed();
         }
     }
 
@@ -133,7 +134,13 @@ public TextMeshProUGUI categoryText;
             rankText.text = "?";
             categoryText.text = "???";
             factText.text = "Hidden archive — sort to reveal.";
-            if (iconImage != null) iconImage.gameObject.SetActive(false);
+            if (iconImage != null)
+            {
+                bool hasMysteryIcon = currentTheme != null && currentTheme.mysteryIconSprite != null;
+                iconImage.sprite = hasMysteryIcon ? currentTheme.mysteryIconSprite : null;
+                iconImage.gameObject.SetActive(hasMysteryIcon);
+                iconImage.color = Color.white;
+            }
             // Cool violet border so mystery cards read as a modifier, not damaged art
             if (borderImage != null) borderImage.color = new Color(0.62f, 0.5f, 0.92f, 1f);
             categoryText.color = new Color(0.8f, 0.74f, 0.98f, 1f);
@@ -141,11 +148,12 @@ public TextMeshProUGUI categoryText;
         }
 
         bool isHeader = cardData.rank == 1;
-rankText.text = isHeader ? "TOPIC" : cardData.GetRankString();
+        rankText.text = isHeader ? "TOPIC" : cardData.GetRankString();
         categoryText.text = cardData.category.ToString();
         factText.text = cardData.fact;
-        
-        rankText.fontStyle = isHeader ? FontStyles.Bold : FontStyles.Normal;
+
+        // Always bold rank so placement (TOPIC vs build ranks) reads on small boards
+        rankText.fontStyle = FontStyles.Bold;
 
         if (currentTheme != null)
         {
@@ -156,22 +164,30 @@ rankText.text = isHeader ? "TOPIC" : cardData.GetRankString();
                 {
                     iconImage.sprite = visuals.categoryIcon;
                     iconImage.gameObject.SetActive(visuals.categoryIcon != null);
-                    iconImage.color = Color.white; // Or keep original
+                    iconImage.color = Color.white;
                 }
 
                 if (borderImage != null)
                 {
-                    // Professional Polish: Boost saturation/intensity for Bloom
+                    // Boost saturation/intensity for Bloom + board readability
                     Color glowColor = visuals.categoryColor;
                     float h, s, v;
                     Color.RGBToHSV(glowColor, out h, out s, out v);
-                    glowColor = Color.HSVToRGB(h, s, Mathf.Max(v, 1.5f)); // HDR Boost
+                    glowColor = Color.HSVToRGB(h, s, Mathf.Max(v, 1.5f));
                     borderImage.color = glowColor;
                 }
-                
-                // Optional: color the category text or rank text
+
                 categoryText.color = visuals.categoryColor;
-}
+                if (rankText != null)
+                    rankText.color = visuals.categoryColor;
+
+                // Stronger face tint so same-category stacks read at a glance on small boards
+                if (backgroundImage != null && cardData.anomaly == AnomalyType.None)
+                {
+                    Color baseFace = isHeader ? currentTheme.headerColor : currentTheme.cardFrontColor;
+                    backgroundImage.color = Color.Lerp(baseFace, visuals.categoryColor, isHeader ? 0.45f : 0.28f);
+                }
+            }
         }
         else
         {
@@ -185,7 +201,12 @@ rankText.text = isHeader ? "TOPIC" : cardData.GetRankString();
         currentTheme = theme;
 
         bool isHeader = cardData != null && cardData.rank == 1;
-        backgroundImage.color = isHeader ? theme.headerColor : theme.cardFrontColor;
+        if (backgroundImage != null)
+        {
+            if (theme.cardFrontSprite != null)
+                backgroundImage.sprite = theme.cardFrontSprite;
+            backgroundImage.color = isHeader ? theme.headerColor : theme.cardFrontColor;
+        }
         
         // Find back image component
         if (backVisuals != null)

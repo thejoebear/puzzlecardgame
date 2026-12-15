@@ -28,6 +28,7 @@ public class UIButtonJuice : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     private Coroutine shakeCoroutine;
     private bool isPulsing = false;
     private bool isHovered = false;
+    private bool isAffordable = true;
 
     void Awake()
     {
@@ -37,9 +38,71 @@ public class UIButtonJuice : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
         if (targetImage != null) originalColor = targetImage.color;
     }
 
+    /// <summary>
+    /// Dim unaffordable ability buttons so coin cost affordance reads at a glance.
+    /// </summary>
+    public void SetAffordable(bool affordable)
+    {
+        isAffordable = affordable;
+        if (targetImage == null) return;
+
+        if (affordable)
+        {
+            if (!isHovered) targetImage.color = originalColor;
+        }
+        else
+        {
+            Color dim = originalColor;
+            dim.a = Mathf.Min(originalColor.a, 0.45f);
+            dim.r *= 0.55f;
+            dim.g *= 0.55f;
+            dim.b *= 0.65f;
+            targetImage.color = dim;
+            SetPulse(false);
+        }
+    }
+
+    /// <summary>Lilac wash while Nebula's free-stack window is running on this button.</summary>
+    public void SetNebulaActiveTint(bool active)
+    {
+        if (targetImage == null) return;
+        if (active)
+        {
+            Color lilac = originalColor;
+            lilac.r = Mathf.Lerp(originalColor.r, 0.72f, 0.55f);
+            lilac.g = Mathf.Lerp(originalColor.g, 0.48f, 0.45f);
+            lilac.b = Mathf.Lerp(originalColor.b, 1f, 0.7f);
+            lilac.a = originalColor.a;
+            targetImage.color = lilac;
+        }
+        else if (isAffordable && !isHovered)
+        {
+            targetImage.color = originalColor;
+        }
+    }
+
+    /// <summary>Warm dim when 1–2 coins short of a useful cast (category clear away).</summary>
+    public void SetNearMissWarm(bool nearMiss)
+    {
+        if (targetImage == null || isAffordable || isHovered) return;
+        if (!nearMiss) return;
+
+        Color warm = originalColor;
+        warm.r = Mathf.Min(1f, originalColor.r * 0.75f + 0.35f);
+        warm.g = Mathf.Min(1f, originalColor.g * 0.55f + 0.22f);
+        warm.b = originalColor.b * 0.45f;
+        warm.a = 0.72f;
+        targetImage.color = warm;
+    }
+
     void OnEnable()
     {
         transform.localPosition = originalLocalPos;
+        if (AccessibilitySettings.ReducedMotion)
+        {
+            SetPulse(false);
+            return;
+        }
         if (pulseOnEnable) SetPulse(true);
     }
 
@@ -58,9 +121,10 @@ public class UIButtonJuice : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
 
     public void OnPointerEnter(PointerEventData eventData)
     {
+        if (AccessibilitySettings.ReducedMotion) return;
         isHovered = true;
         DoScale(originalScale * hoverScale);
-        if (useColorTint && targetImage != null)
+        if (useColorTint && targetImage != null && isAffordable)
         {
             targetImage.color = originalColor * hoverBrightenFactor;
         }
@@ -72,12 +136,14 @@ public class UIButtonJuice : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
         DoScale(originalScale);
         if (useColorTint && targetImage != null)
         {
-            targetImage.color = originalColor;
+            if (isAffordable) targetImage.color = originalColor;
+            else SetAffordable(false);
         }
     }
 
     public void OnPointerDown(PointerEventData eventData)
     {
+        if (AccessibilitySettings.ReducedMotion) return;
         DoScale(originalScale * clickScale);
     }
 
@@ -88,6 +154,7 @@ public class UIButtonJuice : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
 
     public void SetPulse(bool active)
     {
+        if (active && AccessibilitySettings.ReducedMotion) active = false;
         if (active == isPulsing) return;
         isPulsing = active;
 
@@ -115,6 +182,7 @@ public class UIButtonJuice : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
 
     public void Shake()
     {
+        if (AccessibilitySettings.ReducedMotion) return;
         if (shakeCoroutine != null) StopCoroutine(shakeCoroutine);
         shakeCoroutine = StartCoroutine(ShakeRoutine());
     }
