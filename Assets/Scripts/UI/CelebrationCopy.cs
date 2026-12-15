@@ -171,8 +171,9 @@ public static class CelebrationCopy
     }
 
     public static string ClearGradeWord => "clear";
+    public static string StrongGradeWord => "Strong";
     public static string GradePerfect => PerfectTitle + " " + ClearGradeWord;
-    public static string GradeStrong => "Strong " + ClearGradeWord;
+    public static string GradeStrong => StrongGradeWord + " " + ClearGradeWord;
     public static string GradeCleared => char.ToUpperInvariant(ClearGradeWord[0]) + ClearGradeWord.Substring(1);
     public static string GradeComplete => CompleteWord[0] + CompleteWord.Substring(1).ToLowerInvariant();
     // Grade* stay sentence-case for summary rows; PerfectWord/ClearedWord stay ALL CAPS for headlines.
@@ -232,12 +233,13 @@ public static class CelebrationCopy
     }
 
     public static string ClaimedWord => "claimed";
+    public static string BestWord => "best";
     public static string FirstClearPrefix => "First " + ClearGradeWord + " — ";
     public static string FirstClearSuffix => " " + ClaimedWord;
-    public static string MatchedBestLine => "Matched your best";
-    public static string MatchedBestClimbLine => "Matched your best — " + ChaseTipVerb + " more " + StarFilledGlyph;
+    public static string MatchedBestLine => "Matched your " + BestWord;
+    public static string MatchedBestClimbLine => MatchedBestLine + " — " + ChaseTipVerb + " more " + StarFilledGlyph;
 
-    public static string NewBestPrefix => "New best · was ";
+    public static string NewBestPrefix => "New " + BestWord + " · was ";
     public static string BestRemainsPrefix => "Best remains ";
     public static string BestRemainsSuffix => " — " + ChaseTipVerb + " " + StarFilledGlyph;
     public static string NewBestSuffix => " · " + ChaseTipVerb + " more " + StarFilledGlyph;
