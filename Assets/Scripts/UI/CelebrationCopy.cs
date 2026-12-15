@@ -239,6 +239,9 @@ public static class CelebrationCopy
     public static string ThresholdShaveForTwo(int moves, int shave, int twoStarMoves) =>
         $"Moves {moves}{SummarySeparator}shave {shave} moves for {StarGlyphs(TwoStarCount)} (≤{twoStarMoves})";
 
+    /// <summary>
+    /// Star-chase tip for under-perfect clears; omitted at MaxStars so unlock/boss/finale can show.
+    /// </summary>
     public static string ThresholdHint(int stars, int moves, int threeStarMoves, int twoStarMoves)
     {
         // Perfect clears: omit threshold so unlock/boss/finale beats can show in the cap
