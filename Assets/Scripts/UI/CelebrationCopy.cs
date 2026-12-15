@@ -430,11 +430,13 @@ public static class CelebrationCopy
 
     public static bool HasCoinAward(int coinsEarned) => coinsEarned > 0;
 
+    public static bool IsSingularCoin(int coinsEarned) => coinsEarned == 1;
+
     /// <summary>Coin award line; null when none earned so summary can omit the slot.</summary>
     public static string CoinsLine(int coinsEarned)
     {
         if (!HasCoinAward(coinsEarned)) return null;
-        return coinsEarned == 1 ? CoinSingular : string.Format(CoinsPluralFormat, coinsEarned);
+        return IsSingularCoin(coinsEarned) ? CoinSingular : string.Format(CoinsPluralFormat, coinsEarned);
     }
 
     /// <summary>Grade row: glyphs + grade, optionally · coins when earned.</summary>
