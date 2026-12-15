@@ -156,6 +156,10 @@ public class SettingsPanelBinder : MonoBehaviour
         bool cleared = ProgressionManager.Instance.HasClearedDailyToday();
         string status = cleared ? "cleared today" : (streak > 0 ? "at risk" : "ready");
         string line = $"Daily streak {streak} · best {best} · Void clears {voids} · {status}";
+        int daysToVoid = DailyChallengeManager.DaysUntilNextVoid();
+        if (daysToVoid == 0) line += " · Void today";
+        else if (daysToVoid == 1) line += " · Void tomorrow";
+        else if (daysToVoid <= 3) line += $" · Void in {daysToVoid}d";
         if (DailyChallengeManager.Instance != null)
         {
             string upcoming = DailyChallengeManager.Instance.BuildUpcomingModesLine(3);
