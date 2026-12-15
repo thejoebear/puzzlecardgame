@@ -1058,9 +1058,9 @@ public static class CelebrationCopy
         if (string.IsNullOrEmpty(name)) return null;
 
         if (IsNumberedPrefix(name, LevelNamePrefix))
-            name = VoyagePrefix + name.Substring(LevelNamePrefix.Length).Trim();
+            name = ApplyNumberedVoyagePrefix(name, LevelNamePrefix);
         else if (IsNumberedPrefix(name, StarNamePrefix))
-            name = VoyagePrefix + name.Substring(StarNamePrefix.Length).Trim();
+            name = ApplyNumberedVoyagePrefix(name, StarNamePrefix);
         else if (IsFinalStarTitle(name) || IsBossLevelName(name))
             name = ConstellationApexShort;
 
@@ -1075,6 +1075,9 @@ public static class CelebrationCopy
     public static bool IsNumberedPrefix(string name, string prefix) =>
         !string.IsNullOrEmpty(name) && !string.IsNullOrEmpty(prefix)
         && name.StartsWith(prefix) && name.Length > prefix.Length && char.IsDigit(name[prefix.Length]);
+
+    public static string ApplyNumberedVoyagePrefix(string name, string prefix) =>
+        VoyagePrefix + name.Substring(prefix.Length).Trim();
 
     public static bool IsBossLevelName(string name) =>
         !string.IsNullOrEmpty(name)
