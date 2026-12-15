@@ -1374,9 +1374,20 @@ public void UpdateMoveCountText()
                 ? $"2 moves to keep {currentStars}★ — slip costs {slip}c"
                 : $"2 moves to keep {currentStars}★ — next stake {nextStake}c";
             PlayFeedbackToast.Ensure()?.Show(warn, 1.8f);
-            // Meaningful stake on the line — softly point at Nebula if they can afford the dig.
-            if (slip >= AbilityEconomy.CoinsPerStar && AbilitySystem.Instance != null)
+            if (AbilitySystem.Instance != null && AbilitySystem.Instance.isNebulaActive)
+            {
+                if (ProgressionManager.Instance != null
+                    && !ProgressionManager.Instance.HasSeenTip("tip_nebula_dig_stake"))
+                {
+                    ProgressionManager.Instance.MarkTipSeen("tip_nebula_dig_stake");
+                    PlayFeedbackToast.Ensure()?.Show(
+                        "Nebula free stacks don't tick the stake — dig now", 2.0f);
+                }
+            }
+            else if (slip >= AbilityEconomy.CoinsPerStar && AbilitySystem.Instance != null)
+            {
                 AbilitySystem.Instance.TryTipNebulaForStake();
+            }
         }
         else if (untilDrop == 1 && stakeFinalWarnedForStars != currentStars)
         {
