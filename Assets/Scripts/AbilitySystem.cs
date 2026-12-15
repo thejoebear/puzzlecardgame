@@ -801,6 +801,13 @@ public class AbilitySystem : MonoBehaviour
             StartCoroutine(DeferredToast(
                 $"First clear pays +{AbilityEconomy.FirstClearBonus} Astral Coins on top of stars", 2.6f, 2.2f));
         }
+        else if (!firstClear && isCampaign
+            && !ProgressionManager.Instance.HasSeenTip("tip_revisit_stake"))
+        {
+            ProgressionManager.Instance.MarkTipSeen("tip_revisit_stake");
+            StartCoroutine(DeferredToast(
+                $"Revisit stake pays new ★ tiers only (else +{AbilityEconomy.RevisitConsolation} consolation)", 2.6f, 2.2f));
+        }
 
         if (ProgressionManager.Instance.HasSeenTip("tip_stake_hud")) return;
 
