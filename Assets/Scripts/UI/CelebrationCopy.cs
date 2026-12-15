@@ -27,6 +27,10 @@ public static class CelebrationCopy
     /// <summary>Minimum spacing between celebration CTA buttons.</summary>
     public const float CtaRowMinSpacing = 24f;
 
+    public const float CtaMinWidthFactor = 0.75f;
+    public const float ChaseCtaWidthBump = 24f;
+    public const float NearMissRestartWidthBump = 28f;
+
     public static string SummarySeparator => "  ·  ";
 
     public static string HeadlineDailyPerfect => "DAILY PERFECT";

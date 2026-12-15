@@ -44,10 +44,8 @@ public class VictoryPanelController : MonoBehaviour
     private const float MoveFontSizeMax = 35f;
     private const float CtaFontSizeMin = 14f;
     private const float CtaFontSizeMax = 28f;
-    private const float CtaMinWidthFactor = 0.75f;
     private const float TitleCharacterSpacing = 4f;
     private const float SummaryLineSpacing = 8f;
-    private const float ChaseCtaWidthBump = 24f;
     private static readonly Color CtaPrimaryColor = new Color(1f, 0.95f, 0.75f, 1f);
     private static readonly Color CtaSecondaryColor = new Color(0.78f, 0.82f, 0.9f, 0.92f);
     private static readonly Color CtaChaseColor = new Color(1f, 0.88f, 0.55f, 1f);
@@ -355,13 +353,13 @@ public class VictoryPanelController : MonoBehaviour
         LayoutElement nextLe = nextButton.GetComponent<LayoutElement>();
         if (nextLe == null) nextLe = nextButton.gameObject.AddComponent<LayoutElement>();
         nextLe.preferredWidth = Mathf.Max(nextLe.preferredWidth, NextCtaPreferredWidth);
-        nextLe.minWidth = Mathf.Max(nextLe.minWidth, NextCtaPreferredWidth * CtaMinWidthFactor);
+        nextLe.minWidth = Mathf.Max(nextLe.minWidth, NextCtaPreferredWidth * CelebrationCopy.CtaMinWidthFactor);
         nextLe.flexibleWidth = NextCtaFlexibleWidth;
 
         LayoutElement replayLe = replayButton.GetComponent<LayoutElement>();
         if (replayLe == null) replayLe = replayButton.gameObject.AddComponent<LayoutElement>();
         replayLe.preferredWidth = Mathf.Max(replayLe.preferredWidth, ReplayCtaPreferredWidth);
-        replayLe.minWidth = Mathf.Max(replayLe.minWidth, ReplayCtaPreferredWidth * CtaMinWidthFactor);
+        replayLe.minWidth = Mathf.Max(replayLe.minWidth, ReplayCtaPreferredWidth * CelebrationCopy.CtaMinWidthFactor);
         replayLe.flexibleWidth = ReplayCtaFlexibleWidth;
     }
 
@@ -382,7 +380,7 @@ public class VictoryPanelController : MonoBehaviour
             LayoutElement replayLe = replayButton.GetComponent<LayoutElement>();
             if (replayLe != null)
             {
-                float chaseWidth = ReplayCtaPreferredWidth + (inviteStarChase ? ChaseCtaWidthBump : 0f);
+                float chaseWidth = ReplayCtaPreferredWidth + (inviteStarChase ? CelebrationCopy.ChaseCtaWidthBump : 0f);
                 replayLe.preferredWidth = Mathf.Max(replayLe.preferredWidth, chaseWidth);
             }
         }
