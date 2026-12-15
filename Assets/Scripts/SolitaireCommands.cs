@@ -361,6 +361,9 @@ public class DrawStockCommand : ISolitaireCommand
         else if (manager.stock.Count == 3)
             PlayFeedbackToast.Ensure()?.Show("Stock running low", 1.2f);
 
+        // Soft telegraph: if the drawn card can foundation, gold-flash the slot
+        manager.FlashFoundationOpportunity(card);
+
         SolitaireMoveAccounting.RecordExecute(manager, out countedMove, out nebulaWasActive, out nebulaMovesBefore);
     }
 

@@ -1284,6 +1284,22 @@ foundationCategories[index] = null; // Release the slot
         }
     }
 
+    /// <summary>After a stock draw, gold-flash a legal foundation so the opportunity reads.</summary>
+    public void FlashFoundationOpportunity(CardData card)
+    {
+        if (card == null || foundationPiles == null) return;
+        for (int i = 0; i < foundationPiles.Length; i++)
+        {
+            if (!foundationPiles[i].gameObject.activeSelf) continue;
+            if (!CanMoveToFoundation(card, i)) continue;
+            Pile pile = foundationPiles[i].GetComponent<Pile>();
+            if (pile == null) continue;
+            pile.SetHighlight(true, new Color(1f, 0.85f, 0.35f, 0.6f));
+            FlashPileHighlight(pile, 0.7f);
+            break;
+        }
+    }
+
     private bool MoveToTableauCheck(CardData cardData, int index, int cardsToPlace = 1)
     {
         return SolitaireRules.CanMoveToTableau(cardData, tableaus[index], currentDeckPool, activeTableauCapacity, cardsToPlace);
