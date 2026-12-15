@@ -86,7 +86,7 @@ public static class CelebrationCopy
     public static string NewBestPrefix => "New best · was ";
     public static string BestRemainsPrefix => "Best remains ";
     public static string BestRemainsSuffix => " — chase ★";
-    public static string NewBestSuffix => " · climb on";
+    public static string NewBestSuffix => " · chase more";
 
     public static string BestLine(int stars, int previousBestStars)
     {
