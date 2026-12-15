@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// Soft alpha pulse on the Daily button when a streak is at risk (uncleared today).
+/// Soft alpha pulse on the Daily button when a streak is at risk or Void day is open.
 /// Attached at runtime by DailyMenuBinder — no prefab wiring.
 /// </summary>
 public class DailyStreakPulse : MonoBehaviour

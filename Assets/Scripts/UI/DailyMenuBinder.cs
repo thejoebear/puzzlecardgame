@@ -139,16 +139,19 @@ public class DailyMenuBinder : MonoBehaviour
         EnsureOrSetSubtitle(mainMenuPanel.transform, "DailyChallengeButton", subtitle);
 
         bool streakAtRisk = !cleared && streak > 0;
+        bool voidToday = DailyChallengeManager.Instance != null
+            && DailyChallengeManager.Instance.GetTodayBrief().IsVoid;
+        // Uncleared Void day pulses even at streak 0 — calendar tension without a streak yet.
+        bool pulse = streakAtRisk || (!cleared && voidToday);
         if (btn != null)
         {
-            bool hot = streakAtRisk && (
+            bool hot = pulse && (
                 streak == 2 || streak == 6 ||
                 DailyChallengeManager.DaysUntilNextVoid() <= 3 ||
                 DailyChallengeManager.HoursUntilLocalMidnight() <= 3 ||
                 DailyChallengeManager.StreakClockLabel().EndsWith("m") ||
-                (DailyChallengeManager.Instance != null
-                    && DailyChallengeManager.Instance.GetTodayBrief().IsVoid));
-            DailyStreakPulse.SetActive(btn.gameObject, streakAtRisk, hot);
+                voidToday);
+            DailyStreakPulse.SetActive(btn.gameObject, pulse, hot);
         }
     }
 
