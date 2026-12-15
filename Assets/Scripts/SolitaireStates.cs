@@ -145,14 +145,14 @@ public class SolitairePlayState : SolitaireStateBase
         lastMoveCount = manager.moveCount;
         // L1 breathes; late campaign nudges sooner when boards are denser
         int idx = manager.levelManager != null ? manager.levelManager.currentLevelIndex : 0;
-        idleHintSeconds = idx == 0 ? 12.5f : (idx >= 10 ? 7f : (idx >= 5 ? 7.8f : 8.5f));
+        idleHintSeconds = idx == 0 ? 9.5f : (idx >= 10 ? 4.8f : (idx >= 5 ? 5.3f : 6.0f));
         manager.StartCoroutine(LevelKickoffToast());
     }
 
     private IEnumerator LevelKickoffToast()
     {
         // Delay past onboarding tips; spotlight bosses, page starts, and first-of-kind lessons
-        yield return new WaitForSeconds(1.65f);
+        yield return new WaitForSeconds(1.5f);
         if (manager == null || manager.activeLevel == null || manager.levelManager == null) yield break;
         int idx = manager.levelManager.currentLevelIndex;
         LevelData level = manager.activeLevel;
@@ -182,7 +182,7 @@ public class SolitairePlayState : SolitaireStateBase
         else if (vaultLesson) msg = "Two locks — clear categories to open them";
         else if (nebula) msg = $"Nebula — {name}";
         else msg = name;
-        PlayFeedbackToast.Ensure()?.Show(msg, 2.0f);
+        PlayFeedbackToast.Ensure()?.Show(msg, 2.15f);
     }
 
     public override void Update()
@@ -239,7 +239,7 @@ public class SolitaireWinState : SolitaireStateBase
 
     private IEnumerator DelayedVictoryPanel()
     {
-        float delay = 2.0f;
+        float delay = 1.45f;
         if (CelestialVFXManager.Instance != null) delay = CelestialVFXManager.Instance.winSequenceDelay;
         yield return new WaitForSeconds(delay);
 
@@ -295,7 +295,7 @@ public class SolitaireWinState : SolitaireStateBase
 
     private IEnumerator DeferredContinueNudge()
     {
-        yield return new WaitForSecondsRealtime(1.9f);
+        yield return new WaitForSecondsRealtime(0.95f);
 
         int sessionNew = CollectionManager.Instance != null ? CollectionManager.Instance.GetSessionNewCount() : 0;
         // First-ever atlas restores: point players at the journal once (in-level toasts already fire per clear).
@@ -309,17 +309,17 @@ public class SolitaireWinState : SolitaireStateBase
 
         int idx = manager.levelManager != null ? manager.levelManager.currentLevelIndex : -1;
         if (idx == 0)
-            PlayFeedbackToast.Ensure()?.Show("Nice clear — Play continues into Level 2!", 2.6f);
+            PlayFeedbackToast.Ensure()?.Show("Nice clear — Play continues into Level 2!", 2.8f);
         else if (idx > 0 && idx < 9)
-            PlayFeedbackToast.Ensure()?.Show("Constellation grows. One more level?", 2.2f);
+            PlayFeedbackToast.Ensure()?.Show("Constellation grows. One more level?", 2.45f);
         else if (idx == 9)
-            PlayFeedbackToast.Ensure()?.Show("Boss down — the next map page awaits!", 2.7f);
+            PlayFeedbackToast.Ensure()?.Show("Boss down — the next map page awaits!", 2.9f);
         else if (idx == 10)
-            PlayFeedbackToast.Ensure()?.Show("New constellation — keep going!", 2.2f);
+            PlayFeedbackToast.Ensure()?.Show("New constellation — keep going!", 2.45f);
         else if (idx > 10 && idx < 14)
-            PlayFeedbackToast.Ensure()?.Show("Keep climbing — Apex awaits!", 2.2f);
+            PlayFeedbackToast.Ensure()?.Show("Keep climbing — Apex awaits!", 2.45f);
         else if (idx == 14)
-            PlayFeedbackToast.Ensure()?.Show("Apex cleared — hunt leftover stars on the map!", 2.7f);
+            PlayFeedbackToast.Ensure()?.Show("Apex cleared — hunt leftover stars on the map!", 2.9f);
     }
 }
 
@@ -329,8 +329,8 @@ public class SolitaireGameOverState : SolitaireStateBase
 
     public override void Enter()
     {
-        if (ScreenShake.Instance != null) ScreenShake.Instance.Shake(0.12f, 0.1f);
-        PlayFeedbackToast.Ensure()?.Show("No legal moves — recover or restart", 1.7f);
+        if (ScreenShake.Instance != null) ScreenShake.Instance.Shake(0.16f, 0.12f);
+        PlayFeedbackToast.Ensure()?.Show("No legal moves — recover or restart", 2.0f);
         if (manager.gameOverPanel != null && !manager.gameOverPanel.activeSelf)
         {
             manager.gameOverPanel.SetActive(true);

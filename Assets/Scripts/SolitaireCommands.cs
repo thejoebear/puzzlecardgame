@@ -91,22 +91,22 @@ public class MoveCardCommand : ISolitaireCommand
                     targetLocalPos = new Vector3(0, -(pileCount - 1) * spacing, 0);
                 else if (targetPile.type == PileType.Foundation)
                 {
-                    float depth = Mathf.Min(pileCount - 1, 8) * 2.8f;
-                    targetLocalPos = new Vector3(depth * 0.48f, depth * 0.38f, 0f);
+                    float depth = Mathf.Min(pileCount - 1, 8) * 5.6f;
+                    targetLocalPos = new Vector3(depth * 0.5f, depth * 0.42f, 0f);
                 }
 
                 CardMotion motion = display.GetComponent<CardMotion>();
                 if (motion == null) motion = display.gameObject.AddComponent<CardMotion>();
 
                 bool toFoundation = targetPile.type == PileType.Foundation;
-                motion.MoveTo(targetLocalPos, toFoundation ? 0.14f : 0.2f, () =>
+                motion.MoveTo(targetLocalPos, toFoundation ? 0.11f : 0.17f, () =>
                 {
                     if (display != null)
                     {
                         display.transform.SetParent(targetPile.transform, true);
                         display.transform.localPosition = targetLocalPos;
                         // Land juice: foundation snaps feel punchier than tableau parks
-                        display.GetComponent<CardMotion>()?.PopSnap(toFoundation ? 0.22f : 0.11f);
+                        display.GetComponent<CardMotion>()?.PopSnap(toFoundation ? 0.38f : 0.19f);
                     }
                     if (AudioManager.Instance != null) AudioManager.Instance.PlayCardSnap();
                 }, Quaternion.identity, Vector3.one);
@@ -142,15 +142,15 @@ public class MoveCardCommand : ISolitaireCommand
 
             if (JuiceManager.Instance != null)
             {
-                JuiceManager.Instance.PulseBloom(2.0f, 0.3f);
-                JuiceManager.Instance.FlashColor(Color.white, 0.3f);
+                JuiceManager.Instance.PulseBloom(2.35f, 0.34f);
+                JuiceManager.Instance.FlashColor(Color.white, 0.36f);
             }
             if (CelestialJuiceManager.Instance != null)
-                CelestialJuiceManager.Instance.PulseBloom(1.2f, 0.25f);
+                CelestialJuiceManager.Instance.PulseBloom(1.45f, 0.3f);
 
             // Brief gold flash on the foundation slot so the goal feels tangible
-            targetPile.SetHighlight(true, new Color(1f, 0.85f, 0.35f, 0.6f));
-            manager.FlashPileHighlight(targetPile, 0.5f);
+            targetPile.SetHighlight(true, new Color(1f, 0.88f, 0.38f, 0.72f));
+            manager.FlashPileHighlight(targetPile, 0.8f);
 
             CardCategory? cat = manager.foundationCategories[targetPile.index];
             // One-away punch wins over open-slot toast when a 2-card category opens
@@ -162,8 +162,8 @@ public class MoveCardCommand : ISolitaireCommand
                 if (have == need - 1)
                 {
                     CardDisplay top = manager.FindCardDisplay(cards[cards.Count - 1]);
-                    top?.GetComponent<CardMotion>()?.PopSnap(0.26f);
-                    PlayFeedbackToast.Ensure()?.Show("One more to clear!", 1.3f);
+                    top?.GetComponent<CardMotion>()?.PopSnap(0.4f);
+                    PlayFeedbackToast.Ensure()?.Show("One more to clear!", 1.45f);
                 }
                 else if (openedSlot)
                 {
@@ -258,7 +258,7 @@ public class MoveCardCommand : ISolitaireCommand
         if (cards.Count > 0)
         {
             CardDisplay rewind = manager.FindCardDisplay(cards[cards.Count - 1]);
-            rewind?.GetComponent<CardMotion>()?.PopSnap(0.14f);
+            rewind?.GetComponent<CardMotion>()?.PopSnap(0.2f);
         }
 
         if (targetPile.type == PileType.Foundation)
@@ -343,10 +343,10 @@ public class DrawStockCommand : ISolitaireCommand
         {
             Vector3 targetPos = cardObj.transform.localPosition;
             cardObj.transform.localPosition = Vector3.zero;
-            motion.MoveTo(targetPos, 0.16f, () =>
+            motion.MoveTo(targetPos, 0.14f, () =>
             {
                 // Draw should feel like a fresh opportunity, not a dead flick
-                motion.PopSnap(0.18f);
+                motion.PopSnap(0.28f);
             }, Quaternion.identity, Vector3.one);
         }
 
@@ -357,7 +357,7 @@ public class DrawStockCommand : ISolitaireCommand
         if (manager.stock.Count == 0)
             PlayFeedbackToast.Ensure()?.Show("Stock empty — recycle when ready", 1.4f);
         else if (manager.stock.Count == 1)
-            PlayFeedbackToast.Ensure()?.Show("Last card in stock", 1.1f);
+            PlayFeedbackToast.Ensure()?.Show("Last card in stock", 1.25f);
         else if (manager.stock.Count == 3)
             PlayFeedbackToast.Ensure()?.Show("Stock running low", 1.1f);
 

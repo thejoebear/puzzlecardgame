@@ -17,9 +17,9 @@ public class StarProgressBar : MonoBehaviour
     [SerializeField] private Color lossFlashColor = new Color(2.0f, 0.0f, 0.0f, 1.0f); // Bright Red
     [SerializeField] private float maxMovesMultiplier = 1.5f;
     [SerializeField] private float oneStarMarkerPosition = 0.95f;
-    [SerializeField] private float starLossAnimationDuration = 0.38f;
-    [SerializeField] private float barFlashDuration = 0.12f;
-    [SerializeField] private float popEffectScale = 0.9f;
+    [SerializeField] private float starLossAnimationDuration = 0.46f;
+    [SerializeField] private float barFlashDuration = 0.15f;
+    [SerializeField] private float popEffectScale = 1.0f;
 
     private bool[] lastStarStates = new bool[3] { true, true, true };
     private Coroutine[] activeStarRoutines = new Coroutine[3];
@@ -89,14 +89,14 @@ public class StarProgressBar : MonoBehaviour
     {
         if (fillImage == null) yield break;
         Color baseColor = fillImage.color;
-        for (int i = 0; i < 2; i++)
+        for (int i = 0; i < 3; i++)
         {
             float elapsed = 0f;
-            while (elapsed < 0.18f)
+            while (elapsed < 0.16f)
             {
                 elapsed += Time.unscaledDeltaTime;
-                float t = Mathf.PingPong(elapsed * 5f, 1f);
-                fillImage.color = Color.Lerp(baseColor, lossFlashColor, t * 0.62f);
+                float t = Mathf.PingPong(elapsed * 5.8f, 1f);
+                fillImage.color = Color.Lerp(baseColor, lossFlashColor, t * 0.9f);
                 yield return null;
             }
         }

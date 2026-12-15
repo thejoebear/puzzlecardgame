@@ -51,14 +51,14 @@ public class SafeAreaController : MonoBehaviour
         // Desktop / editor often reports full-screen safe areas — skip extra pad there
         bool hasNotchLikeInsets = safeArea.xMin > 1f || safeArea.yMin > 1f
             || (Screen.width - safeArea.xMax) > 1f || (Screen.height - safeArea.yMax) > 1f;
-        float padX = (landscape && hasNotchLikeInsets) ? Mathf.Max(extraNormalizedPadding.x, 0.014f)
+        float padX = (landscape && hasNotchLikeInsets) ? Mathf.Max(extraNormalizedPadding.x, 0.019f)
             : (hasNotchLikeInsets ? extraNormalizedPadding.x : 0f);
-        float padY = (landscape && hasNotchLikeInsets) ? Mathf.Max(extraNormalizedPadding.y, 0.012f)
+        float padY = (landscape && hasNotchLikeInsets) ? Mathf.Max(extraNormalizedPadding.y, 0.016f)
             : (hasNotchLikeInsets ? extraNormalizedPadding.y : 0f);
 
         anchorMin.x = Mathf.Clamp01(anchorMin.x + padX);
         // Landscape home-indicator: a touch more bottom inset so ability chrome isn't clipped
-        float bottomExtra = (landscape && hasNotchLikeInsets) ? 0.008f : 0f;
+        float bottomExtra = (landscape && hasNotchLikeInsets) ? 0.015f : 0f;
         anchorMin.y = Mathf.Clamp01(anchorMin.y + padY + bottomExtra);
         anchorMax.x = Mathf.Clamp01(anchorMax.x - padX);
         anchorMax.y = Mathf.Clamp01(anchorMax.y - padY);

@@ -77,7 +77,7 @@ public class CardMotion : MonoBehaviour
                 transform.localRotation = Quaternion.Lerp(startRot, endRot, easedT);
             }
             
-            float liftScale = 1f + (lift * 0.05f);
+            float liftScale = 1f + (lift * 0.07f);
             transform.localScale = Vector3.Lerp(startScale, endScale, easedT) * liftScale;
             yield return null;
         }
@@ -106,7 +106,7 @@ public class CardMotion : MonoBehaviour
     }
 
     /// <summary>Satisfying land pop after a legal drop — short overshoot, no clutter.</summary>
-    public void PopSnap(float strength = 0.12f)
+    public void PopSnap(float strength = 0.14f)
     {
         if (!isActiveAndEnabled) return;
         if (juiceCoroutine != null) StopCoroutine(juiceCoroutine);
@@ -118,7 +118,7 @@ public class CardMotion : MonoBehaviour
     {
         if (!isActiveAndEnabled) return;
         if (juiceCoroutine != null) StopCoroutine(juiceCoroutine);
-        juiceCoroutine = StartCoroutine(PopSnapRoutine(0.22f));
+        juiceCoroutine = StartCoroutine(PopSnapRoutine(0.34f));
     }
 
     /// <summary>Quick Y-squash flip cue when a buried card turns face-up.</summary>
@@ -139,14 +139,14 @@ public class CardMotion : MonoBehaviour
         {
             elapsed += Time.deltaTime;
             float t = Mathf.Clamp01(elapsed / duration);
-            float squash = t < 0.42f
-                ? Mathf.Lerp(1f, 0.12f, t / 0.42f)
-                : Mathf.Lerp(0.12f, 1f, (t - 0.42f) / 0.58f);
-            transform.localScale = new Vector3(baseScale.x * (1.06f - squash * 0.06f), baseScale.y * squash, baseScale.z);
+            float squash = t < 0.4f
+                ? Mathf.Lerp(1f, 0.06f, t / 0.4f)
+                : Mathf.Lerp(0.06f, 1f, (t - 0.4f) / 0.6f);
+            transform.localScale = new Vector3(baseScale.x * (1.1f - squash * 0.1f), baseScale.y * squash, baseScale.z);
             yield return null;
         }
         transform.localScale = baseScale;
-        yield return PopSnapRoutine(0.14f);
+        yield return PopSnapRoutine(0.22f);
         juiceCoroutine = null;
     }
 
@@ -161,9 +161,9 @@ public class CardMotion : MonoBehaviour
             elapsed += Time.deltaTime;
             float t = Mathf.Clamp01(elapsed / duration);
             // Quick up then settle: 1 → 1+strength → 1
-            float bump = t < 0.32f
-                ? Mathf.Lerp(1f, 1f + strength, t / 0.32f)
-                : Mathf.Lerp(1f + strength, 1f, (t - 0.32f) / 0.68f);
+            float bump = t < 0.3f
+                ? Mathf.Lerp(1f, 1f + strength, t / 0.3f)
+                : Mathf.Lerp(1f + strength, 1f, (t - 0.3f) / 0.7f);
             transform.localScale = baseScale * bump;
             yield return null;
         }
@@ -176,14 +176,14 @@ public class CardMotion : MonoBehaviour
         Vector3 originalPos = transform.localPosition;
         Quaternion originalRot = transform.localRotation;
         float elapsed = 0;
-        float duration = 0.16f;
+        float duration = 0.22f;
         while (elapsed < duration)
         {
             elapsed += Time.deltaTime;
             float t = elapsed / duration;
             float damp = 1f - t;
-            float x = Mathf.Sin(elapsed * 64f) * 5.5f * damp;
-            float z = Mathf.Sin(elapsed * 46f) * 3.2f * damp;
+            float x = Mathf.Sin(elapsed * 78f) * 9.5f * damp;
+            float z = Mathf.Sin(elapsed * 60f) * 5.2f * damp;
             transform.localPosition = originalPos + new Vector3(x, 0, 0);
             transform.localRotation = originalRot * Quaternion.Euler(0, 0, z);
             yield return null;

@@ -38,7 +38,7 @@ public class PlayFeedbackToast : MonoBehaviour
         bgRt.offsetMin = Vector2.zero;
         bgRt.offsetMax = Vector2.zero;
         UnityEngine.UI.Image img = bg.GetComponent<UnityEngine.UI.Image>();
-        img.color = new Color(0.05f, 0.08f, 0.16f, 0.88f);
+        img.color = new Color(0.03f, 0.06f, 0.14f, 0.92f);
         img.raycastTarget = false;
 
         GameObject textGo = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI));
@@ -75,11 +75,11 @@ public class PlayFeedbackToast : MonoBehaviour
         if (rt != null)
         {
             bool landscape = Screen.width > Screen.height;
-            float yAnchor = landscape ? 0.2f : 0.13f;
+            float yAnchor = landscape ? 0.26f : 0.16f;
             rt.anchorMin = new Vector2(0.5f, yAnchor);
             rt.anchorMax = new Vector2(0.5f, yAnchor);
-            rt.sizeDelta = new Vector2(landscape ? 620f : 700f, landscape ? 52f : 60f);
-            if (label != null) label.fontSize = landscape ? 19f : 21f;
+            rt.sizeDelta = new Vector2(landscape ? 680f : 740f, landscape ? 52f : 64f);
+            if (label != null) label.fontSize = landscape ? 20f : 24f;
         }
 
         gameObject.SetActive(true);
@@ -92,19 +92,19 @@ public class PlayFeedbackToast : MonoBehaviour
     private IEnumerator ShowThenHide(float seconds)
     {
         float t = 0f;
-        while (t < 0.1f)
+        while (t < 0.12f)
         {
             t += Time.unscaledDeltaTime;
-            canvasGroup.alpha = Mathf.Clamp01(t / 0.1f);
+            canvasGroup.alpha = Mathf.Clamp01(t / 0.12f);
             yield return null;
         }
         canvasGroup.alpha = 1f;
         yield return new WaitForSecondsRealtime(seconds);
         t = 0f;
-        while (t < 0.18f)
+        while (t < 0.2f)
         {
             t += Time.unscaledDeltaTime;
-            canvasGroup.alpha = Mathf.Lerp(1f, 0f, t / 0.18f);
+            canvasGroup.alpha = Mathf.Lerp(1f, 0f, t / 0.2f);
             yield return null;
         }
         gameObject.SetActive(false);

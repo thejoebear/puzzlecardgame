@@ -81,7 +81,7 @@ public class AbilitySystem : MonoBehaviour
             string abilityMsg = PrettyAbilityName(slot.effect);
             if (slot.effect is NebulaAbility && nebulaMovesRemaining > 0)
                 abilityMsg = $"Nebula — {nebulaMovesRemaining} free moves · caps ignored";
-            PlayFeedbackToast.Ensure()?.Show(abilityMsg, 1.35f);
+            PlayFeedbackToast.Ensure()?.Show(abilityMsg, 1.75f);
 
             UpdateUI();
             UpdateHUDCoins();
@@ -120,13 +120,13 @@ public class AbilitySystem : MonoBehaviour
                 if (CelestialVFXManager.Instance != null) CelestialVFXManager.Instance.PlayNebulaEffect(false);
                 if (AudioManager.Instance != null) AudioManager.Instance.TransitionToCosmic(false, 2.0f);
                 if (CelestialJuiceManager.Instance != null) CelestialJuiceManager.Instance.SetNebulaJuice(false, 2.0f);
-                PlayFeedbackToast.Ensure()?.Show("Nebula fades — rules return", 1.45f);
+                PlayFeedbackToast.Ensure()?.Show("Nebula fades — rules return", 1.7f);
                 if (CelestialJuiceManager.Instance != null)
                     CelestialJuiceManager.Instance.PulseBloom(1.4f, 0.25f);
             }
             else if (nebulaMovesRemaining == 1)
             {
-                PlayFeedbackToast.Ensure()?.Show("Nebula: one free move left", 1.15f);
+                PlayFeedbackToast.Ensure()?.Show("Nebula: one free move left", 1.45f);
             }
             UpdateUI();
         }

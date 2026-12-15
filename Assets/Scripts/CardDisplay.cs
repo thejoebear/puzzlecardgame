@@ -33,7 +33,7 @@ public TextMeshProUGUI categoryText;
     public void SetLift(float lift)
     {
         float baseDistance = 2f;
-        float maxDistance = Screen.width > Screen.height ? 22f : 16f;
+        float maxDistance = Screen.width > Screen.height ? 24f : 17f;
         float currentDistance = Mathf.Lerp(baseDistance, maxDistance, lift);
 
         if (shadows != null)
@@ -103,10 +103,10 @@ public TextMeshProUGUI categoryText;
         Color from = borderImage.color;
         Color flash = new Color(1f, 0.97f, 0.78f, 1f);
         float elapsed = 0f;
-        while (elapsed < 0.18f)
+        while (elapsed < 0.22f)
         {
             elapsed += Time.deltaTime;
-            borderImage.color = Color.Lerp(flash, from, elapsed / 0.18f);
+            borderImage.color = Color.Lerp(flash, from, elapsed / 0.22f);
             yield return null;
         }
         borderImage.color = from;

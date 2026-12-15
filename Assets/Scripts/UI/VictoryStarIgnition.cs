@@ -12,9 +12,9 @@ public class VictoryStarIgnition : MonoBehaviour
     public Color inactiveColor = new Color(0.2f, 0.2f, 0.2f, 0.6f);
     public Color activeColor = new Color(1.0f, 0.9f, 0.4f, 1.0f); // Celestial Gold
     public float initialDelay = 0f;
-    public float delayBetweenStars = 0.2f;
-    public float scalePopAmount = 1.58f;
-    public float popDuration = 0.24f;
+    public float delayBetweenStars = 0.15f;
+    public float scalePopAmount = 2.36f;
+    public float popDuration = 0.28f;
 
     public void IgniteStars(int starCount)
     {
@@ -68,12 +68,12 @@ public class VictoryStarIgnition : MonoBehaviour
         star.color = inactiveColor;
         Vector3 baseScale = Vector3.one;
         float elapsed = 0f;
-        float duration = 0.22f;
+        float duration = 0.24f;
         while (elapsed < duration)
         {
             elapsed += Time.unscaledDeltaTime;
             float t = Mathf.Clamp01(elapsed / duration);
-            float s = 1f - Mathf.Sin(t * Mathf.PI) * 0.12f;
+            float s = 1f - Mathf.Sin(t * Mathf.PI) * 0.14f;
             star.transform.localScale = baseScale * s;
             yield return null;
         }

@@ -13,13 +13,13 @@ public class LandscapePlayChrome : MonoBehaviour
     public RectTransform headerBar;
 
     [Header("Landscape")]
-    public float landscapeAbilityHeight = 40f;
-    public float landscapeAbilityY = 2f;
-    public float landscapeHeaderHeight = 58f;
+    public float landscapeAbilityHeight = 10f;
+    public float landscapeAbilityY = 0f;
+    public float landscapeHeaderHeight = 28f;
     public float portraitAbilityHeight = 60f;
     public float portraitAbilityY = 20f;
     public float portraitHeaderHeight = 90f;
-    public float landscapeMoveFont = 17f;
+    public float landscapeMoveFont = 14f;
     public float portraitMoveFont = 21f;
 
     private Vector2Int lastSize;
@@ -70,12 +70,12 @@ public class LandscapePlayChrome : MonoBehaviour
 
             LayoutElement le = abilityBar.GetComponent<LayoutElement>();
             if (le != null)
-                le.preferredHeight = landscape ? landscapeAbilityHeight + 14f : portraitAbilityHeight + 34f;
+                le.preferredHeight = landscape ? landscapeAbilityHeight + 8f : portraitAbilityHeight + 28f;
 
             // Slightly tighter ability button cluster in landscape
             HorizontalLayoutGroup hlg = abilityBar.GetComponent<HorizontalLayoutGroup>();
             if (hlg == null) hlg = abilityBar.GetComponentInChildren<HorizontalLayoutGroup>();
-            if (hlg != null) hlg.spacing = landscape ? 8f : 18f;
+            if (hlg != null) hlg.spacing = landscape ? 5f : 16f;
         }
 
         if (headerBar != null)
@@ -89,7 +89,7 @@ public class LandscapePlayChrome : MonoBehaviour
             if (action != null)
             {
                 HorizontalLayoutGroup hlg = action.GetComponent<HorizontalLayoutGroup>();
-                if (hlg != null) hlg.spacing = landscape ? 10f : 25f;
+                if (hlg != null) hlg.spacing = landscape ? 8f : 22f;
             }
 
             // Shrink move-count type so the header band can stay shorter
@@ -112,12 +112,12 @@ public class LandscapePlayChrome : MonoBehaviour
             {
                 LayoutElement starLe = starBar.GetComponent<LayoutElement>();
                 if (starLe != null && starLe.preferredHeight > 0f)
-                    starLe.preferredHeight = landscape ? 24f : 32f;
+                    starLe.preferredHeight = landscape ? 18f : 32f;
                 RectTransform starRt = starBar as RectTransform;
                 if (starRt != null)
                 {
                     Vector2 size = starRt.sizeDelta;
-                    size.y = landscape ? 24f : 36f;
+                    size.y = landscape ? 18f : 36f;
                     starRt.sizeDelta = size;
                 }
             }

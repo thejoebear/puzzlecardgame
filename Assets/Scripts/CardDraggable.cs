@@ -85,7 +85,7 @@ public class CardDraggable : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
         transform.SetParent(canvas.transform, true);
         
         // Lift Effect — more present in landscape so the grab reads above crowded chrome
-        float lift = Screen.width > Screen.height ? 1.13f : 1.09f;
+        float lift = Screen.width > Screen.height ? 1.62f : 1.56f;
         transform.localScale = originalScale * lift;
 
         // Shadow Effect
@@ -103,7 +103,7 @@ public class CardDraggable : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
             sRT.anchoredPosition = landscape ? new Vector2(16, -14) : new Vector2(11, -11);
 
             UnityEngine.UI.Image sImg = shadowObj.GetComponent<UnityEngine.UI.Image>();
-            sImg.color = new Color(0, 0, 0, landscape ? 0.52f : 0.42f);
+            sImg.color = new Color(0, 0, 0, landscape ? 0.65f : 0.55f);
             sImg.raycastTarget = false;
             
             // Try to match the card sprite if possible, else solid color is fine
@@ -119,7 +119,7 @@ public class CardDraggable : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
         }
 
         canvasGroup.blocksRaycasts = false;
-        canvasGroup.alpha = 0.96f; // Stay readable while lifted — don't ghost the ranks
+        canvasGroup.alpha = 1f; // Stay fully readable while lifted — don't ghost the ranks
         lastMousePos = eventData.position;
         velocityX = 0;
 
@@ -148,21 +148,21 @@ public class CardDraggable : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
         
         // Smoothly update velocity for tilt
         velocityX = Mathf.Lerp(velocityX, delta.x / Time.deltaTime, Time.deltaTime * 10f);
-        float tiltScale = Screen.width > Screen.height ? 0.008f : 0.006f;
-        float tiltMax = Screen.width > Screen.height ? 32f : 24f;
+        float tiltScale = Screen.width > Screen.height ? 0.014f : 0.01f;
+        float tiltMax = Screen.width > Screen.height ? 44f : 36f;
         float tilt = -velocityX * tiltScale;
         transform.localRotation = Quaternion.Euler(0, 0, Mathf.Clamp(tilt, -tiltMax, tiltMax));
 
         // Premium Fanning: readable stagger + horizontal motion accent
-        float fanStrength = Mathf.Abs(velocityX) * 0.002f;
-        float baseGap = 34f;
+        float fanStrength = Mathf.Abs(velocityX) * 0.0026f;
+        float baseGap = 38f;
         SolitaireManager dragMgr = GetManager();
         if (dragMgr != null)
-            baseGap = Mathf.Max(28f, dragMgr.baseCardSpacing * 0.85f);
+            baseGap = Mathf.Max(30f, dragMgr.baseCardSpacing * 0.88f);
         for (int i = 0; i < stackChildren.Count; i++)
         {
             Vector3 targetLocalPos = new Vector3(0, -(i + 1) * (baseGap + fanStrength), 0);
-            stackChildren[i].localPosition = Vector3.Lerp(stackChildren[i].localPosition, targetLocalPos, Time.deltaTime * 15f);
+            stackChildren[i].localPosition = Vector3.Lerp(stackChildren[i].localPosition, targetLocalPos, Time.deltaTime * 16f);
         }
 
         lastMousePos = currentMousePos;
@@ -197,7 +197,7 @@ public class CardDraggable : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
         {
             // Smooth return of the entire stack
             transform.SetParent(originalParent, true);
-            motion.MoveTo(originalLocalPos, 0.13f, () => {
+            motion.MoveTo(originalLocalPos, 0.11f, () => {
                 transform.localPosition = originalLocalPos;
                 // Re-parent stack back to the original pile
                 for (int i = 0; i < stackChildren.Count; i++)
