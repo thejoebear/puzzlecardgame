@@ -249,14 +249,14 @@ public class VictoryPanelController : MonoBehaviour
         bool isBoss = IsBossNode(manager);
         string unlockLine = CelebrationCopy.UnlockLine(hasNext, previousBestStars);
         string dailyLine = isDaily ? CelebrationCopy.DailyStampLine(stars) : null;
-        string finaleLine = CelebrationCopy.FinaleLine(hasNext, isDaily);
+        string finaleLine = CelebrationCopy.FinaleLine(hasNext, isDaily, stars);
         string bossLine = CelebrationCopy.BossClearLine(isBoss, stars);
 
         // Cap density: grade + up to 3 context lines.
         // Prefer actionable chase tip (threshold) over flavor when space is tight.
         var lines = new System.Collections.Generic.List<string>
         {
-            $"{CelebrationCopy.StarGlyphs(stars)}  {CelebrationCopy.StarGrade(stars)}{CelebrationCopy.SummarySeparator}{CelebrationCopy.CoinsLine(coinsEarned)}"
+            CelebrationCopy.GradeSummaryLine(stars, coinsEarned)
         };
         void AddCapped(string line)
         {

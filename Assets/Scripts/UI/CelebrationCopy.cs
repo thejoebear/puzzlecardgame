@@ -141,8 +141,20 @@ public static class CelebrationCopy
     public static string CoinSingular => "+1 Astral coin";
     public static string CoinsPluralFormat => "+{0} Astral coins";
 
-    public static string CoinsLine(int coinsEarned) =>
-        coinsEarned == 1 ? CoinSingular : string.Format(CoinsPluralFormat, coinsEarned);
+    /// <summary>Coin award line; null when none earned so summary can omit the slot.</summary>
+    public static string CoinsLine(int coinsEarned)
+    {
+        if (coinsEarned <= 0) return null;
+        return coinsEarned == 1 ? CoinSingular : string.Format(CoinsPluralFormat, coinsEarned);
+    }
+
+    /// <summary>Grade row: glyphs + grade, optionally · coins when earned.</summary>
+    public static string GradeSummaryLine(int stars, int coinsEarned)
+    {
+        string grade = $"{StarGlyphs(stars)}  {StarGrade(stars)}";
+        string coins = CoinsLine(coinsEarned);
+        return string.IsNullOrEmpty(coins) ? grade : grade + SummarySeparator + coins;
+    }
 
     public static string MoveFormatFallback => "MOVES: {0}";
 
@@ -302,6 +314,7 @@ public static class CelebrationCopy
     public static string DailyStampPerfectPrefix => "Daily archive stamped — perfect ";
     public static string DailyStampDefault => "Daily archive stamped — chase " + StarFilledGlyph + " or return tomorrow";
     public static string UnlockVoyageLine => "New voyage unlocked — open the map";
+    public static string FinalePerfectLine => "Saga charted — every " + StarFilledGlyph + " claimed";
     public static string FinaleLeftoverStarsLine => "Saga charted — chase leftover " + StarFilledGlyph + " on the map";
     public static string BossApexMasteredPrefix => "Constellation apex mastered ";
     public static string BossApexClearedLine => "Apex cleared — chase leftover " + StarFilledGlyph;
@@ -312,8 +325,12 @@ public static class CelebrationCopy
     public static string UnlockLine(bool hasNext, int previousBestStars) =>
         hasNext && previousBestStars <= 0 ? UnlockVoyageLine : null;
 
-    public static string FinaleLine(bool hasNext, bool isDaily) =>
-        !hasNext && !isDaily ? FinaleLeftoverStarsLine : null;
+    /// <summary>Campaign finale beat: perfect → every star claimed; else leftover chase on map.</summary>
+    public static string FinaleLine(bool hasNext, bool isDaily, int stars = MaxStars)
+    {
+        if (hasNext || isDaily) return null;
+        return stars >= MaxStars ? FinalePerfectLine : FinaleLeftoverStarsLine;
+    }
 
     public static string BossClearLine(bool isBoss, int stars) =>
         !isBoss ? null
