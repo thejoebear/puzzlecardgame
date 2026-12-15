@@ -72,7 +72,7 @@ public class AbilityHoldTip : MonoBehaviour, IPointerDownHandler, IPointerUpHand
         else
         {
             string glyph = AbilityEconomy.CostGlyph(cost, wallet);
-            int shortfall = cost - wallet;
+            int shortfall = AbilityEconomy.Shortfall(wallet, cost);
             string afford;
             if (wallet >= cost)
             {
