@@ -39,6 +39,7 @@ public class GameOverPanelController : MonoBehaviour
     private const int SubtextMaxVisibleLines = 5;
     private const float CtaRowMinSpacing = 24f;
     private const float CtaMinWidthFactor = 0.75f;
+    private const float TitleCharacterSpacing = 4f;
     private static readonly Color CtaPrimaryColor = new Color(1f, 0.92f, 0.78f, 1f);
     private static readonly Color CtaSecondaryColor = new Color(0.75f, 0.8f, 0.9f, 0.9f);
 
@@ -81,6 +82,8 @@ public class GameOverPanelController : MonoBehaviour
                 titleText.overflowMode = TextOverflowModes.Ellipsis;
                 titleText.raycastTarget = false;
                 titleText.alignment = TextAlignmentOptions.Center;
+                titleText.characterSpacing = TitleCharacterSpacing;
+                titleText.enableWordWrapping = false;
             }
         }
 

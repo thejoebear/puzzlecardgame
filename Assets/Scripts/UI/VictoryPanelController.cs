@@ -52,6 +52,7 @@ public class VictoryPanelController : MonoBehaviour
     private const float CtaFontSizeMax = 28f;
     private const float CtaRowMinSpacing = 24f;
     private const float CtaMinWidthFactor = 0.75f;
+    private const float TitleCharacterSpacing = 4f;
     private static readonly Color CtaPrimaryColor = new Color(1f, 0.95f, 0.75f, 1f);
     private static readonly Color CtaSecondaryColor = new Color(0.78f, 0.82f, 0.9f, 0.92f);
     private static readonly Color CtaChaseColor = new Color(1f, 0.88f, 0.55f, 1f);
@@ -99,6 +100,8 @@ public class VictoryPanelController : MonoBehaviour
                 titleText.overflowMode = TextOverflowModes.Ellipsis;
                 titleText.raycastTarget = false;
                 titleText.alignment = TextAlignmentOptions.Center;
+                titleText.characterSpacing = TitleCharacterSpacing;
+                titleText.enableWordWrapping = false;
             }
         }
 
