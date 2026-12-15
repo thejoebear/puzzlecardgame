@@ -1455,6 +1455,7 @@ foundationCategories[index] = null; // Release the slot
                 string head = string.IsNullOrEmpty(arch) ? "Column" : arch;
                 PlayFeedbackToast.Ensure()?.Show(
                     $"{head} nearly full · {DailyRetentionCopy.AtRiskClock(streak)}", 1.5f);
+                MobileHaptics.Light();
             }
         }
         // Soft pop on the waste tip so the playable card reads without a toast
