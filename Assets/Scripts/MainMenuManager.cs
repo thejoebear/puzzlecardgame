@@ -61,6 +61,11 @@ public class MainMenuManager : MonoBehaviour
         if (btn == null) return;
         btn.onClick.RemoveAllListeners();
         btn.onClick.AddListener(PlayCampaign);
+
+        // Soft pulse so Play/Continue stays the hero action on the title screen
+        var juice = play.GetComponent<UIButtonJuice>();
+        if (juice == null) juice = play.gameObject.AddComponent<UIButtonJuice>();
+        juice.SetPulse(true);
     }
 
     private void EnsureConstellationMapButton()
@@ -85,6 +90,10 @@ public class MainMenuManager : MonoBehaviour
             btn.onClick.RemoveAllListeners();
             btn.onClick.AddListener(OpenLevelSelect);
         }
+
+        // Map is secondary — no pulse; keep Play as the only breathing CTA
+        var mapJuice = mapGo.GetComponent<UIButtonJuice>();
+        if (mapJuice != null) mapJuice.SetPulse(false);
     }
 
     private void RefreshPlayButtonLabel()
