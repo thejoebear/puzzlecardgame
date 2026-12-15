@@ -185,7 +185,7 @@ public static class CelebrationCopy
 
     public static string ReturnToMapLabel => "RETURN TO MAP";
 
-    public static string NextVoyageLabel => "NEXT VOYAGE";
+    public static string NextVoyageLabel => "NEXT · Voyage";
 
     public static string KeepGoingPrefix => "KEEP GOING · ";
 
