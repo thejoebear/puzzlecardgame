@@ -1048,7 +1048,11 @@ foundationCategories[index] = null; // Release the slot
         if (coinGroup != null)
         {
             TMPro.TextMeshProUGUI coinText = coinGroup.GetComponentInChildren<TMPro.TextMeshProUGUI>();
-            if (coinText != null) coinText.text = $"+{coinsEarned}";
+            if (coinText != null)
+            {
+                coinText.text = $"+{coinsEarned}";
+                StartCoroutine(PopVictoryCoin(coinText.transform));
+            }
         }
 
         // Star Ignition Animation
@@ -1532,6 +1536,24 @@ public bool CheckForPossibleMoves()
     }
 
     return false;
+}
+
+private IEnumerator PopVictoryCoin(Transform coin)
+{
+    if (coin == null) yield break;
+    Vector3 baseScale = Vector3.one;
+    coin.localScale = Vector3.zero;
+    float elapsed = 0f;
+    while (elapsed < 0.45f)
+    {
+        elapsed += Time.unscaledDeltaTime;
+        float t = Mathf.Clamp01(elapsed / 0.45f);
+        // Overshoot pop
+        float s = t < 0.65f ? Mathf.Lerp(0f, 1.25f, t / 0.65f) : Mathf.Lerp(1.25f, 1f, (t - 0.65f) / 0.35f);
+        coin.localScale = baseScale * s;
+        yield return null;
+    }
+    coin.localScale = baseScale;
 }
 
 private IEnumerator FlashMoveCountRed()
