@@ -877,8 +877,8 @@ foundationCategories[index] = null; // Release the slot
                 }
 
                 // Clear juice: punchier than a normal move — this is the mid-run dopamine beat
-                if (ScreenShake.Instance != null) ScreenShake.Instance.Shake(0.16f, 0.12f);
-                if (CelestialJuiceManager.Instance != null) CelestialJuiceManager.Instance.PulseBloom(2.6f, 0.38f);
+                if (ScreenShake.Instance != null) ScreenShake.Instance.Shake(0.17f, 0.13f);
+                if (CelestialJuiceManager.Instance != null) CelestialJuiceManager.Instance.PulseBloom(2.75f, 0.4f);
                 MobileHaptics.Light();
                 if (!isFinalPile)
                 {

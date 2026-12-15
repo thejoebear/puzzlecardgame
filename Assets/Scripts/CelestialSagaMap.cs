@@ -162,14 +162,14 @@ public class CelestialSagaMap : MonoBehaviour
             // Hierarchy: constellation name + quiet level span (less chrome clutter than separate HUD)
             constellationTitle.text = $"{cName}\n<size=70%>Levels {startIdx + 1}–{endIdx}</size>";
             bool landscape = viewport.x >= viewport.y;
-            constellationTitle.fontSize = landscape ? 32f : 40f;
+            constellationTitle.fontSize = landscape ? 34f : 42f;
             constellationTitle.enableWordWrapping = true;
             constellationTitle.overflowMode = TextOverflowModes.Overflow;
             RectTransform titleRt = constellationTitle.rectTransform;
             if (titleRt != null)
             {
-                titleRt.sizeDelta = new Vector2(landscape ? 820f : 680f, landscape ? 70f : 92f);
-                titleRt.anchoredPosition = new Vector2(0f, landscape ? -14f : -24f);
+                titleRt.sizeDelta = new Vector2(landscape ? 840f : 700f, landscape ? 68f : 90f);
+                titleRt.anchoredPosition = new Vector2(0f, landscape ? -12f : -22f);
             }
             StartCoroutine(FadeInTitle(constellationTitle));
             if (lastToastedPage != currentPage)
@@ -178,7 +178,7 @@ public class CelestialSagaMap : MonoBehaviour
                 string toastName = (currentPage < constellationNames.Length)
                     ? constellationNames[currentPage]
                     : $"Constellation {currentPage + 1}";
-                PlayFeedbackToast.Ensure()?.Show(toastName, 1.55f);
+                PlayFeedbackToast.Ensure()?.Show(toastName, 1.7f);
             }
         }
 
@@ -508,7 +508,7 @@ public class CelestialSagaMap : MonoBehaviour
         {
             if (stars >= 3) return $"{index + 1} ★★★";
             if (stars == 2) return $"{index + 1} ★★";
-            return $"{index + 1}";
+            return $"{index + 1} ★";
         }
 
         return shortName;
@@ -527,6 +527,7 @@ public class CelestialSagaMap : MonoBehaviour
     {
         if (data == null) return "";
         var bits = new List<string>();
+        if (data.isNebulaNode) bits.Add("nebula");
         if (data.lockedFoundationSlots > 0) bits.Add($"lock{data.lockedFoundationSlots}");
         if (data.tableauCapacity > 0) bits.Add($"cap{data.tableauCapacity}");
         if (data.useMysteryCards) bits.Add("mystery");
