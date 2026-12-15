@@ -607,8 +607,11 @@ public static class CelebrationCopy
         UndoWord + " to " + RewindTipVerb + ", or spend coins on an ability — then " + LoseRestartDefaultSentence + " or " + MapLabel + " if needed.";
     public static string LoseGuidanceAbilityNearMiss =>
         "A well-timed ability might finish it — or take a " + LoseRestartNearMissSentence + " / " + MapLabel + ".";
+    public static string AbilityAstralSight => "Astral Sight";
+    public static string AbilityGravitationalPull => "Gravitational Pull";
+    public static string AbilityNebula => "Nebula";
     public static string LoseGuidanceAbility =>
-        "Spend coins on Astral Sight, Gravitational Pull, or Nebula — or " + LoseRestartDefaultSentence + " / " + MapLabel + ".";
+        "Spend coins on " + AbilityAstralSight + ", " + AbilityGravitationalPull + ", or " + AbilityNebula + " — or " + LoseRestartDefaultSentence + " / " + MapLabel + ".";
     public static string LoseGuidanceDefault =>
         "Out of " + MovesTipWord + ". " + LoseRestartDefaultSentence + " for a new " + DealWord.ToLowerInvariant() + ", open " + MapLabel + " to leave, or " + ClearGradeWord + " a level to earn ability coins.";
 
