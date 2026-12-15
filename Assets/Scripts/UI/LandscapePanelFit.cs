@@ -7,7 +7,7 @@ using UnityEngine.UI;
 [ExecuteInEditMode]
 public class LandscapePanelFit : MonoBehaviour
 {
-    public float landscapeScale = 0.93f;
+    public float landscapeScale = 0.94f;
     public float portraitScale = 1f;
     public float landscapeSpacing = 4f;
     public float portraitSpacing = 14f;
