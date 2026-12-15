@@ -130,7 +130,8 @@ public class VictoryPanelController : MonoBehaviour
         coinsEarned = Mathf.Max(0, coinsEarned);
         previousBestStars = Mathf.Clamp(previousBestStars, 0, CelebrationCopy.MaxStars);
 
-        bool isDaily = manager != null && manager.levelManager != null && manager.levelManager.currentLevelIndex < 0;
+        bool isDaily = manager?.levelManager != null
+            && CelebrationCopy.IsDailyLevel(manager.levelManager.currentLevelIndex);
         bool isBoss = IsBossNode(manager);
         bool hasNext = HasNextCampaignLevel(manager);
 
@@ -325,7 +326,8 @@ public class VictoryPanelController : MonoBehaviour
     {
         if (starRatingText == null) return;
 
-        bool isDaily = manager != null && manager.levelManager != null && manager.levelManager.currentLevelIndex < 0;
+        bool isDaily = manager?.levelManager != null
+            && CelebrationCopy.IsDailyLevel(manager.levelManager.currentLevelIndex);
         int levelIndex = manager?.levelManager != null ? manager.levelManager.currentLevelIndex : -1;
         string bestLine = CelebrationCopy.BestLine(stars, previousBestStars, levelIndex);
         string thresholdHint = BuildThresholdHint(stars, manager);

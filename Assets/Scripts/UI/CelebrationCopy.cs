@@ -461,6 +461,9 @@ public static class CelebrationCopy
     public static bool IsFirstClear(int previousBestStars, int stars) =>
         previousBestStars <= 0 && stars > 0;
 
+    /// <summary>Daily ArcHive levels use a negative level index.</summary>
+    public static bool IsDailyLevel(int levelIndex) => levelIndex < 0;
+
     /// <summary>Campaign saga end (not daily, no next voyage).</summary>
     public static bool IsSagaFinale(bool hasNext, bool isDaily) => !hasNext && !isDaily;
 
