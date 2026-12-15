@@ -59,7 +59,18 @@ public class AbilityHoldTip : MonoBehaviour, IPointerDownHandler, IPointerUpHand
 
         PlayFeedbackToast.Ensure()?.Show($"{name} · {cost} coins — {body}", 3.2f);
         // Swallow the click that fires when the finger lifts after a long-press.
-        if (system != null) system.suppressNextCast = true;
+        if (system != null)
+        {
+            system.suppressNextCast = true;
+            system.StartCoroutine(ClearSuppressSoon(system));
+        }
         holdRoutine = null;
+    }
+
+    private static System.Collections.IEnumerator ClearSuppressSoon(AbilitySystem system)
+    {
+        // If OnClick never fires (rare), don't leave casts blocked.
+        yield return new WaitForSecondsRealtime(0.35f);
+        if (system != null) system.suppressNextCast = false;
     }
 }

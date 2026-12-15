@@ -35,6 +35,7 @@ public class AbilitySystem : MonoBehaviour
 
     /// <summary>Set by hold-to-read tips so releasing after a long-press doesn't cast.</summary>
     public bool suppressNextCast;
+    private Coroutine clearSuppressRoutine;
 
     private AbilitySlot lastUsedSlot;
     private int lastSpentCost;
@@ -127,6 +128,11 @@ public class AbilitySystem : MonoBehaviour
         if (suppressNextCast)
         {
             suppressNextCast = false;
+            if (clearSuppressRoutine != null)
+            {
+                StopCoroutine(clearSuppressRoutine);
+                clearSuppressRoutine = null;
+            }
             return;
         }
 
