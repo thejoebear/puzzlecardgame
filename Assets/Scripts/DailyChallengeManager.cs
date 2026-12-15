@@ -286,7 +286,7 @@ public class DailyChallengeManager : MonoBehaviour
         return parts.Count == 0 ? "" : "Coming up: " + string.Join(" → ", parts);
     }
 
-    /// <summary>Compact 7-day calendar tension line (today marked).</summary>
+    /// <summary>Compact 7-day calendar tension line (today marked; Void eve tagged).</summary>
     public string BuildWeekCalendarLine()
     {
         var parts = new List<string>();
@@ -299,7 +299,12 @@ public class DailyChallengeManager : MonoBehaviour
             string tag = brief.IsVoid
                 ? ShortVoidTag(brief.VoidFlavor)
                 : ShortArchetypeTag(brief.Archetype);
-            if (i == 0) tag = "[" + tag + "]";
+            if (i == 0)
+            {
+                // Today is Void eve when tomorrow's cell is a Void ★.
+                bool eve = DaysUntilNextVoid(ymd) == 1;
+                tag = eve ? "[" + tag + " eve]" : "[" + tag + "]";
+            }
             parts.Add(tag);
         }
         return "Week: " + string.Join(" · ", parts);
