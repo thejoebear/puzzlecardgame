@@ -157,10 +157,28 @@ public class SolitairePlayState : SolitaireStateBase
         idleTimer = 0f;
         hintedThisIdle = false;
         lastMoveCount = manager.moveCount;
-        // L1 breathes; late campaign nudges sooner when boards are denser
+        // L1 breathes; late campaign nudges sooner; Daily/Void get more think-time
         int idx = manager.levelManager != null ? manager.levelManager.currentLevelIndex : 0;
-        // Keep PR #3 soft-idle timings; first-session stock tip fires earlier (~3.25s) and ends before this.
-        idleHintSeconds = idx == 0 ? 5.0f : (idx >= 10 ? 2.4f : (idx >= 5 ? 3.0f : 3.6f));
+        bool daily = manager.activeLevel != null && manager.activeLevel.isDailyChallenge;
+        bool voidBoard = daily && (manager.activeLevel.isTheVoid || manager.activeLevel.foundationSlots == 0);
+        if (voidBoard)
+        {
+            string aid = manager.activeLevel.dailyArchetypeId ?? "";
+            idleHintSeconds = aid.EndsWith(".Deep") ? 13.5f : (aid.EndsWith(".Tight") ? 11f : 12f);
+            if (DailyChallengeManager.HoursUntilLocalMidnight() <= 3)
+                idleHintSeconds = Mathf.Max(8.5f, idleHintSeconds - 1.5f);
+        }
+        else if (daily)
+        {
+            idleHintSeconds = 10.5f;
+            string aid = manager.activeLevel.dailyArchetypeId ?? "";
+            if (aid == "CapSqueeze") idleHintSeconds = 9.5f;
+            if (DailyChallengeManager.HoursUntilLocalMidnight() <= 3)
+                idleHintSeconds = Mathf.Max(8f, idleHintSeconds - 1.5f);
+        }
+        else
+            // Keep PR #3 soft-idle timings; first-session stock tip fires earlier (~3.25s) and ends before this.
+            idleHintSeconds = idx == 0 ? 5.0f : (idx >= 10 ? 2.4f : (idx >= 5 ? 3.0f : 3.6f));
         manager.MarkPlayerInteraction();
         manager.StartCoroutine(LevelKickoffToast());
     }
@@ -170,6 +188,8 @@ public class SolitairePlayState : SolitaireStateBase
         // Delay past onboarding tips; spotlight bosses, page starts, and first-of-kind lessons
         yield return new WaitForSeconds(1.35f);
         if (manager == null || manager.activeLevel == null || manager.levelManager == null) yield break;
+        // Daily start toast already fired from MainMenuManager — don't double-speak.
+        if (manager.activeLevel.isDailyChallenge) yield break;
         int idx = manager.levelManager.currentLevelIndex;
         LevelData level = manager.activeLevel;
         string name = level.levelName ?? "";
@@ -320,6 +340,7 @@ public class SolitaireWinState : SolitaireStateBase
         int coinsEarned = AbilityEconomy.WinPayout(stars, prevStars, isCampaign, bossNode, out starImprove);
 
         int earlyBonus = 0;
+        string dailySummary = null;
         if (!rewardsGranted && ProgressionManager.Instance != null)
         {
             rewardsGranted = true;
@@ -332,23 +353,52 @@ public class SolitaireWinState : SolitaireStateBase
 
             // Grant coins for campaign and daily wins (daily previously showed coins without awarding them)
             ProgressionManager.Instance.AddCoins(coinsEarned);
+
+            bool isDaily = levelIndex == -1
+                || (manager.activeLevel != null && manager.activeLevel.isDailyChallenge);
+            if (isDaily)
+            {
+                bool isVoid = manager.activeLevel != null &&
+                    (manager.activeLevel.isTheVoid || manager.activeLevel.foundationSlots == 0);
+                int clearYmd = manager.activeLevel != null && manager.activeLevel.dailyDateYmd > 0
+                    ? manager.activeLevel.dailyDateYmd
+                    : 0;
+                DailyClearResult dailyResult = ProgressionManager.Instance.RecordDailyClear(isVoid, clearYmd);
+                dailySummary = dailyResult.summaryLine;
+                if (dailyResult.firstClearToday && manager.activeLevel != null)
+                {
+                    string label = DailyChallengeManager.DisplayNameForArchetypeId(manager.activeLevel.dailyArchetypeId);
+                    if (!string.IsNullOrEmpty(label))
+                        dailySummary = $"{label} cleared · {dailySummary}";
+                }
+                int bonus = dailyResult.streakBonusCoins + dailyResult.milestoneBonusCoins
+                    + dailyResult.voidBonusCoins + dailyResult.comebackBonusCoins;
+                if (dailyResult.firstClearToday && bonus > 0)
+                {
+                    coinsEarned += bonus;
+                    ProgressionManager.Instance.AddCoins(bonus);
+                }
+                if (dailyResult.firstClearToday && !string.IsNullOrEmpty(dailySummary))
+                {
+                    string voidTease = isVoid
+                        ? DailyRetentionCopy.NextVoidAfterTodayOrNull()
+                        : DailyRetentionCopy.UpcomingVoidTease();
+                    if (!string.IsNullOrEmpty(voidTease))
+                        dailySummary += $" · {voidTease}";
+                }
+            }
+
             if (AbilitySystem.Instance != null)
                 AbilitySystem.Instance.UpdateHUDCoins();
 
             // First-session sugar — campaign only; Daily/Void untouched.
-            if (manager.levelManager != null)
+            if (manager.levelManager != null && !isDaily)
             {
                 MainMenuManager menu = Object.FindAnyObjectByType<MainMenuManager>();
                 FirstSessionHook hook = FirstSessionHook.Ensure(menu);
                 if (hook != null)
                     earlyBonus = hook.GrantEarlyWinBonus(manager.levelManager.currentLevelIndex, stars);
             }
-        }
-
-        if (levelIndex == -1)
-        {
-            PlayerPrefs.SetInt("DailyArchive_" + DateTime.Today.ToString("yyyyMMdd"), 1);
-            PlayerPrefs.Save();
         }
 
         if (CelestialVFXManager.Instance != null)
@@ -359,7 +409,7 @@ public class SolitaireWinState : SolitaireStateBase
         // Present copy/CTAs first (activates panel) so prefab defaults never flash; then juice particles.
         // StopWinParticles already ran on Enter — only Play after Present.
         if (manager.gameOverPanel != null) manager.gameOverPanel.SetActive(false);
-        manager.ShowVictoryUI(stars, coinsEarned + earlyBonus, previousBestStars);
+        manager.ShowVictoryUI(stars, coinsEarned + earlyBonus, dailySummary, prevStars);
         if (manager.winParticles != null && !AccessibilitySettings.ReducedMotion)
             manager.winParticles.Play();
         CelestialVFXManager.Ensure()?.PlayWinFanfareBurst();
@@ -409,7 +459,11 @@ public class SolitaireWinState : SolitaireStateBase
                 "Abilities carried the dig — next clear restocks", 2.2f);
         }
 
-        if (earlyBonus > 0 || (FirstSessionHook.Instance != null && FirstSessionHook.Instance.IsEarlySession()))
+        if (!string.IsNullOrEmpty(dailySummary))
+        {
+            // Daily/Void streak toast owns this beat — skip campaign continue nudge.
+        }
+        else if (earlyBonus > 0 || (FirstSessionHook.Instance != null && FirstSessionHook.Instance.IsEarlySession()))
         {
             // First-session owns the post-victory toast lane (bonus copy).
             FirstSessionHook.Instance?.DecorateVictory(stars, coinsEarned, earlyBonus);
@@ -455,10 +509,17 @@ public class SolitaireGameOverState : SolitaireStateBase
         // First jam / early session: panel + TipFirstLoss own the recovery copy — skip the generic toast.
         bool firstLoss = FirstSessionHook.Instance != null && FirstSessionHook.Instance.IsFirstLossPending();
         bool early = FirstSessionHook.Instance != null && FirstSessionHook.Instance.IsEarlySession();
+        bool daily = manager != null && manager.activeLevel != null && manager.activeLevel.isDailyChallenge;
         if (!firstLoss && !early)
-            PlayFeedbackToast.Ensure()?.Show("No legal moves — recover or restart", 2.0f);
+            PlayFeedbackToast.Ensure()?.Show(BuildDailyAwareGameOverToast(manager), 2.2f);
+        else if (daily && !firstLoss)
+            PlayFeedbackToast.Ensure()?.Show(BuildDailyAwareGameOverToast(manager), 2.2f);
         if (CelestialVFXManager.Instance != null)
             CelestialVFXManager.Instance.FadeHUD(1f, 0.2f);
+        if (daily && ProgressionManager.Instance != null
+            && !ProgressionManager.Instance.HasClearedDailyToday()
+            && ProgressionManager.Instance.GetDailyStreak() > 0)
+            MobileHaptics.Light();
 
         if (manager.gameOverPanel != null)
         {
@@ -517,5 +578,32 @@ public class SolitaireGameOverState : SolitaireStateBase
 
         if (tip != null)
             PlayFeedbackToast.Ensure()?.Show(tip, 3.0f);
+    }
+
+    private static string BuildDailyAwareGameOverToast(SolitaireManager manager)
+    {
+        bool daily = manager != null && manager.activeLevel != null && manager.activeLevel.isDailyChallenge;
+        if (!daily) return "No legal moves — recover or restart";
+
+        bool isVoid = manager.activeLevel.isTheVoid || manager.activeLevel.foundationSlots == 0;
+        string mode = DailyChallengeManager.DisplayNameForArchetypeId(manager.activeLevel.dailyArchetypeId);
+        if (string.IsNullOrEmpty(mode)) mode = isVoid ? "Void" : "Archive";
+        string jammed = isVoid ? $"{mode} jammed" : $"{mode} stalled";
+
+        int streak = ProgressionManager.Instance != null ? ProgressionManager.Instance.GetDailyStreak() : 0;
+        bool cleared = ProgressionManager.Instance != null && ProgressionManager.Instance.HasClearedDailyToday();
+        if (cleared)
+            return $"{jammed} — practice deal, streak already safe";
+        if (streak > 0)
+        {
+            int hours = DailyChallengeManager.HoursUntilLocalMidnight();
+            string voidTease = DailyRetentionCopy.UpcomingVoidTease();
+            if (hours <= 3)
+                return $"{jammed} — {DailyRetentionCopy.DiesInClock(streak)}";
+            if (!string.IsNullOrEmpty(voidTease) && !isVoid)
+                return $"{jammed} — streak {streak} · {voidTease}";
+            return $"{jammed} — streak {streak} still needs a clear";
+        }
+        return $"{jammed} — recover or fresh deal";
     }
 }

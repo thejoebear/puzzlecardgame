@@ -804,7 +804,36 @@ UnityEngine.UI.Button btn = stockPile.GetComponent<UnityEngine.UI.Button>();
                         || tableaus[targetPile.index][tableaus[targetPile.index].Count - 1].category == cardData.category
                         || (AbilitySystem.Instance != null && AbilitySystem.Instance.isNebulaActive);
                     if (catOk)
-                        PlayFeedbackToast.Ensure()?.Show($"Column full ({activeTableauCapacity}) — clear space!", 1.85f);
+                    {
+                        bool voidBoard = activeLevel != null &&
+                            (activeLevel.isTheVoid || activeLevel.foundationSlots == 0);
+                        string msg;
+                        if (voidBoard)
+                        {
+                            string flavor = DailyChallengeManager.DisplayNameForArchetypeId(
+                                activeLevel != null ? activeLevel.dailyArchetypeId : null);
+                            string head = string.IsNullOrEmpty(flavor) ? "Void" : flavor;
+                            msg = $"{head} cap {activeTableauCapacity} — clear a pure run!";
+                            if (ProgressionManager.Instance != null
+                                && !ProgressionManager.Instance.HasClearedDailyToday()
+                                && ProgressionManager.Instance.GetDailyStreak() > 0
+                                && DailyChallengeManager.HoursUntilLocalMidnight() <= 6)
+                                msg += $" · {DailyRetentionCopy.DiesInClock(ProgressionManager.Instance.GetDailyStreak())}";
+                        }
+                        else if (activeLevel != null && activeLevel.isDailyChallenge
+                            && activeLevel.dailyArchetypeId == "CapSqueeze")
+                        {
+                            msg = $"Cap Squeeze full ({activeTableauCapacity}) — clear space!";
+                            if (ProgressionManager.Instance != null
+                                && !ProgressionManager.Instance.HasClearedDailyToday()
+                                && ProgressionManager.Instance.GetDailyStreak() > 0
+                                && DailyChallengeManager.HoursUntilLocalMidnight() <= 6)
+                                msg += $" · {DailyRetentionCopy.AtRiskClock(ProgressionManager.Instance.GetDailyStreak())}";
+                        }
+                        else
+                            msg = $"Column full ({activeTableauCapacity}) — clear space!";
+                        PlayFeedbackToast.Ensure()?.Show(msg, 1.85f);
+                    }
                 }
                 break;
         }
@@ -1275,7 +1304,7 @@ foundationCategories[index] = null; // Release the slot
         }
     }
 
-    public void ShowVictoryUI(int stars, int coinsEarned, int previousBestStars = 0)
+    public void ShowVictoryUI(int stars, int coinsEarned, string dailySummary = null, int previousBestStars = 0)
     {
         if (victoryPanel == null) return;
         // Celebration UX owns panel copy/CTA/move readout; playability #3 adds layout fit + continue pulse
@@ -1413,6 +1442,9 @@ foundationCategories[index] = null; // Release the slot
                 ? $"Eternal Atlas · +{sessionNew} leaves this clear"
                 : "Eternal Atlas · open the journal to browse restored leaves";
         }
+
+        if (!string.IsNullOrEmpty(dailySummary))
+            PlayFeedbackToast.Ensure()?.Show(dailySummary, 4.2f);
     }
 
     private CardDisplay GetTopCard(Transform pile)
@@ -1556,11 +1588,109 @@ foundationCategories[index] = null; // Release the slot
             CelestialVFXManager.Instance.ShowStarlightPath(cardObj.transform.position, target.position);
     }
 
-    /// <summary>Soft nudge after idle — visual cue only, no toast spam.</summary>
+    /// <summary>Soft nudge after idle — visual cue; Void near-cap may whisper once.</summary>
     public void SoftIdleHint()
     {
         ShowHint(quiet: true);
-        WarnNearCapacityColumns();
+        int nearCap = WarnNearCapacityColumns();
+        bool voidBoard = activeLevel != null &&
+            (activeLevel.isTheVoid || activeLevel.foundationSlots == 0);
+        if (voidBoard && nearCap > 0 && activeTableauCapacity > 1)
+        {
+            string flavor = DailyChallengeManager.DisplayNameForArchetypeId(
+                activeLevel != null ? activeLevel.dailyArchetypeId : null);
+            string head = string.IsNullOrEmpty(flavor) ? "Void" : flavor;
+            string msg = $"{head} column at {activeTableauCapacity - 1}/{activeTableauCapacity} — pure run soon";
+            if (ProgressionManager.Instance != null
+                && !ProgressionManager.Instance.HasClearedDailyToday())
+            {
+                int streak = ProgressionManager.Instance.GetDailyStreak();
+                int hours = DailyChallengeManager.HoursUntilLocalMidnight();
+                if (streak > 0 && hours <= 3)
+                    msg += $" · {DailyRetentionCopy.DiesInClock(streak)}";
+            }
+            PlayFeedbackToast.Ensure()?.Show(msg, 1.7f);
+            MobileHaptics.Light();
+        }
+        else if (voidBoard
+            && ProgressionManager.Instance != null
+            && !ProgressionManager.Instance.HasClearedDailyToday())
+        {
+            int streak = ProgressionManager.Instance.GetDailyStreak();
+            int hours = DailyChallengeManager.HoursUntilLocalMidnight();
+            if (streak > 0 && hours <= 6)
+            {
+                string tipId = "void_idle_clock_" + DailyChallengeManager.TodayYmd();
+                if (!ProgressionManager.Instance.HasSeenTip(tipId))
+                {
+                    ProgressionManager.Instance.MarkTipSeen(tipId);
+                    string flavor = DailyChallengeManager.DisplayNameForArchetypeId(
+                        activeLevel != null ? activeLevel.dailyArchetypeId : null);
+                    string head = string.IsNullOrEmpty(flavor) ? "Void" : flavor;
+                    PlayFeedbackToast.Ensure()?.Show(
+                        $"{head} — {DailyRetentionCopy.DiesInClock(streak)}", 1.65f);
+                    MobileHaptics.Light();
+                }
+            }
+        }
+        else if (activeLevel != null && activeLevel.isDailyChallenge
+            && ProgressionManager.Instance != null
+            && !ProgressionManager.Instance.HasClearedDailyToday())
+        {
+            int streak = ProgressionManager.Instance.GetDailyStreak();
+            int hours = DailyChallengeManager.HoursUntilLocalMidnight();
+            if (streak > 0 && hours <= 3)
+            {
+                string tipId = "daily_idle_late_" + DailyChallengeManager.TodayYmd();
+                if (!ProgressionManager.Instance.HasSeenTip(tipId))
+                {
+                    ProgressionManager.Instance.MarkTipSeen(tipId);
+                    string arch = DailyChallengeManager.DisplayNameForArchetypeId(
+                        activeLevel.dailyArchetypeId);
+                    string msg = string.IsNullOrEmpty(arch)
+                        ? $"{DailyRetentionCopy.DiesInClock(streak)} — one clear saves it"
+                        : $"{DailyRetentionCopy.DiesInClock(streak)} — clear {arch}";
+                    string voidTease = DailyRetentionCopy.UpcomingVoidTease();
+                    // Avoid "dies in Nh · Tight Void tonight" doubling the clock beat on Void day.
+                    if (!string.IsNullOrEmpty(voidTease)
+                        && voidTease.IndexOf("tonight", System.StringComparison.OrdinalIgnoreCase) < 0)
+                        msg += $" · {voidTease}";
+                    PlayFeedbackToast.Ensure()?.Show(msg, 1.7f);
+                    MobileHaptics.Light();
+                }
+            }
+            else if (nearCap > 0 && activeTableauCapacity > 1 && streak > 0)
+            {
+                // Cap-pressure archive days: remind the streak while flashing columns.
+                string arch = DailyChallengeManager.DisplayNameForArchetypeId(
+                    activeLevel.dailyArchetypeId);
+                string head = string.IsNullOrEmpty(arch) ? "Column" : arch;
+                string msg = $"{head} nearly full · {DailyRetentionCopy.AtRiskClock(streak)}";
+                string voidTease = DailyRetentionCopy.UpcomingVoidTease();
+                if (!string.IsNullOrEmpty(voidTease)
+                    && voidTease.IndexOf("tonight", System.StringComparison.OrdinalIgnoreCase) < 0
+                    && hours <= 6)
+                    msg += $" · {voidTease}";
+                PlayFeedbackToast.Ensure()?.Show(msg, 1.5f);
+                MobileHaptics.Light();
+            }
+            else if (streak > 0 && hours <= 6 && hours > 3)
+            {
+                // Soft mid-evening whisper once/day — Void-eve / in-Nd without near-cap spam.
+                string tipId = "daily_idle_mideve_" + DailyChallengeManager.TodayYmd();
+                if (!ProgressionManager.Instance.HasSeenTip(tipId))
+                {
+                    string voidTease = DailyRetentionCopy.UpcomingVoidTease();
+                    if (!string.IsNullOrEmpty(voidTease))
+                    {
+                        ProgressionManager.Instance.MarkTipSeen(tipId);
+                        PlayFeedbackToast.Ensure()?.Show(
+                            $"Streak {streak} · {hours}h to midnight · {voidTease}", 1.55f);
+                        MobileHaptics.Light();
+                    }
+                }
+            }
+        }
         // Soft pop on the waste tip so the playable card reads without a toast
         if (wastePile != null)
         {
@@ -1675,18 +1805,28 @@ foundationCategories[index] = null; // Release the slot
         }
     }
 
-    /// <summary>Orange pulse on columns one card from the level's height cap.</summary>
-    public void WarnNearCapacityColumns()
+    /// <summary>Pulse columns one card from the height cap. Returns how many columns flashed.</summary>
+    public int WarnNearCapacityColumns()
     {
-        if (activeTableauCapacity <= 1 || tableauPiles == null || tableaus == null) return;
+        if (activeTableauCapacity <= 1 || tableauPiles == null || tableaus == null) return 0;
+        bool voidBoard = activeLevel != null &&
+            (activeLevel.isTheVoid || activeLevel.foundationSlots == 0);
+        Color warn = voidBoard
+            ? new Color(0.72f, 0.42f, 1f, 0.72f)
+            : new Color(1f, 0.55f, 0.28f, 0.62f);
+        int flashed = 0;
         for (int i = 0; i < tableauPiles.Length && i < tableaus.Length; i++)
         {
             if (tableaus[i] == null || tableaus[i].Count != activeTableauCapacity - 1) continue;
             Pile pile = tableauPiles[i].GetComponent<Pile>();
             if (pile == null) continue;
-            pile.SetHighlight(true, new Color(1f, 0.5f, 0.22f, 0.78f));
-            FlashPileHighlight(pile, 1.5f);
+            // Void uses violet; campaign uses hotter orange from playability.
+            Color color = voidBoard ? warn : new Color(1f, 0.5f, 0.22f, 0.78f);
+            pile.SetHighlight(true, color);
+            FlashPileHighlight(pile, voidBoard ? 1.35f : 1.5f);
+            flashed++;
         }
+        return flashed;
     }
 
     /// <summary>After a stock draw, gold-flash a legal foundation so the opportunity reads.</summary>
@@ -1751,7 +1891,28 @@ foundationCategories[index] = null; // Release the slot
 
     public void RestartRound()
     {
-        PlayFeedbackToast.Ensure()?.Show("Fresh deal — same stars", 1.5f);
+        string fresh = "Fresh deal — same stars";
+        if (activeLevel != null && activeLevel.isDailyChallenge)
+        {
+            string flavor = DailyChallengeManager.DisplayNameForArchetypeId(activeLevel.dailyArchetypeId);
+            if (activeLevel.isTheVoid || activeLevel.foundationSlots == 0)
+                fresh = string.IsNullOrEmpty(flavor) ? "Fresh Void deal" : $"Fresh {flavor} deal";
+            else
+                fresh = string.IsNullOrEmpty(flavor) ? "Fresh Archive deal" : $"Fresh {flavor} deal";
+
+            if (ProgressionManager.Instance != null
+                && !ProgressionManager.Instance.HasClearedDailyToday())
+            {
+                int streak = ProgressionManager.Instance.GetDailyStreak();
+                fresh += DailyRetentionCopy.OpenStreakSuffix(streak);
+                string voidTease = DailyRetentionCopy.UpcomingVoidTease();
+                if (!string.IsNullOrEmpty(voidTease))
+                    fresh += $" · {voidTease}";
+                if (streak > 0 && DailyChallengeManager.HoursUntilLocalMidnight() <= 3)
+                    MobileHaptics.Light();
+            }
+        }
+        PlayFeedbackToast.Ensure()?.Show(fresh, 1.5f);
         lastStarCount = 3;
         FirstSessionHook.Instance?.NotifyRestart();
         // Daily/custom levels use index -1; keep the same LevelData instead of falling into Free Play

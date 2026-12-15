@@ -1,150 +1,71 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
-using UnityEngine.EventSystems;
 
 /// <summary>
-/// Freezes gameplay while the in-run MENU (or settings opened over it) is up.
-/// Uses unscaled-friendly pause so a11y UI and resume stay responsive.
+/// Freezes gameplay time while the in-run MENU panel is open; restores on resume/close.
 /// </summary>
 public class PauseController : MonoBehaviour
 {
     public GameObject menuPanel;
-    public GameObject settingsPanel;
-    private bool pausedByUi;
-    private bool musicPausedByUs;
-    private bool settingsWasOpen;
+    private bool pausedByMenu;
 
     void Update()
     {
-        HandleBackGesture();
-        RestoreFocusAfterSettingsClose();
+        if (menuPanel == null) return;
+        bool shouldPause = menuPanel.activeInHierarchy;
+        if (shouldPause == pausedByMenu) return;
 
-        bool shouldPause = IsPauseSurfaceOpen();
-        if (shouldPause == pausedByUi) return;
-
-        pausedByUi = shouldPause;
+        pausedByMenu = shouldPause;
         Time.timeScale = shouldPause ? 0f : 1f;
 
         if (shouldPause)
         {
-            if (BackgroundMusicManager.Instance != null && BackgroundMusicManager.Instance.IsPlaying)
-            {
+            if (BackgroundMusicManager.Instance != null)
                 BackgroundMusicManager.Instance.Pause();
-                musicPausedByUs = true;
-            }
+            MaybeDailyPauseHint();
         }
         else
         {
-            if (musicPausedByUs && BackgroundMusicManager.Instance != null)
-            {
+            if (BackgroundMusicManager.Instance != null)
                 BackgroundMusicManager.Instance.Resume();
-                musicPausedByUs = false;
-            }
         }
     }
 
-    private void RestoreFocusAfterSettingsClose()
+    private void MaybeDailyPauseHint()
     {
-        bool settingsOpen = settingsPanel != null && settingsPanel.activeInHierarchy;
-        if (settingsWasOpen && !settingsOpen && menuPanel != null && menuPanel.activeInHierarchy)
-        {
-            var focus = menuPanel.GetComponent<PauseMenuFocusOrder>();
-            if (focus != null) focus.Apply();
-            else if (EventSystem.current != null)
-            {
-                Transform resume = FindDeep(menuPanel.transform, "ResumeButton");
-                if (resume != null)
-                    EventSystem.current.SetSelectedGameObject(resume.gameObject);
-            }
-        }
-        settingsWasOpen = settingsOpen;
-    }
+        SolitaireManager sol = Object.FindAnyObjectByType<SolitaireManager>();
+        if (sol == null || sol.activeLevel == null || !sol.activeLevel.isDailyChallenge) return;
+        if (ProgressionManager.Instance != null && ProgressionManager.Instance.HasClearedDailyToday()) return;
 
-    private static Transform FindDeep(Transform root, string name)
-    {
-        if (root == null) return null;
-        if (root.name == name) return root;
-        for (int i = 0; i < root.childCount; i++)
-        {
-            Transform found = FindDeep(root.GetChild(i), name);
-            if (found != null) return found;
-        }
-        return null;
-    }
+        string tipId = "daily_pause_hint_" + DailyChallengeManager.TodayYmd();
+        if (ProgressionManager.Instance != null && ProgressionManager.Instance.HasSeenTip(tipId)) return;
+        if (ProgressionManager.Instance != null) ProgressionManager.Instance.MarkTipSeen(tipId);
 
-    private bool IsPauseSurfaceOpen()
-    {
-        bool menuOpen = menuPanel != null && menuPanel.activeInHierarchy;
-        bool settingsOverGame = settingsPanel != null && settingsPanel.activeInHierarchy && IsGameplayVisible();
-        return menuOpen || settingsOverGame;
-    }
-
-    private bool IsGameplayVisible()
-    {
-        MainMenuManager menu = GetComponent<MainMenuManager>();
-        if (menu == null) return true;
-        return menu.boardPanel != null && menu.boardPanel.activeInHierarchy
-            && (menu.mainMenuPanel == null || !menu.mainMenuPanel.activeInHierarchy);
-    }
-
-    private void HandleBackGesture()
-    {
-        bool back = Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame;
-        bool pauseToggle = false;
-        if (Gamepad.current != null)
-        {
-            if (Gamepad.current.startButton.wasPressedThisFrame
-                || Gamepad.current.selectButton.wasPressedThisFrame)
-                pauseToggle = true;
-            if (Gamepad.current.bButton.wasPressedThisFrame
-                || Gamepad.current.buttonEast.wasPressedThisFrame)
-                back = true;
-        }
-
-        // Start/Select toggles pause during a run (does not close settings — B/ESC does).
-        if (pauseToggle && IsGameplayVisible())
-        {
-            if (settingsPanel != null && settingsPanel.activeInHierarchy)
-            {
-                settingsPanel.SetActive(false);
-                return;
-            }
-            if (menuPanel != null)
-                menuPanel.SetActive(!menuPanel.activeInHierarchy);
-            return;
-        }
-
-        // Android back / ESC / gamepad B: close settings first, then pause menu.
-        if (!back) return;
-
-        if (settingsPanel != null && settingsPanel.activeInHierarchy)
-        {
-            settingsPanel.SetActive(false);
-            return;
-        }
-
-        if (menuPanel != null && menuPanel.activeInHierarchy)
-        {
-            menuPanel.SetActive(false);
-            return;
-        }
-
-        // Open pause only during an active board session.
-        if (IsGameplayVisible() && menuPanel != null && !menuPanel.activeInHierarchy)
-            menuPanel.SetActive(true);
+        int streak = ProgressionManager.Instance != null ? ProgressionManager.Instance.GetDailyStreak() : 0;
+        bool voidBoard = sol.activeLevel.isTheVoid || sol.activeLevel.foundationSlots == 0;
+        string voidTease = DailyRetentionCopy.UpcomingVoidTease();
+        string mode = DailyChallengeManager.DisplayNameForArchetypeId(sol.activeLevel.dailyArchetypeId);
+        if (string.IsNullOrEmpty(mode)) mode = voidBoard ? "the Void" : "Daily Archive";
+        string clock = DailyRetentionCopy.ClockLeftFragment(streak);
+        string msg;
+        if (voidBoard && streak > 0)
+            msg = $"Paused in {mode} — streak {streak} needs a pure-run clear{clock}.";
+        else if (voidBoard)
+            msg = $"Paused in {mode} — clear a pure column run to claim today.";
+        else if (streak > 0 && !string.IsNullOrEmpty(voidTease))
+            msg = $"Paused on {mode} — streak {streak} still needs a clear{clock}. {voidTease}.";
+        else if (streak > 0)
+            msg = $"Paused on {mode} — streak {streak} still needs a clear{clock}.";
+        else
+            msg = $"Paused on {mode} — clear once to start a streak.";
+        PlayFeedbackToast.Ensure()?.Show(msg, 2.8f);
     }
 
     void OnDisable()
     {
-        if (pausedByUi)
+        if (pausedByMenu)
         {
             Time.timeScale = 1f;
-            pausedByUi = false;
-            if (musicPausedByUs && BackgroundMusicManager.Instance != null)
-            {
-                BackgroundMusicManager.Instance.Resume();
-                musicPausedByUs = false;
-            }
+            pausedByMenu = false;
         }
     }
 
@@ -154,7 +75,5 @@ public class PauseController : MonoBehaviour
         PauseController pc = menu.GetComponent<PauseController>();
         if (pc == null) pc = menu.gameObject.AddComponent<PauseController>();
         pc.menuPanel = menu.menuPanel;
-        pc.settingsPanel = menu.settingsPanel;
-        PauseMenuBinder.AttachTo(menu.menuPanel, menu);
     }
 }

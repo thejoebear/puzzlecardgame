@@ -41,6 +41,8 @@ public class AbilitySystem : MonoBehaviour
     public bool suppressNextCast;
 
     private AbilitySlot lastUsedSlot;
+    private bool voidModeActive;
+    private LevelData boundLevel;
     private int lastSpentCost;
     private bool warnedNebulaLastMove;
     private bool shownFirstAbilityTip;
@@ -121,6 +123,9 @@ public class AbilitySystem : MonoBehaviour
         coinsSpentThisDeal = 0;
         lastUsedSlot = null;
         lastSpentCost = 0;
+        // Void has no foundations — Gravitational Pull would always no-op / refund.
+        boundLevel = level;
+        voidModeActive = level != null && (level.isTheVoid || level.foundationSlots == 0);
         if (costFlashRoutine != null)
         {
             StopCoroutine(costFlashRoutine);
@@ -182,6 +187,21 @@ public class AbilitySystem : MonoBehaviour
 
         int cost = GetCost(slot.effect);
         int wallet = ProgressionManager.Instance != null ? ProgressionManager.Instance.GetCoins() : 0;
+
+        if (voidModeActive && slot.effect is GravitationalPullAbility)
+        {
+            string flavor = boundLevel != null
+                ? DailyChallengeManager.DisplayNameForArchetypeId(boundLevel.dailyArchetypeId)
+                : null;
+            string msg = string.IsNullOrEmpty(flavor) || flavor.IndexOf("Void", System.StringComparison.OrdinalIgnoreCase) < 0
+                ? "The Void has no foundations — Pull is sealed."
+                : $"{flavor}: no foundations — Pull is sealed.";
+            PlayFeedbackToast.Ensure()?.Show(msg, 2.6f, urgent: true);
+            if (slot.buttonJuice != null) slot.buttonJuice.Shake();
+            if (AudioManager.Instance != null) AudioManager.Instance.PlayError();
+            MobileHaptics.Light();
+            return;
+        }
 
         if (ProgressionManager.Instance != null && ProgressionManager.Instance.SpendCoins(cost))
         {
@@ -510,19 +530,26 @@ public class AbilitySystem : MonoBehaviour
             bool isNebulaSlot = slot.effect is NebulaAbility;
             bool isSight = slot.effect is AstralSightAbility;
             bool isPull = slot.effect is GravitationalPullAbility;
+            bool sealedPull = voidModeActive && isPull;
             bool nebulaRunning = isNebulaSlot && isNebulaActive;
-            bool canAfford = wallet >= cost;
+            bool canAfford = !sealedPull && wallet >= cost;
             bool canCast = canAfford && !nebulaRunning;
 
             // Context: only spotlight abilities that can do something right now.
             bool useful = true;
-            if (isSight) useful = hasMysteries;
+            if (sealedPull) useful = false;
+            else if (isSight) useful = hasMysteries;
             else if (isPull) useful = hasPull;
             // Nebula stays a general reorganization lever when affordable.
 
             if (slot.chargeText != null && slot.chargeText != spendFlashLabel)
             {
-                if (nebulaRunning)
+                if (sealedPull)
+                {
+                    slot.chargeText.text = "SEALED";
+                    slot.chargeText.color = new Color(0.55f, 0.5f, 0.7f, 0.9f);
+                }
+                else if (nebulaRunning)
                 {
                     slot.chargeText.text = nebulaMovesRemaining == 1
                         ? "1 left"
@@ -550,9 +577,9 @@ public class AbilitySystem : MonoBehaviour
 
             if (slot.buttonJuice != null)
             {
-                bool nearMiss = !canAfford && useful && AbilityEconomy.IsNearMiss(wallet, cost);
-                bool shouldPulse = nebulaRunning || (canCast && useful) || nearMiss;
-                slot.buttonJuice.SetAffordable(canCast || nebulaRunning);
+                bool nearMiss = !sealedPull && !canAfford && useful && AbilityEconomy.IsNearMiss(wallet, cost);
+                bool shouldPulse = !sealedPull && (nebulaRunning || (canCast && useful) || nearMiss);
+                slot.buttonJuice.SetAffordable(!sealedPull && (canCast || nebulaRunning));
                 // SetPulse after SetAffordable — unaffordable path clears pulse first.
                 slot.buttonJuice.SetPulse(shouldPulse);
                 if (nearMiss)
