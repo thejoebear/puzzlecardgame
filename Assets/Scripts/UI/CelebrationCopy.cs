@@ -181,7 +181,8 @@ public static class CelebrationCopy
     public static string ContinueLabel(bool isDaily, bool isBoss, bool hasNext, int stars, string nextShortName, int levelIndex = 0, bool nextIsBoss = false)
     {
         if (isDaily) return ToTheMapLabel;
-        if (!hasNext) return SagaChartedMapLabel;
+        // Finale: perfect → VIEW THE MAP; under-perfect → RETURN TO MAP (chase leftover ★)
+        if (!hasNext) return stars >= MaxStars ? SagaChartedMapLabel : ReturnToMapLabel;
         // Leaving an apex node opens the next constellation page
         if (isBoss)
             return string.IsNullOrEmpty(nextShortName)
