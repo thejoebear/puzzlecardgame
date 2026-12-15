@@ -54,11 +54,14 @@ public static class CelebrationCopy
         return null;
     }
 
-    public static string ContinueLabel(bool isDaily, bool isBoss, bool hasNext, int stars, string nextShortName, int levelIndex = 0)
+    public static string ContinueLabel(bool isDaily, bool isBoss, bool hasNext, int stars, string nextShortName, int levelIndex = 0, bool nextIsBoss = false)
     {
         if (isDaily) return "TO THE MAP";
         if (!hasNext) return "RETURN TO MAP";
+        // Leaving an apex node opens the next constellation page
         if (isBoss) return "NEXT CONSTELLATION";
+        // Approaching an apex node
+        if (nextIsBoss) return "NEXT: Apex";
         if (string.IsNullOrEmpty(nextShortName)) return "NEXT VOYAGE";
         // Early campaign mirrors first-session "keep going" energy without juice pulses
         if (levelIndex >= 0 && levelIndex < 4)
