@@ -25,7 +25,7 @@ public class CelestialSagaMap : MonoBehaviour
     public Vector2 centerOffset = new Vector2(0, -12f);
     [Tooltip("Minimum gap between node centers as a fraction of the shorter ellipse radius.")]
     public float minNodeClearance = 0.42f;
-    public float landscapeWiden = 1.42f;
+    public float landscapeWiden = 1.45f;
     public float portraitWiden = 1.0f;
     public float edgeMargin = 90f;
 
@@ -240,14 +240,14 @@ public class CelestialSagaMap : MonoBehaviour
         bool landscape = viewport.x >= viewport.y;
 
         // Landscape phones: less chrome tax so the ellipse doesn't squash into the boss
-        float titleTax = landscape ? 48f : 70f;
-        float margin = landscape ? Mathf.Max(56f, edgeMargin * 0.7f) : edgeMargin;
+        float titleTax = landscape ? 42f : 66f;
+        float margin = landscape ? Mathf.Max(52f, edgeMargin * 0.68f) : edgeMargin;
         float usableW = Mathf.Max(280f, viewport.x - margin * 2f);
         float usableH = Mathf.Max(240f, viewport.y - margin * 2f - titleTax);
 
         float widen = landscape ? landscapeWiden : portraitWiden;
-        float radiusX = Mathf.Min(nodeSpacing * widen, usableW * 0.42f);
-        float radiusY = Mathf.Min(nodeSpacing * (landscape ? 0.78f : 0.95f), usableH * (landscape ? 0.40f : 0.38f));
+        float radiusX = Mathf.Min(nodeSpacing * widen, usableW * 0.44f);
+        float radiusY = Mathf.Min(nodeSpacing * (landscape ? 0.80f : 0.96f), usableH * (landscape ? 0.42f : 0.39f));
 
         // Keep nodes from stacking when the ellipse is tight
         float clearance = landscape ? Mathf.Max(minNodeClearance, 0.46f) : minNodeClearance;
