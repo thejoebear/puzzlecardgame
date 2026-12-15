@@ -80,7 +80,7 @@ public class NebulaStatusHud : MonoBehaviour
 
     private int lastMoves = -1;
 
-    public void Refresh(bool active, int movesRemaining)
+    public void Refresh(bool active, int movesRemaining, int protectStake = 0, int protectStars = 0)
     {
         if (!active || movesRemaining <= 0)
         {
@@ -103,7 +103,12 @@ public class NebulaStatusHud : MonoBehaviour
 
         string moveWord = movesRemaining == 1 ? "free move" : "free moves";
         if (label != null)
-            label.text = $"Nebula · {movesRemaining} {moveWord} · stacks ignore topic";
+        {
+            // Soft stake reminder while the free-stack window is buying time.
+            label.text = (protectStars >= 2 && protectStake > 0)
+                ? $"Nebula · {movesRemaining} {moveWord} · protects {protectStake}c"
+                : $"Nebula · {movesRemaining} {moveWord} · stacks ignore topic";
+        }
 
         // Accent width tracks remaining window so the countdown reads at a glance.
         if (accent != null)

@@ -244,19 +244,21 @@ public class SolitaireWinState : SolitaireStateBase
             $"{payout} · +{coinsEarned} {AbilityEconomy.CoinWord(coinsEarned)}{extras}", 2.8f);
 
         // Quiet banked / net payoff beat after the breakdown toast.
+        int wallet = ProgressionManager.Instance != null ? ProgressionManager.Instance.GetCoins() : 0;
         if (spent <= 0 && coinsEarned > 0)
         {
-            PlayFeedbackToast.Ensure()?.Show("Coins banked — abilities ready next deal", 2.0f);
+            PlayFeedbackToast.Ensure()?.Show(
+                $"Coins banked — abilities ready · wallet {wallet}", 2.0f);
         }
         else if (spent > 0 && coinsEarned >= spent)
         {
             PlayFeedbackToast.Ensure()?.Show(
-                $"Abilities paid off — net +{coinsEarned - spent} this deal", 2.2f);
+                $"Abilities paid off — net +{coinsEarned - spent} · wallet {wallet}", 2.2f);
         }
         else if (spent > coinsEarned)
         {
             PlayFeedbackToast.Ensure()?.Show(
-                "Abilities carried the dig — next clear restocks", 2.2f);
+                $"Abilities carried the dig — wallet {wallet} · next clear restocks", 2.2f);
         }
     }
 }
@@ -311,8 +313,12 @@ public class SolitaireGameOverState : SolitaireStateBase
             tip = $"Stuck? Gravitational Pull ({AbilityEconomy.PullCostDefault}) may clear a path";
         else if (coins >= AbilityEconomy.SightCostDefault)
             tip = $"Stuck? Astral Sight ({AbilityEconomy.SightCostDefault}) can reveal mysteries";
+        else if (hasMystery && coins > 0 && AbilityEconomy.SightCostDefault - coins <= 2)
+            tip = $"Stuck? {AbilityEconomy.SightCostDefault - coins} more for Sight — clear a category next deal";
+        else if (hasPull && coins > 0 && AbilityEconomy.PullCostDefault - coins <= 2)
+            tip = $"Stuck? {AbilityEconomy.PullCostDefault - coins} more for Pull — clear a category next deal";
         else
-            tip = "Stuck? clear a category next deal for +1 toward abilities";
+            tip = $"Stuck? clear a category next deal for +{AbilityEconomy.CategoryClearDrip} toward abilities";
 
         if (tip != null)
             PlayFeedbackToast.Ensure()?.Show(tip, 3.0f);

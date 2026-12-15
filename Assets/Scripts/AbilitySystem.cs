@@ -207,6 +207,9 @@ public class AbilitySystem : MonoBehaviour
             if (wallet > 0)
             {
                 string msg = $"{abilityName} {glyph}: need {cost} — have {wallet} ({shortfall} short)";
+                string waiting = RefuseBoardCue(slot.effect);
+                if (!string.IsNullOrEmpty(waiting))
+                    msg += $" · {waiting}";
                 if (shortfall <= 2)
                     msg += " · clear a category";
                 else if (!string.IsNullOrEmpty(cheaper))
@@ -449,7 +452,11 @@ public class AbilitySystem : MonoBehaviour
                 button.interactable = true;
         }
 
-        NebulaStatusHud.Ensure()?.Refresh(isNebulaActive, nebulaMovesRemaining);
+        int protectStake = 0;
+        int protectStars = 0;
+        if (isNebulaActive && manager != null)
+            protectStake = manager.GetCurrentWinStake(out protectStars);
+        NebulaStatusHud.Ensure()?.Refresh(isNebulaActive, nebulaMovesRemaining, protectStake, protectStars);
     }
 
     private bool BoardHasMysteries()
@@ -626,7 +633,19 @@ public class AbilitySystem : MonoBehaviour
         if (coins <= previousCoins || previousCoins < 0) return;
         if (ProgressionManager.Instance == null) return;
 
+        if (coins < AbilityEconomy.SightCostDefault
+            && AbilityEconomy.SightCostDefault - coins <= 2
+            && !ProgressionManager.Instance.HasSeenTip("tip_near_sight"))
+        {
+            int need = AbilityEconomy.SightCostDefault - coins;
+            ProgressionManager.Instance.MarkTipSeen("tip_near_sight");
+            StartCoroutine(DeferredToast(
+                $"Almost — {need} more for Sight", 1.8f, 1.6f));
+            return;
+        }
+
         if (coins < AbilityEconomy.PullCostDefault
+            && coins >= AbilityEconomy.SightCostDefault
             && AbilityEconomy.PullCostDefault - coins <= 2
             && !ProgressionManager.Instance.HasSeenTip("tip_near_pull"))
         {
@@ -647,6 +666,18 @@ public class AbilitySystem : MonoBehaviour
             StartCoroutine(DeferredToast(
                 $"Almost — {need} more for Nebula", 2.2f, 1.6f));
         }
+    }
+
+    /// <summary>When refusing a cast, name why the board still wants that ability.</summary>
+    private string RefuseBoardCue(AbilityEffect effect)
+    {
+        if (effect is AstralSightAbility && BoardHasMysteries())
+            return "mysteries waiting";
+        if (effect is GravitationalPullAbility && BoardHasLegalPull())
+            return "legal tops waiting";
+        if (effect is NebulaAbility && !isNebulaActive)
+            return "dig window waiting";
+        return null;
     }
 
     private void TryShowMysteriesSightTip()
@@ -697,7 +728,7 @@ public class AbilitySystem : MonoBehaviour
             if (slot.effect is AstralSightAbility && !BoardHasMysteries()) continue;
             if (slot.effect is GravitationalPullAbility && !BoardHasLegalPull()) continue;
             bestCost = c;
-            best = $"{slot.effect.DisplayName} is {c}";
+            best = $"try {slot.effect.DisplayName} {AbilityEconomy.CostGlyph(c, wallet)}";
         }
         return best;
     }
@@ -723,7 +754,7 @@ public class AbilitySystem : MonoBehaviour
 
         ProgressionManager.Instance.MarkTipSeen("tip_stake_hud");
         StartCoroutine(DeferredToast(
-            $"Move counter shows your coin stake — keep stars to earn more", 2.8f, 2.4f));
+            $"Move counter shows your coin stake ({stake}c) — keep stars to earn more", 2.8f, 2.4f));
     }
 
     private IEnumerator DeferredToast(string message, float seconds, float delay)
