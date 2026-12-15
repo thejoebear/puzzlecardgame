@@ -878,6 +878,7 @@ foundationCategories[index] = null; // Release the slot
                 // Clear juice: punchier than a normal move — this is the mid-run dopamine beat
                 if (ScreenShake.Instance != null) ScreenShake.Instance.Shake(0.18f, 0.14f);
                 if (CelestialJuiceManager.Instance != null) CelestialJuiceManager.Instance.PulseBloom(2.4f, 0.45f);
+                MobileHaptics.Light();
                 if (!isFinalPile)
                 {
                     int remaining = totalCardsInCurrentGame - completedCardsCount;
@@ -973,6 +974,7 @@ foundationCategories[index] = null; // Release the slot
 
             if (ScreenShake.Instance != null) ScreenShake.Instance.Shake(0.18f, 0.14f);
             if (CelestialJuiceManager.Instance != null) CelestialJuiceManager.Instance.PulseBloom(2.4f, 0.45f);
+            MobileHaptics.Light();
             if (!isFinal)
             {
                 int remaining = totalCardsInCurrentGame - completedCardsCount;
