@@ -354,16 +354,16 @@ public class CelestialSagaMap : MonoBehaviour
         float angle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
 
         // Stop short of node centers so lines don't eat stars
-        float trim = intoBoss ? 52f : 44f;
+        bool landscape = lastOrientationSign >= 0;
+        float trim = intoBoss ? (landscape ? 48f : 52f) : (landscape ? 40f : 44f);
         float drawDist = Mathf.Max(12f, dist - trim);
 
         lineView.rectTransform.anchoredPosition = (p1 + p2) * 0.5f;
-        bool landscape = lastOrientationSign >= 0;
         bool isRevealed = cachedProg != null && cachedProg.IsLevelUnlocked(fromIndex) && cachedProg.IsLevelUnlocked(toIndex);
         bool leadsToCurrent = cachedProg != null && cachedProg.IsLevelUnlocked(toIndex) && cachedProg.GetStars(toIndex) == 0;
         float thickness = intoBoss
-            ? (landscape ? 6f : 7f)
-            : (leadsToCurrent ? (landscape ? 5.5f : 6.5f) : (landscape ? 4f : 5f));
+            ? (landscape ? 6.5f : 7f)
+            : (leadsToCurrent ? (landscape ? 6f : 6.5f) : (landscape ? 4.5f : 5f));
         lineView.rectTransform.sizeDelta = new Vector2(drawDist, thickness);
         lineView.rectTransform.localRotation = Quaternion.Euler(0, 0, angle);
 
