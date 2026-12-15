@@ -129,16 +129,22 @@ public class VictoryPanelController : MonoBehaviour
         string finaleLine = CelebrationCopy.FinaleLine(hasNext, isDaily);
         string bossLine = CelebrationCopy.BossClearLine(isBoss, stars);
 
+        // Cap density: grade + up to 3 context lines (best/boss/daily/unlock/finale/threshold)
         var lines = new System.Collections.Generic.List<string>
         {
             $"{CelebrationCopy.StarGlyphs(stars)}  {CelebrationCopy.StarGrade(stars)}  ·  {CelebrationCopy.CoinsLine(coinsEarned)}"
         };
-        if (!string.IsNullOrEmpty(bestLine)) lines.Add(bestLine);
-        if (!string.IsNullOrEmpty(bossLine)) lines.Add(bossLine);
-        if (!string.IsNullOrEmpty(dailyLine)) lines.Add(dailyLine);
-        if (!string.IsNullOrEmpty(unlockLine)) lines.Add(unlockLine);
-        if (!string.IsNullOrEmpty(finaleLine)) lines.Add(finaleLine);
-        if (!string.IsNullOrEmpty(thresholdHint)) lines.Add(thresholdHint);
+        void AddCapped(string line)
+        {
+            if (string.IsNullOrEmpty(line) || lines.Count >= 4) return;
+            lines.Add(line);
+        }
+        AddCapped(bestLine);
+        AddCapped(bossLine);
+        AddCapped(dailyLine);
+        AddCapped(unlockLine);
+        AddCapped(finaleLine);
+        AddCapped(thresholdHint);
         starRatingText.text = string.Join("\n", lines);
     }
 
