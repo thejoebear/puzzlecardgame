@@ -37,7 +37,7 @@ MonoBehaviour:
   tableauCapacity: 0
   lockedFoundationSlots: 0
   astralSightCharges: 3
-  gravitationalPullCharges: 1
+  gravitationalPullCharges: 2
   nebulaCharges: 2
   isNebulaNode: 1
   branchFromIndex: -1
