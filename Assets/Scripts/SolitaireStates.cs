@@ -73,6 +73,11 @@ public class SolitaireInitState : SolitaireStateBase
 
         if (manager.moveCountText != null) manager.moveCountText.text = "Moves: 0";
 
+        if (manager.currentDeckPool == null) manager.currentDeckPool = new List<CardData>();
+        if (manager.stock == null) manager.stock = new List<CardData>();
+
+        int foundationSlotCount = manager.foundationPiles != null ? manager.foundationPiles.Length : 4;
+
         List<CardData> solveDeck = new List<CardData>(manager.currentDeckPool);
         int attempts = 0;
         bool solvable = false;
@@ -82,7 +87,15 @@ public class SolitaireInitState : SolitaireStateBase
         {
             attempts++;
             manager.ShuffleList(solveDeck);
-            solvable = SolitaireSolver.FastSimulation(solveDeck, activeSlotLimit, manager.foundationPiles.Length, manager.currentDeckPool.Count, manager.activeCategorySizes, manager.currentDeckPool, manager.activeTableauCapacity, manager.activeLockedSlots);
+            solvable = SolitaireSolver.FastSimulation(
+                solveDeck,
+                activeSlotLimit,
+                foundationSlotCount,
+                manager.currentDeckPool.Count,
+                manager.activeCategorySizes,
+                manager.currentDeckPool,
+                manager.activeTableauCapacity,
+                manager.activeLockedSlots);
         }
         sw.Stop();
         ShipLog.Info($"Level initialization: Solvable={solvable} in {attempts} attempts ({sw.ElapsedMilliseconds}ms).");
@@ -91,11 +104,11 @@ public class SolitaireInitState : SolitaireStateBase
         manager.moveCount = 0;
         manager.lastStarCount = 3;
         manager.totalCardsInCurrentGame = manager.currentDeckPool.Count;
-        manager.foundationCategories = new CardCategory?[manager.foundationPiles.Length];
+        manager.foundationCategories = new CardCategory?[foundationSlotCount];
         manager.stock.Clear();
         manager.stock.AddRange(solveDeck);
 
-        manager.foundations = new List<CardData>[manager.foundationPiles.Length];
+        manager.foundations = new List<CardData>[foundationSlotCount];
         for (int i = 0; i < manager.foundations.Length; i++) manager.foundations[i] = new List<CardData>();
         manager.tableaus = new List<CardData>[7];
         for (int i = 0; i < 7; i++) manager.tableaus[i] = new List<CardData>();
