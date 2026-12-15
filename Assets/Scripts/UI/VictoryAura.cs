@@ -4,7 +4,7 @@ using UnityEngine.UI;
 public class VictoryAura : MonoBehaviour
 {
     [Header("Rotation")]
-    public float rotateSpeed = 20.0f;
+    public float rotateSpeed = 22.0f;
 
     [Header("Pulsing")]
     public float pulseSpeed = 1.15f;

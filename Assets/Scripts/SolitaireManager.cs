@@ -976,8 +976,8 @@ foundationCategories[index] = null; // Release the slot
                 categoryParticles.Play();
             }
 
-            if (ScreenShake.Instance != null) ScreenShake.Instance.Shake(0.16f, 0.12f);
-            if (CelestialJuiceManager.Instance != null) CelestialJuiceManager.Instance.PulseBloom(2.6f, 0.38f);
+            if (ScreenShake.Instance != null) ScreenShake.Instance.Shake(0.17f, 0.13f);
+            if (CelestialJuiceManager.Instance != null) CelestialJuiceManager.Instance.PulseBloom(2.75f, 0.4f);
             MobileHaptics.Light();
             if (!isFinal)
             {
@@ -1093,8 +1093,8 @@ foundationCategories[index] = null; // Release the slot
         PlayFeedbackToast.Ensure()?.Show($"{starLine}  ·  +{coinsEarned} coins", 2.2f);
         if (stars >= 3)
         {
-            if (CelestialJuiceManager.Instance != null) CelestialJuiceManager.Instance.PulseBloom(3.5f, 0.5f);
-            if (ScreenShake.Instance != null) ScreenShake.Instance.Shake(0.18f, 0.12f);
+            if (CelestialJuiceManager.Instance != null) CelestialJuiceManager.Instance.PulseBloom(3.7f, 0.52f);
+            if (ScreenShake.Instance != null) ScreenShake.Instance.Shake(0.2f, 0.13f);
             MobileHaptics.Light();
         }
 
