@@ -290,6 +290,9 @@ public class GameOverPanelController : MonoBehaviour
     public static void AttachAndShow(GameObject panel, SolitaireManager manager)
     {
         if (panel == null) return;
+        // Mutual exclusive with victory before activate (same as ShowGuidance / Present)
+        if (manager != null && manager.victoryPanel != null)
+            manager.victoryPanel.SetActive(false);
         // Activate before ShowGuidance so Restart-gate coroutine can StartCoroutine
         // (inactive GameObjects cannot run coroutines — mirrors Victory Present order).
         panel.SetActive(true);
