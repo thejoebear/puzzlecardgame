@@ -9,7 +9,7 @@ public class MoveCountRoller : MonoBehaviour
 
     [Header("Animation Settings")]
     public float rollDuration = 0.52f;
-    public float finalPopAmount = 1.28f;
+    public float finalPopAmount = 1.32f;
     public float popDuration = 0.18f;
     public string labelFormat = "MOVES: {0}";
 
