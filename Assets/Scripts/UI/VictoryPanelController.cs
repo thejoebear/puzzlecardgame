@@ -131,6 +131,7 @@ public class VictoryPanelController : MonoBehaviour
                 starRatingText.raycastTarget = false;
                 starRatingText.alignment = TextAlignmentOptions.Center;
                 starRatingText.lineSpacing = SummaryLineSpacing;
+                starRatingText.paragraphSpacing = SummaryLineSpacing;
             }
         }
 
