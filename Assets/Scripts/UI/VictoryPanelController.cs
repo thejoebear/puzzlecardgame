@@ -235,7 +235,7 @@ public class VictoryPanelController : MonoBehaviour
     {
         if (titleText == null) return;
         titleText.text = CelebrationCopy.VictoryHeadline(stars, isDaily, isBoss, hasNext);
-        // Perfect → primary gold; incomplete apex → chase tint; else white
+        // Perfect → primary gold; under-perfect → chase tint (invites star climb)
         titleText.color = stars >= CelebrationCopy.MaxStars ? CelebrationCopy.CtaPrimaryColor : CelebrationCopy.CtaChaseColor;
     }
 
@@ -250,7 +250,10 @@ public class VictoryPanelController : MonoBehaviour
         string unlockLine = CelebrationCopy.UnlockLine(hasNext, previousBestStars);
         string dailyLine = isDaily ? CelebrationCopy.DailyStampLine(stars) : null;
         string finaleLine = CelebrationCopy.FinaleLine(hasNext, isDaily, stars);
-        string bossLine = CelebrationCopy.BossClearLine(isBoss, stars);
+        // Saga-end finale beat owns leftover/perfect copy; skip apex boss line to avoid double chase
+        string bossLine = string.IsNullOrEmpty(finaleLine)
+            ? CelebrationCopy.BossClearLine(isBoss, stars)
+            : null;
 
         // Cap density: grade + up to 3 context lines.
         // Prefer actionable chase tip (threshold) over flavor when space is tight.
