@@ -41,6 +41,7 @@ public class GameOverPanelController : MonoBehaviour
     private const float CtaMinWidthFactor = 0.75f;
     private const float TitleCharacterSpacing = 4f;
     private const float SubtextLineSpacing = 6f;
+    private const float NearMissRestartWidthBump = 28f;
     private static readonly Color CtaPrimaryColor = new Color(1f, 0.92f, 0.78f, 1f);
     private static readonly Color CtaSecondaryColor = new Color(0.75f, 0.8f, 0.9f, 0.9f);
 
@@ -211,7 +212,8 @@ public class GameOverPanelController : MonoBehaviour
             restartButton.transform.SetAsLastSibling();
             LayoutElement le = restartButton.GetComponent<LayoutElement>();
             if (le == null) le = restartButton.gameObject.AddComponent<LayoutElement>();
-            le.preferredWidth = Mathf.Max(le.preferredWidth, RestartCtaPreferredWidth);
+            float restartWidth = RestartCtaPreferredWidth + (nearMiss ? NearMissRestartWidthBump : 0f);
+            le.preferredWidth = Mathf.Max(le.preferredWidth, restartWidth);
             le.minWidth = Mathf.Max(le.minWidth, RestartCtaPreferredWidth * CtaMinWidthFactor);
             le.flexibleWidth = RestartCtaFlexibleWidth;
         }
