@@ -546,10 +546,12 @@ public static class CelebrationCopy
             ? BossApexMasteredPrefix + StarGlyphs(MaxStars) + " — " + NextConstellationLabel
             : BossApexClearedLine);
 
+    public static string LoseStarNudgeLead => " Still inside the ";
+    public static string LoseStarNudgeLineSuffix => " line";
     public static string LoseStarNudgeThree(int threeStarMoves) =>
-        $" Still inside the {MaxStars}{StarFilledGlyph} line (≤ {threeStarMoves}).";
+        LoseStarNudgeLead + MaxStars + StarFilledGlyph + LoseStarNudgeLineSuffix + $" (≤ {threeStarMoves}).";
     public static string LoseStarNudgeTwo(int twoStarMoves) =>
-        $" Still inside the {TwoStarCount}{StarFilledGlyph} line (≤ {twoStarMoves}).";
+        LoseStarNudgeLead + TwoStarCount + StarFilledGlyph + LoseStarNudgeLineSuffix + $" (≤ {twoStarMoves}).";
 
     public static string LoseStarNudge(int moves, int threeStarMoves, int twoStarMoves)
     {
@@ -571,7 +573,7 @@ public static class CelebrationCopy
     public static string LoseGuidanceAbility =>
         "Spend coins on Astral Sight, Gravitational Pull, or Nebula — or " + LoseRestartDefaultSentence + " / " + MapLabel + ".";
     public static string LoseGuidanceDefault =>
-        "Out of moves. " + LoseRestartDefaultSentence + " for a new " + DealWord.ToLowerInvariant() + ", open " + MapLabel + " to leave, or " + ClearGradeWord + " a level to earn ability coins.";
+        "Out of " + MovesTipWord + ". " + LoseRestartDefaultSentence + " for a new " + DealWord.ToLowerInvariant() + ", open " + MapLabel + " to leave, or " + ClearGradeWord + " a level to earn ability coins.";
 
     /// <summary>Near-miss lead; empty at 1 card so LoseTitleOneCard owns that beat.</summary>
     public static string LoseNearMissLead(int remaining) =>
