@@ -216,9 +216,9 @@ public class SolitaireGameOverState : SolitaireStateBase
 
     public override void Enter()
     {
-        if (manager.gameOverPanel != null && !manager.gameOverPanel.activeSelf)
+        if (manager.gameOverPanel != null)
         {
-            // Guidance + near-miss copy (UI/text). Juice settle-in is separate.
+            // Always refresh guidance (near-miss / undo / ability) — juice settle-in is separate.
             GameOverPanelController.AttachAndShow(manager.gameOverPanel, manager);
         }
     }
