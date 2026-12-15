@@ -85,7 +85,7 @@ public class CardDraggable : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
         transform.SetParent(canvas.transform, true);
         
         // Lift Effect — more present in landscape so the grab reads above crowded chrome
-        float lift = Screen.width > Screen.height ? 1.54f : 1.5f;
+        float lift = Screen.width > Screen.height ? 1.56f : 1.52f;
         transform.localScale = originalScale * lift;
 
         // Shadow Effect
@@ -148,8 +148,8 @@ public class CardDraggable : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
         
         // Smoothly update velocity for tilt
         velocityX = Mathf.Lerp(velocityX, delta.x / Time.deltaTime, Time.deltaTime * 10f);
-        float tiltScale = Screen.width > Screen.height ? 0.012f : 0.0085f;
-        float tiltMax = Screen.width > Screen.height ? 40f : 32f;
+        float tiltScale = Screen.width > Screen.height ? 0.013f : 0.009f;
+        float tiltMax = Screen.width > Screen.height ? 42f : 34f;
         float tilt = -velocityX * tiltScale;
         transform.localRotation = Quaternion.Euler(0, 0, Mathf.Clamp(tilt, -tiltMax, tiltMax));
 

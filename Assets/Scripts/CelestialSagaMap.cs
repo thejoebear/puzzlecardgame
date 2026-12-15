@@ -426,9 +426,9 @@ public class CelestialSagaMap : MonoBehaviour
         yield return new WaitForSeconds(0.28f);
         while (line != null && line.image != null && line.gameObject.activeInHierarchy)
         {
-            float t = Mathf.PingPong(Time.time * 1.45f, 1f);
+            float t = Mathf.PingPong(Time.time * 1.55f, 1f);
             Color c = line.image.color;
-            c.a = Mathf.Lerp(baseAlpha * 0.42f, Mathf.Min(1f, baseAlpha + 0.2f), t);
+            c.a = Mathf.Lerp(baseAlpha * 0.38f, Mathf.Min(1f, baseAlpha + 0.24f), t);
             line.image.color = c;
             yield return null;
         }

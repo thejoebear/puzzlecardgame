@@ -33,7 +33,7 @@ public Deck deck;
     public float baseCardSpacing = 60f;
     public float minCardSpacing = 17f;
     public float bottomPadding = 24f;
-    public float wasteFanSpacing = 62f;
+    public float wasteFanSpacing = 64f;
     [Tooltip("Extra bottom pad in portrait so long stacks clear the home indicator.")]
     public float portraitBottomPadding = 28f;
 
@@ -666,7 +666,7 @@ UnityEngine.UI.Button btn = stockPile.GetComponent<UnityEngine.UI.Button>();
         {
             var stockMotion = stockPile.GetComponent<CardMotion>();
             if (stockMotion == null) stockMotion = stockPile.gameObject.AddComponent<CardMotion>();
-            stockMotion.PopSnap(0.22f);
+            stockMotion.PopSnap(0.24f);
             Pile stock = stockPile.GetComponent<Pile>();
             if (stock != null)
             {
@@ -1142,7 +1142,7 @@ foundationCategories[index] = null; // Release the slot
 
     public void ShowHint(bool quiet = false)
     {
-        float hold = quiet ? 2.75f : 1.6f;
+        float hold = quiet ? 2.9f : 1.65f;
         // 1. Foundation: waste first (recent draw), then tableau tops
         if (TryHintFoundation(GetTopCard(wastePile), hold)) return;
 

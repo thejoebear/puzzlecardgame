@@ -31,14 +31,14 @@ MonoBehaviour:
   threeStarMoves: 180
   twoStarMoves: 270
   useMysteryCards: 1
-  mysteryChance: 0.17
+  mysteryChance: 0.15
   useAnomalies: 0
   anomalyChance: 0.1
   tableauCapacity: 0
   lockedFoundationSlots: 0
   astralSightCharges: 3
   gravitationalPullCharges: 2
-  nebulaCharges: 2
+  nebulaCharges: 3
   isNebulaNode: 1
   branchFromIndex: -1
   branchOffset: {x: 200, y: 0}
