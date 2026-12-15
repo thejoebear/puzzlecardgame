@@ -109,9 +109,9 @@ public static class CelebrationCopy
         return OneStarCount;
     }
 
-    public static int CoinsFromStars(int stars) => Mathf.Max(0, stars) * CoinsPerStar;
-
     public static int ClampStars(int stars) => Mathf.Clamp(stars, 0, MaxStars);
+
+    public static int CoinsFromStars(int stars) => ClampStars(stars) * CoinsPerStar;
 
     /// <summary>Max lines in the victory star summary block (grade + context).</summary>
     public const int SummaryMaxLines = 4;
