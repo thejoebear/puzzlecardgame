@@ -156,6 +156,9 @@ public class SettingsPanelBinder : MonoBehaviour
         bool cleared = ProgressionManager.Instance.HasClearedDailyToday();
         string status = cleared ? "cleared today" : (streak > 0 ? "at risk" : "ready");
         string line = $"Daily streak {streak} · best {best} · Void clears {voids} · {status}";
+        if (voids == 3) line += " · Void Triad";
+        else if (voids == 7) line += " · Void Week";
+        else if (voids > 0 && voids % 7 == 0) line += $" · Void×{voids / 7}";
         if (!cleared && streak > 0)
         {
             int hours = DailyChallengeManager.HoursUntilLocalMidnight();
