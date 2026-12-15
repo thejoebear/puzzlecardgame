@@ -59,10 +59,13 @@ public static class CelebrationCopy
     public static string MoveFormat(int threeStarMoves, int twoStarMoves) =>
         $"MOVES: {{0}}{SummarySeparator}3★≤{threeStarMoves}{SummarySeparator}2★≤{twoStarMoves}";
 
+    public const char StarFilledGlyph = '★';
+    public const char StarEmptyGlyph = '☆';
+
     public static string StarGlyphs(int stars)
     {
         stars = Mathf.Clamp(stars, 0, MaxStars);
-        return new string('★', stars) + new string('☆', MaxStars - stars);
+        return new string(StarFilledGlyph, stars) + new string(StarEmptyGlyph, MaxStars - stars);
     }
 
     public static string FirstClearLine => "First clear on this node";

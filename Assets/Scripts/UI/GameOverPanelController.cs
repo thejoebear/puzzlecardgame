@@ -74,6 +74,7 @@ public class GameOverPanelController : MonoBehaviour
                 titleText.enableAutoSizing = true;
                 titleText.fontSizeMin = TitleFontSizeMin;
                 titleText.fontSizeMax = TitleFontSizeMax;
+                titleText.overflowMode = TextOverflowModes.Ellipsis;
                 titleText.alignment = TextAlignmentOptions.Center;
             }
         }

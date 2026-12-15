@@ -93,6 +93,7 @@ public class VictoryPanelController : MonoBehaviour
                 titleText.enableAutoSizing = true;
                 titleText.fontSizeMin = TitleFontSizeMin;
                 titleText.fontSizeMax = Mathf.Max(titleText.fontSizeMax, TitleFontSizeMax);
+                titleText.overflowMode = TextOverflowModes.Ellipsis;
                 titleText.alignment = TextAlignmentOptions.Center;
             }
         }
