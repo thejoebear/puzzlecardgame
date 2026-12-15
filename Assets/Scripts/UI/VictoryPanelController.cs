@@ -403,6 +403,12 @@ public class VictoryPanelController : MonoBehaviour
     private IEnumerator EnableContinueAfterDelay(Button btn, float delay)
     {
         btn.interactable = false;
+        // Replay/CHASE STARS stays available during the continue gate
+        if (replayButton != null)
+        {
+            Button replayBtn = replayButton.GetComponent<Button>();
+            if (replayBtn != null) replayBtn.interactable = true;
+        }
         Color labelColor = nextLabel != null ? nextLabel.color : Color.white;
         if (nextLabel != null)
         {
