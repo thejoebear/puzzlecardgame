@@ -1812,7 +1812,7 @@ public void RefreshPileVisuals(PileType type, int index)
             else if (type == PileType.Foundation)
             {
                 // Micro stack depth so foundation progress reads without covering ranks
-                    float depth = Mathf.Min(cardIndex, 8) * 4.8f;
+                    float depth = Mathf.Min(cardIndex, 8) * 4.9f;
                 Vector3 depthPos = new Vector3(depth * 0.48f, depth * 0.38f, 0f);
                 CardMotion foundationMotion = child.GetComponent<CardMotion>();
                 if (foundationMotion == null || !foundationMotion.IsMoving)
