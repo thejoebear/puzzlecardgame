@@ -194,7 +194,9 @@ public class GameOverPanelController : MonoBehaviour
         if (row != null)
         {
             row.childForceExpandWidth = false;
+            row.childForceExpandHeight = false;
             row.childControlWidth = true;
+            row.spacing = Mathf.Max(row.spacing, 24f);
         }
 
         if (restartButton != null)

@@ -342,7 +342,9 @@ public class VictoryPanelController : MonoBehaviour
         if (row != null)
         {
             row.childForceExpandWidth = false;
+            row.childForceExpandHeight = false;
             row.childControlWidth = true;
+            row.spacing = Mathf.Max(row.spacing, 24f);
         }
 
         // Prefer a wider Next slot in the horizontal button row (layout only — no juice pops)
