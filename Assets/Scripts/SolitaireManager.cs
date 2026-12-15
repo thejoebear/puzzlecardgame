@@ -1443,6 +1443,27 @@ foundationCategories[index] = null; // Release the slot
             PlayFeedbackToast.Ensure()?.Show(msg, 1.7f);
             MobileHaptics.Light();
         }
+        else if (voidBoard
+            && ProgressionManager.Instance != null
+            && !ProgressionManager.Instance.HasClearedDailyToday())
+        {
+            int streak = ProgressionManager.Instance.GetDailyStreak();
+            int hours = DailyChallengeManager.HoursUntilLocalMidnight();
+            if (streak > 0 && hours <= 6)
+            {
+                string tipId = "void_idle_clock_" + DailyChallengeManager.TodayYmd();
+                if (!ProgressionManager.Instance.HasSeenTip(tipId))
+                {
+                    ProgressionManager.Instance.MarkTipSeen(tipId);
+                    string flavor = DailyChallengeManager.DisplayNameForArchetypeId(
+                        activeLevel != null ? activeLevel.dailyArchetypeId : null);
+                    string head = string.IsNullOrEmpty(flavor) ? "Void" : flavor;
+                    PlayFeedbackToast.Ensure()?.Show(
+                        $"{head} — {DailyRetentionCopy.DiesInClock(streak)}", 1.65f);
+                    MobileHaptics.Light();
+                }
+            }
+        }
         else if (activeLevel != null && activeLevel.isDailyChallenge
             && ProgressionManager.Instance != null
             && !ProgressionManager.Instance.HasClearedDailyToday())
