@@ -676,7 +676,9 @@ public static class CelebrationCopy
     public static string LoseNearMissLead(int remaining) =>
         remaining <= 1 ? "" : OnlyTipWord + " " + remaining + " " + CardsTipWord + " " + LeftTipWord + ". ";
 
-    public static string EndedAtPhrase => " Ended at ";
+    public static string EndedTipWord => "Ended";
+    public static string AtTipWord => "at";
+    public static string EndedAtPhrase => " " + EndedTipWord + " " + AtTipWord + " ";
     public static string LoseMovesTrail(int moveCount) =>
         moveCount > 0 ? EndedAtPhrase + moveCount + " " + MovesTipWord + "." : "";
 
