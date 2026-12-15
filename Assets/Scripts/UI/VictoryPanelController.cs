@@ -5,7 +5,7 @@ using TMPro;
 
 /// <summary>
 /// Win celebration UX: headline / star summary / next-level CTA copy and flow.
-/// Text and button hierarchy only — juice VFX lives on FeelFeedback / VictoryPanelJuice.
+/// Text, CTA wiring (Next/Replay), and layout only — juice VFX lives on FeelFeedback / VictoryPanelJuice.
 /// </summary>
 public class VictoryPanelController : MonoBehaviour
 {
