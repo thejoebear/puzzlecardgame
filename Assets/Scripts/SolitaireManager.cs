@@ -877,8 +877,8 @@ foundationCategories[index] = null; // Release the slot
                 }
 
                 // Clear juice: punchier than a normal move — this is the mid-run dopamine beat
-                if (ScreenShake.Instance != null) ScreenShake.Instance.Shake(0.18f, 0.14f);
-                if (CelestialJuiceManager.Instance != null) CelestialJuiceManager.Instance.PulseBloom(2.85f, 0.42f);
+                if (ScreenShake.Instance != null) ScreenShake.Instance.Shake(0.19f, 0.15f);
+                if (CelestialJuiceManager.Instance != null) CelestialJuiceManager.Instance.PulseBloom(2.95f, 0.44f);
                 MobileHaptics.Light();
                 if (!isFinalPile)
                 {
@@ -902,7 +902,7 @@ foundationCategories[index] = null; // Release the slot
                         FlashPileHighlight(lockedPile, 1.7f);
                         var unlockMotion = lockedPile.GetComponent<CardMotion>()
                             ?? lockedPile.gameObject.AddComponent<CardMotion>();
-                        unlockMotion.PopSnap(0.36f);
+                        unlockMotion.PopSnap(0.38f);
                         PlayFeedbackToast.Ensure()?.Show("Foundation unlocked!", 1.9f);
                         ShipLog.Info($"[Unlocking] Foundation Slot {i} has been unlocked by celestial progress!");
                         break;
@@ -976,8 +976,8 @@ foundationCategories[index] = null; // Release the slot
                 categoryParticles.Play();
             }
 
-            if (ScreenShake.Instance != null) ScreenShake.Instance.Shake(0.18f, 0.14f);
-            if (CelestialJuiceManager.Instance != null) CelestialJuiceManager.Instance.PulseBloom(2.85f, 0.42f);
+            if (ScreenShake.Instance != null) ScreenShake.Instance.Shake(0.19f, 0.15f);
+            if (CelestialJuiceManager.Instance != null) CelestialJuiceManager.Instance.PulseBloom(2.95f, 0.44f);
             MobileHaptics.Light();
             if (!isFinal)
             {
@@ -1000,7 +1000,7 @@ foundationCategories[index] = null; // Release the slot
                     FlashPileHighlight(lockedPile, 1.7f);
                     var unlockMotion = lockedPile.GetComponent<CardMotion>()
                         ?? lockedPile.gameObject.AddComponent<CardMotion>();
-                    unlockMotion.PopSnap(0.36f);
+                    unlockMotion.PopSnap(0.38f);
                     PlayFeedbackToast.Ensure()?.Show("Foundation unlocked!", 1.9f);
                     break;
                 }
@@ -1130,8 +1130,8 @@ foundationCategories[index] = null; // Release the slot
             // Soft pulse so the continue CTA reads as the victory climax
             var juice = nlBtn.GetComponent<UIButtonJuice>();
             if (juice == null) juice = nlBtn.gameObject.AddComponent<UIButtonJuice>();
-            juice.pulseScaleAmount = 0.245f;
-            juice.pulseSpeed = 4.35f;
+            juice.pulseScaleAmount = 0.25f;
+            juice.pulseSpeed = 4.4f;
             juice.SetPulse(true);
         }
     }

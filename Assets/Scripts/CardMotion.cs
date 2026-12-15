@@ -155,7 +155,7 @@ public class CardMotion : MonoBehaviour
         Vector3 baseScale = transform.localScale;
         if (baseScale == Vector3.zero) baseScale = Vector3.one;
         float elapsed = 0f;
-        float duration = 0.13f;
+        float duration = 0.12f;
         while (elapsed < duration)
         {
             elapsed += Time.deltaTime;
