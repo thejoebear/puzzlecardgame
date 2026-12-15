@@ -18,8 +18,8 @@ public class Pile : MonoBehaviour
     public TMPro.TextMeshProUGUI countText;
 
     [Header("Refinement")]
-    public float pulseSpeed = 2.2f;
-    public float minHighlightAlpha = 0.5f;
+    public float pulseSpeed = 2.4f;
+    public float minHighlightAlpha = 0.52f;
     public float maxHighlightAlpha = 1f;
     public float silhouetteAlpha = 0.32f;
     public GameObject deckThicknessVisual; // New: Container for "fake" card layers to show depth

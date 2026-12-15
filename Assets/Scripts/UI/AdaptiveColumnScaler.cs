@@ -19,8 +19,8 @@ public class AdaptiveColumnScaler : MonoBehaviour
     [Header("Landscape / Height")]
     public float landscapeMinScale = 0.88f;
     public float landscapeMaxSpacing = 58f;
-    public float portraitSidePadding = 38f;
-    public float landscapeSidePadding = 12f;
+    public float portraitSidePadding = 36f;
+    public float landscapeSidePadding = 10f;
     public float portraitVerticalPadding = 20f;
     public float landscapeVerticalPadding = 1f;
     public float stockWasteMinSpacing = 22f;
@@ -90,7 +90,7 @@ public class AdaptiveColumnScaler : MonoBehaviour
             hlgPad = tableauHLG.padding.left + tableauHLG.padding.right;
         }
 
-        float colWidth = landscape ? Mathf.Min(targetColumnWidth, 144f) : targetColumnWidth;
+        float colWidth = landscape ? Mathf.Min(targetColumnWidth, 148f) : targetColumnWidth;
         float baseNeededWidth = (columnCount * colWidth) + ((columnCount - 1) * minSpacing) + horizontalPadding + hlgPad;
 
         // Height budget: top piles + tableau flexible area. Prefer shrinking scale over crushing cards.

@@ -1830,7 +1830,7 @@ public void RefreshPileVisuals(PileType type, int index)
                 if (!isNewest && Application.isPlaying && wasteMotion != null && !wasteMotion.IsMoving
                     && (child.localPosition - fanPos).sqrMagnitude > 0.25f)
                 {
-                    wasteMotion.MoveTo(fanPos, 0.12f, null, Quaternion.identity, Vector3.one);
+                    wasteMotion.MoveTo(fanPos, 0.1f, null, Quaternion.identity, Vector3.one);
                 }
                 else if (wasteMotion == null || !wasteMotion.IsMoving || isNewest)
                 {

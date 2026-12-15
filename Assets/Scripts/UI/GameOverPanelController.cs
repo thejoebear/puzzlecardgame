@@ -89,14 +89,14 @@ public class GameOverPanelController : MonoBehaviour
     {
         if (title == null) yield break;
         Vector3 baseScale = Vector3.one;
-        title.localScale = baseScale * 0.68f;
+        title.localScale = baseScale * 0.64f;
         float elapsed = 0f;
-        while (elapsed < 0.3f)
+        while (elapsed < 0.28f)
         {
             elapsed += Time.unscaledDeltaTime;
-            float t = Mathf.Clamp01(elapsed / 0.3f);
-            float s = Mathf.Lerp(0.68f, 1.14f, t);
-            if (t > 0.7f) s = Mathf.Lerp(1.14f, 1f, (t - 0.7f) / 0.3f);
+            float t = Mathf.Clamp01(elapsed / 0.28f);
+            float s = Mathf.Lerp(0.64f, 1.16f, t);
+            if (t > 0.7f) s = Mathf.Lerp(1.16f, 1f, (t - 0.7f) / 0.3f);
             title.localScale = baseScale * s;
             yield return null;
         }

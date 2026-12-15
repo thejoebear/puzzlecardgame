@@ -27,7 +27,7 @@ public class ModifierHud : MonoBehaviour
         rt.anchorMin = new Vector2(0f, 1f);
         rt.anchorMax = new Vector2(0f, 1f);
         rt.pivot = new Vector2(0f, 1f);
-        rt.anchoredPosition = new Vector2(24f, -96f);
+        rt.anchoredPosition = new Vector2(20f, -88f);
         rt.sizeDelta = new Vector2(420f, 120f);
 
         GameObject textGo = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI));
