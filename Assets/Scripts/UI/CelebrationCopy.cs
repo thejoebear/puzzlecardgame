@@ -611,7 +611,7 @@ public static class CelebrationCopy
     public static string VoyageTipWord => VoyageWord.ToLowerInvariant();
     public static string MapTipWord => MapLabel.ToLowerInvariant();
     public static string UnlockVoyageLine =>
-        NewWord + " " + VoyageTipWord + " " + UnlockedTipWord + EmDashSeparator + HeadTipVerb + " " + ToCtaWord.ToLowerInvariant() + " " + TheCtaWord.ToLowerInvariant() + " " + MapTipWord;
+        NewWord + " " + VoyageTipWord + " " + UnlockedTipWord + EmDashSeparator + HeadTipVerb + " " + ToTipWord + TheTipWord + " " + MapTipWord;
     /// <summary>Shared leftover-star chase tip for finale map + apex CHASE STARS beats.</summary>
     public static string LeftoverWord => "leftover";
     public static string LeftoverTipWord => LeftoverWord;
