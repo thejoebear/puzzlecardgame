@@ -23,10 +23,6 @@ public class GameOverPanelController : MonoBehaviour
     private const float TitleMinHeight = 70f;
     private const float SubtextMinWidth = 560f;
     private const float SubtextMinHeight = 90f;
-    private const float RestartCtaPreferredWidth = 200f;
-    private const float MapCtaPreferredWidth = 140f;
-    private const float RestartCtaFlexibleWidth = 1.15f;
-    private const float MapCtaFlexibleWidth = 1f;
     private const float TitleFontSizeMin = 26f;
     private const float TitleFontSizeMax = 48f;
     private const float SubtextFontSizeMin = 16f;
@@ -212,19 +208,19 @@ public class GameOverPanelController : MonoBehaviour
             restartButton.transform.SetAsLastSibling();
             LayoutElement le = restartButton.GetComponent<LayoutElement>();
             if (le == null) le = restartButton.gameObject.AddComponent<LayoutElement>();
-            float restartWidth = RestartCtaPreferredWidth + (nearMiss ? CelebrationCopy.NearMissRestartWidthBump : 0f);
+            float restartWidth = CelebrationCopy.RestartCtaPreferredWidth + (nearMiss ? CelebrationCopy.NearMissRestartWidthBump : 0f);
             le.preferredWidth = Mathf.Max(le.preferredWidth, restartWidth);
-            le.minWidth = Mathf.Max(le.minWidth, RestartCtaPreferredWidth * CelebrationCopy.CtaMinWidthFactor);
-            le.flexibleWidth = RestartCtaFlexibleWidth;
+            le.minWidth = Mathf.Max(le.minWidth, CelebrationCopy.RestartCtaPreferredWidth * CelebrationCopy.CtaMinWidthFactor);
+            le.flexibleWidth = CelebrationCopy.RestartCtaFlexibleWidth;
         }
 
         if (menuButton != null)
         {
             LayoutElement le = menuButton.GetComponent<LayoutElement>();
             if (le == null) le = menuButton.gameObject.AddComponent<LayoutElement>();
-            le.preferredWidth = Mathf.Max(le.preferredWidth, MapCtaPreferredWidth);
-            le.minWidth = Mathf.Max(le.minWidth, MapCtaPreferredWidth * CelebrationCopy.CtaMinWidthFactor);
-            le.flexibleWidth = MapCtaFlexibleWidth;
+            le.preferredWidth = Mathf.Max(le.preferredWidth, CelebrationCopy.MapCtaPreferredWidth);
+            le.minWidth = Mathf.Max(le.minWidth, CelebrationCopy.MapCtaPreferredWidth * CelebrationCopy.CtaMinWidthFactor);
+            le.flexibleWidth = CelebrationCopy.MapCtaFlexibleWidth;
         }
 
         // Brief beat so SO CLOSE / guidance can be read before tapping Restart

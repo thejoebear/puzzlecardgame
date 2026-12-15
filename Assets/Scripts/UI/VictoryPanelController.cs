@@ -32,10 +32,6 @@ public class VictoryPanelController : MonoBehaviour
     private const float StarSummaryFallbackY = -56f;
     private const float MoveReadoutMinWidth = 560f;
     private const float MoveReadoutMinHeight = 40f;
-    private const float NextCtaPreferredWidth = 220f;
-    private const float ReplayCtaPreferredWidth = 160f;
-    private const float NextCtaFlexibleWidth = 1.15f;
-    private const float ReplayCtaFlexibleWidth = 1f;
     private const float TitleFontSizeMin = 28f;
     private const float TitleFontSizeMax = 60f;
     private const float SummaryFontSizeMin = 18f;
@@ -352,15 +348,15 @@ public class VictoryPanelController : MonoBehaviour
         // Prefer a wider Next slot in the horizontal button row (layout only — no juice pops)
         LayoutElement nextLe = nextButton.GetComponent<LayoutElement>();
         if (nextLe == null) nextLe = nextButton.gameObject.AddComponent<LayoutElement>();
-        nextLe.preferredWidth = Mathf.Max(nextLe.preferredWidth, NextCtaPreferredWidth);
-        nextLe.minWidth = Mathf.Max(nextLe.minWidth, NextCtaPreferredWidth * CelebrationCopy.CtaMinWidthFactor);
-        nextLe.flexibleWidth = NextCtaFlexibleWidth;
+        nextLe.preferredWidth = Mathf.Max(nextLe.preferredWidth, CelebrationCopy.NextCtaPreferredWidth);
+        nextLe.minWidth = Mathf.Max(nextLe.minWidth, CelebrationCopy.NextCtaPreferredWidth * CelebrationCopy.CtaMinWidthFactor);
+        nextLe.flexibleWidth = CelebrationCopy.NextCtaFlexibleWidth;
 
         LayoutElement replayLe = replayButton.GetComponent<LayoutElement>();
         if (replayLe == null) replayLe = replayButton.gameObject.AddComponent<LayoutElement>();
-        replayLe.preferredWidth = Mathf.Max(replayLe.preferredWidth, ReplayCtaPreferredWidth);
-        replayLe.minWidth = Mathf.Max(replayLe.minWidth, ReplayCtaPreferredWidth * CelebrationCopy.CtaMinWidthFactor);
-        replayLe.flexibleWidth = ReplayCtaFlexibleWidth;
+        replayLe.preferredWidth = Mathf.Max(replayLe.preferredWidth, CelebrationCopy.ReplayCtaPreferredWidth);
+        replayLe.minWidth = Mathf.Max(replayLe.minWidth, CelebrationCopy.ReplayCtaPreferredWidth * CelebrationCopy.CtaMinWidthFactor);
+        replayLe.flexibleWidth = CelebrationCopy.ReplayCtaFlexibleWidth;
     }
 
     /// <summary>
@@ -380,7 +376,7 @@ public class VictoryPanelController : MonoBehaviour
             LayoutElement replayLe = replayButton.GetComponent<LayoutElement>();
             if (replayLe != null)
             {
-                float chaseWidth = ReplayCtaPreferredWidth + (inviteStarChase ? CelebrationCopy.ChaseCtaWidthBump : 0f);
+                float chaseWidth = CelebrationCopy.ReplayCtaPreferredWidth + (inviteStarChase ? CelebrationCopy.ChaseCtaWidthBump : 0f);
                 replayLe.preferredWidth = Mathf.Max(replayLe.preferredWidth, chaseWidth);
             }
         }

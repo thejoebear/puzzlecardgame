@@ -31,6 +31,15 @@ public static class CelebrationCopy
     public const float ChaseCtaWidthBump = 24f;
     public const float NearMissRestartWidthBump = 28f;
 
+    public const float NextCtaPreferredWidth = 220f;
+    public const float ReplayCtaPreferredWidth = 160f;
+    public const float RestartCtaPreferredWidth = 200f;
+    public const float MapCtaPreferredWidth = 140f;
+    public const float NextCtaFlexibleWidth = 1.15f;
+    public const float ReplayCtaFlexibleWidth = 1f;
+    public const float RestartCtaFlexibleWidth = 1.15f;
+    public const float MapCtaFlexibleWidth = 1f;
+
     public static string SummarySeparator => "  ·  ";
 
     public static string HeadlineDailyPerfect => "DAILY PERFECT";
