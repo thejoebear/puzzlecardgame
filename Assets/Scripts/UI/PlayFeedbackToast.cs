@@ -79,7 +79,7 @@ public class PlayFeedbackToast : MonoBehaviour
             rt.anchorMin = new Vector2(0.5f, yAnchor);
             rt.anchorMax = new Vector2(0.5f, yAnchor);
             rt.sizeDelta = new Vector2(landscape ? 640f : 720f, landscape ? 54f : 62f);
-            if (label != null) label.fontSize = landscape ? 20f : 22f;
+            if (label != null) label.fontSize = landscape ? 21f : 23f;
         }
 
         gameObject.SetActive(true);
