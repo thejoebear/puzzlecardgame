@@ -435,6 +435,8 @@ public class AbilitySystem : MonoBehaviour
                 slot.buttonJuice.SetAffordable(canCast || nebulaRunning);
                 // SetPulse after SetAffordable — unaffordable path clears pulse first.
                 slot.buttonJuice.SetPulse(shouldPulse);
+                if (nearMiss)
+                    slot.buttonJuice.SetNearMissWarm(true);
                 if (nebulaRunning)
                     slot.buttonJuice.SetNebulaActiveTint(true);
                 else if (isNebulaSlot)

@@ -78,6 +78,20 @@ public class UIButtonJuice : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
         }
     }
 
+    /// <summary>Warm dim when 1–2 coins short of a useful cast (category clear away).</summary>
+    public void SetNearMissWarm(bool nearMiss)
+    {
+        if (targetImage == null || isAffordable || isHovered) return;
+        if (!nearMiss) return;
+
+        Color warm = originalColor;
+        warm.r = Mathf.Min(1f, originalColor.r * 0.75f + 0.35f);
+        warm.g = Mathf.Min(1f, originalColor.g * 0.55f + 0.22f);
+        warm.b = originalColor.b * 0.45f;
+        warm.a = 0.72f;
+        targetImage.color = warm;
+    }
+
     void OnEnable()
     {
         if (pulseOnEnable) SetPulse(true);

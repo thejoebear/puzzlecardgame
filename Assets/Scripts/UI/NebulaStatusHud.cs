@@ -105,9 +105,18 @@ public class NebulaStatusHud : MonoBehaviour
         if (label != null)
         {
             // Soft stake reminder while the free-stack window is buying time.
-            label.text = (protectStars >= 2 && protectStake > 0)
-                ? $"Nebula · {movesRemaining} {moveWord} · protects {protectStake}c"
-                : $"Nebula · {movesRemaining} {moveWord} · stacks ignore topic";
+            if (protectStars >= 2 && protectStake > 0)
+            {
+                label.text = movesRemaining <= 1
+                    ? $"Nebula · last free move · protects {protectStake}c"
+                    : $"Nebula · {movesRemaining} {moveWord} · protects {protectStake}c";
+            }
+            else
+            {
+                label.text = movesRemaining <= 1
+                    ? "Nebula · last free move · stacks ignore topic"
+                    : $"Nebula · {movesRemaining} {moveWord} · stacks ignore topic";
+            }
         }
 
         // Accent width tracks remaining window so the countdown reads at a glance.

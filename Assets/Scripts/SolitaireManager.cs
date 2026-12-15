@@ -1374,6 +1374,9 @@ public void UpdateMoveCountText()
                 ? $"2 moves to keep {currentStars}★ — slip costs {slip}c"
                 : $"2 moves to keep {currentStars}★ — next stake {nextStake}c";
             PlayFeedbackToast.Ensure()?.Show(warn, 1.8f);
+            // Meaningful stake on the line — softly point at Nebula if they can afford the dig.
+            if (slip >= AbilityEconomy.CoinsPerStar && AbilitySystem.Instance != null)
+                AbilitySystem.Instance.TryTipNebulaForStake();
         }
         else if (untilDrop == 1 && stakeFinalWarnedForStars != currentStars)
         {
