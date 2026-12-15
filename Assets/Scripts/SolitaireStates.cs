@@ -295,7 +295,7 @@ public class SolitaireWinState : SolitaireStateBase
 
     private IEnumerator DeferredContinueNudge()
     {
-        yield return new WaitForSecondsRealtime(1.6f);
+        yield return new WaitForSecondsRealtime(1.5f);
         int idx = manager.levelManager != null ? manager.levelManager.currentLevelIndex : -1;
         if (idx == 0)
             PlayFeedbackToast.Ensure()?.Show("Nice clear — Play continues into Level 2!", 2.7f);
@@ -318,7 +318,7 @@ public class SolitaireGameOverState : SolitaireStateBase
 
     public override void Enter()
     {
-        if (ScreenShake.Instance != null) ScreenShake.Instance.Shake(0.12f, 0.1f);
+        if (ScreenShake.Instance != null) ScreenShake.Instance.Shake(0.14f, 0.11f);
         PlayFeedbackToast.Ensure()?.Show("No legal moves — recover or restart", 1.85f);
         if (manager.gameOverPanel != null && !manager.gameOverPanel.activeSelf)
         {

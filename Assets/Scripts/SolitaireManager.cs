@@ -900,7 +900,7 @@ foundationCategories[index] = null; // Release the slot
                         lockedPile.SetLocked(false);
                         lockedPile.SetHighlight(true, new Color(0.85f, 1f, 0.55f, 0.78f));
                         FlashPileHighlight(lockedPile, 1.35f);
-                        PlayFeedbackToast.Ensure()?.Show("Foundation unlocked!", 1.5f);
+                        PlayFeedbackToast.Ensure()?.Show("Foundation unlocked!", 1.65f);
                         ShipLog.Info($"[Unlocking] Foundation Slot {i} has been unlocked by celestial progress!");
                         break;
                     }
@@ -995,7 +995,7 @@ foundationCategories[index] = null; // Release the slot
                     lockedPile.SetLocked(false);
                     lockedPile.SetHighlight(true, new Color(0.85f, 1f, 0.55f, 0.78f));
                     FlashPileHighlight(lockedPile, 1.35f);
-                    PlayFeedbackToast.Ensure()?.Show("Foundation unlocked!", 1.5f);
+                    PlayFeedbackToast.Ensure()?.Show("Foundation unlocked!", 1.65f);
                     break;
                 }
             }

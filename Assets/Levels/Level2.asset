@@ -28,7 +28,7 @@ MonoBehaviour:
   threeStarMoves: 76
   twoStarMoves: 112
   useMysteryCards: 1
-  mysteryChance: 0.11
+  mysteryChance: 0.1
   useAnomalies: 0
   anomalyChance: 0.1
   tableauCapacity: 0
