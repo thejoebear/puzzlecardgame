@@ -151,20 +151,31 @@ public class SolitairePlayState : SolitaireStateBase
 
     private IEnumerator LevelKickoffToast()
     {
-        // Delay past onboarding tips; only spotlight boss / page-start beats
+        // Delay past onboarding tips; spotlight bosses, page starts, and first-of-kind lessons
         yield return new WaitForSeconds(2.0f);
         if (manager == null || manager.activeLevel == null || manager.levelManager == null) yield break;
         int idx = manager.levelManager.currentLevelIndex;
-        string name = manager.activeLevel.levelName ?? "";
+        LevelData level = manager.activeLevel;
+        string name = level.levelName ?? "";
         bool boss = idx >= 0 && ((idx % 10) == 9
             || name.IndexOf("Boss", System.StringComparison.OrdinalIgnoreCase) >= 0);
         bool pageStart = idx == 0 || idx == 10;
-        if (!boss && !pageStart) yield break;
+        bool firstMystery = idx == 1 && level.useMysteryCards;
+        bool firstLock = level.lockedFoundationSlots > 0 && idx == 3;
+        bool nebula = level.isNebulaNode;
+        if (!boss && !pageStart && !firstMystery && !firstLock && !nebula) yield break;
         int colon = name.IndexOf(':');
         if (colon > 0 && colon < name.Length - 1)
             name = name.Substring(colon + 1).Trim();
         if (string.IsNullOrEmpty(name)) yield break;
-        PlayFeedbackToast.Ensure()?.Show(boss ? $"Boss — {name}" : name, 2.0f);
+
+        string msg;
+        if (boss) msg = $"Boss — {name}";
+        else if (firstMystery) msg = "Mystery cards — peek with a flip";
+        else if (firstLock) msg = "Locked foundations — clear to unlock";
+        else if (nebula) msg = $"Nebula — {name}";
+        else msg = name;
+        PlayFeedbackToast.Ensure()?.Show(msg, 2.0f);
     }
 
     public override void Update()

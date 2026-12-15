@@ -44,8 +44,28 @@ public class GameOverPanelController : MonoBehaviour
         else
             subText.text = "Out of moves. Restart for a new solvable deal, or earn coins on wins to unlock abilities.";
 
-        // Point the player at the best recovery action
-        HighlightRecoveryButton(canUndo ? "UndoButton" : "RestartButton");
+        // Point at the best recovery: Undo → Abilities → Restart
+        if (canUndo)
+            HighlightRecoveryButton("UndoButton");
+        else if (canAbility)
+            PulseAbilityBar();
+        HighlightRecoveryButton("RestartButton");
+    }
+
+    private static void PulseAbilityBar()
+    {
+        GameObject bar = GameObject.Find("AbilityBar");
+        if (bar == null) return;
+        foreach (var juice in bar.GetComponentsInChildren<UIButtonJuice>(true))
+            juice.SetPulse(true);
+        // Also pulse any bare Buttons that lack juice yet
+        foreach (var btn in bar.GetComponentsInChildren<UnityEngine.UI.Button>(true))
+        {
+            if (!btn.interactable) continue;
+            var juice = btn.GetComponent<UIButtonJuice>();
+            if (juice == null) juice = btn.gameObject.AddComponent<UIButtonJuice>();
+            juice.SetPulse(true);
+        }
     }
 
     private static void HighlightRecoveryButton(string buttonName)

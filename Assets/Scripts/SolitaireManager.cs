@@ -191,9 +191,20 @@ if (motion == null) motion = cardObj.AddComponent<CardMotion>();
             }
         }
 
-        // Settle stagger after deal motions using final container height
-        yield return null;
+        // Let the last glide land before reflow so columns don't snap mid-flight
+        yield return new WaitForSeconds(firstLevel ? 0.28f : 0.34f);
         RefreshAllPileLayouts();
+
+        // Soft settle pop on each face-up column top — deal feels finished, not abrupt
+        for (int i = 0; i < tableauPiles.Length; i++)
+        {
+            if (tableauPiles[i] == null || tableaus[i] == null || tableaus[i].Count == 0) continue;
+            CardDisplay top = FindCardDisplay(tableaus[i][tableaus[i].Count - 1]);
+            if (top != null && top.IsFaceUp)
+                top.GetComponent<CardMotion>()?.PopSnap(0.08f);
+            yield return null;
+        }
+
         ChangeState(new SolitairePlayState(this));
     }
 
