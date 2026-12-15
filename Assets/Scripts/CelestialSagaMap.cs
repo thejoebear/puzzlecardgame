@@ -220,6 +220,8 @@ public class CelestialSagaMap : MonoBehaviour
             nextButton.interactable = canNext;
             var nextJuice = nextButton.GetComponent<UIButtonJuice>();
             if (nextJuice == null) nextJuice = nextButton.gameObject.AddComponent<UIButtonJuice>();
+            nextJuice.pulseScaleAmount = 0.11f;
+            nextJuice.pulseSpeed = 2.9f;
             nextJuice.SetPulse(canNext);
             RectTransform nrt = nextButton.transform as RectTransform;
             if (nrt != null) nrt.anchoredPosition = new Vector2(-corner, corner);

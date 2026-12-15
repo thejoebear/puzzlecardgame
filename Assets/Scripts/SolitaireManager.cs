@@ -1276,11 +1276,31 @@ foundationCategories[index] = null; // Release the slot
             CardDisplay tip = GetTopCard(wastePile);
             tip?.GetComponent<CardMotion>()?.PopSnap(0.18f);
         }
+        // Also nudge a foundation-ready tableau top so goals stay visible when waste is stuck
+        if (tableauPiles != null && foundationPiles != null)
+        {
+            bool nudged = false;
+            for (int i = 0; i < tableauPiles.Length && !nudged; i++)
+            {
+                CardDisplay top = GetTopCard(tableauPiles[i]);
+                if (top == null || top.cardData == null) continue;
+                for (int f = 0; f < foundationPiles.Length; f++)
+                {
+                    if (!foundationPiles[f].gameObject.activeSelf) continue;
+                    if (!CanMoveToFoundation(top.cardData, f)) continue;
+                    top.GetComponent<CardMotion>()?.PopSnap(0.14f);
+                    nudged = true;
+                    break;
+                }
+            }
+        }
         GameObject hintBtn = GameObject.Find("HintButton");
         if (hintBtn != null)
         {
             var juice = hintBtn.GetComponent<UIButtonJuice>();
             if (juice == null) juice = hintBtn.AddComponent<UIButtonJuice>();
+            juice.pulseScaleAmount = 0.1f;
+            juice.pulseSpeed = 2.8f;
             juice.SetPulse(true);
         }
     }

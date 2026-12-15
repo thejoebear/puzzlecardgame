@@ -51,10 +51,10 @@ public class GameOverPanelController : MonoBehaviour
 
         // Point at the best recovery: Undo → Abilities → Restart
         if (canUndo)
-            HighlightRecoveryButton("UndoButton");
+            HighlightRecoveryButton("UndoButton", 0.12f, 3.0f);
         else if (canAbility)
             PulseAbilityBar();
-        HighlightRecoveryButton("RestartButton");
+        HighlightRecoveryButton("RestartButton", canUndo ? 0.08f : 0.12f, canUndo ? 2.4f : 3.0f);
     }
 
     private static void PulseAbilityBar()
@@ -73,13 +73,15 @@ public class GameOverPanelController : MonoBehaviour
         }
     }
 
-    private static void HighlightRecoveryButton(string buttonName)
+    private static void HighlightRecoveryButton(string buttonName, float pulseAmount = 0.1f, float pulseSpeed = 2.8f)
     {
         if (string.IsNullOrEmpty(buttonName)) return;
         GameObject go = GameObject.Find(buttonName);
         if (go == null) return;
         var juice = go.GetComponent<UIButtonJuice>();
         if (juice == null) juice = go.AddComponent<UIButtonJuice>();
+        juice.pulseScaleAmount = pulseAmount;
+        juice.pulseSpeed = pulseSpeed;
         juice.SetPulse(true);
     }
 
@@ -87,14 +89,14 @@ public class GameOverPanelController : MonoBehaviour
     {
         if (title == null) yield break;
         Vector3 baseScale = Vector3.one;
-        title.localScale = baseScale * 0.72f;
+        title.localScale = baseScale * 0.68f;
         float elapsed = 0f;
-        while (elapsed < 0.28f)
+        while (elapsed < 0.3f)
         {
             elapsed += Time.unscaledDeltaTime;
-            float t = Mathf.Clamp01(elapsed / 0.28f);
-            float s = Mathf.Lerp(0.72f, 1.1f, t);
-            if (t > 0.7f) s = Mathf.Lerp(1.1f, 1f, (t - 0.7f) / 0.3f);
+            float t = Mathf.Clamp01(elapsed / 0.3f);
+            float s = Mathf.Lerp(0.68f, 1.14f, t);
+            if (t > 0.7f) s = Mathf.Lerp(1.14f, 1f, (t - 0.7f) / 0.3f);
             title.localScale = baseScale * s;
             yield return null;
         }
