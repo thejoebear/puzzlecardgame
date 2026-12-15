@@ -130,6 +130,22 @@ public class LevelNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
         }
     }
 
+    /// <summary>Staggered constellation assemble — hold at zero, then ease to baseScale.</summary>
+    public void PlayAppear(float delay)
+    {
+        StopCoroutine(nameof(AppearRoutine));
+        StartCoroutine(AppearRoutine(delay));
+    }
+
+    private System.Collections.IEnumerator AppearRoutine(float delay)
+    {
+        Vector3 saved = baseScale;
+        targetScale = Vector3.zero;
+        transform.localScale = Vector3.zero;
+        if (delay > 0f) yield return new WaitForSeconds(delay);
+        targetScale = saved;
+    }
+
     private void ApplyLabelLayout(bool compact, bool emphasized)
     {
         if (label == null) return;

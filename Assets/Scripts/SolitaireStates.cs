@@ -130,13 +130,38 @@ public class SolitaireDealingState : SolitaireStateBase
 
 public class SolitairePlayState : SolitaireStateBase
 {
+    private float idleTimer;
+    private int lastMoveCount;
+    private bool hintedThisIdle;
+    private const float IdleHintSeconds = 9f;
+
     public SolitairePlayState(SolitaireManager manager) : base(manager) { }
+
+    public override void Enter()
+    {
+        idleTimer = 0f;
+        hintedThisIdle = false;
+        lastMoveCount = manager.moveCount;
+    }
 
     public override void Update()
     {
         manager.CheckWinCondition();
-        // CheckGameOver is called inside UpdateMoveCountText in manager, 
-        // which is fine as long as manager knows it's in PlayState.
+
+        if (manager.moveCount != lastMoveCount)
+        {
+            lastMoveCount = manager.moveCount;
+            idleTimer = 0f;
+            hintedThisIdle = false;
+            return;
+        }
+
+        idleTimer += Time.deltaTime;
+        if (!hintedThisIdle && idleTimer >= IdleHintSeconds)
+        {
+            hintedThisIdle = true;
+            manager.SoftIdleHint();
+        }
     }
 }
 

@@ -139,16 +139,22 @@ public class CardMotion : MonoBehaviour
     private IEnumerator ShakeRoutine()
     {
         Vector3 originalPos = transform.localPosition;
+        Quaternion originalRot = transform.localRotation;
         float elapsed = 0;
-        float duration = 0.2f;
+        float duration = 0.22f;
         while (elapsed < duration)
         {
             elapsed += Time.deltaTime;
-            float x = Random.Range(-5f, 5f);
+            float t = elapsed / duration;
+            float damp = 1f - t;
+            float x = Mathf.Sin(elapsed * 55f) * 7f * damp;
+            float z = Mathf.Sin(elapsed * 40f) * 4f * damp;
             transform.localPosition = originalPos + new Vector3(x, 0, 0);
+            transform.localRotation = originalRot * Quaternion.Euler(0, 0, z);
             yield return null;
         }
         transform.localPosition = originalPos;
+        transform.localRotation = originalRot;
         shakeCoroutine = null;
     }
 }

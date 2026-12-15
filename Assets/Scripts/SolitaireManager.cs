@@ -172,13 +172,20 @@ cardObj.transform.localScale = Vector3.zero; // Start small
 if (motion == null) motion = cardObj.AddComponent<CardMotion>();
                 
                 // Glide to position with scale-up and rotation reset
-                motion.MoveTo(targetLocalPos, 0.35f, null, Quaternion.identity, Vector3.one);
+                bool firstLevel = levelManager != null && levelManager.currentLevelIndex == 0;
+                float dealDur = firstLevel ? 0.26f : 0.32f;
+                CardDisplay dealtDisplay = display;
+                bool dealtFaceUp = faceUp;
+                motion.MoveTo(targetLocalPos, dealDur, () =>
+                {
+                    if (dealtFaceUp) dealtDisplay?.GetComponent<CardMotion>()?.PopSnap(0.1f);
+                }, Quaternion.identity, Vector3.one);
                 if (AudioManager.Instance != null) AudioManager.Instance.PlayCardFlick();
                 
                 if (faceUp && cardObj.GetComponent<CardDraggable>() == null)
                     cardObj.AddComponent<CardDraggable>();
                 
-                yield return new WaitForSeconds(0.06f); // Slightly slower rhythmic deal
+                yield return new WaitForSeconds(firstLevel ? 0.04f : 0.05f);
             }
         }
         
@@ -1116,9 +1123,26 @@ foundationCategories[index] = null; // Release the slot
     {
         if (cardObj == null || target == null) return;
         cardObj.GetComponent<CardMotion>()?.Shake();
-        target.GetComponent<Pile>()?.SetHighlight(true, new Color(1f, 0.9f, 0.4f, 0.55f));
+        Pile pile = target.GetComponent<Pile>();
+        if (pile != null)
+        {
+            pile.SetHighlight(true, new Color(1f, 0.9f, 0.4f, 0.55f));
+            FlashPileHighlight(pile, 1.1f);
+        }
         if (CelestialVFXManager.Instance != null)
             CelestialVFXManager.Instance.ShowStarlightPath(cardObj.transform.position, target.position);
+    }
+
+    /// <summary>Soft nudge after idle — same as hint button, no extra toast spam.</summary>
+    public void SoftIdleHint()
+    {
+        ShowHint();
+        // Clear stock highlight if that was the only cue
+        if (stockPile != null)
+        {
+            Pile stock = stockPile.GetComponent<Pile>();
+            if (stock != null) FlashPileHighlight(stock, 1.2f);
+        }
     }
 
     private bool MoveToTableauCheck(CardData cardData, int index, int cardsToPlace = 1)
