@@ -72,7 +72,6 @@ public class DailyArchiveNudge : MonoBehaviour
             if (ProgressionManager.Instance.HasSeenTip(tipId)) return;
             ProgressionManager.Instance.MarkTipSeen(tipId);
 
-            string clock = DailyChallengeManager.StreakClockLabel();
             string msg = !string.IsNullOrEmpty(voidEve)
                 ? $"Dusk — {DailyRetentionCopy.DiesInClock(streak)}. {voidEve} tomorrow after {mode}."
                 : $"Dusk — {DailyRetentionCopy.DiesInClock(streak)}. Clear {mode} tonight.";
