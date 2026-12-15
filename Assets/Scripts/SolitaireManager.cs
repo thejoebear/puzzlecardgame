@@ -906,7 +906,7 @@ foundationCategories[index] = null; // Release the slot
         if (rewardedCategoryClears.Contains(category)) return;
         rewardedCategoryClears.Add(category);
 
-        const int drip = 1;
+        int drip = AbilityEconomy.CategoryClearDrip;
         if (ProgressionManager.Instance != null)
         {
             ProgressionManager.Instance.AddCoins(drip);
@@ -1052,20 +1052,20 @@ foundationCategories[index] = null; // Release the slot
             }
         }
 
-        if (hasMystery && coins >= 3)
+        if (hasMystery && coins >= AbilityEconomy.SightCostDefault)
         {
-            PlayFeedbackToast.Ensure()?.Show("Hint: Astral Sight (3) can reveal mysteries", 2.0f);
+            PlayFeedbackToast.Ensure()?.Show($"Hint: Astral Sight ({AbilityEconomy.SightCostDefault}) can reveal mysteries", 2.0f);
             return;
         }
 
-        if (coins >= 8 && !AbilitySystem.Instance.isNebulaActive)
+        if (coins >= AbilityEconomy.NebulaCostDefault && !AbilitySystem.Instance.isNebulaActive)
         {
-            PlayFeedbackToast.Ensure()?.Show("Hint: Nebula (8) buys free stacks to dig", 2.0f);
+            PlayFeedbackToast.Ensure()?.Show($"Hint: Nebula ({AbilityEconomy.NebulaCostDefault}) buys free stacks to dig", 2.0f);
             return;
         }
 
-        if (coins >= 5)
-            PlayFeedbackToast.Ensure()?.Show("Hint: Gravitational Pull (5) may clear a path", 2.0f);
+        if (coins >= AbilityEconomy.PullCostDefault)
+            PlayFeedbackToast.Ensure()?.Show($"Hint: Gravitational Pull ({AbilityEconomy.PullCostDefault}) may clear a path", 2.0f);
     }
 
     private bool MoveToTableauCheck(CardData cardData, int index)

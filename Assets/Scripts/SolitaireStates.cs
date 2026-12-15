@@ -200,22 +200,8 @@ public class SolitaireWinState : SolitaireStateBase
             firstClear = prevStars <= 0;
         }
 
-        // First clear: full 5/star. Re-clears pay only newly earned star tiers (or a small consolation).
-        int coinsEarned;
-        if (firstClear || levelIndex < 0)
-        {
-            coinsEarned = stars * 5;
-        }
-        else
-        {
-            starImprove = Mathf.Max(0, stars - prevStars);
-            coinsEarned = starImprove > 0 ? starImprove * 5 : 2;
-        }
-
-        if (bossNode) coinsEarned += 10;
-
-        // First campaign clear bonus ≈ one Sight cast so early levels teach spending.
-        if (firstClear && levelIndex >= 0) coinsEarned += 5;
+        bool isCampaign = levelIndex >= 0;
+        int coinsEarned = AbilityEconomy.WinPayout(stars, prevStars, isCampaign, bossNode, out starImprove);
 
         if (!rewardsGranted && ProgressionManager.Instance != null)
         {
@@ -249,10 +235,10 @@ public class SolitaireWinState : SolitaireStateBase
         // Readable payout breakdown so reward pacing feels intentional.
         string payout = stars == 3 ? "3★" : (stars == 2 ? "2★" : "1★");
         string extras = "";
-        if (bossNode) extras += " · boss +10";
-        if (firstClear && levelIndex >= 0) extras += " · first clear +5";
-        else if (starImprove > 0) extras += $" · star improve +{starImprove * 5}";
-        else if (!firstClear && levelIndex >= 0) extras += " · revisit +2";
+        if (bossNode) extras += $" · boss +{AbilityEconomy.BossBonus}";
+        if (firstClear && levelIndex >= 0) extras += $" · first clear +{AbilityEconomy.FirstClearBonus}";
+        else if (starImprove > 0) extras += $" · star improve +{starImprove * AbilityEconomy.CoinsPerStar}";
+        else if (!firstClear && levelIndex >= 0) extras += $" · revisit +{AbilityEconomy.RevisitConsolation}";
         PlayFeedbackToast.Ensure()?.Show($"{payout} · +{coinsEarned} Astral Coins{extras}", 2.8f);
     }
 }
@@ -281,9 +267,12 @@ public class SolitaireGameOverState : SolitaireStateBase
         string tip = null;
 
         // Point at the strongest spend they can still afford.
-        if (coins >= 8) tip = "Stuck? Nebula (8) buys free stacks to dig out";
-        else if (coins >= 5) tip = "Stuck? Gravitational Pull (5) may clear a path";
-        else if (coins >= 3) tip = "Stuck? Astral Sight (3) can reveal mysteries";
+        if (coins >= AbilityEconomy.NebulaCostDefault)
+            tip = $"Stuck? Nebula ({AbilityEconomy.NebulaCostDefault}) buys free stacks to dig out";
+        else if (coins >= AbilityEconomy.PullCostDefault)
+            tip = $"Stuck? Gravitational Pull ({AbilityEconomy.PullCostDefault}) may clear a path";
+        else if (coins >= AbilityEconomy.SightCostDefault)
+            tip = $"Stuck? Astral Sight ({AbilityEconomy.SightCostDefault}) can reveal mysteries";
 
         if (tip != null)
             PlayFeedbackToast.Ensure()?.Show(tip, 3.0f);

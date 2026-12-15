@@ -126,8 +126,8 @@ public class ProgressionManager : MonoBehaviour
         {
             currentSave.levelProgressList.Add(new LevelProgress { levelIndex = 0, isUnlocked = true });
             // Brand-new save: one ability's worth of coins before the first win
-            if (currentSave.astralCoins < 5)
-                currentSave.astralCoins = 5;
+            if (currentSave.astralCoins < AbilityEconomy.StarterCoins)
+                currentSave.astralCoins = AbilityEconomy.StarterCoins;
         }
         else
         {
@@ -139,7 +139,7 @@ public class ProgressionManager : MonoBehaviour
             }
             if (!anyStars && currentSave.astralCoins <= 0)
             {
-                currentSave.astralCoins = 5;
+                currentSave.astralCoins = AbilityEconomy.StarterCoins;
                 SaveProgress();
             }
         }

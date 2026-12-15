@@ -380,13 +380,14 @@ public class AbilitySystem : MonoBehaviour
     private void TryShowNebulaAffordableTip(int coins)
     {
         if (shownNebulaAffordableTip) return;
-        if (coins < 8) return;
+        if (coins < AbilityEconomy.NebulaCostDefault) return;
         if (ProgressionManager.Instance == null) return;
         if (ProgressionManager.Instance.HasSeenTip("tip_nebula_affordable")) return;
 
         shownNebulaAffordableTip = true;
         ProgressionManager.Instance.MarkTipSeen("tip_nebula_affordable");
-        PlayFeedbackToast.Ensure()?.Show("Nebula ready (8) — free stacks when you need a dig", 2.8f);
+        PlayFeedbackToast.Ensure()?.Show(
+            $"Nebula ready ({AbilityEconomy.NebulaCostDefault}) — free stacks when you need a dig", 2.8f);
     }
 
     private void TryMarkFirstCastTip(string tipId)

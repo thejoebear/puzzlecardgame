@@ -17,7 +17,7 @@ public class SaveData
     public List<string> seenTipIds = new List<string>();
 
     // Starter coins: one cheap ability (Sight) or one Pull before the first win.
-    public int astralCoins = 5;
+    public int astralCoins = AbilityEconomy.StarterCoins;
     public float musicVolume = 0.75f;
     public float sfxVolume = 0.75f;
 }
