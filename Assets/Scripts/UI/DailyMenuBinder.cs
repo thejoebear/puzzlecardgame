@@ -62,12 +62,11 @@ public class DailyMenuBinder : MonoBehaviour
                         : $"Cleared · {nextLabel} tomorrow — prepare";
                 else
                 {
-                    int days = DailyChallengeManager.DaysUntilNextVoid();
-                    string soon = days > 1 && days <= 3 ? DailyChallengeManager.NextVoidShortLabel() : null;
+                    string soon = DailyRetentionCopy.UpcomingVoidTease();
                     if (!string.IsNullOrEmpty(soon))
                         subtitle = streak > 1
-                            ? $"Cleared · streak {streak} · {soon} in {days}d"
-                            : $"Cleared · tomorrow: {nextLabel} · {soon} in {days}d";
+                            ? $"Cleared · streak {streak} · {soon}"
+                            : $"Cleared · tomorrow: {nextLabel} · {soon}";
                     else
                         subtitle = streak > 1
                             ? $"Cleared · streak {streak} · tomorrow: {nextLabel}"
