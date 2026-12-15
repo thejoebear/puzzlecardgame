@@ -185,7 +185,8 @@ public static class CelebrationCopy
         return new string(StarFilledGlyph, stars) + new string(StarEmptyGlyph, MaxStars - stars);
     }
 
-    public static string FirstClearLine => "First clear — " + StarFilledGlyph + " claimed";
+    public static string FirstClearPrefix => "First clear — ";
+    public static string FirstClearSuffix => " claimed";
     public static string MatchedBestLine => "Matched your best";
     public static string MatchedBestClimbLine => "Matched your best — chase more " + StarFilledGlyph;
 
@@ -194,13 +195,16 @@ public static class CelebrationCopy
     public static string BestRemainsSuffix => " — chase " + StarFilledGlyph;
     public static string NewBestSuffix => " · chase more";
 
+    /// <summary>Legacy single-glyph first-clear string; prefer BestLine for star count.</summary>
+    public static string FirstClearLine => FirstClearPrefix + StarFilledGlyph + FirstClearSuffix;
+
     /// <summary>
     /// Personal-best beat: first clear → new best (+ chase more if under-perfect) → matched → remains.
     /// </summary>
     public static string BestLine(int stars, int previousBestStars)
     {
         if (previousBestStars <= 0 && stars > 0)
-            return FirstClearLine;
+            return FirstClearPrefix + StarGlyphs(stars) + FirstClearSuffix;
         if (stars > previousBestStars)
             return NewBestPrefix + StarGlyphs(previousBestStars)
                 + (stars < MaxStars ? NewBestSuffix : "");
