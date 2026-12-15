@@ -217,6 +217,10 @@ public class SolitaireWinState : SolitaireStateBase
     }
 }
 
+/// <summary>
+/// Lose flow: AttachAndShow refreshes guidance every enter. Undo/ability call ResumeFromLoseIfNeeded.
+/// Celebration UX owns copy/CTAs; juice owns panel settle-in.
+/// </summary>
 public class SolitaireGameOverState : SolitaireStateBase
 {
     public SolitaireGameOverState(SolitaireManager manager) : base(manager) { }
