@@ -1215,6 +1215,7 @@ foundationCategories[index] = null; // Release the slot
 
     private CardDisplay GetTopCard(Transform pile)
     {
+        if (pile == null) return null;
         for (int i = pile.childCount - 1; i >= 0; i--)
         {
             CardDisplay display = pile.GetChild(i).GetComponent<CardDisplay>();
