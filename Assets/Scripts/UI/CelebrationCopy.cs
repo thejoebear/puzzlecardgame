@@ -174,7 +174,7 @@ public static class CelebrationCopy
     public static string MoveFormatFallback => "MOVES: {0}";
 
     public static string MoveFormat(int threeStarMoves, int twoStarMoves) =>
-        $"MOVES: {{0}}{SummarySeparator}{MaxStars}{StarFilledGlyph}≤{threeStarMoves}{SummarySeparator}{TwoStarCount}{StarFilledGlyph}≤{twoStarMoves}";
+        $"MOVES: {{0}}{SummarySeparator}{MaxStars}{StarFilledGlyph} ≤{threeStarMoves}{SummarySeparator}{TwoStarCount}{StarFilledGlyph} ≤{twoStarMoves}";
 
     public const char StarFilledGlyph = '★';
     public const char StarEmptyGlyph = '☆';
@@ -258,13 +258,13 @@ public static class CelebrationCopy
     public static string ThresholdShaveOneForThree(int moves) =>
         $"Moves {moves}{SummarySeparator}shave 1 move for {StarGlyphs(MaxStars)}";
     public static string ThresholdShaveForThree(int moves, int shave, int threeStarMoves) =>
-        $"Moves {moves}{SummarySeparator}shave {shave} moves for {StarGlyphs(MaxStars)} (≤{threeStarMoves})";
+        $"Moves {moves}{SummarySeparator}shave {shave} moves for {StarGlyphs(MaxStars)} (≤ {threeStarMoves})";
     public static string ThresholdEdgeOfTwo(int moves, int twoStarMoves) =>
-        $"Moves {moves}{SummarySeparator}on the edge of {TwoStarCount}{StarFilledGlyph} (≤{twoStarMoves})";
+        $"Moves {moves}{SummarySeparator}on the edge of {TwoStarCount}{StarFilledGlyph} (≤ {twoStarMoves})";
     public static string ThresholdShaveOneForTwo(int moves) =>
         $"Moves {moves}{SummarySeparator}shave 1 move for {StarGlyphs(TwoStarCount)}";
     public static string ThresholdShaveForTwo(int moves, int shave, int twoStarMoves) =>
-        $"Moves {moves}{SummarySeparator}shave {shave} moves for {StarGlyphs(TwoStarCount)} (≤{twoStarMoves})";
+        $"Moves {moves}{SummarySeparator}shave {shave} moves for {StarGlyphs(TwoStarCount)} (≤ {twoStarMoves})";
 
     /// <summary>
     /// Star-chase tip for under-perfect clears; omitted at MaxStars so unlock/boss/finale can show.
@@ -357,9 +357,9 @@ public static class CelebrationCopy
         : (stars >= MaxStars ? BossApexMasteredPrefix + StarGlyphs(MaxStars) : BossApexClearedLine);
 
     public static string LoseStarNudgeThree(int threeStarMoves) =>
-        $" Still inside the {MaxStars}{StarFilledGlyph} line (≤{threeStarMoves}).";
+        $" Still inside the {MaxStars}{StarFilledGlyph} line (≤ {threeStarMoves}).";
     public static string LoseStarNudgeTwo(int twoStarMoves) =>
-        $" Still inside the {TwoStarCount}{StarFilledGlyph} line (≤{twoStarMoves}).";
+        $" Still inside the {TwoStarCount}{StarFilledGlyph} line (≤ {twoStarMoves}).";
 
     public static string LoseStarNudge(int moves, int threeStarMoves, int twoStarMoves)
     {
