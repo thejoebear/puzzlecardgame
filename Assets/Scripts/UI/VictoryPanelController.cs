@@ -520,14 +520,20 @@ public class VictoryPanelController : MonoBehaviour
         return false;
     }
 
+    /// <summary>Stop/clear win particles on celebration egress (fence: Play stays with Present).</summary>
+    public static void StopWinParticles(SolitaireManager manager)
+    {
+        if (manager != null && manager.winParticles != null)
+            manager.winParticles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+    }
+
     public static void OpenSagaMap(SolitaireManager manager)
     {
         if (manager != null && manager.victoryPanel != null)
             manager.victoryPanel.SetActive(false);
         if (manager != null && manager.gameOverPanel != null)
             manager.gameOverPanel.SetActive(false);
-        if (manager != null && manager.winParticles != null)
-            manager.winParticles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        StopWinParticles(manager);
 
         MainMenuManager menu = Object.FindAnyObjectByType<MainMenuManager>(FindObjectsInactive.Include);
         if (menu != null)

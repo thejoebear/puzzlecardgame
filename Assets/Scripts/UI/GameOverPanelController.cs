@@ -147,8 +147,7 @@ public class GameOverPanelController : MonoBehaviour
         if (titleText == null || subText == null) CacheTexts();
         if (manager != null && manager.victoryPanel != null)
             manager.victoryPanel.SetActive(false);
-        if (manager != null && manager.winParticles != null)
-            manager.winParticles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        VictoryPanelController.StopWinParticles(manager);
         boundManager = manager;
         WireButtons();
         EnsureRestartReady();

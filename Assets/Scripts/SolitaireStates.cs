@@ -153,6 +153,8 @@ public class SolitaireWinState : SolitaireStateBase
 
         // Never leave a lose panel up under a win sequence
         if (manager.gameOverPanel != null) manager.gameOverPanel.SetActive(false);
+        // Clear any leftover win particles before constellation → Present → Play
+        VictoryPanelController.StopWinParticles(manager);
 
         // Gather all cards and play the celestial sequence
         if (CelestialVFXManager.Instance != null && manager.activeLevel != null)
