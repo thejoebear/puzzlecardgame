@@ -40,12 +40,7 @@ public class GameOverPanelController : MonoBehaviour
         }
         if (restartButton != null)
             restartButton.interactable = true;
-        if (restartLabel != null)
-        {
-            Color c = restartLabel.color;
-            c.a = 1f;
-            restartLabel.color = c;
-        }
+        CelebrationCopy.SetLabelAlpha(restartLabel, 1f);
         // MAP stays available for egress (same as during gate)
         if (menuButton != null)
             menuButton.interactable = true;
@@ -189,12 +184,7 @@ public class GameOverPanelController : MonoBehaviour
         // MAP stays available during the brief Restart gate for egress
         if (menuButton != null) menuButton.interactable = true;
         Color labelColor = restartLabel != null ? restartLabel.color : Color.white;
-        if (restartLabel != null)
-        {
-            Color dim = labelColor;
-            dim.a = CelebrationCopy.GateDimAlpha;
-            restartLabel.color = dim;
-        }
+        CelebrationCopy.SetLabelAlpha(restartLabel, CelebrationCopy.GateDimAlpha);
 
         yield return new WaitForSeconds(Mathf.Clamp(
             delay,

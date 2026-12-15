@@ -159,12 +159,7 @@ public class VictoryPanelController : MonoBehaviour
             Button btn = nextButton.GetComponent<Button>();
             if (btn != null) btn.interactable = true;
         }
-        if (nextLabel != null)
-        {
-            Color c = nextLabel.color;
-            c.a = 1f;
-            nextLabel.color = c;
-        }
+        CelebrationCopy.SetLabelAlpha(nextLabel, 1f);
         // Replay / CHASE STARS / CHASE DAILY stays available (same as during gate)
         if (replayButton != null)
         {
@@ -453,12 +448,7 @@ public class VictoryPanelController : MonoBehaviour
             if (replayBtn != null) replayBtn.interactable = true;
         }
         Color labelColor = nextLabel != null ? nextLabel.color : Color.white;
-        if (nextLabel != null)
-        {
-            Color dim = labelColor;
-            dim.a = CelebrationCopy.GateDimAlpha;
-            nextLabel.color = dim;
-        }
+        CelebrationCopy.SetLabelAlpha(nextLabel, CelebrationCopy.GateDimAlpha);
 
         yield return new WaitForSeconds(Mathf.Clamp(delay, CelebrationCopy.ContinueGateMinSeconds, CelebrationCopy.ContinueGateMaxSeconds));
 

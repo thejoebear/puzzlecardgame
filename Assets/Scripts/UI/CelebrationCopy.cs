@@ -45,6 +45,15 @@ public static class CelebrationCopy
         return le;
     }
 
+    /// <summary>Set TMP label alpha (gate dim / restore) without changing RGB.</summary>
+    public static void SetLabelAlpha(TextMeshProUGUI label, float alpha)
+    {
+        if (label == null) return;
+        Color c = label.color;
+        c.a = alpha;
+        label.color = c;
+    }
+
     /// <summary>Find a child by path candidates, then by leaf name (includes inactive).</summary>
     public static Transform FindDeep(Component root, params string[] paths)
     {
