@@ -1,36 +1,19 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public class CardPool : MonoBehaviour
+public class CardPool : SceneSingleton<CardPool>
 {
-    public static CardPool Instance { get; private set; }
-
     public GameObject cardPrefab;
     public int initialPoolSize = 60;
 
     private readonly Stack<GameObject> pool = new Stack<GameObject>();
 
-    private void Awake()
-    {
-        if (Instance == null)
-        {
-            Instance = this;
-        }
-        else
-        {
-            Destroy(gameObject);
-        }
-    }
-
     private void Start()
     {
-        if (cardPrefab != null)
-        {
-            for (int i = 0; i < initialPoolSize; i++)
-            {
-                CreateNewCard();
-            }
-        }
+        if (cardPrefab == null) return;
+
+        for (int i = 0; i < initialPoolSize; i++)
+            CreateNewCard();
     }
 
     private GameObject CreateNewCard()
@@ -66,11 +49,11 @@ public class CardPool : MonoBehaviour
     {
         if (card == null) return;
 
-        // Strip runtime drag handlers so pooled redeals don't stack components
+        // Strip runtime drag handlers so pooled redeals don't stack components.
         foreach (var drag in card.GetComponents<CardDraggable>())
         {
-            if (Application.isPlaying) Object.Destroy(drag);
-            else Object.DestroyImmediate(drag);
+            if (Application.isPlaying) Destroy(drag);
+            else DestroyImmediate(drag);
         }
 
         CardDisplay display = card.GetComponent<CardDisplay>();

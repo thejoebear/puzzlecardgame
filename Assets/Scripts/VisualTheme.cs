@@ -24,7 +24,7 @@ public class VisualTheme : ScriptableObject
     public Sprite cardBackSprite;
     public Color cardFrontColor = Color.white;
     public Color headerColor = new Color(0.9f, 0.9f, 0.6f);
-    
+
     [Header("Categories")]
     public List<CategoryVisuals> categoryVisuals = new List<CategoryVisuals>();
 

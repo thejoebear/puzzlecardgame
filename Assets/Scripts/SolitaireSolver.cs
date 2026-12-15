@@ -1,4 +1,3 @@
-using UnityEngine;
 using System.Collections.Generic;
 
 public static class SolitaireSolver
@@ -56,13 +55,12 @@ public static class SolitaireSolver
                         if (SimCheckComplete(slot, simFoundations, simSlots, categorySizes, ref finishedCards)) 
                         {
                             changed = true;
-                            if (currentSlotLimit < slotLimit) currentSlotLimit++; // Unlock one
+                            if (currentSlotLimit < slotLimit) currentSlotLimit++;
                         }
                     }
                 }
                 if (changed) break;
 
-                // Tableau Completion Check
                 if (simTableaus[i].Count > 0)
                 {
                     CardCategory cat = simTableaus[i][0].category;
@@ -79,7 +77,7 @@ public static class SolitaireSolver
                             finishedCards += simTableaus[i].Count;
                             simTableaus[i].Clear();
                             changed = true;
-                            if (currentSlotLimit < slotLimit) currentSlotLimit++; // Unlock one
+                            if (currentSlotLimit < slotLimit) currentSlotLimit++;
                         }
                     }
                 }
@@ -96,7 +94,7 @@ public static class SolitaireSolver
                     if (SimCheckComplete(slot, simFoundations, simSlots, categorySizes, ref finishedCards)) 
                     {
                         changed = true;
-                        if (currentSlotLimit < slotLimit) currentSlotLimit++; // Unlock
+                        if (currentSlotLimit < slotLimit) currentSlotLimit++;
                     }
                 }
             }
@@ -170,7 +168,6 @@ public static class SolitaireSolver
         slot = -1;
         for (int i = 0; i < limit; i++)
         {
-            // RELAXED: If slot already has this category, any rank is fine
             if (slots[i] == c.category)
             {
                 foundations[i].Add(c);

@@ -1,6 +1,5 @@
 using UnityEngine;
 using TMPro;
-using System.Collections.Generic;
 using System.Text;
 
 public class CardDebugger : MonoBehaviour

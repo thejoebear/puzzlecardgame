@@ -3,22 +3,16 @@ using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using System.Collections;
 
-public class JuiceManager : MonoBehaviour
+public class JuiceManager : SceneSingleton<JuiceManager>
 {
-    public static JuiceManager Instance { get; private set; }
-
     public Volume postProcessVolume;
     private Bloom bloom;
     private ColorAdjustments colorAdjustments;
 
-    private void Awake()
+    protected override void Awake()
     {
-        if (Instance != null && Instance != this)
-        {
-            Destroy(gameObject);
-            return;
-        }
-        Instance = this;
+        base.Awake();
+        if (Instance != this) return;
 
         if (postProcessVolume != null && postProcessVolume.profile != null)
         {
@@ -46,9 +40,10 @@ public class JuiceManager : MonoBehaviour
         bloom.intensity.Override(start);
     }
 
+    // Signature kept for call sites; saturation flash does not tint by color.
     public void FlashColor(Color color, float duration)
     {
-        // For simple feedback, we could flash a UI overlay or shift saturation
+        _ = color;
         if (colorAdjustments != null) StartCoroutine(SaturationFlashRoutine(duration));
     }
 
