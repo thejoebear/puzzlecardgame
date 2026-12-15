@@ -145,10 +145,16 @@ public class GameOverPanelController : MonoBehaviour
         }
 
         if (restartLabel != null)
+        {
+            CelebrationCopy.PrepareCtaLabel(restartLabel);
             restartLabel.text = CelebrationCopy.LoseRestartLabel(nearMiss);
+        }
 
         if (menuLabel != null)
+        {
+            CelebrationCopy.PrepareCtaLabel(menuLabel);
             menuLabel.text = CelebrationCopy.MapLabel;
+        }
 
         // Restart / FRESH DEAL reads as primary recovery; MAP is secondary egress
         if (restartLabel != null)

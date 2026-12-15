@@ -380,12 +380,14 @@ public class VictoryPanelController : MonoBehaviour
         }
 
         int levelIndex = manager?.levelManager != null ? manager.levelManager.currentLevelIndex : 0;
+        CelebrationCopy.PrepareCtaLabel(nextLabel);
         nextLabel.text = CelebrationCopy.ContinueLabel(isDaily, isBoss, hasNext, stars, nextName, levelIndex, nextIsBoss);
     }
 
     private void ApplyReplayLabel(bool isDaily, int stars, int previousBestStars)
     {
         if (replayLabel == null) return;
+        CelebrationCopy.PrepareCtaLabel(replayLabel);
         replayLabel.text = CelebrationCopy.ReplayLabel(isDaily, stars, previousBestStars);
     }
 
