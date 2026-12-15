@@ -196,11 +196,11 @@ public class CelestialSagaMap : MonoBehaviour
             bool intoBoss = (i == count - 2) && count == levelsPerPage;
             LineView line = CreateLine(positions[i], positions[i + 1], startIdx + i, startIdx + i + 1, intoBoss);
             if (line != null)
-                StartCoroutine(FadeInLine(line, 0.15f + i * 0.04f));
+                StartCoroutine(FadeInLine(line, 0.1f + i * 0.03f));
         }
 
         bool landscape = viewport.x >= viewport.y;
-        float corner = landscape ? 56f : 72f;
+        float corner = landscape ? 48f : 68f;
         // Keep Back above the home indicator in landscape
         Transform back = transform.Find("BackButton")
             ?? (content != null ? content.root.Find("BackButton") : null);
@@ -210,7 +210,7 @@ public class CelestialSagaMap : MonoBehaviour
             if (go != null) back = go.transform;
         }
         if (back is RectTransform backRt && backRt.anchorMin.y < 0.2f)
-            backRt.anchoredPosition = new Vector2(backRt.anchoredPosition.x, landscape ? 44f : 56f);
+            backRt.anchoredPosition = new Vector2(backRt.anchoredPosition.x, landscape ? 40f : 52f);
 
         if (nextButton != null)
         {

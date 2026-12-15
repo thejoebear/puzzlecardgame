@@ -898,8 +898,8 @@ foundationCategories[index] = null; // Release the slot
                     {
                         lockedPile.SetLocked(false);
                         lockedPile.SetHighlight(true, new Color(0.85f, 1f, 0.55f, 0.7f));
-                        FlashPileHighlight(lockedPile, 1.4f);
-                        PlayFeedbackToast.Ensure()?.Show("Foundation unlocked!", 2.0f);
+                        FlashPileHighlight(lockedPile, 1.15f);
+                        PlayFeedbackToast.Ensure()?.Show("Foundation unlocked!", 1.8f);
                         ShipLog.Info($"[Unlocking] Foundation Slot {i} has been unlocked by celestial progress!");
                         break;
                     }
@@ -1285,8 +1285,8 @@ foundationCategories[index] = null; // Release the slot
             if (tableaus[i] == null || tableaus[i].Count != activeTableauCapacity - 1) continue;
             Pile pile = tableauPiles[i].GetComponent<Pile>();
             if (pile == null) continue;
-            pile.SetHighlight(true, new Color(1f, 0.55f, 0.28f, 0.5f));
-            FlashPileHighlight(pile, 0.9f);
+            pile.SetHighlight(true, new Color(1f, 0.55f, 0.28f, 0.55f));
+            FlashPileHighlight(pile, 1.05f);
         }
     }
 
