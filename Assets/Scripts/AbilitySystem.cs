@@ -192,6 +192,8 @@ public class AbilitySystem : MonoBehaviour
                     && !ProgressionManager.Instance.HasSeenTip("tip_nebula_stock_cost"))
                 {
                     ProgressionManager.Instance.MarkTipSeen("tip_nebula_stock_cost");
+                    // Covers the on-draw stock tip so the cast beat isn't double-taught.
+                    ProgressionManager.Instance.MarkTipSeen("tip_nebula_stock_safe");
                     StartCoroutine(DeferredToast(
                         "Free stacks pause stars — stock draws still cost a move", 2.4f, 2.0f));
                 }
