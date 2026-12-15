@@ -1130,8 +1130,8 @@ foundationCategories[index] = null; // Release the slot
             // Soft pulse so the continue CTA reads as the victory climax
             var juice = nlBtn.GetComponent<UIButtonJuice>();
             if (juice == null) juice = nlBtn.gameObject.AddComponent<UIButtonJuice>();
-            juice.pulseScaleAmount = 0.295f;
-            juice.pulseSpeed = 4.85f;
+            juice.pulseScaleAmount = 0.3f;
+            juice.pulseSpeed = 4.9f;
             juice.SetPulse(true);
         }
     }
@@ -1789,7 +1789,7 @@ internal float GetWasteFanSpacing()
             fan = Mathf.Max(fan * 0.55f, Mathf.Clamp(rt.rect.width * 0.22f, 28f, 52f));
     }
     if (Screen.width > Screen.height)
-        fan = Mathf.Clamp(Mathf.Max(fan, 64f), 64f, 88f);
+        fan = Mathf.Clamp(Mathf.Max(fan, 64f), 64f, 90f);
     else
         fan = Mathf.Clamp(fan, 36f, 66f);
     return fan;
