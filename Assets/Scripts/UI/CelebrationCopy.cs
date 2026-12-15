@@ -345,7 +345,8 @@ public static class CelebrationCopy
     public static string MatchedBestClimbLine => MatchedBestLine + " — " + ChaseTipVerb + " " + MoreTipWord + " " + StarFilledGlyph;
 
     public static string BestTitle => TitleCaseWord(BestWord);
-    public static string NewBestPrefix => "New " + BestWord + " · was ";
+    public static string WasTipWord => "was";
+    public static string NewBestPrefix => "New " + BestWord + " · " + WasTipWord + " ";
     public static string BestRemainsPrefix => BestTitle + " " + RemainsWord + " ";
     public static string BestRemainsSuffix => " — " + ChaseTipVerb + " " + StarFilledGlyph;
     public static string NewBestSuffix => " · " + ChaseTipVerb + " " + MoreTipWord + " " + StarFilledGlyph;
