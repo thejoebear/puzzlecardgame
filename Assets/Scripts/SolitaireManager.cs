@@ -1027,19 +1027,27 @@ foundationCategories[index] = null; // Release the slot
         // Daily / custom levels have index < 0 — return to the saga map
         if (levelManager.currentLevelIndex < 0)
         {
-            VictoryPanelController.OpenSagaMap(this);
+            ReturnToMap();
             return;
         }
 
         int nextIndex = levelManager.currentLevelIndex + 1;
         if (levelManager.levels == null || nextIndex >= levelManager.levels.Count)
         {
-            VictoryPanelController.OpenSagaMap(this);
+            ReturnToMap();
             return;
         }
 
         levelManager.currentLevelIndex = nextIndex;
         InitializeGame();
+    }
+
+    /// <summary>
+    /// Leave the board for the saga map (win finale / daily / lose MAP CTA).
+    /// </summary>
+    public void ReturnToMap()
+    {
+        VictoryPanelController.OpenSagaMap(this);
     }
 
     public void RestartRound()

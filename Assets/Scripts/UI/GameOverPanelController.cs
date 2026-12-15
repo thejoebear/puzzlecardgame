@@ -121,7 +121,10 @@ public class GameOverPanelController : MonoBehaviour
 
     private void OnMapClicked()
     {
-        VictoryPanelController.OpenSagaMap(boundManager);
+        if (boundManager != null)
+            boundManager.ReturnToMap();
+        else
+            VictoryPanelController.OpenSagaMap(null);
     }
 
     private static string BuildSubtext(bool canUndo, bool canAbility, int remaining, bool nearMiss, SolitaireManager manager)
