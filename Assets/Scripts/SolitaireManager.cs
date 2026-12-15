@@ -1605,13 +1605,11 @@ foundationCategories[index] = null; // Release the slot
         string fresh = "Fresh deal — same stars";
         if (activeLevel != null && activeLevel.isDailyChallenge)
         {
+            string flavor = DailyChallengeManager.DisplayNameForArchetypeId(activeLevel.dailyArchetypeId);
             if (activeLevel.isTheVoid || activeLevel.foundationSlots == 0)
-            {
-                string flavor = DailyChallengeManager.DisplayNameForArchetypeId(activeLevel.dailyArchetypeId);
                 fresh = string.IsNullOrEmpty(flavor) ? "Fresh Void deal" : $"Fresh {flavor} deal";
-            }
             else
-                fresh = "Fresh Archive deal";
+                fresh = string.IsNullOrEmpty(flavor) ? "Fresh Archive deal" : $"Fresh {flavor} deal";
 
             if (ProgressionManager.Instance != null
                 && !ProgressionManager.Instance.HasClearedDailyToday())

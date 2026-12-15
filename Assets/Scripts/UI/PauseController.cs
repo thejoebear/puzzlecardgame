@@ -47,17 +47,19 @@ public class PauseController : MonoBehaviour
             ? $" · {DailyChallengeManager.StreakClockLabel()} left"
             : "";
         string voidTease = DailyRetentionCopy.UpcomingVoidTease();
+        string mode = DailyChallengeManager.DisplayNameForArchetypeId(sol.activeLevel.dailyArchetypeId);
+        if (string.IsNullOrEmpty(mode)) mode = voidBoard ? "the Void" : "Daily Archive";
         string msg;
         if (voidBoard && streak > 0)
-            msg = $"Paused in the Void — streak {streak} needs a pure-run clear{clock}.";
+            msg = $"Paused in {mode} — streak {streak} needs a pure-run clear{clock}.";
         else if (voidBoard)
-            msg = "Paused in the Void — clear a pure column run to claim today.";
+            msg = $"Paused in {mode} — clear a pure column run to claim today.";
         else if (streak > 0 && !string.IsNullOrEmpty(voidTease))
-            msg = $"Paused on Daily — streak {streak} still needs a clear{clock}. {voidTease}.";
+            msg = $"Paused on {mode} — streak {streak} still needs a clear{clock}. {voidTease}.";
         else if (streak > 0)
-            msg = $"Paused on Daily — streak {streak} still needs a clear{clock}.";
+            msg = $"Paused on {mode} — streak {streak} still needs a clear{clock}.";
         else
-            msg = "Paused on Daily Archive — clear once to start a streak.";
+            msg = $"Paused on {mode} — clear once to start a streak.";
         PlayFeedbackToast.Ensure()?.Show(msg, 2.8f);
     }
 
