@@ -1,5 +1,6 @@
 using UnityEngine;
 using TMPro;
+using System.Collections;
 
 /// <summary>
 /// Softens game-over with actionable guidance (undo / abilities / restart).
@@ -33,7 +34,10 @@ public class GameOverPanelController : MonoBehaviour
         bool canAbility = coins >= 5;
 
         if (titleText != null)
+        {
             titleText.text = "NO MORE MOVES";
+            StartCoroutine(PopTitle(titleText.transform));
+        }
 
         if (subText == null) return;
 
@@ -76,6 +80,24 @@ public class GameOverPanelController : MonoBehaviour
         var juice = go.GetComponent<UIButtonJuice>();
         if (juice == null) juice = go.AddComponent<UIButtonJuice>();
         juice.SetPulse(true);
+    }
+
+    private IEnumerator PopTitle(Transform title)
+    {
+        if (title == null) yield break;
+        Vector3 baseScale = Vector3.one;
+        title.localScale = baseScale * 0.7f;
+        float elapsed = 0f;
+        while (elapsed < 0.35f)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            float t = Mathf.Clamp01(elapsed / 0.35f);
+            float s = Mathf.Lerp(0.7f, 1.08f, t);
+            if (t > 0.7f) s = Mathf.Lerp(1.08f, 1f, (t - 0.7f) / 0.3f);
+            title.localScale = baseScale * s;
+            yield return null;
+        }
+        title.localScale = baseScale;
     }
 
     public static void AttachAndShow(GameObject panel, SolitaireManager manager)
