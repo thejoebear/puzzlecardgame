@@ -8,10 +8,18 @@ public class MoveCountRoller : MonoBehaviour
     public TextMeshProUGUI moveText;
 
     [Header("Animation Settings")]
+    // Timing from playability #3; label format from celebration vocabulary
     public float rollDuration = 0.36f;
     public float finalPopAmount = 1.46f;
     public float popDuration = 0.22f;
-    public string labelFormat = "MOVES: {0}";
+    public string labelFormat;
+
+    void Awake()
+    {
+        // Default to celebration vocabulary; Victory Present may replace with star-band MoveFormat
+        if (string.IsNullOrEmpty(labelFormat))
+            labelFormat = CelebrationCopy.MoveFormatFallback;
+    }
 
     public void RollTo(int targetValue)
     {

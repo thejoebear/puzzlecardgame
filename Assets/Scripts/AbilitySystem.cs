@@ -200,6 +200,10 @@ public class AbilitySystem : MonoBehaviour
             }
             slot.effect.Execute(manager, this);
 
+            // Lose panel copy invites ability spend — resume play so the board is interactable again
+            if (manager != null)
+                manager.ResumeFromLoseIfNeeded();
+
             Vector3 castPos = slot.buttonJuice != null ? slot.buttonJuice.transform.position : transform.position;
             // Differentiated whooshes — Sight (bright), Pull (deep), Nebula (cosmic).
             // Skip if Execute refunded (lastUsedSlot cleared) so failed casts stay silent.
