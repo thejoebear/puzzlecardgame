@@ -21,13 +21,13 @@ public class CelestialSagaMap : MonoBehaviour
     private int currentPage = 0;
 
     [Header("Layout Settings")]
-    public float nodeSpacing = 220f;
+    public float nodeSpacing = 228f;
     public Vector2 centerOffset = new Vector2(0, -8f);
     [Tooltip("Minimum gap between node centers as a fraction of the shorter ellipse radius.")]
-    public float minNodeClearance = 0.42f;
+    public float minNodeClearance = 0.44f;
     public float landscapeWiden = 1.48f;
-    public float portraitWiden = 1.06f;
-    public float edgeMargin = 90f;
+    public float portraitWiden = 1.08f;
+    public float edgeMargin = 86f;
 
     private SolitaireLevelManager levelManager;
     private MainMenuManager mainMenuManager;
@@ -250,7 +250,7 @@ public class CelestialSagaMap : MonoBehaviour
         float radiusY = Mathf.Min(nodeSpacing * (landscape ? 0.82f : 0.97f), usableH * (landscape ? 0.43f : 0.4f));
 
         // Keep nodes from stacking when the ellipse is tight
-        float clearance = landscape ? Mathf.Max(minNodeClearance, 0.46f) : minNodeClearance;
+        float clearance = landscape ? Mathf.Max(minNodeClearance, 0.48f) : minNodeClearance;
         float minGap = Mathf.Min(radiusX, radiusY) * clearance;
         if (count > 2)
         {
