@@ -408,29 +408,29 @@ UnityEngine.UI.Button btn = stockPile.GetComponent<UnityEngine.UI.Button>();
     {
         if (cardData == null) return;
 
-        Color highlightColor = Color.yellow;
-        if (currentLevelTheme != null) highlightColor = currentLevelTheme.primaryUIColor;
-        // Slightly stronger on landscape so legal drops read at arm's length
-        highlightColor.a = Screen.width > Screen.height ? 0.62f : 0.5f;
+        bool landscape = Screen.width > Screen.height;
+        Color foundationColor = new Color(1f, 0.85f, 0.35f, landscape ? 0.72f : 0.55f);
+        Color tableauColor = Color.yellow;
+        if (currentLevelTheme != null) tableauColor = currentLevelTheme.primaryUIColor;
+        tableauColor.a = landscape ? 0.68f : 0.5f;
 
-        // Check Foundations (single cards only)
+        // Foundations read gold (goal); tableaus use theme color
         if (cardsToPlace <= 1)
         {
             for (int i = 0; i < foundationPiles.Length; i++)
             {
                 if (foundationPiles[i].gameObject.activeSelf && CanMoveToFoundation(cardData, i))
                 {
-                    foundationPiles[i].GetComponent<Pile>()?.SetHighlight(true, highlightColor);
+                    foundationPiles[i].GetComponent<Pile>()?.SetHighlight(true, foundationColor);
                 }
             }
         }
 
-        // Check Tableaus
         for (int i = 0; i < tableauPiles.Length; i++)
         {
             if (MoveToTableauCheck(cardData, i, cardsToPlace))
             {
-                tableauPiles[i].GetComponent<Pile>()?.SetHighlight(true, highlightColor);
+                tableauPiles[i].GetComponent<Pile>()?.SetHighlight(true, tableauColor);
             }
         }
     }
