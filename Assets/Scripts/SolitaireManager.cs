@@ -972,8 +972,8 @@ foundationCategories[index] = null; // Release the slot
                 categoryParticles.Play();
             }
 
-            if (ScreenShake.Instance != null) ScreenShake.Instance.Shake(0.18f, 0.14f);
-            if (CelestialJuiceManager.Instance != null) CelestialJuiceManager.Instance.PulseBloom(2.4f, 0.45f);
+            if (ScreenShake.Instance != null) ScreenShake.Instance.Shake(0.16f, 0.12f);
+            if (CelestialJuiceManager.Instance != null) CelestialJuiceManager.Instance.PulseBloom(2.6f, 0.38f);
             MobileHaptics.Light();
             if (!isFinal)
             {
@@ -981,7 +981,7 @@ foundationCategories[index] = null; // Release the slot
                 string clearMsg = remaining <= 8
                     ? $"{cat} cleared in columns — {remaining} left!"
                     : $"{cat} cleared in columns — {remaining} remain";
-                PlayFeedbackToast.Ensure()?.Show(clearMsg, 2.4f);
+                PlayFeedbackToast.Ensure()?.Show(clearMsg, 2.2f);
             }
 
             CheckWinCondition();

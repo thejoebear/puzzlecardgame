@@ -406,10 +406,10 @@ public class CelestialSagaMap : MonoBehaviour
         c.a = 0f;
         title.color = c;
         float elapsed = 0f;
-        while (elapsed < 0.4f && title != null)
+        while (elapsed < 0.28f && title != null)
         {
             elapsed += Time.deltaTime;
-            c.a = Mathf.Clamp01(elapsed / 0.4f);
+            c.a = Mathf.Clamp01(elapsed / 0.28f);
             title.color = c;
             yield return null;
         }
@@ -503,7 +503,7 @@ public class CelestialSagaMap : MonoBehaviour
         }
 
         if (stars > 0)
-            return $"{index + 1}";
+            return stars >= 3 ? $"{index + 1} ★★★" : $"{index + 1}";
 
         return shortName;
     }
