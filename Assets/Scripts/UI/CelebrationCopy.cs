@@ -41,14 +41,18 @@ public static class CelebrationCopy
         return new string('★', stars) + new string('☆', 3 - stars);
     }
 
+    public static string FirstClearLine => "First clear on this node";
+    public static string MatchedBestLine => "Matched your best";
+    public static string MatchedBestClimbLine => "Matched your best — room to climb";
+
     public static string BestLine(int stars, int previousBestStars)
     {
         if (previousBestStars <= 0 && stars > 0)
-            return "First clear on this node";
+            return FirstClearLine;
         if (stars > previousBestStars)
             return $"New best — was {StarGlyphs(previousBestStars)}";
         if (stars == previousBestStars && stars > 0)
-            return stars >= 3 ? "Matched your best" : "Matched your best — room to climb";
+            return stars >= 3 ? MatchedBestLine : MatchedBestClimbLine;
         if (stars < previousBestStars)
             return $"Best remains {StarGlyphs(previousBestStars)} — chase it";
         return null;
