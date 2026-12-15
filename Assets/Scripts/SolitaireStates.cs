@@ -359,9 +359,13 @@ public class SolitaireWinState : SolitaireStateBase
                     if (isVoid && ProgressionManager.Instance != null)
                     {
                         int voids = ProgressionManager.Instance.GetVoidClears();
-                        if (voids == 3) dailySummary += " · Void Triad!";
-                        else if (voids == 7) dailySummary += " · Void Week!";
-                        else if (voids > 0 && voids % 7 == 0) dailySummary += $" · Void×{voids / 7}!";
+                        if (voids == 3 || voids == 7 || (voids > 0 && voids % 7 == 0))
+                        {
+                            if (voids == 3) dailySummary += " · Void Triad!";
+                            else if (voids == 7) dailySummary += " · Void Week!";
+                            else dailySummary += $" · Void×{voids / 7}!";
+                            MobileHaptics.Light();
+                        }
                     }
                     string voidTease = DailyRetentionCopy.UpcomingVoidTease();
                     if (!string.IsNullOrEmpty(voidTease))
