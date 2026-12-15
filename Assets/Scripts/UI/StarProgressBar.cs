@@ -72,12 +72,15 @@ public class StarProgressBar : MonoBehaviour
 
     private void WarnNearThreshold(int moves, int threeStar, int twoStar)
     {
-        // Pulse the fill when within 3 moves of losing a star tier
+        // Pulse at two-moves-out and again on the last safe move before a tier drop
         int threshold = -1;
-        if (moves > 0 && moves == threeStar - 2) threshold = threeStar;
-        else if (moves > 0 && moves == twoStar - 2) threshold = twoStar;
-        if (threshold < 0 || threshold == lastWarnedThreshold) return;
-        lastWarnedThreshold = threshold;
+        if (moves > 0 && (moves == threeStar - 2 || moves == threeStar - 1)) threshold = threeStar;
+        else if (moves > 0 && (moves == twoStar - 2 || moves == twoStar - 1)) threshold = twoStar;
+        if (threshold < 0) return;
+        // Encode which exact move fired so both -2 and -1 can pulse once each
+        int key = threshold * 10 + (moves % 10);
+        if (key == lastWarnedThreshold) return;
+        lastWarnedThreshold = key;
         if (warnPulseRoutine != null) StopCoroutine(warnPulseRoutine);
         warnPulseRoutine = StartCoroutine(WarnPulseRoutine());
     }

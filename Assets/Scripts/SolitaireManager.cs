@@ -1406,11 +1406,19 @@ public void UpdateMoveCountText()
             PlayFeedbackToast.Ensure()?.Show(msg, 1.8f);
         }
     }
-    else if (currentState is SolitairePlayState && activeLevel != null && currentStars == 3
-             && moveCount == Mathf.Max(1, activeLevel.threeStarMoves - 2))
+    else if (currentState is SolitairePlayState && activeLevel != null && currentStars == 3)
     {
-        PlayFeedbackToast.Ensure()?.Show("3★ on the line — two moves of slack", 1.6f);
-        if (moveCountText != null) StartCoroutine(FlashMoveCountAmber());
+        int slack = activeLevel.threeStarMoves - moveCount;
+        if (slack == 2)
+        {
+            PlayFeedbackToast.Ensure()?.Show("3★ on the line — two moves of slack", 1.6f);
+            if (moveCountText != null) StartCoroutine(FlashMoveCountAmber());
+        }
+        else if (slack == 1)
+        {
+            PlayFeedbackToast.Ensure()?.Show("Last move for 3★", 1.4f);
+            if (moveCountText != null) StartCoroutine(FlashMoveCountAmber());
+        }
     }
     lastStarCount = currentStars;
 
