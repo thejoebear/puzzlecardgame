@@ -1574,6 +1574,17 @@ foundationCategories[index] = null; // Release the slot
             }
             else
                 fresh = "Fresh Archive deal";
+
+            if (ProgressionManager.Instance != null
+                && !ProgressionManager.Instance.HasClearedDailyToday())
+            {
+                int streak = ProgressionManager.Instance.GetDailyStreak();
+                int hours = DailyChallengeManager.HoursUntilLocalMidnight();
+                if (streak > 0 && hours <= 6)
+                    fresh += $" · streak {streak} · {hours}h left";
+                else if (streak > 0)
+                    fresh += $" · streak {streak} still open";
+            }
         }
         PlayFeedbackToast.Ensure()?.Show(fresh, 1.5f);
         lastStarCount = 3;

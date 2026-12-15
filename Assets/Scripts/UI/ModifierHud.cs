@@ -75,6 +75,18 @@ public class ModifierHud : MonoBehaviour
                 lines.Add("The Void");
             else
                 lines.Add("Daily Archive");
+
+            // Compact streak clock — toast/menu own the loud anxiety; HUD just reminds.
+            if (ProgressionManager.Instance != null
+                && !ProgressionManager.Instance.HasClearedDailyToday())
+            {
+                int streak = ProgressionManager.Instance.GetDailyStreak();
+                int hours = DailyChallengeManager.HoursUntilLocalMidnight();
+                if (streak > 0 && hours <= 6)
+                    lines.Add($"streak {streak} · {hours}h");
+                else if (streak > 0)
+                    lines.Add($"streak {streak}");
+            }
         }
 
         bool boss = !level.isDailyChallenge && level.levelName != null && (
