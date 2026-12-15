@@ -177,7 +177,7 @@ if (motion == null) motion = cardObj.AddComponent<CardMotion>();
                 int levelIdx = levelManager != null ? levelManager.currentLevelIndex : 0;
                 bool firstLevel = levelIdx == 0;
                 bool lateCampaign = levelIdx >= 10;
-                float dealDur = firstLevel ? 0.22f : (lateCampaign ? 0.2f : 0.26f);
+                float dealDur = firstLevel ? 0.2f : (lateCampaign ? 0.18f : 0.24f);
                 CardDisplay dealtDisplay = display;
                 bool dealtFaceUp = faceUp;
                 motion.MoveTo(targetLocalPos, dealDur, () =>
@@ -189,13 +189,13 @@ if (motion == null) motion = cardObj.AddComponent<CardMotion>();
                 if (faceUp && cardObj.GetComponent<CardDraggable>() == null)
                     cardObj.AddComponent<CardDraggable>();
                 
-                yield return new WaitForSeconds(firstLevel ? 0.035f : (lateCampaign ? 0.025f : 0.04f));
+                yield return new WaitForSeconds(firstLevel ? 0.03f : (lateCampaign ? 0.022f : 0.035f));
             }
         }
 
         // Let the last glide land before reflow so columns don't snap mid-flight
         int settleIdx = levelManager != null ? levelManager.currentLevelIndex : 0;
-        float settleWait = settleIdx == 0 ? 0.22f : (settleIdx >= 10 ? 0.16f : 0.26f);
+        float settleWait = settleIdx == 0 ? 0.2f : (settleIdx >= 10 ? 0.14f : 0.24f);
         yield return new WaitForSeconds(settleWait);
         RefreshAllPileLayouts();
 

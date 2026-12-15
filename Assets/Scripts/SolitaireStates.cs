@@ -239,7 +239,7 @@ public class SolitaireWinState : SolitaireStateBase
 
     private IEnumerator DelayedVictoryPanel()
     {
-        float delay = 2.0f;
+        float delay = 1.85f;
         if (CelestialVFXManager.Instance != null) delay = CelestialVFXManager.Instance.winSequenceDelay;
         yield return new WaitForSeconds(delay);
 
@@ -295,20 +295,20 @@ public class SolitaireWinState : SolitaireStateBase
 
     private IEnumerator DeferredContinueNudge()
     {
-        yield return new WaitForSecondsRealtime(1.4f);
+        yield return new WaitForSecondsRealtime(1.25f);
         int idx = manager.levelManager != null ? manager.levelManager.currentLevelIndex : -1;
         if (idx == 0)
-            PlayFeedbackToast.Ensure()?.Show("Nice clear — Play continues into Level 2!", 2.7f);
+            PlayFeedbackToast.Ensure()?.Show("Nice clear — Play continues into Level 2!", 2.8f);
         else if (idx > 0 && idx < 9)
-            PlayFeedbackToast.Ensure()?.Show("Constellation grows. One more level?", 2.35f);
+            PlayFeedbackToast.Ensure()?.Show("Constellation grows. One more level?", 2.45f);
         else if (idx == 9)
-            PlayFeedbackToast.Ensure()?.Show("Boss down — the next map page awaits!", 2.8f);
+            PlayFeedbackToast.Ensure()?.Show("Boss down — the next map page awaits!", 2.9f);
         else if (idx == 10)
-            PlayFeedbackToast.Ensure()?.Show("New constellation — keep going!", 2.35f);
+            PlayFeedbackToast.Ensure()?.Show("New constellation — keep going!", 2.45f);
         else if (idx > 10 && idx < 14)
-            PlayFeedbackToast.Ensure()?.Show("Keep climbing — Apex awaits!", 2.35f);
+            PlayFeedbackToast.Ensure()?.Show("Keep climbing — Apex awaits!", 2.45f);
         else if (idx == 14)
-            PlayFeedbackToast.Ensure()?.Show("Apex cleared — hunt leftover stars on the map!", 2.8f);
+            PlayFeedbackToast.Ensure()?.Show("Apex cleared — hunt leftover stars on the map!", 2.9f);
     }
 }
 

@@ -19,8 +19,8 @@ public class Pile : MonoBehaviour
 
     [Header("Refinement")]
     public float pulseSpeed = 2.2f;
-    public float minHighlightAlpha = 0.42f;
-    public float maxHighlightAlpha = 0.98f;
+    public float minHighlightAlpha = 0.46f;
+    public float maxHighlightAlpha = 1f;
     public float silhouetteAlpha = 0.32f;
     public GameObject deckThicknessVisual; // New: Container for "fake" card layers to show depth
     public Sprite recycleSprite; // New: Icon for when stock is empty
@@ -53,7 +53,7 @@ public class Pile : MonoBehaviour
         // Foundations need a stronger empty-slot cue in landscape; stock recycle uses its own tint
         float a = silhouetteAlpha;
         if (type == PileType.Foundation)
-            a = Screen.width > Screen.height ? 0.56f : 0.44f;
+            a = Screen.width > Screen.height ? 0.6f : 0.46f;
         else if (type == PileType.Tableau)
             a = Screen.width > Screen.height ? 0.34f : 0.3f;
         c.a = a;
@@ -94,7 +94,7 @@ public class Pile : MonoBehaviour
             if (nearCompleteAura)
             {
                 Color c = auraBaseColor;
-                c.a = Mathf.Lerp(0.32f, 0.56f, Mathf.PingPong(Time.time * 2.8f, 1f));
+                c.a = Mathf.Lerp(0.34f, 0.6f, Mathf.PingPong(Time.time * 3.0f, 1f));
                 auraImage.color = c;
             }
         }
@@ -184,7 +184,7 @@ public class Pile : MonoBehaviour
                 }
                 
                 // Add a subtle rotation to the recycle icon
-                silhouetteImage.transform.localRotation = Quaternion.Euler(0, 0, Time.time * 72f);
+                silhouetteImage.transform.localRotation = Quaternion.Euler(0, 0, Time.time * 84f);
             }
             else
             {
