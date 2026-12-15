@@ -377,8 +377,8 @@ public static class CelebrationCopy
     public static string UnlockVoyageLine => "New voyage unlocked — head to the map";
     public static string FinalePerfectLine => "Saga mastered — every " + StarFilledGlyph + " claimed (" + SagaChartedMapLabel + ")";
     public static string FinaleLeftoverStarsLine => "Saga charted — chase leftover " + StarFilledGlyph + " (" + ChaseMapLabel + ")";
-    public static string BossApexMasteredPrefix => ConstellationWord + " apex mastered ";
-    public static string BossApexClearedLine => "Apex cleared — chase leftover " + StarFilledGlyph + " (" + ChaseStarsLabel + ")";
+    public static string BossApexMasteredPrefix => ConstellationWord + " " + ApexTitle.ToLowerInvariant() + " mastered ";
+    public static string BossApexClearedLine => ApexTitle + " cleared — chase leftover " + StarFilledGlyph + " (" + ChaseStarsLabel + ")";
 
     /// <summary>Daily stamp: perfect glyphs vs CHASE DAILY invite.</summary>
     public static string DailyStampLine(int stars) =>
@@ -467,7 +467,7 @@ public static class CelebrationCopy
 
     public static string ConstellationWord => "Constellation";
 
-    public static string ConstellationApexShort => ConstellationWord + " Apex";
+    public static string ConstellationApexShort => ConstellationWord + " " + ApexTitle;
 
     /// <summary>CTA-friendly short title from LevelData.levelName.</summary>
     public static string ShortLevelTitle(string levelName, int maxLen = ShortLevelTitleMaxLen)
