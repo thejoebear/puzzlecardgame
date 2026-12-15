@@ -44,7 +44,7 @@ public class LevelNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
         isPulsing = isCurrent;
 
         // Scale boss / current nodes for hierarchy; keep base for hover restore
-        baseScale = isBoss ? Vector3.one * 1.7f : (isCurrent ? Vector3.one * 1.42f : Vector3.one);
+        baseScale = isBoss ? Vector3.one * 1.72f : (isCurrent ? Vector3.one * 1.44f : Vector3.one);
         targetScale = baseScale;
 
         if (!isUnlocked)
@@ -210,7 +210,7 @@ public class LevelNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
             }
             // Soft breathe on idle current node (skip while hovered/pressed)
             if (targetScale == baseScale)
-                desired = baseScale * (1f + Mathf.Sin(pulseTime * 1.4f) * 0.1f);
+                desired = baseScale * (1f + Mathf.Sin(pulseTime * 1.45f) * 0.105f);
         }
 
         transform.localScale = Vector3.Lerp(transform.localScale, desired, Time.deltaTime * transitionSpeed);
