@@ -1749,7 +1749,7 @@ public void FlashPileHighlight(Pile pile, float seconds)
 
     private System.Collections.IEnumerator FlashPileHighlightRoutine(Pile pile, float seconds)
     {
-        yield return new WaitForSeconds(seconds);
+        yield return new WaitForSecondsRealtime(seconds);
         if (pile != null) pile.SetHighlight(false);
     }
 
