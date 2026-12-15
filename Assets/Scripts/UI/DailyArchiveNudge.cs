@@ -47,15 +47,16 @@ public class DailyArchiveNudge : MonoBehaviour
         ProgressionManager.Instance.ExpireBrokenDailyStreak();
 
         int streak = ProgressionManager.Instance.GetDailyStreak();
-        if (streak < 3) return;
+        if (streak < 2) return;
         if (ProgressionManager.Instance.HasClearedDailyToday()) return;
 
         int hour = System.DateTime.Now.Hour;
         string mode = DailyRetentionCopy.ModeLabelToday();
         string voidTease = DailyRetentionCopy.UpcomingVoidTease();
+        bool voidPressure = DailyChallengeManager.DaysUntilNextVoid() <= 1;
 
-        // Evening last-chance (streak ≥ 3).
-        if (hour >= EveningHourLocal)
+        // Evening last-chance (streak ≥ 3, or ≥ 2 on Void eve / Void day).
+        if (hour >= EveningHourLocal && (streak >= 3 || (streak >= 2 && voidPressure)))
         {
             string tipId = "daily_lastchance_" + DailyChallengeManager.TodayYmd();
             if (ProgressionManager.Instance.HasSeenTip(tipId)) return;
@@ -66,8 +67,8 @@ public class DailyArchiveNudge : MonoBehaviour
             return;
         }
 
-        // Dusk warn (streak ≥ 3) — clock gets louder before last-chance.
-        if (hour >= DuskHourLocal && streak >= 3)
+        // Dusk warn (streak ≥ 3, or ≥ 2 on Void eve / Void day).
+        if (hour >= DuskHourLocal && (streak >= 3 || (streak >= 2 && voidPressure)))
         {
             string tipId = "daily_dusk_" + DailyChallengeManager.TodayYmd();
             if (ProgressionManager.Instance.HasSeenTip(tipId)) return;

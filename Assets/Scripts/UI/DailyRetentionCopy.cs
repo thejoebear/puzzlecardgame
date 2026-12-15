@@ -2,7 +2,7 @@ using UnityEngine;
 
 /// <summary>
 /// Shared Daily/Void retention copy helpers so menu, HUD, lose, restart, tip, and nudge stay in sync.
-/// Owns clock + upcoming Void phrasing (Tight/Fog/Deep tomorrow or in Nd).
+/// Owns clock + upcoming Void phrasing (tonight / tomorrow / in Nd).
 /// Toast/HUD/menu only — celebration panel owned elsewhere (#9).
 /// </summary>
 public static class DailyRetentionCopy
