@@ -184,20 +184,24 @@ public class VictoryPanelController : MonoBehaviour
         LevelData level = manager.activeLevel;
 
         if (stars >= 3)
-            return $"Moves {moves}  ·  3★ at {level.threeStarMoves} or fewer";
+            return $"Moves {moves}  ·  locked 3★ (≤{level.threeStarMoves})";
 
         if (stars == 2)
         {
-            int over = moves - level.threeStarMoves;
-            if (over > 0)
-                return $"Moves {moves}  ·  {over} over 3★ ({level.threeStarMoves})";
-            return $"Moves {moves}  ·  2★ band";
+            int shave = moves - level.threeStarMoves;
+            if (shave <= 0)
+                return $"Moves {moves}  ·  2★ band";
+            if (shave == 1)
+                return $"Moves {moves}  ·  shave 1 move for ★★★";
+            return $"Moves {moves}  ·  shave {shave} moves for ★★★ (≤{level.threeStarMoves})";
         }
 
-        int overTwo = moves - level.twoStarMoves;
-        if (overTwo > 0)
-            return $"Moves {moves}  ·  {overTwo} over 2★ ({level.twoStarMoves}) — one tighter clear unlocks ★★☆";
-        return $"Moves {moves}  ·  shave a few for 2★ ({level.twoStarMoves})";
+        int shaveTwo = moves - level.twoStarMoves;
+        if (shaveTwo <= 0)
+            return $"Moves {moves}  ·  on the edge of 2★ (≤{level.twoStarMoves})";
+        if (shaveTwo == 1)
+            return $"Moves {moves}  ·  shave 1 move for ★★☆";
+        return $"Moves {moves}  ·  shave {shaveTwo} moves for ★★☆ (≤{level.twoStarMoves})";
     }
 
     private void ApplyContinueCta(SolitaireManager manager, bool isDaily, bool hasNext)
