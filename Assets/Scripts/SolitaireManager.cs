@@ -33,7 +33,7 @@ public Deck deck;
     public float baseCardSpacing = 124f;
     public float minCardSpacing = 17f;
     public float bottomPadding = 20f;
-    public float wasteFanSpacing = 144f;
+    public float wasteFanSpacing = 148f;
     [Tooltip("Extra bottom pad in portrait so long stacks clear the home indicator.")]
     public float portraitBottomPadding = 24f;
 
@@ -902,7 +902,7 @@ foundationCategories[index] = null; // Release the slot
                         FlashPileHighlight(lockedPile, 1.7f);
                         var unlockMotion = lockedPile.GetComponent<CardMotion>()
                             ?? lockedPile.gameObject.AddComponent<CardMotion>();
-                        unlockMotion.PopSnap(0.78f);
+                        unlockMotion.PopSnap(0.8f);
                         PlayFeedbackToast.Ensure()?.Show("Foundation unlocked!", 1.9f);
                         ShipLog.Info($"[Unlocking] Foundation Slot {i} has been unlocked by celestial progress!");
                         break;
@@ -1000,7 +1000,7 @@ foundationCategories[index] = null; // Release the slot
                     FlashPileHighlight(lockedPile, 1.7f);
                     var unlockMotion = lockedPile.GetComponent<CardMotion>()
                         ?? lockedPile.gameObject.AddComponent<CardMotion>();
-                    unlockMotion.PopSnap(0.78f);
+                    unlockMotion.PopSnap(0.8f);
                     PlayFeedbackToast.Ensure()?.Show("Foundation unlocked!", 1.9f);
                     break;
                 }
@@ -1130,8 +1130,8 @@ foundationCategories[index] = null; // Release the slot
             // Soft pulse so the continue CTA reads as the victory climax
             var juice = nlBtn.GetComponent<UIButtonJuice>();
             if (juice == null) juice = nlBtn.gameObject.AddComponent<UIButtonJuice>();
-            juice.pulseScaleAmount = 0.48f;
-            juice.pulseSpeed = 6.7f;
+            juice.pulseScaleAmount = 0.485f;
+            juice.pulseSpeed = 6.75f;
             juice.SetPulse(true);
         }
     }
@@ -1791,7 +1791,7 @@ internal float GetWasteFanSpacing()
             fan = Mathf.Max(fan * 0.55f, Mathf.Clamp(rt.rect.width * 0.22f, 28f, 52f));
     }
     if (Screen.width > Screen.height)
-        fan = Mathf.Clamp(Mathf.Max(fan, 64f), 64f, 124f);
+        fan = Mathf.Clamp(Mathf.Max(fan, 64f), 64f, 126f);
     else
         fan = Mathf.Clamp(fan, 36f, 66f);
     return fan;
@@ -1838,7 +1838,7 @@ public void RefreshPileVisuals(PileType type, int index)
                 int fanRelativeIndex = Mathf.Max(0, cardIndex - fanStartIndex);
                 // Lift the top waste card a hair so the playable tip reads in the fan
                 bool topOfFan = cardIndex == totalCards - 1;
-                Vector3 fanPos = new Vector3(fanRelativeIndex * GetWasteFanSpacing(), topOfFan ? 88f : 0f, 0);
+                Vector3 fanPos = new Vector3(fanRelativeIndex * GetWasteFanSpacing(), topOfFan ? 90f : 0f, 0);
                 // Older fan cards slide into place; newest stays instant so DrawStock can read its target
                 CardMotion wasteMotion = child.GetComponent<CardMotion>();
                 bool isNewest = cardIndex == totalCards - 1;
