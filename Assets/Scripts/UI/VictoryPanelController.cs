@@ -25,6 +25,11 @@ public class VictoryPanelController : MonoBehaviour
     private ContinueMode continueMode = ContinueMode.NextLevel;
     private Coroutine continueGateRoutine;
 
+    private const float ContinueGateMinSeconds = 0.2f;
+    private const float ContinueGateMaxSeconds = 2.5f;
+    private const float ContinueGateFallbackSeconds = 0.35f;
+    private const float ContinueGateDimAlpha = 0.45f;
+
     void Awake()
     {
         Cache();
@@ -328,7 +333,7 @@ public class VictoryPanelController : MonoBehaviour
         if (btn == null) return;
 
         VictoryStarIgnition ignition = GetComponentInChildren<VictoryStarIgnition>(true);
-        float delay = 0.35f;
+        float delay = ContinueGateFallbackSeconds;
         if (ignition != null)
             delay = ignition.initialDelay + ignition.delayBetweenStars * Mathf.Max(1, stars) + ignition.popDuration * 0.5f;
 
@@ -344,11 +349,11 @@ public class VictoryPanelController : MonoBehaviour
         if (nextLabel != null)
         {
             Color dim = labelColor;
-            dim.a = 0.45f;
+            dim.a = ContinueGateDimAlpha;
             nextLabel.color = dim;
         }
 
-        yield return new WaitForSeconds(Mathf.Clamp(delay, 0.2f, 2.5f));
+        yield return new WaitForSeconds(Mathf.Clamp(delay, ContinueGateMinSeconds, ContinueGateMaxSeconds));
 
         if (btn != null) btn.interactable = true;
         if (nextLabel != null) nextLabel.color = labelColor;
