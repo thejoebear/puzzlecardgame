@@ -636,10 +636,11 @@ public static class CelebrationCopy
     public static string LoseGuidanceAbility =>
         SpendCoinsOnPhrase + AbilityAstralSight + ", " + AbilityGravitationalPull + ", " + OrTipWord + AbilityNebula + EmDashSeparator + OrTipWord + LoseRestartDefaultSentence + SlashSeparator + MapLabel + ".";
     public static string ForANewPhrase => "for a new ";
+    public static string OpenTipVerb => "open ";
     public static string ToLeavePhrase => "to leave";
     public static string EarnAbilityCoinsPhrase => "a level to earn ability coins";
     public static string LoseGuidanceDefault =>
-        "Out of " + MovesTipWord + ". " + LoseRestartDefaultSentence + " " + ForANewPhrase + DealWord.ToLowerInvariant() + ", open " + MapLabel + " " + ToLeavePhrase + ", " + OrTipWord + ClearGradeWord + " " + EarnAbilityCoinsPhrase + ".";
+        "Out of " + MovesTipWord + ". " + LoseRestartDefaultSentence + " " + ForANewPhrase + DealWord.ToLowerInvariant() + ", " + OpenTipVerb + MapLabel + " " + ToLeavePhrase + ", " + OrTipWord + ClearGradeWord + " " + EarnAbilityCoinsPhrase + ".";
 
     public static string OnlyTipWord => "Only";
     public static string LeftTipWord => LeftWord.ToLowerInvariant();
