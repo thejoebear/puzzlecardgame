@@ -27,37 +27,47 @@ public class MoveCountRoller : MonoBehaviour
         if (moveText == null) return;
 
         StopAllCoroutines();
+        if (AccessibilitySettings.ReducedMotion)
+        {
+            moveText.text = string.Format(labelFormat, targetValue);
+            moveText.transform.localScale = Vector3.one;
+            return;
+        }
         StartCoroutine(RollRoutine(targetValue));
     }
 
     private IEnumerator RollRoutine(int targetValue)
     {
         float elapsed = 0;
-        
+
         while (elapsed < rollDuration)
         {
             elapsed += Time.unscaledDeltaTime;
             float t = elapsed / rollDuration;
-            
+
             // Out-cubic easing
             t = 1f - Mathf.Pow(1f - t, 3);
-            
+
             int currentValue = Mathf.RoundToInt(Mathf.Lerp(0, targetValue, t));
             moveText.text = string.Format(labelFormat, currentValue);
-            
-            // Subtle rhythmic "tick" could be added here
-            
+
             yield return null;
         }
 
         moveText.text = string.Format(labelFormat, targetValue);
-        
+
         // Final pop effect
         yield return StartCoroutine(PopRoutine());
     }
 
     private IEnumerator PopRoutine()
     {
+        if (AccessibilitySettings.ReducedMotion)
+        {
+            moveText.transform.localScale = Vector3.one;
+            yield break;
+        }
+
         float elapsed = 0;
         Vector3 originalScale = Vector3.one;
 

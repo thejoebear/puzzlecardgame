@@ -28,47 +28,57 @@ public class LevelSelectUI : MonoBehaviour
             else DestroyImmediate(child);
         }
 
-        if (solitaireManager == null || solitaireManager.levelManager.levels == null) return;
+        if (solitaireManager == null || solitaireManager.levelManager == null
+            || solitaireManager.levelManager.levels == null) return;
 
         for (int i = 0; i < solitaireManager.levelManager.levels.Count; i++)
         {
             int index = i;
             LevelData level = solitaireManager.levelManager.levels[i];
-bool unlocked = ProgressionManager.Instance == null || ProgressionManager.Instance.IsLevelUnlocked(index);
+            bool unlocked = ProgressionManager.Instance == null || ProgressionManager.Instance.IsLevelUnlocked(index);
 
             GameObject btnObj = Instantiate(levelButtonPrefab, contentParent);
             btnObj.name = $"LevelButton_{index}";
-            btnObj.SetActive(true); // Ensure visibility if prefab was hidden
+            btnObj.SetActive(true);
 
             Button btn = btnObj.GetComponent<Button>();
             TextMeshProUGUI txt = btnObj.GetComponentInChildren<TextMeshProUGUI>();
+            string levelName = level != null ? level.levelName : $"Level {index + 1}";
 
-            txt.text = level.levelName;
-            
+            if (txt != null) txt.text = levelName;
+
             if (unlocked)
             {
-                btn.interactable = true;
-                btn.onClick.AddListener(() => mainMenuManager.StartLevel(index));
-                txt.color = Color.white;
-                
-                // Show stars
-                int stars = 0;
-                if (ProgressionManager.Instance != null)
+                if (btn != null)
                 {
-                    stars = ProgressionManager.Instance.GetStars(index);
+                    btn.interactable = true;
+                    btn.onClick.RemoveAllListeners();
+                    if (mainMenuManager != null)
+                    {
+                        int captured = index;
+                        btn.onClick.AddListener(() => mainMenuManager.StartLevel(captured));
+                    }
                 }
-                
+                if (txt != null) txt.color = Color.white;
+
+                int stars = ProgressionManager.Instance != null
+                    ? ProgressionManager.Instance.GetStars(index)
+                    : 0;
+
                 string starStr = "";
-                for(int s=0; s<stars; s++) starStr += "*";
-                for(int s=stars; s<3; s++) starStr += "-";
-                
-                txt.text += $"\n{starStr}";
-}
-else
-{
-                btn.interactable = false;
-                txt.text = "LOCKED";
-                txt.color = new Color(1, 1, 1, 0.3f);
+                for (int s = 0; s < stars; s++) starStr += "*";
+                for (int s = stars; s < 3; s++) starStr += "-";
+
+                if (txt != null) txt.text += $"\n{starStr}";
+            }
+            else
+            {
+                if (btn != null) btn.interactable = false;
+                if (txt != null)
+                {
+                    txt.text = "LOCKED";
+                    txt.color = new Color(1, 1, 1, 0.3f);
+                }
             }
         }
     }

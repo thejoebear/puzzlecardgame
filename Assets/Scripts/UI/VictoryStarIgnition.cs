@@ -5,8 +5,7 @@ using System.Collections;
 public class VictoryStarIgnition : MonoBehaviour
 {
     [Header("Components")]
-    public Image[] starIcons; // Array of 3 star icons
-    public GameObject sparklePrefab; // Optional sparkle effect
+    public Image[] starIcons;
 
     [Header("Visual Settings")]
     public Color inactiveColor = new Color(0.2f, 0.2f, 0.2f, 0.6f);
@@ -18,6 +17,8 @@ public class VictoryStarIgnition : MonoBehaviour
 
     public void IgniteStars(int starCount)
     {
+        if (starIcons == null || starIcons.Length == 0) return;
+
         // Reset state
         for (int i = 0; i < starIcons.Length; i++)
         {
@@ -29,6 +30,17 @@ public class VictoryStarIgnition : MonoBehaviour
         }
         
         StopAllCoroutines();
+        if (AccessibilitySettings.ReducedMotion)
+        {
+            for (int i = 0; i < starIcons.Length; i++)
+            {
+                if (starIcons[i] == null) continue;
+                bool earned = i < starCount;
+                starIcons[i].color = earned ? activeColor : inactiveColor;
+                starIcons[i].transform.localScale = Vector3.one;
+            }
+            return;
+        }
         StartCoroutine(IgniteRoutine(starCount));
     }
 
@@ -38,6 +50,12 @@ public class VictoryStarIgnition : MonoBehaviour
 
         for (int i = 0; i < starIcons.Length; i++)
         {
+            if (starIcons[i] == null)
+            {
+                yield return new WaitForSeconds(delayBetweenStars);
+                continue;
+            }
+
             if (i < starCount)
             {
                 // Star is earned
@@ -45,12 +63,6 @@ public class VictoryStarIgnition : MonoBehaviour
                 
                 // Play pop sound
                 if (AudioManager.Instance != null) AudioManager.Instance.PlayCardFlick(); // Use flick as a temp pop sound
-                
-                // Optional: Spawn stardust/sparkle at star position
-                if (CelestialVFXManager.Instance != null)
-                {
-                    // If there's a sparkle prefab we can use
-                }
             }
             else
             {

@@ -22,9 +22,11 @@ public class VisualTheme : ScriptableObject
 
     [Header("Cards")]
     public Sprite cardBackSprite;
+    public Sprite cardFrontSprite;
+    public Sprite mysteryIconSprite;
     public Color cardFrontColor = Color.white;
     public Color headerColor = new Color(0.9f, 0.9f, 0.6f);
-    
+
     [Header("Categories")]
     public List<CategoryVisuals> categoryVisuals = new List<CategoryVisuals>();
 
@@ -36,6 +38,7 @@ public class VisualTheme : ScriptableObject
 
     public CategoryVisuals GetVisuals(CardCategory category)
     {
-        return categoryVisuals.Find(v => v.category == category);
+        if (categoryVisuals == null) return null;
+        return categoryVisuals.Find(v => v != null && v.category == category);
     }
 }

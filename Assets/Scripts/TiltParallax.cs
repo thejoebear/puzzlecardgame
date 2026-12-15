@@ -10,7 +10,9 @@ public class TiltParallax : MonoBehaviour
 
     void Update()
     {
+        if (AccessibilitySettings.ReducedMotion) return;
         if (Mouse.current == null) return;
+        if (Screen.width <= 0 || Screen.height <= 0) return;
 
         // Get mouse position in normalized screen coordinates (-1 to 1)
         Vector2 mousePos = Mouse.current.position.ReadValue();

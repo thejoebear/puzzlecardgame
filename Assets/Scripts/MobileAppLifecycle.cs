@@ -1,7 +1,7 @@
 using UnityEngine;
 
 /// <summary>
-/// iOS backgrounding: pause music, restore on resume. Keeps battery-saver FPS.
+/// iOS/Android backgrounding: pause music, restore on resume. Keeps battery-saver FPS.
 /// </summary>
 public class MobileAppLifecycle : MonoBehaviour
 {
@@ -28,12 +28,23 @@ public class MobileAppLifecycle : MonoBehaviour
         Instance = this;
         DontDestroyOnLoad(gameObject);
 
-        // Prefer a stable mobile frame budget unless battery saver already set 30.
         if (PlayerPrefs.GetInt("BatterySaver", 0) != 1 && Application.targetFrameRate <= 0)
             Application.targetFrameRate = 60;
 
         Screen.sleepTimeout = SleepTimeout.SystemSetting;
         Application.runInBackground = false;
+
+        // Ship target is landscape iOS; keep autorotate within landscape only.
+        Screen.autorotateToPortrait = false;
+        Screen.autorotateToPortraitUpsideDown = false;
+        Screen.autorotateToLandscapeLeft = true;
+        Screen.autorotateToLandscapeRight = true;
+        if (Screen.orientation != ScreenOrientation.LandscapeLeft
+            && Screen.orientation != ScreenOrientation.LandscapeRight
+            && Screen.orientation != ScreenOrientation.AutoRotation)
+        {
+            Screen.orientation = ScreenOrientation.AutoRotation;
+        }
     }
 
     void OnApplicationPause(bool pauseStatus)
@@ -58,7 +69,9 @@ public class MobileAppLifecycle : MonoBehaviour
         else
         {
             AudioListener.pause = false;
-            if (musicWasPlaying && BackgroundMusicManager.Instance != null)
+            // Don't un-pause music if the in-run pause menu still owns the freeze.
+            bool menuPaused = Time.timeScale < 0.01f;
+            if (musicWasPlaying && !menuPaused && BackgroundMusicManager.Instance != null)
                 BackgroundMusicManager.Instance.Resume();
         }
     }
