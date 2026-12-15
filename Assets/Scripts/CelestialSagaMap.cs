@@ -423,12 +423,12 @@ public class CelestialSagaMap : MonoBehaviour
     private System.Collections.IEnumerator PulseCurrentPath(LineView line, float baseAlpha)
     {
         // Wait for fade-in, then soft pulse so the path to the current node stays findable
-        yield return new WaitForSeconds(0.4f);
+        yield return new WaitForSeconds(0.32f);
         while (line != null && line.image != null && line.gameObject.activeInHierarchy)
         {
-            float t = Mathf.PingPong(Time.time * 1.15f, 1f);
+            float t = Mathf.PingPong(Time.time * 1.3f, 1f);
             Color c = line.image.color;
-            c.a = Mathf.Lerp(baseAlpha * 0.5f, Mathf.Min(1f, baseAlpha + 0.14f), t);
+            c.a = Mathf.Lerp(baseAlpha * 0.45f, Mathf.Min(1f, baseAlpha + 0.16f), t);
             line.image.color = c;
             yield return null;
         }
