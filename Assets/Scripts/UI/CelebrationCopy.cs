@@ -370,9 +370,12 @@ public static class CelebrationCopy
         return stars >= MaxStars ? FinalePerfectLine : FinaleLeftoverStarsLine;
     }
 
+    /// <summary>Mid-saga apex beat: perfect → mastered + NEXT CONSTELLATION; else leftover CHASE STARS.</summary>
     public static string BossClearLine(bool isBoss, int stars) =>
         !isBoss ? null
-        : (stars >= MaxStars ? BossApexMasteredPrefix + StarGlyphs(MaxStars) : BossApexClearedLine);
+        : (stars >= MaxStars
+            ? BossApexMasteredPrefix + StarGlyphs(MaxStars) + " — " + NextConstellationLabel
+            : BossApexClearedLine);
 
     public static string LoseStarNudgeThree(int threeStarMoves) =>
         $" Still inside the {MaxStars}{StarFilledGlyph} line (≤ {threeStarMoves}).";
