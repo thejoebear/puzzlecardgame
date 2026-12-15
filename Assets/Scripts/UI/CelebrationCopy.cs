@@ -208,6 +208,12 @@ public static class CelebrationCopy
     public const float ContinueGateMinSeconds = 0.2f;
     public const float ContinueGateMaxSeconds = 2.5f;
     public const float ContinueGateFallbackSeconds = 0.35f;
+
+    public static float ClampContinueGateSeconds(float delay) =>
+        Mathf.Clamp(delay, ContinueGateMinSeconds, ContinueGateMaxSeconds);
+
+    public static float ClampLoseRestartGateSeconds(float delay) =>
+        Mathf.Clamp(delay, LoseRestartGateMinSeconds, LoseRestartGateMaxSeconds);
     public const float IgnitionPopSettleFactor = 0.5f;
     /// <summary>Fallback delay before Present when CelestialVFXManager has no winSequenceDelay.</summary>
     public const float VictoryPresentDelayFallbackSeconds = 2.0f;

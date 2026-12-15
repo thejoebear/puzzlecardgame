@@ -480,7 +480,7 @@ public class VictoryPanelController : MonoBehaviour
         CelebrationCopy.SetLabelAlpha(nextLabel, CelebrationCopy.GateDimAlpha);
 
         // Scaled WaitForSeconds — matches VictoryStarIgnition timing (same timeScale)
-        yield return new WaitForSeconds(Mathf.Clamp(delay, CelebrationCopy.ContinueGateMinSeconds, CelebrationCopy.ContinueGateMaxSeconds));
+        yield return new WaitForSeconds(CelebrationCopy.ClampContinueGateSeconds(delay));
 
         if (btn != null) btn.interactable = true;
         if (nextLabel != null) nextLabel.color = labelColor;

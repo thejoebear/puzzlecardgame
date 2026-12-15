@@ -204,10 +204,7 @@ public class GameOverPanelController : MonoBehaviour
         CelebrationCopy.SetLabelAlpha(restartLabel, CelebrationCopy.GateDimAlpha);
 
         // Scaled WaitForSeconds — same clock as the rest of board/UI timing
-        yield return new WaitForSeconds(Mathf.Clamp(
-            delay,
-            CelebrationCopy.LoseRestartGateMinSeconds,
-            CelebrationCopy.LoseRestartGateMaxSeconds));
+        yield return new WaitForSeconds(CelebrationCopy.ClampLoseRestartGateSeconds(delay));
 
         if (btn != null) btn.interactable = true;
         if (restartLabel != null) restartLabel.color = labelColor;
