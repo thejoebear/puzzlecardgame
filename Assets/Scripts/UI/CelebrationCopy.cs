@@ -624,9 +624,10 @@ public static class CelebrationCopy
         "Out of " + MovesTipWord + ". " + LoseRestartDefaultSentence + " " + ForANewPhrase + DealWord.ToLowerInvariant() + ", open " + MapLabel + " " + ToLeavePhrase + ", or " + ClearGradeWord + " " + EarnAbilityCoinsPhrase + ".";
 
     public static string OnlyTipWord => "Only";
+    public static string LeftTipWord => LeftWord.ToLowerInvariant();
     /// <summary>Near-miss lead; empty at 1 card so LoseTitleOneCard owns that beat.</summary>
     public static string LoseNearMissLead(int remaining) =>
-        remaining <= 1 ? "" : OnlyTipWord + " " + remaining + " " + CardsTipWord + " left. ";
+        remaining <= 1 ? "" : OnlyTipWord + " " + remaining + " " + CardsTipWord + " " + LeftTipWord + ". ";
 
     public static string EndedAtPhrase => " Ended at ";
     public static string LoseMovesTrail(int moveCount) =>
