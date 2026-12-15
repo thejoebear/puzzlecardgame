@@ -1116,6 +1116,7 @@ foundationCategories[index] = null; // Release the slot
 
         if (firstClear && isCampaign) core += " · first";
         if (bossNode) core += " · boss";
+        if (currentStars <= 1) core += " · floor";
         return core;
     }
 
@@ -1738,9 +1739,7 @@ public void UpdateMoveCountText()
         string grade = currentStars == 2 ? "2★" : "1★";
         int prevStake = AbilityEconomy.WinPayout(lastStarCount, prevBest, isCampaign, bossNode, out _);
         int lost = Mathf.Max(0, prevStake - fullStake);
-        string dropMsg = lost > 0
-            ? $"{grade} now — stake {fullStake}c (−{lost}c)"
-            : $"{grade} now — stake {fullStake}c";
+        string dropMsg = $"{grade} now — stake {fullStake}c{AbilityEconomy.SlipCue(lost)}";
         // Stake drop is urgent so it isn't buried under move feedback.
         PlayFeedbackToast.Ensure()?.Show(dropMsg, 1.7f, urgent: true);
         if (currentStars == 1
@@ -1783,6 +1782,10 @@ public void UpdateMoveCountText()
             string warn = slip > 0
                 ? $"2 moves to keep {currentStars}★ — slip costs {slip}c"
                 : $"2 moves to keep {currentStars}★ — next stake {nextStake}c";
+            if (slip >= AbilityEconomy.NebulaCostDefault)
+                warn += " · covers Nebula";
+            else if (slip >= AbilityEconomy.PullCostDefault)
+                warn += " · covers Pull";
             PlayFeedbackToast.Ensure()?.Show(warn, 1.8f);
             if (AbilitySystem.Instance != null && AbilitySystem.Instance.isNebulaActive)
             {

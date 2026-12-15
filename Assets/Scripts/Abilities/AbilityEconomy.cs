@@ -97,6 +97,12 @@ public static class AbilityEconomy
     /// <summary>Cast spend marker using the unicode minus used by toast tone detection.</summary>
     public static string SpendCue(int cost) => $"(−{cost})";
 
+    /// <summary>Refund marker for failed casts (pairs with SpendCue).</summary>
+    public static string RefundCue(int amount) => $"+{amount} refunded";
+
+    /// <summary>Stake slip marker for star-drop / warn toasts.</summary>
+    public static string SlipCue(int coinsLost) => coinsLost > 0 ? $" (−{coinsLost}c)" : "";
+
     public static bool IsBossLevel(string levelName, int levelIndex)
     {
         if (levelIndex >= 0 && (levelIndex % 10) == 9) return true;

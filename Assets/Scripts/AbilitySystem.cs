@@ -327,10 +327,10 @@ public class AbilitySystem : MonoBehaviour
             string msg;
             if (string.IsNullOrEmpty(reason))
                 msg = refund > 0
-                    ? $"{abilityName}: nothing to do · +{refund} refunded · {walletCue}"
+                    ? $"{abilityName}: nothing to do · {AbilityEconomy.RefundCue(refund)} · {walletCue}"
                     : $"{abilityName}: nothing to do";
             else if (refund > 0 && reason.IndexOf("refund", System.StringComparison.OrdinalIgnoreCase) < 0)
-                msg = $"{abilityName}: {reason} · +{refund} refunded · {walletCue}";
+                msg = $"{abilityName}: {reason} · {AbilityEconomy.RefundCue(refund)} · {walletCue}";
             else
                 msg = $"{abilityName}: {reason}";
             // Refunds jump the queue so failed casts feel instant.
