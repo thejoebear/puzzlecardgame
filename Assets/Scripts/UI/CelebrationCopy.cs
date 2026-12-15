@@ -213,6 +213,8 @@ public static class CelebrationCopy
     #region Copy — headlines, grades, CTAs, summary beats, lose guidance
     // Vocabulary atoms below compose CTAs, headlines, and tips — prefer extending atoms over new literals.
     public static string SummarySeparator => "  ·  ";
+    /// <summary>Compact middle-dot separator for CTAs and best-line suffixes (tighter than SummarySeparator).</summary>
+    public static string CtaDotSeparator => " · ";
 
     public static string DailyWord => "DAILY";
     public static string DailyTitle => TitleCaseWord(DailyWord);
@@ -349,10 +351,10 @@ public static class CelebrationCopy
 
     public static string BestTitle => TitleCaseWord(BestWord);
     public static string WasTipWord => "was";
-    public static string NewBestPrefix => NewWord + " " + BestWord + " · " + WasTipWord + " ";
+    public static string NewBestPrefix => NewWord + " " + BestWord + CtaDotSeparator + WasTipWord + " ";
     public static string BestRemainsPrefix => BestTitle + " " + RemainsWord + " ";
     public static string BestRemainsSuffix => " — " + ChaseTipVerb + " " + StarFilledGlyph;
-    public static string NewBestSuffix => " · " + ChaseTipVerb + " " + MoreTipWord + " " + StarFilledGlyph;
+    public static string NewBestSuffix => CtaDotSeparator + ChaseTipVerb + " " + MoreTipWord + " " + StarFilledGlyph;
 
     /// <summary>Legacy single-glyph first-clear string; prefer BestLine for star count.</summary>
     public static string FirstClearLine => FirstClearPrefix + StarFilledGlyph + FirstClearSuffix;
@@ -520,23 +522,23 @@ public static class CelebrationCopy
 
     public static string KeepGoingLabel => "KEEP GOING";
 
-    public static string KeepGoingPrefix => KeepGoingLabel + " · ";
+    public static string KeepGoingPrefix => KeepGoingLabel + CtaDotSeparator;
 
     public static string OnwardLabel => "ONWARD";
 
-    public static string OnwardPrefix => OnwardLabel + " · ";
+    public static string OnwardPrefix => OnwardLabel + CtaDotSeparator;
 
     public static string NextLabel => "NEXT";
 
-    public static string NextPrefix => NextLabel + " · ";
+    public static string NextPrefix => NextLabel + CtaDotSeparator;
 
     public static string NextApexLabel => NextPrefix + ApexTitle;
 
-    public static string NextApexPrefix => NextApexLabel + " · ";
+    public static string NextApexPrefix => NextApexLabel + CtaDotSeparator;
 
     public static string NextConstellationLabel => NextLabel + " " + ConstellationWord.ToUpperInvariant();
 
-    public static string NextConstellationPrefix => NextConstellationLabel + " · ";
+    public static string NextConstellationPrefix => NextConstellationLabel + CtaDotSeparator;
 
     public static string NextVoyageLabel => NextPrefix + VoyageWord;
 
