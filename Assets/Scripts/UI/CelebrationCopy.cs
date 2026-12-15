@@ -629,13 +629,14 @@ public static class CelebrationCopy
     /// <summary>
     /// Replay CTA: daily under-perfect → CHASE DAILY; campaign under-best → CHASE STARS; else REPLAY/REPLAY DAILY.
     /// </summary>
-    public static string ReplayLabel(bool isDaily, int stars, int previousBestStars)
-    {
-        if (isDaily)
-            return InvitesStarChase(stars) ? ChaseDailyLabel : ReplayDailyLabel;
-        if (InvitesStarChase(stars) || IsBelowBest(stars, previousBestStars)) return ChaseStarsLabel;
-        return ReplayLabelDefault;
-    }
+    public static string DailyReplayLabel(int stars) =>
+        InvitesStarChase(stars) ? ChaseDailyLabel : ReplayDailyLabel;
+
+    public static string CampaignReplayLabel(int stars, int previousBestStars) =>
+        InvitesStarChase(stars) || IsBelowBest(stars, previousBestStars) ? ChaseStarsLabel : ReplayLabelDefault;
+
+    public static string ReplayLabel(bool isDaily, int stars, int previousBestStars) =>
+        isDaily ? DailyReplayLabel(stars) : CampaignReplayLabel(stars, previousBestStars);
 
     public static string MoveTipWord => MoveWord.ToLowerInvariant();
     public static string ShaveWord => "shave";
