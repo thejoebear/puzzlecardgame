@@ -1431,6 +1431,7 @@ foundationCategories[index] = null; // Release the slot
                     msg += $" · {DailyRetentionCopy.DiesInClock(streak)}";
             }
             PlayFeedbackToast.Ensure()?.Show(msg, 1.7f);
+            MobileHaptics.Light();
         }
         else if (activeLevel != null && activeLevel.isDailyChallenge
             && ProgressionManager.Instance != null
