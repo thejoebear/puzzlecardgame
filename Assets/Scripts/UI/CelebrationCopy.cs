@@ -86,4 +86,10 @@ public static class CelebrationCopy
     public static string LoseTitle(bool nearMiss) => nearMiss ? "SO CLOSE" : "NO MORE MOVES";
 
     public static string LoseRestartLabel(bool nearMiss) => nearMiss ? "FRESH DEAL" : "RESTART";
+
+    public static string DailyStampLine(int stars) =>
+        stars >= 3 ? "Daily archive stamped — perfect run" : "Daily archive stamped — return tomorrow or chase stars";
+
+    public static string UnlockLine(bool hasNext, int previousBestStars) =>
+        hasNext && previousBestStars <= 0 ? "New voyage unlocked on the map" : null;
 }

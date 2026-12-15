@@ -119,17 +119,18 @@ public class VictoryPanelController : MonoBehaviour
     {
         if (starRatingText == null) return;
 
+        bool isDaily = manager != null && manager.levelManager != null && manager.levelManager.currentLevelIndex < 0;
         string bestLine = CelebrationCopy.BestLine(stars, previousBestStars);
         string thresholdHint = BuildThresholdHint(stars, manager);
-        string unlockLine = null;
-        if (hasNext && previousBestStars <= 0)
-            unlockLine = "New voyage unlocked on the map";
+        string unlockLine = CelebrationCopy.UnlockLine(hasNext, previousBestStars);
+        string dailyLine = isDaily ? CelebrationCopy.DailyStampLine(stars) : null;
 
         var lines = new System.Collections.Generic.List<string>
         {
             $"{CelebrationCopy.StarGlyphs(stars)}  {CelebrationCopy.StarGrade(stars)}  ·  +{coinsEarned} coins"
         };
         if (!string.IsNullOrEmpty(bestLine)) lines.Add(bestLine);
+        if (!string.IsNullOrEmpty(dailyLine)) lines.Add(dailyLine);
         if (!string.IsNullOrEmpty(unlockLine)) lines.Add(unlockLine);
         if (!string.IsNullOrEmpty(thresholdHint)) lines.Add(thresholdHint);
         starRatingText.text = string.Join("\n", lines);
