@@ -78,7 +78,7 @@ public static class CelebrationCopy
 
     public static string FirstClearLine => "First clear — node claimed";
     public static string MatchedBestLine => "Matched your best";
-    public static string MatchedBestClimbLine => "Matched your best — climb for more ★";
+    public static string MatchedBestClimbLine => "Matched your best — chase more ★";
 
     public static string NewBestPrefix => "New best · was ";
     public static string BestRemainsPrefix => "Best remains ";
