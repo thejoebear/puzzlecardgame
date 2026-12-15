@@ -226,7 +226,10 @@ public class GameOverPanelController : MonoBehaviour
             restartLabel.color = dim;
         }
 
-        yield return new WaitForSeconds(delay);
+        yield return new WaitForSeconds(Mathf.Clamp(
+            delay,
+            CelebrationCopy.LoseRestartGateMinSeconds,
+            CelebrationCopy.LoseRestartGateMaxSeconds));
 
         if (btn != null) btn.interactable = true;
         if (restartLabel != null) restartLabel.color = labelColor;

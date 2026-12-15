@@ -47,6 +47,8 @@ public static class CelebrationCopy
 
     /// <summary>Brief beat before lose Restart accepts input.</summary>
     public const float LoseRestartGateSeconds = 0.45f;
+    public const float LoseRestartGateMinSeconds = 0.2f;
+    public const float LoseRestartGateMaxSeconds = 1.25f;
 
     public const float ContinueGateMinSeconds = 0.2f;
     public const float ContinueGateMaxSeconds = 2.5f;

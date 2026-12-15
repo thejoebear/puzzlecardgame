@@ -1131,13 +1131,9 @@ public void UpdateMoveCountText()
         totalCardsText.text = $"Cards: {remaining} / {totalCardsInCurrentGame} (Stock: {inStock})";
     }
 
-    int currentStars = 3;
+    int currentStars = CelebrationCopy.MaxStars;
     if (activeLevel != null)
-    {
-        if (moveCount <= activeLevel.threeStarMoves) currentStars = 3;
-        else if (moveCount <= activeLevel.twoStarMoves) currentStars = 2;
-        else currentStars = 1;
-    }
+        currentStars = CelebrationCopy.StarsFromMoves(moveCount, activeLevel.threeStarMoves, activeLevel.twoStarMoves);
 
     if (currentStars < lastStarCount)
     {
