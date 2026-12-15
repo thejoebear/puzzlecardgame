@@ -12,17 +12,18 @@ internal static class SolitaireMoveAccounting
         out bool countedMove,
         out bool nebulaWasActive,
         out int nebulaMovesBefore,
+        out bool burnedNebula,
         bool consumesNebula = true)
     {
         nebulaWasActive = AbilitySystem.Instance != null && AbilitySystem.Instance.isNebulaActive;
         nebulaMovesBefore = AbilitySystem.Instance != null ? AbilitySystem.Instance.nebulaMovesRemaining : 0;
 
         bool nebulaSuppressed = AbilitySystem.Instance != null && AbilitySystem.Instance.suppressNebulaConsume;
-        bool burnNebula = consumesNebula && !nebulaSuppressed;
+        burnedNebula = consumesNebula && !nebulaSuppressed;
 
         // Nebula free-move window: player reorgs and Pull auto-sorts skip the star counter.
         // Stock/recycle still count, and never burn the window.
-        countedMove = !(nebulaWasActive && (burnNebula || nebulaSuppressed));
+        countedMove = !(nebulaWasActive && (burnedNebula || nebulaSuppressed));
 
         if (countedMove)
             manager.moveCount++;
@@ -30,7 +31,7 @@ internal static class SolitaireMoveAccounting
         manager.UpdateMoveCountText();
         if (AbilitySystem.Instance != null)
         {
-            if (burnNebula)
+            if (burnedNebula)
                 AbilitySystem.Instance.OnMoveMade();
             else
                 AbilitySystem.Instance.RefreshAffordance();
@@ -42,14 +43,14 @@ internal static class SolitaireMoveAccounting
         bool countedMove,
         bool nebulaWasActive,
         int nebulaMovesBefore,
-        bool consumesNebula = true)
+        bool burnedNebula)
     {
         if (countedMove)
             manager.moveCount = Mathf.Max(0, manager.moveCount - 1);
 
         if (AbilitySystem.Instance != null)
         {
-            if (consumesNebula)
+            if (burnedNebula)
                 AbilitySystem.Instance.OnMoveUndone(nebulaWasActive, nebulaMovesBefore);
             else
                 AbilitySystem.Instance.RefreshAffordance();
@@ -77,6 +78,7 @@ public class MoveCardCommand : ISolitaireCommand
     private bool countedMove;
     private bool nebulaWasActive;
     private int nebulaMovesBefore;
+    private bool burnedNebula;
     private List<CardData> pileCardsSnapshot;
 
     public MoveCardCommand(SolitaireManager manager, List<CardData> cards, Pile source, Pile target, bool offset = false)
@@ -194,7 +196,7 @@ public class MoveCardCommand : ISolitaireCommand
             }
         }
 
-        SolitaireMoveAccounting.RecordExecute(manager, out countedMove, out nebulaWasActive, out nebulaMovesBefore);
+        SolitaireMoveAccounting.RecordExecute(manager, out countedMove, out nebulaWasActive, out nebulaMovesBefore, out burnedNebula);
     }
 
     public void Undo()
@@ -255,7 +257,7 @@ public class MoveCardCommand : ISolitaireCommand
         manager.completedCardsCount = prevCompletedCount;
         RestoreFoundationLocks();
 
-        SolitaireMoveAccounting.RecordUndo(manager, countedMove, nebulaWasActive, nebulaMovesBefore);
+        SolitaireMoveAccounting.RecordUndo(manager, countedMove, nebulaWasActive, nebulaMovesBefore, burnedNebula);
     }
 
     private bool[] SnapshotFoundationLocks()
@@ -289,6 +291,7 @@ public class DrawStockCommand : ISolitaireCommand
     private bool countedMove;
     private bool nebulaWasActive;
     private int nebulaMovesBefore;
+    private bool burnedNebula;
 
     public DrawStockCommand(SolitaireManager manager, CardData card)
     {
@@ -336,7 +339,7 @@ public class DrawStockCommand : ISolitaireCommand
             cardObj.AddComponent<CardDraggable>();
 
         // Stock draws never burn Nebula's free-stack window.
-        SolitaireMoveAccounting.RecordExecute(manager, out countedMove, out nebulaWasActive, out nebulaMovesBefore, consumesNebula: false);
+        SolitaireMoveAccounting.RecordExecute(manager, out countedMove, out nebulaWasActive, out nebulaMovesBefore, out burnedNebula, consumesNebula: false);
     }
 
     public void Undo()
@@ -356,7 +359,7 @@ public class DrawStockCommand : ISolitaireCommand
         }
 
         manager.RefreshPileVisuals(PileType.Waste, 0);
-        SolitaireMoveAccounting.RecordUndo(manager, countedMove, nebulaWasActive, nebulaMovesBefore, consumesNebula: false);
+        SolitaireMoveAccounting.RecordUndo(manager, countedMove, nebulaWasActive, nebulaMovesBefore, burnedNebula);
     }
 }
 
@@ -368,6 +371,7 @@ public class ResetStockCommand : ISolitaireCommand
     private bool countedMove;
     private bool nebulaWasActive;
     private int nebulaMovesBefore;
+    private bool burnedNebula;
 
     public ResetStockCommand(SolitaireManager manager)
     {
@@ -382,7 +386,7 @@ public class ResetStockCommand : ISolitaireCommand
         manager.waste.Clear();
 
         // Recycle is not a Nebula reorganization — keep the free-stack window intact.
-        SolitaireMoveAccounting.RecordExecute(manager, out countedMove, out nebulaWasActive, out nebulaMovesBefore, consumesNebula: false);
+        SolitaireMoveAccounting.RecordExecute(manager, out countedMove, out nebulaWasActive, out nebulaMovesBefore, out burnedNebula, consumesNebula: false);
     }
 
     public void Undo()
@@ -395,6 +399,6 @@ public class ResetStockCommand : ISolitaireCommand
         manager.waste.AddRange(wasteSnapshot);
 
         manager.RebuildWasteVisuals(wasteSnapshot);
-        SolitaireMoveAccounting.RecordUndo(manager, countedMove, nebulaWasActive, nebulaMovesBefore, consumesNebula: false);
+        SolitaireMoveAccounting.RecordUndo(manager, countedMove, nebulaWasActive, nebulaMovesBefore, burnedNebula);
     }
 }
