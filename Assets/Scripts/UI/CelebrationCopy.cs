@@ -92,6 +92,8 @@ public static class CelebrationCopy
 
     public static string LoseRestartLabel(bool nearMiss) => nearMiss ? "FRESH DEAL" : "RESTART";
 
+    public static string MapLabel => "MAP";
+
     public static string DailyStampLine(int stars) =>
         stars >= 3 ? "Daily archive stamped — perfect run" : "Daily archive stamped — return tomorrow or chase stars";
 
