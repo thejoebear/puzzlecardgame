@@ -60,6 +60,9 @@ public class MoveCardCommand : ISolitaireCommand
 
     public void Execute()
     {
+        if (cards == null || cards.Count == 0 || manager == null || sourcePile == null || targetPile == null)
+            return;
+
         prevTargetFoundationCategory = targetPile.type == PileType.Foundation
             ? manager.foundationCategories[targetPile.index]
             : null;
