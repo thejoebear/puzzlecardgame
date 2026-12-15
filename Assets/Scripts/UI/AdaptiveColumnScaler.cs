@@ -21,12 +21,12 @@ public class AdaptiveColumnScaler : MonoBehaviour
     public float landscapeMaxSpacing = 58f;
     public float portraitSidePadding = 36f;
     public float landscapeSidePadding = 10f;
-    public float portraitVerticalPadding = 20f;
+    public float portraitVerticalPadding = 18f;
     public float landscapeVerticalPadding = 1f;
     public float stockWasteMinSpacing = 22f;
-    public float stockWasteMaxSpacing = 70f;
+    public float stockWasteMaxSpacing = 74f;
     public float foundationMinSpacing = 38f;
-    public float foundationMaxSpacing = 92f;
+    public float foundationMaxSpacing = 96f;
 
     [Header("Optional Alignment")]
     public RectTransform topPilesContainer;
@@ -242,14 +242,14 @@ public class AdaptiveColumnScaler : MonoBehaviour
 
             LayoutElement swLe = stockGroup.GetComponent<LayoutElement>();
             if (swLe != null)
-                swLe.preferredWidth = landscape ? 428f : 418f;
+                swLe.preferredWidth = landscape ? 436f : 426f;
 
             // Give waste room for a 3-card fan without clipping into stock
             if (stockGroup.childCount >= 2)
             {
                 LayoutElement wasteLe = stockGroup.GetChild(1).GetComponent<LayoutElement>();
                 if (wasteLe != null)
-                    wasteLe.preferredWidth = landscape ? 280f : 284f;
+                    wasteLe.preferredWidth = landscape ? 288f : 292f;
             }
         }
 

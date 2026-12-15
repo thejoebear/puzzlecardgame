@@ -53,7 +53,7 @@ public class Pile : MonoBehaviour
         // Foundations need a stronger empty-slot cue in landscape; stock recycle uses its own tint
         float a = silhouetteAlpha;
         if (type == PileType.Foundation)
-            a = Screen.width > Screen.height ? 0.64f : 0.48f;
+            a = Screen.width > Screen.height ? 0.68f : 0.5f;
         else if (type == PileType.Tableau)
             a = Screen.width > Screen.height ? 0.36f : 0.32f;
         c.a = a;
@@ -184,7 +184,7 @@ public class Pile : MonoBehaviour
                 }
                 
                 // Add a subtle rotation to the recycle icon
-                silhouetteImage.transform.localRotation = Quaternion.Euler(0, 0, Time.time * 100f);
+                silhouetteImage.transform.localRotation = Quaternion.Euler(0, 0, Time.time * 110f);
             }
             else
             {
