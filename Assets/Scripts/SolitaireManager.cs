@@ -63,6 +63,8 @@ public Deck deck;
     private bool isResetting = false;
     private Coroutine resetStockCoroutine;
     private CardData lastMovedCard;
+    private Vector2Int lastLayoutScreen;
+    private int lastLayoutOrient;
 
     private ISolitaireState currentState;
 
@@ -70,6 +72,8 @@ public Deck deck;
     {
         levelManager = GetComponent<SolitaireLevelManager>();
         if (victoryPanel != null) victoryPanel.SetActive(false);
+        lastLayoutScreen = new Vector2Int(Screen.width, Screen.height);
+        lastLayoutOrient = Screen.width >= Screen.height ? 1 : -1;
     }
 
     void Update()
@@ -77,6 +81,32 @@ public Deck deck;
         if (currentState != null)
         {
             currentState.Update();
+        }
+
+        // Reflow stack spacing when rotating / multitasking changes the playfield.
+        int orient = Screen.width >= Screen.height ? 1 : -1;
+        if (orient != lastLayoutOrient
+            || Mathf.Abs(Screen.width - lastLayoutScreen.x) > 16
+            || Mathf.Abs(Screen.height - lastLayoutScreen.y) > 16)
+        {
+            lastLayoutOrient = orient;
+            lastLayoutScreen = new Vector2Int(Screen.width, Screen.height);
+            RefreshAllPileLayouts();
+        }
+    }
+
+    public void RefreshAllPileLayouts()
+    {
+        if (tableauPiles != null)
+        {
+            for (int i = 0; i < tableauPiles.Length; i++)
+                RefreshPileVisuals(PileType.Tableau, i);
+        }
+        RefreshPileVisuals(PileType.Waste, 0);
+        if (foundationPiles != null)
+        {
+            for (int i = 0; i < foundationPiles.Length; i++)
+                RefreshPileVisuals(PileType.Foundation, i);
         }
     }
 
