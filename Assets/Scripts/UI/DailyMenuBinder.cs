@@ -61,9 +61,18 @@ public class DailyMenuBinder : MonoBehaviour
                         ? $"Cleared · streak {streak} · {nextLabel} tomorrow"
                         : $"Cleared · {nextLabel} tomorrow — prepare";
                 else
-                    subtitle = streak > 1
-                        ? $"Cleared · streak {streak} · tomorrow: {nextLabel}"
-                        : $"Cleared · tomorrow: {nextLabel}";
+                {
+                    int days = DailyChallengeManager.DaysUntilNextVoid();
+                    string soon = days > 1 && days <= 3 ? DailyChallengeManager.NextVoidShortLabel() : null;
+                    if (!string.IsNullOrEmpty(soon))
+                        subtitle = streak > 1
+                            ? $"Cleared · streak {streak} · {soon} in {days}d"
+                            : $"Cleared · tomorrow: {nextLabel} · {soon} in {days}d";
+                    else
+                        subtitle = streak > 1
+                            ? $"Cleared · streak {streak} · tomorrow: {nextLabel}"
+                            : $"Cleared · tomorrow: {nextLabel}";
+                }
             }
             else if (streak > 0)
             {
