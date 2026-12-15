@@ -33,7 +33,7 @@ public Deck deck;
     public float baseCardSpacing = 100f;
     public float minCardSpacing = 17f;
     public float bottomPadding = 20f;
-    public float wasteFanSpacing = 92f;
+    public float wasteFanSpacing = 96f;
     [Tooltip("Extra bottom pad in portrait so long stacks clear the home indicator.")]
     public float portraitBottomPadding = 24f;
 
@@ -1130,8 +1130,8 @@ foundationCategories[index] = null; // Release the slot
             // Soft pulse so the continue CTA reads as the victory climax
             var juice = nlBtn.GetComponent<UIButtonJuice>();
             if (juice == null) juice = nlBtn.gameObject.AddComponent<UIButtonJuice>();
-            juice.pulseScaleAmount = 0.27f;
-            juice.pulseSpeed = 4.6f;
+            juice.pulseScaleAmount = 0.275f;
+            juice.pulseSpeed = 4.65f;
             juice.SetPulse(true);
         }
     }
@@ -1789,7 +1789,7 @@ internal float GetWasteFanSpacing()
             fan = Mathf.Max(fan * 0.55f, Mathf.Clamp(rt.rect.width * 0.22f, 28f, 52f));
     }
     if (Screen.width > Screen.height)
-        fan = Mathf.Clamp(Mathf.Max(fan, 58f), 58f, 82f);
+        fan = Mathf.Clamp(Mathf.Max(fan, 60f), 60f, 84f);
     else
         fan = Mathf.Clamp(fan, 36f, 66f);
     return fan;
