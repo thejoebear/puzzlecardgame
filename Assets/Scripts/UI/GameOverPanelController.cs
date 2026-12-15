@@ -254,6 +254,7 @@ public class GameOverPanelController : MonoBehaviour
         if (buttonsWired) return;
         buttonsWired = true;
 
+        // Replace prefab UnityEvents — Restart/MAP flow owned here (OpenSagaMap egress).
         if (restartButton != null)
         {
             restartButton.onClick.RemoveAllListeners();

@@ -156,6 +156,8 @@ public class VictoryPanelController : MonoBehaviour
         ApplyHeadline(stars, isDaily, isBoss, hasNext);
         ApplyStarSummary(stars, coinsEarned, manager, previousBestStars, hasNext);
         boundManager = manager;
+        // Clear any prior settle gate before rewiring CTAs (re-Present while still active)
+        EnsureContinueReady();
         WireButtons();
         ApplyContinueCta(manager, isDaily, hasNext, stars);
         ApplyReplayLabel(isDaily, stars, previousBestStars);
@@ -203,6 +205,8 @@ public class VictoryPanelController : MonoBehaviour
         if (buttonsWired) return;
         buttonsWired = true;
 
+        // Replace prefab UnityEvents so Continue respects OpenMap vs NextLevel
+        // and Replay always uses RestartRound (celebration owns CTA flow).
         if (nextButton != null)
         {
             Button btn = nextButton.GetComponent<Button>();
