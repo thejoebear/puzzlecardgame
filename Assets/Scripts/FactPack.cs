@@ -106,5 +106,19 @@ public class FactPack : ScriptableObject
         foreach (var e in entries)
             facts.Add(string.IsNullOrEmpty(e.body) ? (e.title ?? string.Empty) : e.body);
     }
+
+    private void OnValidate()
+    {
+        if (entries == null) return;
+        for (int i = 0; i < entries.Count; i++)
+        {
+            if (entries[i] == null) continue;
+            if (string.IsNullOrWhiteSpace(entries[i].id))
+                entries[i].id = $"{category.ToString().ToLowerInvariant()}.{(i + 1):00}";
+        }
+
+        if (entries.Count > 0 && (facts == null || facts.Count != entries.Count))
+            SyncLegacyFactsFromEntries();
+    }
 #endif
 }

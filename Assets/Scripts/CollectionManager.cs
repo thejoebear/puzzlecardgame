@@ -188,6 +188,27 @@ public class CollectionManager : MonoBehaviour
 
     public int GetDiscoveredCount() => discoveredKeys.Count;
 
+    public int GetSessionNewCount() => sessionNewKeys.Count;
+
+    /// <summary>Best-effort atlas totals when EternalAtlasUI packs are wired.</summary>
+    public void GetAtlasTotals(out int collected, out int total)
+    {
+        collected = 0;
+        total = 0;
+        if (EternalAtlasUI.Instance == null || EternalAtlasUI.Instance.allFactPacks == null)
+        {
+            collected = discoveredKeys.Count;
+            return;
+        }
+
+        foreach (var pack in EternalAtlasUI.Instance.allFactPacks)
+        {
+            if (pack == null) continue;
+            total += pack.FactCount;
+            collected += GetCollectedCount(pack);
+        }
+    }
+
     public int GetCollectedCount(FactPack pack)
     {
         if (pack == null) return 0;

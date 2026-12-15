@@ -278,6 +278,17 @@ public class SolitaireWinState : SolitaireStateBase
     private IEnumerator DeferredContinueNudge()
     {
         yield return new WaitForSecondsRealtime(2.4f);
+
+        int sessionNew = CollectionManager.Instance != null ? CollectionManager.Instance.GetSessionNewCount() : 0;
+        // First-ever atlas restores: point players at the journal once (in-level toasts already fire per clear).
+        if (sessionNew > 0 && PlayerPrefs.GetInt("AtlasMenuHintShown", 0) == 0)
+        {
+            PlayerPrefs.SetInt("AtlasMenuHintShown", 1);
+            PlayerPrefs.Save();
+            PlayFeedbackToast.Ensure()?.Show("Eternal Atlas unlocked leaves — open it from the main menu.", 3.2f);
+            yield break;
+        }
+
         int idx = manager.levelManager != null ? manager.levelManager.currentLevelIndex : -1;
         if (idx == 0)
             PlayFeedbackToast.Ensure()?.Show("Nice clear — Play continues into Level 2!", 3.0f);
