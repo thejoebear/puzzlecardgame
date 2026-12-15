@@ -886,7 +886,7 @@ foundationCategories[index] = null; // Release the slot
                     string clearMsg = remaining <= 8
                         ? $"{cat.Value} cleared — {remaining} left, finish them!"
                         : $"{cat.Value} cleared — {remaining} cards remain";
-                    PlayFeedbackToast.Ensure()?.Show(clearMsg, 2.4f);
+                    PlayFeedbackToast.Ensure()?.Show(clearMsg, 2.1f);
                 }
 
                 CheckWinCondition();
@@ -900,7 +900,7 @@ foundationCategories[index] = null; // Release the slot
                         lockedPile.SetLocked(false);
                         lockedPile.SetHighlight(true, new Color(0.85f, 1f, 0.55f, 0.78f));
                         FlashPileHighlight(lockedPile, 1.25f);
-                        PlayFeedbackToast.Ensure()?.Show("Foundation unlocked!", 1.6f);
+                        PlayFeedbackToast.Ensure()?.Show("Foundation unlocked!", 1.5f);
                         ShipLog.Info($"[Unlocking] Foundation Slot {i} has been unlocked by celestial progress!");
                         break;
                     }
@@ -982,7 +982,7 @@ foundationCategories[index] = null; // Release the slot
                 string clearMsg = remaining <= 8
                     ? $"{cat} cleared in columns — {remaining} left!"
                     : $"{cat} cleared in columns — {remaining} remain";
-                PlayFeedbackToast.Ensure()?.Show(clearMsg, 2.2f);
+                PlayFeedbackToast.Ensure()?.Show(clearMsg, 2.1f);
             }
 
             CheckWinCondition();
@@ -995,7 +995,7 @@ foundationCategories[index] = null; // Release the slot
                     lockedPile.SetLocked(false);
                     lockedPile.SetHighlight(true, new Color(0.85f, 1f, 0.55f, 0.78f));
                     FlashPileHighlight(lockedPile, 1.25f);
-                    PlayFeedbackToast.Ensure()?.Show("Foundation unlocked!", 1.6f);
+                    PlayFeedbackToast.Ensure()?.Show("Foundation unlocked!", 1.5f);
                     break;
                 }
             }
