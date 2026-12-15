@@ -49,6 +49,8 @@ public class VictoryPanelController : MonoBehaviour
     private const float SummaryFontSizeMax = 32f;
     private const float MoveFontSizeMin = 16f;
     private const float MoveFontSizeMax = 35f;
+    private const float CtaFontSizeMin = 14f;
+    private const float CtaFontSizeMax = 28f;
     private static readonly Color CtaPrimaryColor = new Color(1f, 0.95f, 0.75f, 1f);
     private static readonly Color CtaSecondaryColor = new Color(0.78f, 0.82f, 0.9f, 0.92f);
     private static readonly Color CtaChaseColor = new Color(1f, 0.88f, 0.55f, 1f);
@@ -142,8 +144,8 @@ public class VictoryPanelController : MonoBehaviour
     {
         if (label == null) return;
         label.enableAutoSizing = true;
-        label.fontSizeMin = 14f;
-        label.fontSizeMax = Mathf.Max(label.fontSizeMax, 28f);
+        label.fontSizeMin = CtaFontSizeMin;
+        label.fontSizeMax = Mathf.Max(label.fontSizeMax, CtaFontSizeMax);
         label.overflowMode = TextOverflowModes.Ellipsis;
         label.enableWordWrapping = false;
     }
@@ -170,6 +172,8 @@ public class VictoryPanelController : MonoBehaviour
     public void Present(SolitaireManager manager, int stars, int coinsEarned, int previousBestStars = 0)
     {
         if (titleText == null) Cache();
+        if (manager != null && manager.gameOverPanel != null)
+            manager.gameOverPanel.SetActive(false);
         gameObject.SetActive(true);
         stars = Mathf.Clamp(stars, 0, CelebrationCopy.MaxStars);
         coinsEarned = Mathf.Max(0, coinsEarned);

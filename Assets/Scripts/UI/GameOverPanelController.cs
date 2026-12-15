@@ -35,6 +35,8 @@ public class GameOverPanelController : MonoBehaviour
     private const float TitleFontSizeMax = 48f;
     private const float SubtextFontSizeMin = 16f;
     private const float SubtextFontSizeMax = 28f;
+    private const float CtaFontSizeMin = 14f;
+    private const float CtaFontSizeMax = 28f;
     private static readonly Color CtaPrimaryColor = new Color(1f, 0.92f, 0.78f, 1f);
     private static readonly Color CtaSecondaryColor = new Color(0.75f, 0.8f, 0.9f, 0.9f);
 
@@ -118,8 +120,8 @@ public class GameOverPanelController : MonoBehaviour
     {
         if (label == null) return;
         label.enableAutoSizing = true;
-        label.fontSizeMin = 14f;
-        label.fontSizeMax = Mathf.Max(label.fontSizeMax, 28f);
+        label.fontSizeMin = CtaFontSizeMin;
+        label.fontSizeMax = Mathf.Max(label.fontSizeMax, CtaFontSizeMax);
         label.overflowMode = TextOverflowModes.Ellipsis;
         label.enableWordWrapping = false;
     }
@@ -146,6 +148,8 @@ public class GameOverPanelController : MonoBehaviour
     public void ShowGuidance(SolitaireManager manager)
     {
         if (titleText == null || subText == null) CacheTexts();
+        if (manager != null && manager.victoryPanel != null)
+            manager.victoryPanel.SetActive(false);
         boundManager = manager;
         WireButtons();
 
