@@ -81,6 +81,7 @@ public class GameOverPanelController : MonoBehaviour
                 subText.maxVisibleLines = CelebrationCopy.SubtextMaxVisibleLines;
                 subText.raycastTarget = false;
                 subText.lineSpacing = CelebrationCopy.SubtextLineSpacing;
+                subText.paragraphSpacing = CelebrationCopy.SubtextLineSpacing;
             }
         }
 
