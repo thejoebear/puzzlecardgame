@@ -245,6 +245,12 @@ public class AbilitySystem : MonoBehaviour
                 slot.buttonJuice.SetPulse(true);
             }
 
+            if (slot.buttonJuice != null) slot.buttonJuice.SetPulse(true);
+            string abilityMsg = PrettyAbilityName(slot.effect);
+            if (slot.effect is NebulaAbility && nebulaMovesRemaining > 0)
+                abilityMsg = $"Nebula — {nebulaMovesRemaining} free moves · caps ignored";
+            PlayFeedbackToast.Ensure()?.Show(abilityMsg, 1.75f);
+
             UpdateUI();
             UpdateHUDCoins();
             TryShowSpentBudgetTip();
@@ -966,6 +972,15 @@ public class AbilitySystem : MonoBehaviour
         }
         yield return new WaitForSecondsRealtime(0.55f);
         if (manager != null) manager.ClearHighlights();
+    }
+
+    private static string PrettyAbilityName(AbilityEffect effect)
+    {
+        if (effect is AstralSightAbility) return "Astral Sight";
+        if (effect is GravitationalPullAbility) return "Gravitational Pull";
+        if (effect is NebulaAbility) return "Nebula";
+        if (effect == null) return "Ability";
+        return effect.GetType().Name.Replace("Ability", "");
     }
 
     // Legacy methods for UI button compatibility if needed, but better to call UseAbility(index)

@@ -18,6 +18,7 @@ public class AstralSightAbility : AbilityEffect
                     display.RevealMystery();
                     revealedAny = true;
                     revealed++;
+                    display.GetComponent<CardMotion>()?.RevealPop();
                     if (CelestialVFXManager.Instance != null)
                     {
                         CelestialVFXManager.Instance.PlayFocusEffect(display.transform.position);
@@ -26,7 +27,11 @@ public class AstralSightAbility : AbilityEffect
             }
         }
 
-        if (!revealedAny)
+        if (revealedAny)
+        {
+            PlayFeedbackToast.Ensure()?.Show("Astral Sight — mysteries revealed", 1.55f);
+        }
+        else
         {
             system.RefundLastAbility("No mysteries left");
             if (AudioManager.Instance != null) AudioManager.Instance.PlayError();

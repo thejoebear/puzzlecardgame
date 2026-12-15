@@ -15,8 +15,8 @@ public class LevelData : ScriptableObject
 {
     public string levelName;
     public List<CategoryFactMapping> categoryMappings = new List<CategoryFactMapping>();
-    [Range(1, 4)]
-public int foundationSlots = 2;
+    [Range(0, 4)] // 0 = The Void (tableau clears only)
+    public int foundationSlots = 2;
     public VisualTheme theme;
     
     [Header("Mastery Thresholds (Moves)")]

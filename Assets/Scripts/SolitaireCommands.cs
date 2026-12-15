@@ -118,25 +118,35 @@ public class MoveCardCommand : ISolitaireCommand
                 display.transform.SetParent(targetPile.transform, true);
 
                 Vector3 targetLocalPos = Vector3.zero;
+                int pileCount = manager.GetPileList(targetPile.type, targetPile.index).Count;
                 if (offset)
-                    targetLocalPos = new Vector3(0, -(manager.GetPileList(targetPile.type, targetPile.index).Count - 1) * spacing, 0);
+                    targetLocalPos = new Vector3(0, -(pileCount - 1) * spacing, 0);
+                else if (targetPile.type == PileType.Foundation)
+                {
+                    float depth = Mathf.Min(pileCount - 1, 8) * 5.6f;
+                    targetLocalPos = new Vector3(depth * 0.5f, depth * 0.42f, 0f);
+                }
 
                 CardMotion motion = display.GetComponent<CardMotion>();
                 if (motion == null) motion = display.gameObject.AddComponent<CardMotion>();
 
-                motion.MoveTo(targetLocalPos, 0.25f, () =>
+                bool toFoundation = targetPile.type == PileType.Foundation;
+                motion.MoveTo(targetLocalPos, toFoundation ? 0.055f : 0.095f, () =>
                 {
                     if (display != null)
                     {
                         display.transform.SetParent(targetPile.transform, true);
                         display.transform.localPosition = targetLocalPos;
+                        // Land juice: foundation snaps feel punchier than tableau parks
+                        display.GetComponent<CardMotion>()?.PopSnap(toFoundation ? 1.0f : 0.5f);
+                        if (toFoundation) MobileHaptics.Light();
                     }
                     if (AudioManager.Instance != null) AudioManager.Instance.PlayCardSnap();
                 }, Quaternion.identity, Vector3.one);
             }
             else
             {
-                Debug.LogWarning($"[MoveCardCommand] Card visual for {card.category} {card.rank} not found. List updated, but card is visually missing.");
+                ShipLog.Warn($"[MoveCardCommand] Card visual for {card.category} {card.rank} not found. List updated, but card is visually missing.");
             }
         }
 
@@ -146,6 +156,8 @@ public class MoveCardCommand : ISolitaireCommand
         }
 
         manager.RefreshPileVisuals(sourcePile.type, sourcePile.index);
+        if (targetPile.type == PileType.Foundation)
+            manager.RefreshPileVisuals(targetPile.type, targetPile.index);
 
         if (sourcePile.type == PileType.Foundation && manager.GetPileList(sourcePile.type, sourcePile.index).Count == 0)
         {
@@ -157,13 +169,39 @@ public class MoveCardCommand : ISolitaireCommand
 
         if (targetPile.type == PileType.Foundation)
         {
-            if (manager.foundationCategories[targetPile.index] == null)
+            bool openedSlot = manager.foundationCategories[targetPile.index] == null;
+            if (openedSlot)
                 manager.foundationCategories[targetPile.index] = cards[0].category;
 
             if (JuiceManager.Instance != null)
             {
-                JuiceManager.Instance.PulseBloom(2.0f, 0.3f);
-                JuiceManager.Instance.FlashColor(Color.white, 0.3f);
+                JuiceManager.Instance.PulseBloom(2.35f, 0.34f);
+                JuiceManager.Instance.FlashColor(Color.white, 0.36f);
+            }
+            if (CelestialJuiceManager.Instance != null)
+                CelestialJuiceManager.Instance.PulseBloom(1.45f, 0.3f);
+
+            // Brief gold flash on the foundation slot so the goal feels tangible
+            targetPile.SetHighlight(true, new Color(1f, 0.88f, 0.38f, 0.72f));
+            manager.FlashPileHighlight(targetPile, 0.8f);
+
+            CardCategory? cat = manager.foundationCategories[targetPile.index];
+            // One-away punch wins over open-slot toast when a 2-card category opens
+            if (cat.HasValue
+                && manager.activeCategorySizes != null
+                && manager.activeCategorySizes.TryGetValue(cat.Value, out int need))
+            {
+                int have = manager.foundations[targetPile.index].Count;
+                if (have == need - 1)
+                {
+                    CardDisplay top = manager.FindCardDisplay(cards[cards.Count - 1]);
+                    top?.GetComponent<CardMotion>()?.PopSnap(1.0f);
+                    PlayFeedbackToast.Ensure()?.Show("One more to clear!", 1.45f);
+                }
+                else if (openedSlot)
+                {
+                    PlayFeedbackToast.Ensure()?.Show($"Foundation: {cat.Value}", 1.2f);
+                }
             }
         }
 
@@ -182,7 +220,7 @@ public class MoveCardCommand : ISolitaireCommand
                 {
                     revealedCard = true;
                     revealedCardData = nextDisplay.cardData;
-                    nextDisplay.Flip(true);
+                    nextDisplay.Flip(true, animate: true);
                     if (lastChild.GetComponent<CardDraggable>() == null)
                         lastChild.gameObject.AddComponent<CardDraggable>();
                 }
@@ -197,6 +235,7 @@ public class MoveCardCommand : ISolitaireCommand
         }
 
         SolitaireMoveAccounting.RecordExecute(manager, out countedMove, out nebulaWasActive, out nebulaMovesBefore, out burnedNebula);
+        manager.WarnNearCapacityColumns();
     }
 
     public void Undo()
@@ -247,6 +286,13 @@ public class MoveCardCommand : ISolitaireCommand
 
         manager.RefreshPileVisuals(sourcePile.type, sourcePile.index);
         manager.RefreshPileVisuals(targetPile.type, targetPile.index);
+
+        // Soft rewind cue so Undo feels intentional, not a teleport
+        if (cards.Count > 0)
+        {
+            CardDisplay rewind = manager.FindCardDisplay(cards[cards.Count - 1]);
+            rewind?.GetComponent<CardMotion>()?.PopSnap(0.22f);
+        }
 
         if (targetPile.type == PileType.Foundation)
             manager.foundationCategories[targetPile.index] = prevTargetFoundationCategory;
@@ -317,7 +363,7 @@ public class DrawStockCommand : ISolitaireCommand
 
         cardObj.transform.SetParent(manager.wastePile, true);
         CardDisplay display = cardObj.GetComponent<CardDisplay>();
-        display.Flip(true);
+        display.Flip(true, animate: true);
 
         VisualTheme theme = manager.currentLevelTheme;
         if (theme == null && manager.activeLevel != null)
@@ -331,12 +377,27 @@ public class DrawStockCommand : ISolitaireCommand
         {
             Vector3 targetPos = cardObj.transform.localPosition;
             cardObj.transform.localPosition = Vector3.zero;
-            motion.MoveTo(targetPos, 0.25f, null, Quaternion.identity, Vector3.one);
+            motion.MoveTo(targetPos, 0.14f, () =>
+            {
+                // Draw should feel like a fresh opportunity, not a dead flick
+                motion.PopSnap(0.32f);
+            }, Quaternion.identity, Vector3.one);
         }
 
         if (AudioManager.Instance != null) AudioManager.Instance.PlayCardFlick();
         if (cardObj.GetComponent<CardDraggable>() == null)
             cardObj.AddComponent<CardDraggable>();
+
+        if (manager.stock.Count == 0)
+            PlayFeedbackToast.Ensure()?.Show("Stock empty — recycle when ready", 1.4f);
+        else if (manager.stock.Count == 1)
+            PlayFeedbackToast.Ensure()?.Show("Last card in stock", 1.25f);
+        else if (manager.stock.Count == 3)
+            PlayFeedbackToast.Ensure()?.Show("Stock running low", 1.1f);
+
+        // Soft telegraph: if the drawn card can foundation, gold-flash the slot
+        manager.FlashFoundationOpportunity(card);
+
 
         // Stock draws never burn Nebula's free-stack window — but they still cost a star-move.
         SolitaireMoveAccounting.RecordExecute(manager, out countedMove, out nebulaWasActive, out nebulaMovesBefore, out burnedNebula, consumesNebula: false);

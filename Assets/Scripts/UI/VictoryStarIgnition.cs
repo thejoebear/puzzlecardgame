@@ -12,9 +12,9 @@ public class VictoryStarIgnition : MonoBehaviour
     public Color inactiveColor = new Color(0.2f, 0.2f, 0.2f, 0.6f);
     public Color activeColor = new Color(1.0f, 0.9f, 0.4f, 1.0f); // Celestial Gold
     public float initialDelay = 0f;
-    public float delayBetweenStars = 0.4f;
-    public float scalePopAmount = 1.4f;
-    public float popDuration = 0.4f;
+    public float delayBetweenStars = 0.13f;
+    public float scalePopAmount = 5.35f;
+    public float popDuration = 0.3f;
 
     public void IgniteStars(int starCount)
     {
@@ -34,7 +34,7 @@ public class VictoryStarIgnition : MonoBehaviour
 
     private IEnumerator IgniteRoutine(int starCount)
     {
-        yield return new WaitForSeconds(initialDelay);
+        yield return new WaitForSecondsRealtime(initialDelay);
 
         for (int i = 0; i < starIcons.Length; i++)
         {
@@ -54,12 +54,30 @@ public class VictoryStarIgnition : MonoBehaviour
             }
             else
             {
-                // Star not earned - stays inactive but maybe does a tiny "thud" or just stays gray
-                starIcons[i].color = inactiveColor;
+                // Missed star: brief dim thud so the gap between earned and lost reads
+                if (starIcons[i] != null)
+                    StartCoroutine(MissedStarThud(starIcons[i]));
             }
 
-            yield return new WaitForSeconds(delayBetweenStars);
+            yield return new WaitForSecondsRealtime(delayBetweenStars);
         }
+    }
+
+    private IEnumerator MissedStarThud(Image star)
+    {
+        star.color = inactiveColor;
+        Vector3 baseScale = Vector3.one;
+        float elapsed = 0f;
+        float duration = 0.24f;
+        while (elapsed < duration)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            float t = Mathf.Clamp01(elapsed / duration);
+            float s = 1f - Mathf.Sin(t * Mathf.PI) * 0.14f;
+            star.transform.localScale = baseScale * s;
+            yield return null;
+        }
+        star.transform.localScale = baseScale;
     }
 
     private IEnumerator AnimateStar(Image star, bool isActive)
@@ -75,7 +93,7 @@ public class VictoryStarIgnition : MonoBehaviour
         // Scale pop animation
         while (elapsed < popDuration)
         {
-            elapsed += Time.deltaTime;
+            elapsed += Time.unscaledDeltaTime;
             float t = elapsed / popDuration;
             
             // Elastic pop curve

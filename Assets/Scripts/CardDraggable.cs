@@ -9,6 +9,7 @@ public class CardDraggable : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
     private RectTransform rectTransform;
     private CanvasGroup canvasGroup;
     private CardMotion motion;
+    private SolitaireManager cachedManager;
 
     private bool isDragging = false;
     private Vector2 lastMousePos;
@@ -67,11 +68,13 @@ public class CardDraggable : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
             {
                 stackChildren.Clear();
                 childrenOriginalLocalPos.Clear();
+                motion?.Shake();
                 return;
             }
         }
         else if (transform.GetSiblingIndex() < originalParent.childCount - 1)
         {
+            // Mid-waste / buried cards aren't grabable — stay quiet (avoid shake spam)
             return;
         }
 
@@ -81,8 +84,9 @@ public class CardDraggable : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
         
         transform.SetParent(canvas.transform, true);
         
-        // Lift Effect
-        transform.localScale = originalScale * 1.05f;
+        // Lift Effect — more present in landscape so the grab reads above crowded chrome
+        float lift = Screen.width > Screen.height ? 2.88f : 2.82f;
+        transform.localScale = originalScale * lift;
 
         // Shadow Effect
         if (shadowObj == null)
@@ -95,10 +99,11 @@ public class CardDraggable : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
             sRT.anchorMin = Vector2.zero;
             sRT.anchorMax = Vector2.one;
             sRT.sizeDelta = Vector2.zero;
-            sRT.anchoredPosition = new Vector2(10, -10); // Offset for shadow
+            bool landscape = Screen.width > Screen.height;
+            sRT.anchoredPosition = landscape ? new Vector2(18, -15) : new Vector2(12, -12);
 
             UnityEngine.UI.Image sImg = shadowObj.GetComponent<UnityEngine.UI.Image>();
-            sImg.color = new Color(0, 0, 0, 0.4f);
+            sImg.color = new Color(0, 0, 0, landscape ? 0.7f : 0.58f);
             sImg.raycastTarget = false;
             
             // Try to match the card sprite if possible, else solid color is fine
@@ -114,16 +119,23 @@ public class CardDraggable : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
         }
 
         canvasGroup.blocksRaycasts = false;
-        canvasGroup.alpha = 0.9f;
+        canvasGroup.alpha = 1f; // Stay fully readable while lifted — don't ghost the ranks
         lastMousePos = eventData.position;
         velocityX = 0;
 
-        // Highlight valid targets
-        SolitaireManager manager = Object.FindAnyObjectByType<SolitaireManager>();
+        // Highlight valid targets (include dragged stack size for column capacity)
+        SolitaireManager manager = GetManager();
         if (manager != null)
         {
-            manager.HighlightValidMoves(myDisplay.cardData);
+            manager.HighlightValidMoves(myDisplay.cardData, 1 + stackChildren.Count);
         }
+    }
+
+    private SolitaireManager GetManager()
+    {
+        if (cachedManager == null)
+            cachedManager = Object.FindAnyObjectByType<SolitaireManager>();
+        return cachedManager;
     }
 
     public void OnDrag(PointerEventData eventData)
@@ -136,15 +148,21 @@ public class CardDraggable : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
         
         // Smoothly update velocity for tilt
         velocityX = Mathf.Lerp(velocityX, delta.x / Time.deltaTime, Time.deltaTime * 10f);
-        float tilt = -velocityX * 0.005f; // Scale down for Euler angles
-        transform.localRotation = Quaternion.Euler(0, 0, Mathf.Clamp(tilt, -20f, 20f));
+        float tiltScale = Screen.width > Screen.height ? 0.02f : 0.016f;
+        float tiltMax = Screen.width > Screen.height ? 56f : 48f;
+        float tilt = -velocityX * tiltScale;
+        transform.localRotation = Quaternion.Euler(0, 0, Mathf.Clamp(tilt, -tiltMax, tiltMax));
 
-        // Premium Fanning: cards spread slightly based on horizontal movement
-        float fanStrength = Mathf.Abs(velocityX) * 0.002f;
+        // Premium Fanning: readable stagger + horizontal motion accent
+        float fanStrength = Mathf.Abs(velocityX) * 0.0028f;
+        float baseGap = 40f;
+        SolitaireManager dragMgr = GetManager();
+        if (dragMgr != null)
+            baseGap = Mathf.Max(30f, dragMgr.baseCardSpacing * 0.88f);
         for (int i = 0; i < stackChildren.Count; i++)
         {
-            Vector3 targetLocalPos = new Vector3(0, -(i + 1) * (30f + fanStrength), 0);
-            stackChildren[i].localPosition = Vector3.Lerp(stackChildren[i].localPosition, targetLocalPos, Time.deltaTime * 15f);
+            Vector3 targetLocalPos = new Vector3(0, -(i + 1) * (baseGap + fanStrength), 0);
+            stackChildren[i].localPosition = Vector3.Lerp(stackChildren[i].localPosition, targetLocalPos, Time.deltaTime * 16f);
         }
 
         lastMousePos = currentMousePos;
@@ -162,7 +180,7 @@ public class CardDraggable : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
         if (shadowObj != null) shadowObj.SetActive(false);
 
         // Clear highlights
-SolitaireManager manager = Object.FindAnyObjectByType<SolitaireManager>();
+        SolitaireManager manager = GetManager();
         if (manager != null) manager.ClearHighlights();
 
         GameObject dropTarget = eventData.pointerCurrentRaycast.gameObject;
@@ -179,7 +197,7 @@ SolitaireManager manager = Object.FindAnyObjectByType<SolitaireManager>();
         {
             // Smooth return of the entire stack
             transform.SetParent(originalParent, true);
-            motion.MoveTo(originalLocalPos, 0.2f, () => {
+            motion.MoveTo(originalLocalPos, 0.11f, () => {
                 transform.localPosition = originalLocalPos;
                 // Re-parent stack back to the original pile
                 for (int i = 0; i < stackChildren.Count; i++)
@@ -206,7 +224,7 @@ else
     {
         if (!eventData.dragging && eventData.clickCount == 2)
         {
-            SolitaireManager manager = Object.FindAnyObjectByType<SolitaireManager>();
+            SolitaireManager manager = GetManager();
             if (manager != null)
             {
                 manager.TryAutoMove(gameObject, transform.parent);

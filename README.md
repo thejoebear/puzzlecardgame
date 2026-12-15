@@ -28,7 +28,7 @@ Solo project: systems design, content design, Unity implementation, and UI.
 | Abilities | Astral Sight (3), Gravitational Pull (5), and Nebula (8) Astral Coins — failed casts refund |
 | Mystery cards | Face-up cards with identity hidden until revealed (used in campaign levels and daily) |
 | Saga map | Constellation pages of 10 nodes (ring + centre boss); beat the boss to open the next page |
-| Campaign | 15 authored levels with star move targets, foundation slots, optional locks and column caps |
+| Campaign | 15 authored levels with a modifier spiral (mystery, locks, column caps, anomalies) across two constellation pages |
 | Daily challenge | Date-seeded puzzle for everyone that day; optional Void variant with zero foundations |
 | Eternal Atlas | 9 categories × 13 facts = **117** collectible facts; restoration progress per category |
 | Economy | Astral Coins: +1 per category clear, 5 per star, +5 first clear, +10 bosses; spent on abilities |
