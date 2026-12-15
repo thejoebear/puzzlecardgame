@@ -34,7 +34,6 @@ public class GameOverPanelController : MonoBehaviour
     private const float CtaFontSizeMin = 14f;
     private const float CtaFontSizeMax = 28f;
     private const int SubtextMaxVisibleLines = 5;
-    private const float CtaRowMinSpacing = 24f;
     private const float CtaMinWidthFactor = 0.75f;
     private const float TitleCharacterSpacing = 4f;
     private const float SubtextLineSpacing = 6f;
@@ -207,7 +206,7 @@ public class GameOverPanelController : MonoBehaviour
             row.childForceExpandHeight = false;
             row.childControlWidth = true;
             row.childAlignment = TextAnchor.MiddleCenter;
-            row.spacing = Mathf.Max(row.spacing, CtaRowMinSpacing);
+            row.spacing = Mathf.Max(row.spacing, CelebrationCopy.CtaRowMinSpacing);
         }
 
         if (restartButton != null)

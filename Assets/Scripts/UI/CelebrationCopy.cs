@@ -24,6 +24,9 @@ public static class CelebrationCopy
     public const float ContinueGateFallbackSeconds = 0.35f;
     public const float IgnitionPopSettleFactor = 0.5f;
 
+    /// <summary>Minimum spacing between celebration CTA buttons.</summary>
+    public const float CtaRowMinSpacing = 24f;
+
     public static string SummarySeparator => "  ·  ";
 
     public static string HeadlineDailyPerfect => "DAILY PERFECT";

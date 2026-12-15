@@ -44,7 +44,6 @@ public class VictoryPanelController : MonoBehaviour
     private const float MoveFontSizeMax = 35f;
     private const float CtaFontSizeMin = 14f;
     private const float CtaFontSizeMax = 28f;
-    private const float CtaRowMinSpacing = 24f;
     private const float CtaMinWidthFactor = 0.75f;
     private const float TitleCharacterSpacing = 4f;
     private const float SummaryLineSpacing = 8f;
@@ -349,7 +348,7 @@ public class VictoryPanelController : MonoBehaviour
             row.childForceExpandHeight = false;
             row.childControlWidth = true;
             row.childAlignment = TextAnchor.MiddleCenter;
-            row.spacing = Mathf.Max(row.spacing, CtaRowMinSpacing);
+            row.spacing = Mathf.Max(row.spacing, CelebrationCopy.CtaRowMinSpacing);
         }
 
         // Prefer a wider Next slot in the horizontal button row (layout only — no juice pops)
