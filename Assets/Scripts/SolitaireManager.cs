@@ -33,7 +33,7 @@ public Deck deck;
     public float baseCardSpacing = 68f;
     public float minCardSpacing = 17f;
     public float bottomPadding = 20f;
-    public float wasteFanSpacing = 72f;
+    public float wasteFanSpacing = 74f;
     [Tooltip("Extra bottom pad in portrait so long stacks clear the home indicator.")]
     public float portraitBottomPadding = 24f;
 
@@ -1776,9 +1776,9 @@ internal float GetWasteFanSpacing()
             fan = Mathf.Max(fan * 0.55f, Mathf.Clamp(rt.rect.width * 0.22f, 28f, 52f));
     }
     if (Screen.width > Screen.height)
-        fan = Mathf.Clamp(Mathf.Max(fan, 38f), 38f, 60f);
+        fan = Mathf.Clamp(Mathf.Max(fan, 40f), 40f, 64f);
     else
-        fan = Mathf.Clamp(fan, 34f, 62f);
+        fan = Mathf.Clamp(fan, 36f, 66f);
     return fan;
 }
 
@@ -1823,7 +1823,7 @@ public void RefreshPileVisuals(PileType type, int index)
                 int fanRelativeIndex = Mathf.Max(0, cardIndex - fanStartIndex);
                 // Lift the top waste card a hair so the playable tip reads in the fan
                 bool topOfFan = cardIndex == totalCards - 1;
-                Vector3 fanPos = new Vector3(fanRelativeIndex * GetWasteFanSpacing(), topOfFan ? 11f : 0f, 0);
+                Vector3 fanPos = new Vector3(fanRelativeIndex * GetWasteFanSpacing(), topOfFan ? 12f : 0f, 0);
                 // Older fan cards slide into place; newest stays instant so DrawStock can read its target
                 CardMotion wasteMotion = child.GetComponent<CardMotion>();
                 bool isNewest = cardIndex == totalCards - 1;

@@ -24,7 +24,7 @@ public class AdaptiveColumnScaler : MonoBehaviour
     public float portraitVerticalPadding = 20f;
     public float landscapeVerticalPadding = 1f;
     public float stockWasteMinSpacing = 22f;
-    public float stockWasteMaxSpacing = 66f;
+    public float stockWasteMaxSpacing = 70f;
     public float foundationMinSpacing = 38f;
     public float foundationMaxSpacing = 88f;
 
@@ -249,7 +249,7 @@ public class AdaptiveColumnScaler : MonoBehaviour
             {
                 LayoutElement wasteLe = stockGroup.GetChild(1).GetComponent<LayoutElement>();
                 if (wasteLe != null)
-                    wasteLe.preferredWidth = landscape ? 264f : 268f;
+                    wasteLe.preferredWidth = landscape ? 272f : 276f;
             }
         }
 
