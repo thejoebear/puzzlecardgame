@@ -423,7 +423,17 @@ public class DrawStockCommand : ISolitaireCommand
         // Soft telegraph: if the drawn card can foundation, gold-flash the slot
         manager.FlashFoundationOpportunity(card);
 
-        SolitaireMoveAccounting.RecordExecute(manager, out countedMove, out nebulaWasActive, out nebulaMovesBefore);
+        // Drawing under Nebula should not burn free moves (looking at stock ≠ a placement)
+        if (AbilitySystem.Instance != null && AbilitySystem.Instance.isNebulaActive)
+        {
+            countedMove = false;
+            nebulaWasActive = false;
+            nebulaMovesBefore = 0;
+        }
+        else
+        {
+            SolitaireMoveAccounting.RecordExecute(manager, out countedMove, out nebulaWasActive, out nebulaMovesBefore);
+        }
     }
 
     public void Undo()

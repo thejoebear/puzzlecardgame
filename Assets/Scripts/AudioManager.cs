@@ -146,15 +146,29 @@ public class AudioManager : MonoBehaviour
             audioSource.volume = volume;
     }
 
+    private bool warnedMissingCosmicSnapshots;
+
     public void TransitionToCosmic(bool active, float duration = 1.0f)
     {
-        if (active && cosmicSnapshot != null)
+        if (active)
         {
-            cosmicSnapshot.TransitionTo(duration);
+            if (cosmicSnapshot != null)
+            {
+                cosmicSnapshot.TransitionTo(duration);
+                return;
+            }
         }
-        else if (!active && defaultSnapshot != null)
+        else if (defaultSnapshot != null)
         {
             defaultSnapshot.TransitionTo(duration);
+            return;
+        }
+
+        // Scene ships with null snapshots — fail soft once instead of silent no-op forever
+        if (!warnedMissingCosmicSnapshots)
+        {
+            warnedMissingCosmicSnapshots = true;
+            Debug.LogWarning("[AudioManager] defaultSnapshot/cosmicSnapshot unassigned; Nebula mixer transition skipped.");
         }
     }
 

@@ -75,6 +75,8 @@ public Deck deck;
     internal UnityEngine.Random.State rngStateToRestore;
 
     private ISolitaireState currentState;
+    /// <summary>When true, UpdateMoveCountText skips lose check so anomalies can run first.</summary>
+    internal bool deferGameOverCheck;
 
     public void RequestRngRestoreAfterDeal(UnityEngine.Random.State previousState)
     {
@@ -537,10 +539,7 @@ if (motion == null) motion = cardObj.AddComponent<CardMotion>();
                     if (targetPile == null) continue;
                     // Double-tap auto-foundation should feel intentional
                     cardObj.GetComponent<CardMotion>()?.PopSnap(0.28f);
-                    solitaireHistory.PushAndExecute(new MoveCardCommand(this, stackData, sourcePile, targetPile));
-                    lastMovedCard = cardData;
-                    if (cardData.anomaly != AnomalyType.None && AnomalySystem.Instance != null)
-                        AnomalySystem.Instance.TriggerAnomaly(cardData.anomaly, this, display, targetPile);
+                    ExecuteMoveWithAnomaly(stackData, sourcePile, targetPile, display, cardData, false);
                     return;
                 }
             }
@@ -578,7 +577,7 @@ if (motion == null) motion = cardObj.AddComponent<CardMotion>();
             Pile targetPile = tableauPiles[pick].GetComponent<Pile>();
             if (targetPile == null) return;
             cardObj.GetComponent<CardMotion>()?.PopSnap(0.18f);
-            solitaireHistory.PushAndExecute(new MoveCardCommand(this, stackData, sourcePile, targetPile, true));
+            ExecuteMoveWithAnomaly(stackData, sourcePile, targetPile, display, cardData, true);
             return;
         }
         
@@ -793,16 +792,29 @@ if (motion == null) motion = cardObj.AddComponent<CardMotion>();
 
         if (success)
         {
-            solitaireHistory.PushAndExecute(new MoveCardCommand(this, stackData, sourcePile, targetPile, targetPile.type == PileType.Tableau));
-            lastMovedCard = cardData;
-
-            // Post-move Anomaly Logic
-            if (cardData.anomaly != AnomalyType.None && AnomalySystem.Instance != null)
-            {
-                AnomalySystem.Instance.TriggerAnomaly(cardData.anomaly, this, cardDisplay, targetPile);
-            }
+            ExecuteMoveWithAnomaly(stackData, sourcePile, targetPile, cardDisplay, cardData, targetPile.type == PileType.Tableau);
         }
         return success;
+    }
+
+    /// <summary>Run move accounting before anomaly side-effects would be lost to a premature Game Over.</summary>
+    private void ExecuteMoveWithAnomaly(List<CardData> stackData, Pile sourcePile, Pile targetPile, CardDisplay display, CardData cardData, bool offset)
+    {
+        deferGameOverCheck = true;
+        try
+        {
+            solitaireHistory.PushAndExecute(new MoveCardCommand(this, stackData, sourcePile, targetPile, offset));
+        }
+        finally
+        {
+            deferGameOverCheck = false;
+        }
+
+        lastMovedCard = cardData;
+        if (cardData != null && cardData.anomaly != AnomalyType.None && AnomalySystem.Instance != null && display != null)
+            AnomalySystem.Instance.TriggerAnomaly(cardData.anomaly, this, display, targetPile);
+
+        CheckGameOver();
     }
 
     void RemoveFromSource(CardData cardData, Transform originalParent)
@@ -1680,7 +1692,7 @@ public void UpdateMoveCountText()
         starProgressBar.UpdateProgress(moveCount, activeLevel.threeStarMoves, activeLevel.twoStarMoves);
     }
 
-    if (currentState is SolitairePlayState)
+    if (!deferGameOverCheck && currentState is SolitairePlayState)
     {
         CheckGameOver();
     }
@@ -1771,11 +1783,15 @@ public bool CheckForPossibleMoves()
             if (i == k) continue;
             if (MoveToTableauCheck(bottomFaceUp.cardData, k, stackSize))
             {
-                // Meaningful if it reveals a face-down card or consolidates categories
+                // Meaningful if it reveals a face-down card, consolidates, or uses an empty column
+                // (empty-column relocates are legal in rules/UI — excluding them caused false Game Overs)
                 int firstFaceUpIndex = bottomFaceUp.transform.GetSiblingIndex();
                 if (firstFaceUpIndex > 0) return true;
-                if (tableaus != null && k < tableaus.Length && tableaus[k] != null && tableaus[k].Count > 0)
-                    return true;
+                if (tableaus != null && k < tableaus.Length && tableaus[k] != null)
+                {
+                    if (tableaus[k].Count > 0) return true;
+                    if (tableaus[k].Count == 0) return true;
+                }
             }
         }
     }

@@ -36,6 +36,7 @@ public class CardDebugger : MonoBehaviour
 
     public void RefreshReport()
     {
+        if (manager == null) manager = Object.FindAnyObjectByType<SolitaireManager>();
         if (manager == null || debugText == null) return;
 
         StringBuilder sb = new StringBuilder();
@@ -112,6 +113,14 @@ public class CardDebugger : MonoBehaviour
                 if (cd != null && cd.cardData != null && cd.cardData.category == cat && cd.cardData.rank == rank)
                     return "Completed Pile (Visual Found)";
             }
+        }
+
+        // 6. Cleanup/win hide via SetActive(false) — still a live visual
+        foreach (CardDisplay cd in Object.FindObjectsByType<CardDisplay>(FindObjectsInactive.Include))
+        {
+            if (cd == null || cd.cardData == null) continue;
+            if (cd.cardData.category == cat && cd.cardData.rank == rank)
+                return cd.gameObject.activeInHierarchy ? "Visual (active, off-list)" : "Completed/Hidden (inactive)";
         }
 
         return "<color=red>NOT FOUND IN ANY LIST</color>";

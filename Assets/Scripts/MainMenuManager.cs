@@ -19,6 +19,7 @@ public class MainMenuManager : MonoBehaviour
     /// <summary>Unfinished cosmetics shop stays hidden for v1 App Store.</summary>
     public const bool ShopEnabled = false;
     private bool settingsControlsWired;
+    private bool pauseMenuWired;
 
     void Start()
     {
@@ -163,10 +164,34 @@ public class MainMenuManager : MonoBehaviour
     public void OpenMenu()
     {
         if (menuPanel != null) menuPanel.SetActive(true);
+        WirePauseMenuControls();
     }
 
     public void CloseMenu()
     {
+        if (menuPanel != null) menuPanel.SetActive(false);
+    }
+
+    /// <summary>Pause MenuPanel SettingsButton has empty prefab listeners.</summary>
+    private void WirePauseMenuControls()
+    {
+        if (pauseMenuWired || menuPanel == null) return;
+        pauseMenuWired = true;
+
+        foreach (var button in menuPanel.GetComponentsInChildren<Button>(true))
+        {
+            if (button == null) continue;
+            if (button.name.IndexOf("Settings", System.StringComparison.OrdinalIgnoreCase) < 0) continue;
+            button.onClick.RemoveAllListeners();
+            button.onClick.AddListener(OpenSettings);
+        }
+    }
+
+    private void CloseOverlayPanels()
+    {
+        if (settingsPanel != null) settingsPanel.SetActive(false);
+        if (creditsPanel != null) creditsPanel.SetActive(false);
+        if (shopPanel != null) shopPanel.SetActive(false);
         if (menuPanel != null) menuPanel.SetActive(false);
     }
 
@@ -247,6 +272,7 @@ public class MainMenuManager : MonoBehaviour
     public void OpenLevelSelect()
     {
         TeardownBoardSession();
+        CloseOverlayPanels();
 
         if (mainMenuPanel != null) mainMenuPanel.SetActive(false);
         if (boardPanel != null) boardPanel.SetActive(false);
@@ -310,12 +336,12 @@ public class MainMenuManager : MonoBehaviour
     public void BackToMainMenu()
     {
         TeardownBoardSession();
+        CloseOverlayPanels();
 
         if (CelestialVFXManager.Instance != null)
             CelestialVFXManager.Instance.FadeHUD(1f, 0.15f);
 
         if (mainMenuPanel != null) mainMenuPanel.SetActive(true);
-        if (menuPanel != null) menuPanel.SetActive(false);
         if (levelSelectPanel != null) levelSelectPanel.SetActive(false);
         if (boardPanel != null) boardPanel.SetActive(false);
         if (abilityBar != null) abilityBar.SetActive(false);
@@ -334,6 +360,7 @@ public class MainMenuManager : MonoBehaviour
 
     public void StartLevel(int index)
     {
+        CloseOverlayPanels();
         if (levelSelectPanel != null) levelSelectPanel.SetActive(false);
         if (mainMenuPanel != null) mainMenuPanel.SetActive(false);
         if (menuPanel != null) menuPanel.SetActive(false);
