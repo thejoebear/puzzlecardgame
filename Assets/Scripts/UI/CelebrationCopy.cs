@@ -67,6 +67,13 @@ public static class CelebrationCopy
     public const float SubtextLineSpacing = 6f;
     public const int SubtextMaxVisibleLines = 5;
 
+    public static readonly Color CtaPrimaryColor = new Color(1f, 0.95f, 0.75f, 1f);
+    public static readonly Color CtaSecondaryColor = new Color(0.78f, 0.82f, 0.9f, 0.92f);
+    public static readonly Color CtaChaseColor = new Color(1f, 0.88f, 0.55f, 1f);
+    public static readonly Color LoseCtaPrimaryColor = new Color(1f, 0.92f, 0.78f, 1f);
+    public static readonly Color LoseCtaSecondaryColor = new Color(0.75f, 0.8f, 0.9f, 0.9f);
+    public static readonly Color TitleDefaultColor = Color.white;
+
     public static string SummarySeparator => "  ·  ";
 
     public static string HeadlineDailyPerfect => "DAILY PERFECT";

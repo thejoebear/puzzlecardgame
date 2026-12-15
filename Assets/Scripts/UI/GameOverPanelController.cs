@@ -19,11 +19,6 @@ public class GameOverPanelController : MonoBehaviour
     private bool buttonsWired;
     private Coroutine restartGateRoutine;
 
-    private static readonly Color CtaPrimaryColor = new Color(1f, 0.92f, 0.78f, 1f);
-    private static readonly Color CtaSecondaryColor = new Color(0.75f, 0.8f, 0.9f, 0.9f);
-    private static readonly Color CtaNearMissColor = new Color(1f, 0.88f, 0.55f, 1f);
-    private static readonly Color TitleDefaultColor = Color.white;
-
     void Awake()
     {
         CacheTexts();
@@ -155,7 +150,7 @@ public class GameOverPanelController : MonoBehaviour
         if (titleText != null)
         {
             titleText.text = CelebrationCopy.LoseTitle(nearMiss);
-            titleText.color = nearMiss ? CtaNearMissColor : TitleDefaultColor;
+            titleText.color = nearMiss ? CelebrationCopy.CtaChaseColor : CelebrationCopy.TitleDefaultColor;
         }
 
         if (subText != null)
@@ -175,8 +170,8 @@ public class GameOverPanelController : MonoBehaviour
 
         // Restart reads as primary recovery; MAP is secondary egress
         if (restartLabel != null)
-            restartLabel.color = nearMiss ? CtaNearMissColor : CtaPrimaryColor;
-        if (menuLabel != null) menuLabel.color = CtaSecondaryColor;
+            restartLabel.color = nearMiss ? CelebrationCopy.CtaChaseColor : CelebrationCopy.LoseCtaPrimaryColor;
+        if (menuLabel != null) menuLabel.color = CelebrationCopy.LoseCtaSecondaryColor;
 
         Transform rowParent = restartButton != null ? restartButton.transform.parent
             : (menuButton != null ? menuButton.transform.parent : null);

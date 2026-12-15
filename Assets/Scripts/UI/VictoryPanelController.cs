@@ -25,10 +25,6 @@ public class VictoryPanelController : MonoBehaviour
     private ContinueMode continueMode = ContinueMode.NextLevel;
     private Coroutine continueGateRoutine;
 
-    private static readonly Color CtaPrimaryColor = new Color(1f, 0.95f, 0.75f, 1f);
-    private static readonly Color CtaSecondaryColor = new Color(0.78f, 0.82f, 0.9f, 0.92f);
-    private static readonly Color CtaChaseColor = new Color(1f, 0.88f, 0.55f, 1f);
-
     void Awake()
     {
         Cache();
@@ -238,7 +234,7 @@ public class VictoryPanelController : MonoBehaviour
         if (titleText == null) return;
         titleText.text = CelebrationCopy.VictoryHeadline(stars, isDaily, isBoss, hasNext);
         // Perfect → primary gold; incomplete apex → chase tint; else white
-        titleText.color = stars >= CelebrationCopy.MaxStars ? CtaPrimaryColor : CtaChaseColor;
+        titleText.color = stars >= CelebrationCopy.MaxStars ? CelebrationCopy.CtaPrimaryColor : CelebrationCopy.CtaChaseColor;
     }
 
     private void ApplyStarSummary(int stars, int coinsEarned, SolitaireManager manager, int previousBestStars, bool hasNext)
@@ -349,9 +345,9 @@ public class VictoryPanelController : MonoBehaviour
     private void ApplyCtaEmphasis(bool inviteStarChase)
     {
         if (nextLabel != null)
-            nextLabel.color = CtaPrimaryColor;
+            nextLabel.color = CelebrationCopy.CtaPrimaryColor;
         if (replayLabel != null)
-            replayLabel.color = inviteStarChase ? CtaChaseColor : CtaSecondaryColor;
+            replayLabel.color = inviteStarChase ? CelebrationCopy.CtaChaseColor : CelebrationCopy.CtaSecondaryColor;
 
         // Chase invitation: slight preferred-width bump so CHASE STARS reads as a real choice
         if (replayButton != null)
