@@ -334,14 +334,16 @@ public class DrawStockCommand : ISolitaireCommand
         {
             if (CardPool.Instance != null)
                 cardObj = CardPool.Instance.GetCard(manager.wastePile);
-            else
+            else if (manager.cardPrefab != null)
                 cardObj = Object.Instantiate(manager.cardPrefab, manager.wastePile);
 
-            cardObj.GetComponent<CardDisplay>().SetCard(card);
+            if (cardObj == null) return;
+            cardObj.GetComponent<CardDisplay>()?.SetCard(card);
         }
 
         cardObj.transform.SetParent(manager.wastePile, true);
         CardDisplay display = cardObj.GetComponent<CardDisplay>();
+        if (display == null) return;
         display.Flip(true, animate: true);
 
         VisualTheme theme = manager.currentLevelTheme;

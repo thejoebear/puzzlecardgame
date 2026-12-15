@@ -171,8 +171,9 @@ public Deck deck;
                 }
                 else
                 {
-                    cardObj = Instantiate(cardPrefab, stockPile);
+                    cardObj = cardPrefab != null ? Instantiate(cardPrefab, stockPile) : null;
                 }
+                if (cardObj == null) continue;
 
                 cardObj.transform.localPosition = Vector3.zero;
 cardObj.transform.localScale = Vector3.zero; // Start small
@@ -651,9 +652,11 @@ UnityEngine.UI.Button btn = stockPile.GetComponent<UnityEngine.UI.Button>();
             if (CardPool.Instance != null)
                 cardObj = CardPool.Instance.GetCard(wastePile);
             else
-                cardObj = Instantiate(cardPrefab, wastePile);
+                cardObj = cardPrefab != null ? Instantiate(cardPrefab, wastePile) : null;
+            if (cardObj == null) continue;
 
             CardDisplay display = cardObj.GetComponent<CardDisplay>();
+            if (display == null) continue;
             display.SetCard(card);
             display.Flip(true);
             display.ApplyTheme(currentLevelTheme);
