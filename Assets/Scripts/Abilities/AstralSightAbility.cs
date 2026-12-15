@@ -31,18 +31,18 @@ public class AstralSightAbility : AbilityEffect
             system.RefundLastAbility("No mysteries left");
             if (AudioManager.Instance != null) AudioManager.Instance.PlayError();
             if (ProgressionManager.Instance != null
-                && !ProgressionManager.Instance.HasSeenTip("tip_sight_empty"))
+                && !ProgressionManager.Instance.HasSeenTip(AbilityTips.SightEmpty))
             {
-                ProgressionManager.Instance.MarkTipSeen("tip_sight_empty");
+                ProgressionManager.Instance.MarkTipSeen(AbilityTips.SightEmpty);
                 system.StartCoroutine(DeferredSightEmptyTip());
             }
         }
         else
         {
             bool first = ProgressionManager.Instance != null
-                && !ProgressionManager.Instance.HasSeenTip("tip_cast_sight");
+                && !ProgressionManager.Instance.HasSeenTip(AbilityTips.CastSight);
             if (first && ProgressionManager.Instance != null)
-                ProgressionManager.Instance.MarkTipSeen("tip_cast_sight");
+                ProgressionManager.Instance.MarkTipSeen(AbilityTips.CastSight);
 
             // First cast teaches the verb; later casts report the count.
             int cost = system != null ? system.GetCost(this) : GetCoinCost();
@@ -58,11 +58,11 @@ public class AstralSightAbility : AbilityEffect
 
             // Soft follow-up: board is open — Pull can clean legal tops.
             if (ProgressionManager.Instance != null
-                && !ProgressionManager.Instance.HasSeenTip("tip_sight_then_pull")
+                && !ProgressionManager.Instance.HasSeenTip(AbilityTips.SightThenPull)
                 && ProgressionManager.Instance.GetCoins() >= AbilityEconomy.PullCostDefault
                 && system != null)
             {
-                ProgressionManager.Instance.MarkTipSeen("tip_sight_then_pull");
+                ProgressionManager.Instance.MarkTipSeen(AbilityTips.SightThenPull);
                 system.StartCoroutine(DeferredSightPullTip());
             }
         }

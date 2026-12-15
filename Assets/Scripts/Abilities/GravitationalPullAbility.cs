@@ -59,9 +59,9 @@ public class GravitationalPullAbility : AbilityEffect
             if (AudioManager.Instance != null) AudioManager.Instance.PlayCelestialCleanup();
             if (CelestialVFXManager.Instance != null) CelestialVFXManager.Instance.PlayGravityEffect(manager.stockPile.position);
             bool first = ProgressionManager.Instance != null
-                && !ProgressionManager.Instance.HasSeenTip("tip_cast_pull");
+                && !ProgressionManager.Instance.HasSeenTip(AbilityTips.CastPull);
             if (first && ProgressionManager.Instance != null)
-                ProgressionManager.Instance.MarkTipSeen("tip_cast_pull");
+                ProgressionManager.Instance.MarkTipSeen(AbilityTips.CastPull);
 
             bool duringNebula = system != null && system.isNebulaActive;
             int cost = system != null ? system.GetCost(this) : GetCoinCost();
@@ -88,9 +88,9 @@ public class GravitationalPullAbility : AbilityEffect
             system.RefundLastAbility("No legal tops");
             if (AudioManager.Instance != null) AudioManager.Instance.PlayError();
             if (ProgressionManager.Instance != null
-                && !ProgressionManager.Instance.HasSeenTip("tip_pull_empty"))
+                && !ProgressionManager.Instance.HasSeenTip(AbilityTips.PullEmpty))
             {
-                ProgressionManager.Instance.MarkTipSeen("tip_pull_empty");
+                ProgressionManager.Instance.MarkTipSeen(AbilityTips.PullEmpty);
                 system.StartCoroutine(DeferredPullEmptyTip());
             }
         }

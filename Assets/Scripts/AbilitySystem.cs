@@ -215,14 +215,14 @@ public class AbilitySystem : MonoBehaviour
                         nebulaMsg += " · free stacks pause the move counter";
                 }
                 PlayFeedbackToast.Ensure()?.Show(nebulaMsg, 2.2f);
-                TryMarkFirstCastTip("tip_cast_nebula");
+                TryMarkFirstCastTip(AbilityTips.CastNebula);
                 StartCoroutine(FlashNebulaBoardHint());
                 if (ProgressionManager.Instance != null
-                    && !ProgressionManager.Instance.HasSeenTip("tip_nebula_stock_cost"))
+                    && !ProgressionManager.Instance.HasSeenTip(AbilityTips.NebulaStockCost))
                 {
-                    ProgressionManager.Instance.MarkTipSeen("tip_nebula_stock_cost");
+                    ProgressionManager.Instance.MarkTipSeen(AbilityTips.NebulaStockCost);
                     // Covers the on-draw stock tip so the cast beat isn't double-taught.
-                    ProgressionManager.Instance.MarkTipSeen("tip_nebula_stock_safe");
+                    ProgressionManager.Instance.MarkTipSeen(AbilityTips.NebulaStockSafe);
                     StartCoroutine(DeferredToast(
                         "Free stacks pause stars — stock draws still cost a move", 2.4f, 2.0f));
                 }
@@ -346,10 +346,10 @@ public class AbilitySystem : MonoBehaviour
         // First free-stack burn teaches that the window is the spend, not the cards.
         if (!shownFirstNebulaBurnTip
             && ProgressionManager.Instance != null
-            && !ProgressionManager.Instance.HasSeenTip("tip_nebula_first_burn"))
+            && !ProgressionManager.Instance.HasSeenTip(AbilityTips.NebulaFirstBurn))
         {
             shownFirstNebulaBurnTip = true;
-            ProgressionManager.Instance.MarkTipSeen("tip_nebula_first_burn");
+            ProgressionManager.Instance.MarkTipSeen(AbilityTips.NebulaFirstBurn);
             PlayFeedbackToast.Ensure()?.Show("Free stack — no move cost under Nebula", 2.0f);
         }
 
@@ -435,9 +435,9 @@ public class AbilitySystem : MonoBehaviour
             if (AudioManager.Instance != null) AudioManager.Instance.TransitionToCosmic(true, 0.5f);
             if (CelestialJuiceManager.Instance != null) CelestialJuiceManager.Instance.SetNebulaJuice(true, 0.5f);
             if (ProgressionManager.Instance != null
-                && !ProgressionManager.Instance.HasSeenTip("tip_nebula_undo"))
+                && !ProgressionManager.Instance.HasSeenTip(AbilityTips.NebulaUndo))
             {
-                ProgressionManager.Instance.MarkTipSeen("tip_nebula_undo");
+                ProgressionManager.Instance.MarkTipSeen(AbilityTips.NebulaUndo);
                 PlayFeedbackToast.Ensure()?.Show("Undo restored Nebula — free stacks are back", 2.0f);
             }
         }
@@ -623,7 +623,7 @@ public class AbilitySystem : MonoBehaviour
     {
         if (shownFirstAbilityTip) return;
         if (ProgressionManager.Instance == null) return;
-        if (ProgressionManager.Instance.HasSeenTip("tip_abilities_economy")) return;
+        if (ProgressionManager.Instance.HasSeenTip(AbilityTips.EconomyIntro)) return;
 
         shownFirstAbilityTip = true;
         StartCoroutine(DeferredAbilityTip());
@@ -633,9 +633,9 @@ public class AbilitySystem : MonoBehaviour
     {
         yield return new WaitForSecondsRealtime(1.2f);
         if (ProgressionManager.Instance == null) yield break;
-        if (ProgressionManager.Instance.HasSeenTip("tip_abilities_economy")) yield break;
+        if (ProgressionManager.Instance.HasSeenTip(AbilityTips.EconomyIntro)) yield break;
 
-        ProgressionManager.Instance.MarkTipSeen("tip_abilities_economy");
+        ProgressionManager.Instance.MarkTipSeen(AbilityTips.EconomyIntro);
         PlayFeedbackToast.Ensure()?.Show(
             $"Astral Coins fuel abilities — {AbilityEconomy.TierCostsLine()} · hold a button for details · clears pay +{AbilityEconomy.CategoryClearDrip}", 3.6f);
     }
@@ -650,9 +650,9 @@ public class AbilitySystem : MonoBehaviour
         shownSightAffordableTip = true;
 
         if (ProgressionManager.Instance != null
-            && !ProgressionManager.Instance.HasSeenTip("tip_sight_affordable"))
+            && !ProgressionManager.Instance.HasSeenTip(AbilityTips.SightAffordable))
         {
-            ProgressionManager.Instance.MarkTipSeen("tip_sight_affordable");
+            ProgressionManager.Instance.MarkTipSeen(AbilityTips.SightAffordable);
             // Delay so category-clear coin toasts aren't overwritten.
             StartCoroutine(DeferredToast(
                 $"Sight ready ({AbilityEconomy.SightCostDefault}) — reveal mysteries anytime", 2.4f, 1.3f));
@@ -667,9 +667,9 @@ public class AbilitySystem : MonoBehaviour
         shownPullAffordableTip = true;
 
         if (ProgressionManager.Instance != null
-            && !ProgressionManager.Instance.HasSeenTip("tip_pull_affordable"))
+            && !ProgressionManager.Instance.HasSeenTip(AbilityTips.PullAffordable))
         {
-            ProgressionManager.Instance.MarkTipSeen("tip_pull_affordable");
+            ProgressionManager.Instance.MarkTipSeen(AbilityTips.PullAffordable);
             StartCoroutine(DeferredToast(
                 $"Pull ready ({AbilityEconomy.PullCostDefault}) — auto-sort legal tops", 2.4f, 1.3f));
         }
@@ -685,9 +685,9 @@ public class AbilitySystem : MonoBehaviour
         if (shownNebulaAffordableTip) return;
         shownNebulaAffordableTip = true;
         if (ProgressionManager.Instance == null) return;
-        if (ProgressionManager.Instance.HasSeenTip("tip_nebula_affordable")) return;
+        if (ProgressionManager.Instance.HasSeenTip(AbilityTips.NebulaAffordable)) return;
 
-        ProgressionManager.Instance.MarkTipSeen("tip_nebula_affordable");
+        ProgressionManager.Instance.MarkTipSeen(AbilityTips.NebulaAffordable);
         StartCoroutine(DeferredToast(
             $"Nebula ready ({AbilityEconomy.NebulaCostDefault}) — free stacks when you need a dig", 2.8f, 1.3f));
     }
@@ -699,9 +699,9 @@ public class AbilitySystem : MonoBehaviour
             && previousCoins == 0
             && coins > 0
             && ProgressionManager.Instance != null
-            && !ProgressionManager.Instance.HasSeenTip("tip_back_in_coins"))
+            && !ProgressionManager.Instance.HasSeenTip(AbilityTips.BackInCoins))
         {
-            ProgressionManager.Instance.MarkTipSeen("tip_back_in_coins");
+            ProgressionManager.Instance.MarkTipSeen(AbilityTips.BackInCoins);
             StartCoroutine(DeferredToast(
                 $"Back in coins — {AbilityEconomy.WalletCue(coins)}", 1.8f, 0.7f));
         }
@@ -724,9 +724,9 @@ public class AbilitySystem : MonoBehaviour
         if (ProgressionManager.Instance == null) return;
 
         if (AbilityEconomy.IsNearMiss(coins, AbilityEconomy.SightCostDefault)
-            && !ProgressionManager.Instance.HasSeenTip("tip_near_sight"))
+            && !ProgressionManager.Instance.HasSeenTip(AbilityTips.NearSight))
         {
-            ProgressionManager.Instance.MarkTipSeen("tip_near_sight");
+            ProgressionManager.Instance.MarkTipSeen(AbilityTips.NearSight);
             StartCoroutine(DeferredToast(
                 $"Almost — {AbilityEconomy.Shortfall(coins, AbilityEconomy.SightCostDefault)} more for Sight", 1.8f, 1.6f));
             return;
@@ -734,9 +734,9 @@ public class AbilitySystem : MonoBehaviour
 
         if (coins >= AbilityEconomy.SightCostDefault
             && AbilityEconomy.IsNearMiss(coins, AbilityEconomy.PullCostDefault)
-            && !ProgressionManager.Instance.HasSeenTip("tip_near_pull"))
+            && !ProgressionManager.Instance.HasSeenTip(AbilityTips.NearPull))
         {
-            ProgressionManager.Instance.MarkTipSeen("tip_near_pull");
+            ProgressionManager.Instance.MarkTipSeen(AbilityTips.NearPull);
             StartCoroutine(DeferredToast(
                 $"Almost — {AbilityEconomy.Shortfall(coins, AbilityEconomy.PullCostDefault)} more for Pull", 2.0f, 1.6f));
             return;
@@ -744,9 +744,9 @@ public class AbilitySystem : MonoBehaviour
 
         if (coins >= AbilityEconomy.PullCostDefault
             && AbilityEconomy.IsNearMiss(coins, AbilityEconomy.NebulaCostDefault)
-            && !ProgressionManager.Instance.HasSeenTip("tip_near_nebula"))
+            && !ProgressionManager.Instance.HasSeenTip(AbilityTips.NearNebula))
         {
-            ProgressionManager.Instance.MarkTipSeen("tip_near_nebula");
+            ProgressionManager.Instance.MarkTipSeen(AbilityTips.NearNebula);
             StartCoroutine(DeferredToast(
                 $"Almost — {AbilityEconomy.Shortfall(coins, AbilityEconomy.NebulaCostDefault)} more for Nebula", 2.2f, 1.6f));
         }
@@ -767,13 +767,13 @@ public class AbilitySystem : MonoBehaviour
     private void TryShowMysteriesSightTip()
     {
         if (ProgressionManager.Instance == null) return;
-        if (ProgressionManager.Instance.HasSeenTip("tip_mysteries_sight")) return;
+        if (ProgressionManager.Instance.HasSeenTip(AbilityTips.MysteriesSight)) return;
         if (!BoardHasMysteries()) return;
 
         int coins = ProgressionManager.Instance.GetCoins();
         if (coins < AbilityEconomy.SightCostDefault) return;
 
-        ProgressionManager.Instance.MarkTipSeen("tip_mysteries_sight");
+        ProgressionManager.Instance.MarkTipSeen(AbilityTips.MysteriesSight);
         StartCoroutine(DeferredToast(
             $"Mysteries on the board — Sight ({AbilityEconomy.SightCostDefault}) reveals them", 2.6f, 2.0f));
     }
@@ -781,8 +781,8 @@ public class AbilitySystem : MonoBehaviour
     private void TryShowFirstRefuseTip(int shortfall)
     {
         if (ProgressionManager.Instance == null) return;
-        if (ProgressionManager.Instance.HasSeenTip("tip_first_refuse")) return;
-        ProgressionManager.Instance.MarkTipSeen("tip_first_refuse");
+        if (ProgressionManager.Instance.HasSeenTip(AbilityTips.FirstRefuse)) return;
+        ProgressionManager.Instance.MarkTipSeen(AbilityTips.FirstRefuse);
         string follow = shortfall > 0 && shortfall <= 2
             ? $"Category clears pay +{AbilityEconomy.CategoryClearDrip} mid-hand — abilities stay fundable"
             : "Wins and category clears restock Astral Coins · hold a button for costs";
@@ -792,8 +792,8 @@ public class AbilitySystem : MonoBehaviour
     private void TryShowFirstRefundTip()
     {
         if (ProgressionManager.Instance == null) return;
-        if (ProgressionManager.Instance.HasSeenTip("tip_first_refund")) return;
-        ProgressionManager.Instance.MarkTipSeen("tip_first_refund");
+        if (ProgressionManager.Instance.HasSeenTip(AbilityTips.FirstRefund)) return;
+        ProgressionManager.Instance.MarkTipSeen(AbilityTips.FirstRefund);
         StartCoroutine(DeferredToast(
             "Failed casts always refund — try again when the board is ready", 2.4f, 1.7f));
     }
@@ -830,33 +830,33 @@ public class AbilitySystem : MonoBehaviour
             : 0;
         bool firstClear = !isCampaign || prevBest <= 0;
 
-        if (boss && !ProgressionManager.Instance.HasSeenTip("tip_boss_stake"))
+        if (boss && !ProgressionManager.Instance.HasSeenTip(AbilityTips.BossStake))
         {
-            ProgressionManager.Instance.MarkTipSeen("tip_boss_stake");
+            ProgressionManager.Instance.MarkTipSeen(AbilityTips.BossStake);
             StartCoroutine(DeferredToast(
                 $"Boss clear pays +{AbilityEconomy.BossBonus} Astral Coins on top of stars", 2.8f, 2.2f));
         }
         else if (firstClear && isCampaign
-            && !ProgressionManager.Instance.HasSeenTip("tip_first_clear_stake"))
+            && !ProgressionManager.Instance.HasSeenTip(AbilityTips.FirstClearStake))
         {
-            ProgressionManager.Instance.MarkTipSeen("tip_first_clear_stake");
+            ProgressionManager.Instance.MarkTipSeen(AbilityTips.FirstClearStake);
             StartCoroutine(DeferredToast(
                 $"First clear pays +{AbilityEconomy.FirstClearBonus} Astral Coins on top of stars", 2.6f, 2.2f));
         }
         else if (!firstClear && isCampaign
-            && !ProgressionManager.Instance.HasSeenTip("tip_revisit_stake"))
+            && !ProgressionManager.Instance.HasSeenTip(AbilityTips.RevisitStake))
         {
-            ProgressionManager.Instance.MarkTipSeen("tip_revisit_stake");
+            ProgressionManager.Instance.MarkTipSeen(AbilityTips.RevisitStake);
             StartCoroutine(DeferredToast(
                 $"Revisit stake pays new ★ tiers only (else +{AbilityEconomy.RevisitConsolation} consolation)", 2.6f, 2.2f));
         }
 
-        if (ProgressionManager.Instance.HasSeenTip("tip_stake_hud")) return;
+        if (ProgressionManager.Instance.HasSeenTip(AbilityTips.StakeHud)) return;
 
         int stake = manager.GetCurrentWinStake(out _);
         if (stake <= 0) return;
 
-        ProgressionManager.Instance.MarkTipSeen("tip_stake_hud");
+        ProgressionManager.Instance.MarkTipSeen(AbilityTips.StakeHud);
         StartCoroutine(DeferredToast(
             $"Move counter shows your coin stake ({stake}c) — keep stars to earn more", 2.8f, 2.4f));
     }
@@ -889,11 +889,11 @@ public class AbilitySystem : MonoBehaviour
     {
         if (isNebulaActive) return;
         if (ProgressionManager.Instance == null) return;
-        if (ProgressionManager.Instance.HasSeenTip("tip_stake_nebula")) return;
+        if (ProgressionManager.Instance.HasSeenTip(AbilityTips.StakeNebula)) return;
         int wallet = ProgressionManager.Instance.GetCoins();
         if (wallet < AbilityEconomy.NebulaCostDefault) return;
 
-        ProgressionManager.Instance.MarkTipSeen("tip_stake_nebula");
+        ProgressionManager.Instance.MarkTipSeen(AbilityTips.StakeNebula);
         StartCoroutine(DeferredToast(
             $"Nebula ({AbilityEconomy.NebulaCostDefault}) pauses the move counter — protect the stake", 2.4f, 1.5f));
     }
@@ -903,9 +903,9 @@ public class AbilitySystem : MonoBehaviour
     {
         if (coinsSpentThisDeal < AbilityEconomy.NebulaCostDefault) return;
         if (ProgressionManager.Instance == null) return;
-        if (ProgressionManager.Instance.HasSeenTip("tip_spent_budget")) return;
+        if (ProgressionManager.Instance.HasSeenTip(AbilityTips.SpentBudget)) return;
 
-        ProgressionManager.Instance.MarkTipSeen("tip_spent_budget");
+        ProgressionManager.Instance.MarkTipSeen(AbilityTips.SpentBudget);
         StartCoroutine(DeferredToast(
             $"Spent a Nebula's worth — category clears pay +{AbilityEconomy.CategoryClearDrip} mid-hand", 2.4f, 1.6f));
     }

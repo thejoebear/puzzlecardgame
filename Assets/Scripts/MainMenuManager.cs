@@ -33,10 +33,10 @@ public class MainMenuManager : MonoBehaviour
         if (shopPanel != null) shopPanel.SetActive(true);
         // Unfinished cosmetics: remind once that Astral Coins stay for abilities.
         if (ProgressionManager.Instance == null
-            || !ProgressionManager.Instance.HasSeenTip("tip_shop_fence"))
+            || !ProgressionManager.Instance.HasSeenTip(AbilityTips.ShopFence))
         {
             if (ProgressionManager.Instance != null)
-                ProgressionManager.Instance.MarkTipSeen("tip_shop_fence");
+                ProgressionManager.Instance.MarkTipSeen(AbilityTips.ShopFence);
             int wallet = ProgressionManager.Instance != null ? ProgressionManager.Instance.GetCoins() : 0;
             PlayFeedbackToast.Ensure()?.Show(
                 $"Shop coming soon — {AbilityEconomy.WalletCue(wallet)} fuels {AbilityEconomy.TierCostsLine()}", 2.4f);

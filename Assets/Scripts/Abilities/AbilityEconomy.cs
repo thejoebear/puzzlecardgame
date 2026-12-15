@@ -106,3 +106,39 @@ public static class AbilityEconomy
             || levelName.IndexOf("Apex", System.StringComparison.OrdinalIgnoreCase) >= 0;
     }
 }
+
+/// <summary>Stable tip ids for Astral Coin / ability teach beats (ProgressionManager.seenTipIds).</summary>
+public static class AbilityTips
+{
+    public const string EconomyIntro = "tip_abilities_economy";
+    public const string SightAffordable = "tip_sight_affordable";
+    public const string PullAffordable = "tip_pull_affordable";
+    public const string NebulaAffordable = "tip_nebula_affordable";
+    public const string NearSight = "tip_near_sight";
+    public const string NearPull = "tip_near_pull";
+    public const string NearNebula = "tip_near_nebula";
+    public const string MysteriesSight = "tip_mysteries_sight";
+    public const string FirstRefuse = "tip_first_refuse";
+    public const string FirstRefund = "tip_first_refund";
+    public const string BackInCoins = "tip_back_in_coins";
+    public const string CategoryDrip = "tip_category_drip";
+    public const string StakeHud = "tip_stake_hud";
+    public const string BossStake = "tip_boss_stake";
+    public const string FirstClearStake = "tip_first_clear_stake";
+    public const string RevisitStake = "tip_revisit_stake";
+    public const string StakeNebula = "tip_stake_nebula";
+    public const string SpentBudget = "tip_spent_budget";
+    public const string CastSight = "tip_cast_sight";
+    public const string CastPull = "tip_cast_pull";
+    public const string CastNebula = "tip_cast_nebula";
+    public const string SightThenPull = "tip_sight_then_pull";
+    public const string SightEmpty = "tip_sight_empty";
+    public const string PullEmpty = "tip_pull_empty";
+    public const string NebulaFirstBurn = "tip_nebula_first_burn";
+    public const string NebulaUndo = "tip_nebula_undo";
+    public const string NebulaStockSafe = "tip_nebula_stock_safe";
+    public const string NebulaStockCost = "tip_nebula_stock_cost";
+    public const string NebulaRecycleMove = "tip_nebula_recycle_move";
+    public const string NebulaDigStake = "tip_nebula_dig_stake";
+    public const string ShopFence = "tip_shop_fence";
+}

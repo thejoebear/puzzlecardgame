@@ -973,11 +973,11 @@ foundationCategories[index] = null; // Release the slot
         if (!string.IsNullOrEmpty(unlock) && ProgressionManager.Instance != null)
         {
             if (AbilityEconomy.CrossedCost(previousCoins, walletAfter, AbilityEconomy.SightCostDefault))
-                ProgressionManager.Instance.MarkTipSeen("tip_sight_affordable");
+                ProgressionManager.Instance.MarkTipSeen(AbilityTips.SightAffordable);
             else if (AbilityEconomy.CrossedCost(previousCoins, walletAfter, AbilityEconomy.PullCostDefault))
-                ProgressionManager.Instance.MarkTipSeen("tip_pull_affordable");
+                ProgressionManager.Instance.MarkTipSeen(AbilityTips.PullAffordable);
             else if (AbilityEconomy.CrossedCost(previousCoins, walletAfter, AbilityEconomy.NebulaCostDefault))
-                ProgressionManager.Instance.MarkTipSeen("tip_nebula_affordable");
+                ProgressionManager.Instance.MarkTipSeen(AbilityTips.NebulaAffordable);
         }
 
         if (ProgressionManager.Instance != null)
@@ -990,10 +990,10 @@ foundationCategories[index] = null; // Release the slot
         string coinWord = AbilityEconomy.CoinWord(drip);
         int wallet = ProgressionManager.Instance != null ? ProgressionManager.Instance.GetCoins() : walletAfter;
         bool firstDrip = ProgressionManager.Instance != null
-            && !ProgressionManager.Instance.HasSeenTip("tip_category_drip");
+            && !ProgressionManager.Instance.HasSeenTip(AbilityTips.CategoryDrip);
         if (firstDrip && ProgressionManager.Instance != null)
         {
-            ProgressionManager.Instance.MarkTipSeen("tip_category_drip");
+            ProgressionManager.Instance.MarkTipSeen(AbilityTips.CategoryDrip);
             string walletCue = AbilityEconomy.WalletCue(wallet);
             string firstMsg = $"+{drip} {coinWord} · clears fund abilities mid-hand · {walletCue}";
             if (!string.IsNullOrEmpty(unlock))
@@ -1385,9 +1385,9 @@ public void UpdateMoveCountText()
             if (AbilitySystem.Instance != null && AbilitySystem.Instance.isNebulaActive)
             {
                 if (ProgressionManager.Instance != null
-                    && !ProgressionManager.Instance.HasSeenTip("tip_nebula_dig_stake"))
+                    && !ProgressionManager.Instance.HasSeenTip(AbilityTips.NebulaDigStake))
                 {
-                    ProgressionManager.Instance.MarkTipSeen("tip_nebula_dig_stake");
+                    ProgressionManager.Instance.MarkTipSeen(AbilityTips.NebulaDigStake);
                     PlayFeedbackToast.Ensure()?.Show(
                         "Nebula free stacks don't tick the stake — dig now", 2.0f);
                 }

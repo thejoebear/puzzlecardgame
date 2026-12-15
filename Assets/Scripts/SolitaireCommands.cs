@@ -342,9 +342,9 @@ public class DrawStockCommand : ISolitaireCommand
         SolitaireMoveAccounting.RecordExecute(manager, out countedMove, out nebulaWasActive, out nebulaMovesBefore, out burnedNebula, consumesNebula: false);
         if (nebulaWasActive
             && ProgressionManager.Instance != null
-            && !ProgressionManager.Instance.HasSeenTip("tip_nebula_stock_safe"))
+            && !ProgressionManager.Instance.HasSeenTip(AbilityTips.NebulaStockSafe))
         {
-            ProgressionManager.Instance.MarkTipSeen("tip_nebula_stock_safe");
+            ProgressionManager.Instance.MarkTipSeen(AbilityTips.NebulaStockSafe);
             PlayFeedbackToast.Ensure()?.Show(
                 "Stock keeps the Nebula window — but still costs a star-move", 2.2f);
         }
@@ -397,9 +397,9 @@ public class ResetStockCommand : ISolitaireCommand
         SolitaireMoveAccounting.RecordExecute(manager, out countedMove, out nebulaWasActive, out nebulaMovesBefore, out burnedNebula, consumesNebula: false);
         if (nebulaWasActive
             && ProgressionManager.Instance != null
-            && !ProgressionManager.Instance.HasSeenTip("tip_nebula_recycle_move"))
+            && !ProgressionManager.Instance.HasSeenTip(AbilityTips.NebulaRecycleMove))
         {
-            ProgressionManager.Instance.MarkTipSeen("tip_nebula_recycle_move");
+            ProgressionManager.Instance.MarkTipSeen(AbilityTips.NebulaRecycleMove);
             PlayFeedbackToast.Ensure()?.Show(
                 "Recycle keeps the Nebula window — but still costs a star-move", 2.2f);
         }
