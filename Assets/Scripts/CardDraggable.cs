@@ -59,7 +59,12 @@ public class CardDraggable : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
                 CardDisplay childDisplay = child.GetComponent<CardDisplay>();
                 if (childDisplay != null)
                 {
-                    if (!childDisplay.IsFaceUp) return;
+                    if (!childDisplay.IsFaceUp)
+                    {
+                        stackChildren.Clear();
+                        childrenOriginalLocalPos.Clear();
+                        return;
+                    }
                     stackChildren.Add(child);
                     childrenOriginalLocalPos.Add(child.localPosition);
                     sequenceData.Add(childDisplay.cardData);
@@ -74,7 +79,7 @@ public class CardDraggable : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
                 return;
             }
         }
-        else if (transform.GetSiblingIndex() < originalParent.childCount - 1)
+        else if (originalParent != null && transform.GetSiblingIndex() < originalParent.childCount - 1)
         {
             // Mid-waste / buried cards aren't grabable — stay quiet (avoid shake spam)
             return;
@@ -125,12 +130,10 @@ public class CardDraggable : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
         lastMousePos = eventData.position;
         velocityX = 0;
 
-        // Highlight valid targets (include dragged stack size for column capacity)
+        // Highlight valid targets (capacity + exclude source pile)
         SolitaireManager manager = GetManager();
         if (manager != null)
-        {
-            manager.HighlightValidMoves(myDisplay.cardData, 1 + stackChildren.Count);
-        }
+            manager.HighlightValidMoves(myDisplay.cardData, sourcePile, 1 + stackChildren.Count);
     }
 
     private SolitaireManager GetManager()

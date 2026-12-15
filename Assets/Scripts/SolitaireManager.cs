@@ -428,9 +428,10 @@ UnityEngine.UI.Button btn = stockPile.GetComponent<UnityEngine.UI.Button>();
         }
     }
 
-    public void HighlightValidMoves(CardData cardData, int cardsToPlace = 1)
+    public void HighlightValidMoves(CardData cardData, Pile sourcePile = null, int cardsToPlace = 1)
     {
         if (cardData == null) return;
+        if (foundationPiles == null || tableauPiles == null) return;
 
         bool landscape = Screen.width > Screen.height;
         Color foundationColor = new Color(1f, 0.92f, 0.42f, landscape ? 0.92f : 0.7f);
@@ -438,24 +439,24 @@ UnityEngine.UI.Button btn = stockPile.GetComponent<UnityEngine.UI.Button>();
         if (currentLevelTheme != null) tableauColor = currentLevelTheme.primaryUIColor;
         tableauColor.a = landscape ? 0.78f : 0.58f;
 
-        // Foundations read gold (goal); tableaus use theme color
+        // Foundations read gold (goal); only single-card drops; skip source pile
         if (cardsToPlace <= 1)
         {
             for (int i = 0; i < foundationPiles.Length; i++)
             {
-                if (foundationPiles[i].gameObject.activeSelf && CanMoveToFoundation(cardData, i))
-                {
+                if (sourcePile != null && sourcePile.type == PileType.Foundation && sourcePile.index == i)
+                    continue;
+                if (foundationPiles[i] != null && foundationPiles[i].gameObject.activeSelf && CanMoveToFoundation(cardData, i))
                     foundationPiles[i].GetComponent<Pile>()?.SetHighlight(true, foundationColor);
-                }
             }
         }
 
         for (int i = 0; i < tableauPiles.Length; i++)
         {
+            if (sourcePile != null && sourcePile.type == PileType.Tableau && sourcePile.index == i)
+                continue;
             if (MoveToTableauCheck(cardData, i, cardsToPlace))
-            {
                 tableauPiles[i].GetComponent<Pile>()?.SetHighlight(true, tableauColor);
-            }
         }
     }
 

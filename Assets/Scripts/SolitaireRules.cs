@@ -21,14 +21,6 @@ public static class SolitaireRules
         int cardsToPlace = 1)
     {
         if (card == null || targetTableau == null) return false;
-<<<<<<< HEAD
-=======
-
-        // Tableau capacity: re-enabled on playability PR #3 tip. Left commented here on main
-        // to avoid fighting that lane; Daily/level capacity fields are otherwise ignored on main.
-        // bool nebulaActive = AbilitySystem.Instance != null && AbilitySystem.Instance.isNebulaActive;
-        // if (!nebulaActive && capacity > 0 && targetTableau.Count >= capacity) return false;
->>>>>>> 91ba1eb (Harden audio load order, coin spend guards, drag/canvas nulls, and solver lookups.)
 
         bool nebulaActive = AbilitySystem.Instance != null && AbilitySystem.Instance.isNebulaActive;
 
@@ -49,10 +41,7 @@ public static class SolitaireRules
         }
 
         CardData top = targetTableau[targetTableau.Count - 1];
-<<<<<<< HEAD
-=======
         if (top == null) return true;
->>>>>>> 91ba1eb (Harden audio load order, coin spend guards, drag/canvas nulls, and solver lookups.)
 
         // RELAXED RULES:
         // 1. No rank check (stackable in any order)
