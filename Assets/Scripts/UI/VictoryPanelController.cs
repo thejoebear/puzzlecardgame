@@ -134,6 +134,9 @@ public class VictoryPanelController : MonoBehaviour
     {
         if (titleText == null) Cache();
         gameObject.SetActive(true);
+        stars = Mathf.Clamp(stars, 0, 3);
+        coinsEarned = Mathf.Max(0, coinsEarned);
+        previousBestStars = Mathf.Clamp(previousBestStars, 0, 3);
 
         bool isDaily = manager != null && manager.levelManager != null && manager.levelManager.currentLevelIndex < 0;
         bool isBoss = IsBossNode(manager);
