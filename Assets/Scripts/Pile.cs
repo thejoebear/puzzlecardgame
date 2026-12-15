@@ -305,7 +305,7 @@ public class Pile : MonoBehaviour
                 lockIcon.transform.SetParent(lockOverlay.transform, false);
                 TMPro.TextMeshProUGUI tmp = lockIcon.GetComponent<TMPro.TextMeshProUGUI>();
                 tmp.text = "LOCKED";
-                tmp.fontSize = 12;
+                tmp.fontSize = Screen.width > Screen.height ? 11f : 13f;
                 tmp.alignment = TMPro.TextAlignmentOptions.Center;
                 tmp.color = new Color(1f, 0.84f, 0f); // Gold
 }
