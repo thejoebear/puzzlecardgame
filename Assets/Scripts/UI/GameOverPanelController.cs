@@ -32,7 +32,20 @@ public class GameOverPanelController : MonoBehaviour
                 if (t.name == "TitleText") { title = t; break; }
             }
         }
-        if (title != null) titleText = title.GetComponent<TextMeshProUGUI>();
+        if (title != null)
+        {
+            titleText = title.GetComponent<TextMeshProUGUI>();
+            RectTransform titleRt = title as RectTransform;
+            if (titleRt != null)
+                titleRt.sizeDelta = new Vector2(Mathf.Max(titleRt.sizeDelta.x, 640f), Mathf.Max(titleRt.sizeDelta.y, 70f));
+            if (titleText != null)
+            {
+                titleText.enableAutoSizing = true;
+                titleText.fontSizeMin = 26f;
+                titleText.fontSizeMax = 48f;
+                titleText.alignment = TextAlignmentOptions.Center;
+            }
+        }
 
         Transform sub = transform.Find("Subtext");
         if (sub == null)

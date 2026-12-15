@@ -41,6 +41,9 @@ public class VictoryPanelController : MonoBehaviour
         if (title != null)
         {
             titleText = title.GetComponent<TextMeshProUGUI>();
+            RectTransform titleRt = title as RectTransform;
+            if (titleRt != null)
+                titleRt.sizeDelta = new Vector2(Mathf.Max(titleRt.sizeDelta.x, 640f), Mathf.Max(titleRt.sizeDelta.y, 70f));
             if (titleText != null)
             {
                 titleText.enableAutoSizing = true;
