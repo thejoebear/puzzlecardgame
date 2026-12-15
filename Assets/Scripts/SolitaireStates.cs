@@ -356,20 +356,13 @@ public class SolitaireWinState : SolitaireStateBase
                 // Toast-only calendar tease after a real clear (celebration panel owned elsewhere).
                 if (dailyResult.firstClearToday && !string.IsNullOrEmpty(dailySummary))
                 {
-                    string eve = DailyChallengeManager.TomorrowVoidShortLabel();
-                    if (!string.IsNullOrEmpty(eve))
-                        dailySummary += $" · {eve} tomorrow";
-                    else
-                    {
-                        int days = DailyChallengeManager.DaysUntilNextVoid();
-                        string next = days > 1 && days <= 3 ? DailyChallengeManager.NextVoidShortLabel() : null;
-                        if (!string.IsNullOrEmpty(next))
-                            dailySummary += $" · {next} in {days}d";
-                        else if (dailyResult.streak == 2)
-                            dailySummary += " · Triad tomorrow if you clear";
-                        else if (dailyResult.streak == 6)
-                            dailySummary += " · Week streak tomorrow if you clear";
-                    }
+                    string voidTease = DailyRetentionCopy.UpcomingVoidTease();
+                    if (!string.IsNullOrEmpty(voidTease))
+                        dailySummary += $" · {voidTease}";
+                    else if (dailyResult.streak == 2)
+                        dailySummary += " · Triad tomorrow if you clear";
+                    else if (dailyResult.streak == 6)
+                        dailySummary += " · Week streak tomorrow if you clear";
                 }
             }
 
