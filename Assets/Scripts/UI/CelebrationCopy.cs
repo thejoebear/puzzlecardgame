@@ -553,7 +553,9 @@ public static class CelebrationCopy
 
     public static string NextVoyageLabel => NextPrefix + VoyageWord;
 
-    public static string ArchiveStampedPhrase => "archive stamped" + EmDashSeparator;
+    public static string ArchiveWord => "archive";
+    public static string StampedWord => "stamped";
+    public static string ArchiveStampedPhrase => ArchiveWord + " " + StampedWord + EmDashSeparator;
     public static string DailyArchiveStampLead => DailyTitle + " " + ArchiveStampedPhrase;
     public static string TodayWord => "today";
     public static string TomorrowWord => "tomorrow";
