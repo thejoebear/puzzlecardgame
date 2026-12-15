@@ -180,23 +180,38 @@ public static class CelebrationCopy
         return "";
     }
 
+    public static string LoseGuidanceUndoNearMiss =>
+        "Hit Undo on the HUD — you can still salvage this clear.";
+    public static string LoseGuidanceUndo =>
+        "Undo to rewind, or spend Astral Coins on an ability — then Restart if needed.";
+    public static string LoseGuidanceAbilityNearMiss =>
+        "A well-timed ability might finish it — or take a Fresh Deal.";
+    public static string LoseGuidanceAbility =>
+        "Spend Astral Coins on Astral Sight, Gravitational Pull, or Nebula — or Restart for a fresh deal.";
+    public static string LoseGuidanceDefault =>
+        "Out of moves. Restart for a new solvable deal, or clear a level to earn coins for abilities.";
+
+    public static string LoseNearMissLead(int remaining) =>
+        $"Only {remaining} card{(remaining == 1 ? "" : "s")} left on the table. ";
+
+    public static string LoseMovesTrail(int moveCount) =>
+        moveCount > 0 ? $" Ended at {moveCount} moves." : "";
+
     public static string LoseSubtext(bool canUndo, bool canAbility, int remaining, bool nearMiss, int moveCount, string starNudge)
     {
-        string near = nearMiss
-            ? $"Only {remaining} card{(remaining == 1 ? "" : "s")} left on the table. "
-            : "";
-        string movesLine = moveCount > 0 ? $" Ended at {moveCount} moves." : "";
+        string near = nearMiss ? LoseNearMissLead(remaining) : "";
+        string movesLine = LoseMovesTrail(moveCount);
         starNudge ??= "";
 
         if (canUndo && nearMiss)
-            return near + "Hit Undo on the HUD — you can still salvage this clear." + movesLine + starNudge;
+            return near + LoseGuidanceUndoNearMiss + movesLine + starNudge;
         if (canUndo)
-            return near + "Undo to rewind, or spend Astral Coins on an ability — then Restart if needed." + movesLine + starNudge;
+            return near + LoseGuidanceUndo + movesLine + starNudge;
         if (canAbility && nearMiss)
-            return near + "A well-timed ability might finish it — or take a Fresh Deal." + movesLine + starNudge;
+            return near + LoseGuidanceAbilityNearMiss + movesLine + starNudge;
         if (canAbility)
-            return near + "Spend Astral Coins on Astral Sight, Gravitational Pull, or Nebula — or Restart for a fresh deal." + movesLine + starNudge;
-        return near + "Out of moves. Restart for a new solvable deal, or clear a level to earn coins for abilities." + movesLine + starNudge;
+            return near + LoseGuidanceAbility + movesLine + starNudge;
+        return near + LoseGuidanceDefault + movesLine + starNudge;
     }
 
     /// <summary>Saga map levels per constellation page (matches CelestialSagaMap).</summary>

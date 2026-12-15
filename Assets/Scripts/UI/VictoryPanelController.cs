@@ -29,6 +29,7 @@ public class VictoryPanelController : MonoBehaviour
     private const float ContinueGateMaxSeconds = 2.5f;
     private const float ContinueGateFallbackSeconds = 0.35f;
     private const float ContinueGateDimAlpha = 0.45f;
+    private const float IgnitionPopSettleFactor = 0.5f;
 
     private const float TitleMinWidth = 640f;
     private const float TitleMinHeight = 70f;
@@ -353,7 +354,7 @@ public class VictoryPanelController : MonoBehaviour
         VictoryStarIgnition ignition = GetComponentInChildren<VictoryStarIgnition>(true);
         float delay = ContinueGateFallbackSeconds;
         if (ignition != null)
-            delay = ignition.initialDelay + ignition.delayBetweenStars * Mathf.Max(1, stars) + ignition.popDuration * 0.5f;
+            delay = ignition.initialDelay + ignition.delayBetweenStars * Mathf.Max(1, stars) + ignition.popDuration * IgnitionPopSettleFactor;
 
         if (continueGateRoutine != null)
             StopCoroutine(continueGateRoutine);
