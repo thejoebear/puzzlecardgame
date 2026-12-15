@@ -119,6 +119,7 @@ public static class CelebrationCopy
     public static string SummarySeparator => "  ·  ";
 
     public static string DailyWord => "DAILY";
+    public static string DailyTitle => char.ToUpperInvariant(DailyWord[0]) + DailyWord.Substring(1).ToLowerInvariant();
     public static string ApexWord => "APEX";
     public static string ApexTitle => char.ToUpperInvariant(ApexWord[0]) + ApexWord.Substring(1).ToLowerInvariant();
     public static string SagaWord => "SAGA";
@@ -376,8 +377,8 @@ public static class CelebrationCopy
 
     public static string NextVoyageLabel => NextPrefix + VoyageWord;
 
-    public static string DailyStampPerfectPrefix => "Daily archive stamped — perfect ";
-    public static string DailyStampDefault => "Daily archive stamped — " + ChaseDailyLabel + " today or return tomorrow";
+    public static string DailyStampPerfectPrefix => DailyTitle + " archive stamped — perfect ";
+    public static string DailyStampDefault => DailyTitle + " archive stamped — " + ChaseDailyLabel + " today or return tomorrow";
     public static string UnlockVoyageLine => "New voyage unlocked — head to the map";
     public static string FinalePerfectLine => SagaTitle + " mastered — every " + StarFilledGlyph + " claimed (" + SagaChartedMapLabel + ")";
     public static string FinaleLeftoverStarsLine => SagaTitle + " charted — chase leftover " + StarFilledGlyph + " (" + ChaseMapLabel + ")";
