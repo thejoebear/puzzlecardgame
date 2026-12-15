@@ -1169,7 +1169,9 @@ foundationCategories[index] = null; // Release the slot
         if (TryHintTableau(preferReveal: false, hold)) return;
 
         // 5. Draw / recycle stock
-        if (stockPile != null)
+        bool canDraw = stock != null && stock.Count > 0;
+        bool canRecycle = !canDraw && waste != null && waste.Count > 0;
+        if (stockPile != null && (canDraw || canRecycle))
         {
             Pile stockVisual = stockPile.GetComponent<Pile>();
             if (stockVisual != null)
@@ -1181,9 +1183,13 @@ foundationCategories[index] = null; // Release the slot
             if (!quiet)
             {
                 PlayFeedbackToast.Ensure()?.Show(
-                    this.stock != null && this.stock.Count > 0 ? "Draw from the stock." : "Recycle the waste into the stock.",
+                    canDraw ? "Draw from the stock." : "Recycle the waste into the stock.",
                     2.2f);
             }
+        }
+        else if (!quiet)
+        {
+            PlayFeedbackToast.Ensure()?.Show("No moves — Undo or Restart", 2.0f);
         }
     }
 
