@@ -170,6 +170,9 @@ public class GameOverPanelController : MonoBehaviour
             string starNudge = "";
             if (manager?.activeLevel != null)
                 starNudge = CelebrationCopy.LoseStarNudge(moves, manager.activeLevel.threeStarMoves, manager.activeLevel.twoStarMoves);
+            subText.maxVisibleLines = nearMiss
+                ? CelebrationCopy.SubtextMaxVisibleLinesNearMiss
+                : CelebrationCopy.SubtextMaxVisibleLines;
             subText.text = CelebrationCopy.LoseSubtext(canUndo, canAbility, remaining, nearMiss, moves, starNudge);
         }
 

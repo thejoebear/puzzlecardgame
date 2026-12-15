@@ -317,6 +317,8 @@ public static class CelebrationCopy
     public const float SummaryLineSpacing = 8f;
     public const float SubtextLineSpacing = 6f;
     public const int SubtextMaxVisibleLines = 5;
+    /// <summary>Near-miss lose guidance is denser (lead + salvage + nudge) — allow one more line.</summary>
+    public const int SubtextMaxVisibleLinesNearMiss = 6;
 
     public static readonly Color CtaPrimaryColor = new Color(1f, 0.95f, 0.75f, 1f);
     public static readonly Color CtaSecondaryColor = new Color(0.78f, 0.82f, 0.9f, 0.92f);
