@@ -9,7 +9,7 @@ public class AdaptiveColumnScaler : MonoBehaviour
 
     [Header("Settings")]
     public float targetColumnWidth = 200f;
-    public float minSpacing = 22f;
+    public float minSpacing = 20f;
     public float maxSpacing = 90f;
     public float horizontalPadding = 72f; // Total L+R padding beyond HLG padding
     public bool useDynamicSpacing = true;
@@ -24,7 +24,7 @@ public class AdaptiveColumnScaler : MonoBehaviour
     public float portraitVerticalPadding = 22f;
     public float landscapeVerticalPadding = 6f;
     public float stockWasteMinSpacing = 20f;
-    public float stockWasteMaxSpacing = 56f;
+    public float stockWasteMaxSpacing = 58f;
     public float foundationMinSpacing = 34f;
     public float foundationMaxSpacing = 80f;
 
