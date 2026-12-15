@@ -446,7 +446,9 @@ public static class CelebrationCopy
     public static string LoseTitleNearMiss => "SO CLOSE";
     public static string LoseTitleDefault => "NO MORE " + MovesWord;
     // Lose titles stay ALL CAPS like victory headlines for panel hierarchy.
-    public static string LoseRestartNearMiss => "FRESH DEAL";
+    public static string FreshWord => "FRESH";
+    public static string DealWord => "DEAL";
+    public static string LoseRestartNearMiss => FreshWord + " " + DealWord;
     public static string LoseRestartDefault => "RESTART";
     /// <summary>Sentence-case companions for lose guidance tips (buttons stay ALL CAPS).</summary>
     public static string LoseRestartNearMissSentence
@@ -563,7 +565,7 @@ public static class CelebrationCopy
     public static string LoseGuidanceAbility =>
         "Spend coins on Astral Sight, Gravitational Pull, or Nebula — or " + LoseRestartDefaultSentence + " / " + MapLabel + ".";
     public static string LoseGuidanceDefault =>
-        "Out of moves. " + LoseRestartDefaultSentence + " for a new deal, open " + MapLabel + " to leave, or " + ClearGradeWord + " a level to earn ability coins.";
+        "Out of moves. " + LoseRestartDefaultSentence + " for a new " + DealWord.ToLowerInvariant() + ", open " + MapLabel + " to leave, or " + ClearGradeWord + " a level to earn ability coins.";
 
     /// <summary>Near-miss lead; empty at 1 card so LoseTitleOneCard owns that beat.</summary>
     public static string LoseNearMissLead(int remaining) =>
