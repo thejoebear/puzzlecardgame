@@ -45,6 +45,7 @@ public class GameOverPanelController : MonoBehaviour
     private static readonly Color CtaPrimaryColor = new Color(1f, 0.92f, 0.78f, 1f);
     private static readonly Color CtaSecondaryColor = new Color(0.75f, 0.8f, 0.9f, 0.9f);
     private static readonly Color CtaNearMissColor = new Color(1f, 0.88f, 0.55f, 1f);
+    private static readonly Color TitleDefaultColor = Color.white;
 
     void Awake()
     {
@@ -177,7 +178,7 @@ public class GameOverPanelController : MonoBehaviour
         if (titleText != null)
         {
             titleText.text = CelebrationCopy.LoseTitle(nearMiss);
-            titleText.color = nearMiss ? CtaNearMissColor : Color.white;
+            titleText.color = nearMiss ? CtaNearMissColor : TitleDefaultColor;
         }
 
         if (subText != null)
