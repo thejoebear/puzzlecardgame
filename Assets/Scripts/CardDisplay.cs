@@ -101,12 +101,12 @@ public TextMeshProUGUI categoryText;
     {
         if (borderImage == null) yield break;
         Color from = borderImage.color;
-        Color flash = new Color(1f, 0.95f, 0.7f, 1f);
+        Color flash = new Color(1f, 0.96f, 0.75f, 1f);
         float elapsed = 0f;
-        while (elapsed < 0.28f)
+        while (elapsed < 0.22f)
         {
             elapsed += Time.deltaTime;
-            borderImage.color = Color.Lerp(flash, from, elapsed / 0.28f);
+            borderImage.color = Color.Lerp(flash, from, elapsed / 0.22f);
             yield return null;
         }
         borderImage.color = from;
