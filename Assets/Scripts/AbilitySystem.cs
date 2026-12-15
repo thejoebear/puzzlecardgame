@@ -92,7 +92,7 @@ public class AbilitySystem : MonoBehaviour
         UpdateUI();
         TryShowSightAffordableTip(previousCoins, coins);
         TryShowPullAffordableTip(previousCoins, coins);
-        TryShowNebulaAffordableTip(coins);
+        TryShowNebulaAffordableTip(previousCoins, coins);
         TryShowBrokeTip(previousCoins, coins);
         TryShowNearMissTip(previousCoins, coins);
         lastDisplayedCoins = coins;
@@ -574,16 +574,14 @@ public class AbilitySystem : MonoBehaviour
 
     private void TryShowSightAffordableTip(int previousCoins, int coins)
     {
+        // Only celebrate a real cross (e.g. after drip/refund). Starter wallets
+        // already cover Sight — don't latch the flag on first HUD paint.
+        if (!AbilityEconomy.CrossedCost(previousCoins, coins, AbilityEconomy.SightCostDefault))
+            return;
         if (shownSightAffordableTip) return;
-        if (coins < AbilityEconomy.SightCostDefault) return;
+        shownSightAffordableTip = true;
 
-        // Celebrate crossing the Sight threshold mid-run (e.g. after a category drip).
-        bool crossed = previousCoins >= 0
-            && previousCoins < AbilityEconomy.SightCostDefault
-            && coins >= AbilityEconomy.SightCostDefault;
-
-        if (crossed
-            && ProgressionManager.Instance != null
+        if (ProgressionManager.Instance != null
             && !ProgressionManager.Instance.HasSeenTip("tip_sight_affordable"))
         {
             ProgressionManager.Instance.MarkTipSeen("tip_sight_affordable");
@@ -591,39 +589,36 @@ public class AbilitySystem : MonoBehaviour
             StartCoroutine(DeferredToast(
                 $"Sight ready ({AbilityEconomy.SightCostDefault}) — reveal mysteries anytime", 2.4f, 1.3f));
         }
-
-        shownSightAffordableTip = true;
     }
 
     private void TryShowPullAffordableTip(int previousCoins, int coins)
     {
+        if (!AbilityEconomy.CrossedCost(previousCoins, coins, AbilityEconomy.PullCostDefault))
+            return;
         if (shownPullAffordableTip) return;
-        if (coins < AbilityEconomy.PullCostDefault) return;
+        shownPullAffordableTip = true;
 
-        bool crossed = previousCoins >= 0
-            && previousCoins < AbilityEconomy.PullCostDefault
-            && coins >= AbilityEconomy.PullCostDefault;
-
-        if (crossed
-            && ProgressionManager.Instance != null
+        if (ProgressionManager.Instance != null
             && !ProgressionManager.Instance.HasSeenTip("tip_pull_affordable"))
         {
             ProgressionManager.Instance.MarkTipSeen("tip_pull_affordable");
             StartCoroutine(DeferredToast(
                 $"Pull ready ({AbilityEconomy.PullCostDefault}) — auto-sort legal tops", 2.4f, 1.3f));
         }
-
-        shownPullAffordableTip = true;
     }
 
-    private void TryShowNebulaAffordableTip(int coins)
+    private void TryShowNebulaAffordableTip(int previousCoins, int coins)
     {
-        if (shownNebulaAffordableTip) return;
+        // Prefer a real cross so a mid-hand drip owns the unlock toast.
+        if (previousCoins >= 0
+            && !AbilityEconomy.CrossedCost(previousCoins, coins, AbilityEconomy.NebulaCostDefault))
+            return;
         if (coins < AbilityEconomy.NebulaCostDefault) return;
+        if (shownNebulaAffordableTip) return;
+        shownNebulaAffordableTip = true;
         if (ProgressionManager.Instance == null) return;
         if (ProgressionManager.Instance.HasSeenTip("tip_nebula_affordable")) return;
 
-        shownNebulaAffordableTip = true;
         ProgressionManager.Instance.MarkTipSeen("tip_nebula_affordable");
         StartCoroutine(DeferredToast(
             $"Nebula ready ({AbilityEconomy.NebulaCostDefault}) — free stacks when you need a dig", 2.8f, 1.3f));
