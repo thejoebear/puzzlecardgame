@@ -14,6 +14,13 @@ public static class CelebrationCopy
     /// <summary>Astral coins granted per earned star on clear.</summary>
     public const int CoinsPerStar = 5;
 
+    /// <summary>Normalize 2★ band so it is never tighter than the 3★ line.</summary>
+    public static void NormalizeStarBands(ref int threeStarMoves, ref int twoStarMoves)
+    {
+        if (twoStarMoves < threeStarMoves)
+            twoStarMoves = threeStarMoves;
+    }
+
     /// <summary>Star count from move thresholds (3★ / 2★ bands; else 1★).</summary>
     public static int StarsFromMoves(int moves, int threeStarMoves, int twoStarMoves)
     {
@@ -273,13 +280,6 @@ public static class CelebrationCopy
         $"Moves {moves}{SummarySeparator}shave 1 move for {StarGlyphs(TwoStarCount)}";
     public static string ThresholdShaveForTwo(int moves, int shave, int twoStarMoves) =>
         $"Moves {moves}{SummarySeparator}shave {shave} moves for {StarGlyphs(TwoStarCount)} (≤ {twoStarMoves})";
-
-    /// <summary>Normalize 2★ band so it is never tighter than the 3★ line.</summary>
-    public static void NormalizeStarBands(ref int threeStarMoves, ref int twoStarMoves)
-    {
-        if (twoStarMoves < threeStarMoves)
-            twoStarMoves = threeStarMoves;
-    }
 
     /// <summary>
     /// Star-chase tip for under-perfect clears; omitted at MaxStars so unlock/boss/finale can show.
