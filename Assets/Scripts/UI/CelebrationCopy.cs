@@ -188,8 +188,10 @@ public static class CelebrationCopy
         };
     }
 
-    public static string CoinSingular => "+1 Astral coin";
-    public static string CoinsPluralFormat => "+{0} Astral coins";
+    public static string AstralCoinWord => "Astral coin";
+    public static string AstralCoinsWord => "Astral coins";
+    public static string CoinSingular => "+1 " + AstralCoinWord;
+    public static string CoinsPluralFormat => "+{0} " + AstralCoinsWord;
 
     /// <summary>Coin award line; null when none earned so summary can omit the slot.</summary>
     public static string CoinsLine(int coinsEarned)
@@ -461,8 +463,9 @@ public static class CelebrationCopy
     public static string LoseNearMissLead(int remaining) =>
         remaining <= 1 ? "" : $"Only {remaining} cards left. ";
 
+    public static string MovesTipWord => MovesWord.ToLowerInvariant();
     public static string LoseMovesTrail(int moveCount) =>
-        moveCount > 0 ? $" Ended at {moveCount} moves." : "";
+        moveCount > 0 ? $" Ended at {moveCount} {MovesTipWord}." : "";
 
     /// <summary>
     /// Lose guidance priority: undo+near-miss → undo → ability+near-miss → ability → default;
