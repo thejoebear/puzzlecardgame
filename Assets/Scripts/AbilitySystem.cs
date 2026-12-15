@@ -309,6 +309,12 @@ public class AbilitySystem : MonoBehaviour
                 if (starsNow >= 2) msg += $" · still protecting {stakeNow}c";
             }
             PlayFeedbackToast.Ensure()?.Show(msg, 1.4f);
+            int walletNow = ProgressionManager.Instance != null ? ProgressionManager.Instance.GetCoins() : 0;
+            if (walletNow >= AbilityEconomy.PullCostDefault && BoardHasLegalPull())
+            {
+                StartCoroutine(DeferredToast(
+                    $"Pull still works under Nebula · {AbilityEconomy.WalletCue(walletNow)}", 1.8f, 1.3f));
+            }
         }
 
         if (nebulaMovesRemaining == 1 && !warnedNebulaLastMove)

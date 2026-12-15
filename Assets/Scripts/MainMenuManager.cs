@@ -37,7 +37,9 @@ public class MainMenuManager : MonoBehaviour
         {
             if (ProgressionManager.Instance != null)
                 ProgressionManager.Instance.MarkTipSeen("tip_shop_fence");
-            PlayFeedbackToast.Ensure()?.Show("Shop coming soon — coins stay for abilities", 2.2f);
+            int wallet = ProgressionManager.Instance != null ? ProgressionManager.Instance.GetCoins() : 0;
+            PlayFeedbackToast.Ensure()?.Show(
+                $"Shop coming soon — {AbilityEconomy.WalletCue(wallet)} fuels {AbilityEconomy.TierCostsLine()}", 2.4f);
         }
         ShopManager shop = shopPanel != null ? shopPanel.GetComponentInChildren<ShopManager>(true) : null;
         if (shop != null) shop.RefreshUI();

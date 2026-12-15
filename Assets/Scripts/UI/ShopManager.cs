@@ -40,7 +40,9 @@ public class ShopManager : MonoBehaviour
         if (!purchasesEnabled)
         {
             Debug.Log("Shop purchases disabled until cosmetics are wired — Astral Coins stay for abilities.");
-            PlayFeedbackToast.Ensure()?.Show("Shop coming soon — coins stay for abilities", 2.0f);
+            int wallet = ProgressionManager.Instance != null ? ProgressionManager.Instance.GetCoins() : 0;
+            PlayFeedbackToast.Ensure()?.Show(
+                $"Shop coming soon — {AbilityEconomy.WalletCue(wallet)} fuels {AbilityEconomy.TierCostsLine()}", 2.2f);
             return;
         }
 
