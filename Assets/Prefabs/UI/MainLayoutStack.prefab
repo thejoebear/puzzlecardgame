@@ -2180,7 +2180,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AdaptiveColumnScaler
   tableausContainer: {fileID: 7064480680781740474}
-  targetColumnWidth: 160
+  targetColumnWidth: 150
   minSpacing: 24
   maxSpacing: 90
   horizontalPadding: 80
