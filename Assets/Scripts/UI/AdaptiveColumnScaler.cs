@@ -249,7 +249,7 @@ public class AdaptiveColumnScaler : MonoBehaviour
             {
                 LayoutElement wasteLe = stockGroup.GetChild(1).GetComponent<LayoutElement>();
                 if (wasteLe != null)
-                    wasteLe.preferredWidth = landscape ? 376f : 380f;
+                    wasteLe.preferredWidth = landscape ? 384f : 388f;
             }
         }
 
