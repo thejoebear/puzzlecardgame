@@ -33,11 +33,14 @@ public int foundationSlots = 2;
     public int tableauCapacity = 0; // 0 = infinite
 public int lockedFoundationSlots = 0;
 
-    [Header("Abilities (Scholar's Insight)")]
+    [Header("Abilities (legacy per-level charges — unused)")]
+    [Tooltip("Legacy field. Runtime spends Astral Coins via AbilityEconomy / AbilityEffect.coinCost.")]
     [FormerlySerializedAs("focusCharges")]
     public int astralSightCharges = 2;
+    [Tooltip("Legacy field. Runtime spends Astral Coins via AbilityEconomy / AbilityEffect.coinCost.")]
     [FormerlySerializedAs("gravityCharges")]
     public int gravitationalPullCharges = 1;
+    [Tooltip("Legacy field. Runtime spends Astral Coins via AbilityEconomy / AbilityEffect.coinCost.")]
     public int nebulaCharges = 1;
 
     [Header("Saga Map Settings")]

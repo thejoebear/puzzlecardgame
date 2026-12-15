@@ -121,7 +121,7 @@ public class MainMenuManager : MonoBehaviour
         //if (mainMenuPanel != null) mainMenuPanel.SetActive(false);
         
         if (boardPanel != null) boardPanel.SetActive(true);
-        if (abilityBar != null) abilityBar.SetActive(true);
+        ShowAbilityBar();
 
         if (solitaireManager != null)
         {
@@ -136,7 +136,7 @@ public class MainMenuManager : MonoBehaviour
         if (levelSelectPanel != null) levelSelectPanel.SetActive(false);
 
         if (boardPanel != null) boardPanel.SetActive(true);
-        if (abilityBar != null) abilityBar.SetActive(true);
+        ShowAbilityBar();
 
         if (DailyChallengeManager.Instance != null && solitaireManager != null)
         {
@@ -144,8 +144,16 @@ public class MainMenuManager : MonoBehaviour
             solitaireManager.InitializeGame(dailyLevel);
         }
     }
-        public void CloseSettingsPanel()
+    public void CloseSettingsPanel()
     {
         if (settingsPanel != null) settingsPanel.SetActive(false);
+    }
+
+    private void ShowAbilityBar()
+    {
+        if (abilityBar != null) abilityBar.SetActive(true);
+        // Sync coin costs/affordance as soon as the bar appears.
+        if (AbilitySystem.Instance != null)
+            AbilitySystem.Instance.UpdateHUDCoins();
     }
 }
