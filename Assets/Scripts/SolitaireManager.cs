@@ -903,7 +903,7 @@ foundationCategories[index] = null; // Release the slot
         if (rewardedCategoryClears.Contains(category)) return;
         rewardedCategoryClears.Add(category);
 
-        const int drip = 2;
+        const int drip = 1;
         if (ProgressionManager.Instance != null)
         {
             ProgressionManager.Instance.AddCoins(drip);
