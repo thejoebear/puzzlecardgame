@@ -159,8 +159,8 @@ public class LevelNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
             bool multiLine = label.text != null && label.text.IndexOf('\n') >= 0;
             labelRt.anchoredPosition = new Vector2(0f, compact ? -14f : (multiLine ? -26f : -20f));
             labelRt.sizeDelta = emphasized
-                ? new Vector2(172f, multiLine ? 62f : 50f)
-                : (compact ? new Vector2(72f, 28f) : new Vector2(144f, 38f));
+                ? new Vector2(196f, multiLine ? 72f : 56f)
+                : (compact ? new Vector2(80f, 30f) : new Vector2(160f, 42f));
         }
 
         label.enableAutoSizing = false;
