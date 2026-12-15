@@ -211,6 +211,9 @@ public static class CelebrationCopy
     }
 
     public static string MovesWord => "MOVES";
+    /// <summary>Title-case Moves for threshold tips (pairs with MOVES readout).</summary>
+    public static string MovesTitle => char.ToUpperInvariant(MovesWord[0]) + MovesWord.Substring(1).ToLowerInvariant();
+    public static string MovesTipWord => MovesWord.ToLowerInvariant();
     public static string MoveFormatFallback => MovesWord + ": {0}";
 
     public static string MoveFormat(int threeStarMoves, int twoStarMoves)
@@ -311,17 +314,17 @@ public static class CelebrationCopy
     }
 
     public static string ThresholdTwoStarBand(int moves) =>
-        $"Moves {moves}{SummarySeparator}{TwoStarCount}{StarFilledGlyph} band";
+        $"{MovesTitle} {moves}{SummarySeparator}{TwoStarCount}{StarFilledGlyph} band";
     public static string ThresholdShaveOneForThree(int moves) =>
-        $"Moves {moves}{SummarySeparator}shave 1 move for {StarGlyphs(MaxStars)}";
+        $"{MovesTitle} {moves}{SummarySeparator}shave 1 move for {StarGlyphs(MaxStars)}";
     public static string ThresholdShaveForThree(int moves, int shave, int threeStarMoves) =>
-        $"Moves {moves}{SummarySeparator}shave {shave} moves for {StarGlyphs(MaxStars)} (≤ {threeStarMoves})";
+        $"{MovesTitle} {moves}{SummarySeparator}shave {shave} {MovesTipWord} for {StarGlyphs(MaxStars)} (≤ {threeStarMoves})";
     public static string ThresholdEdgeOfTwo(int moves, int twoStarMoves) =>
-        $"Moves {moves}{SummarySeparator}on the edge of {TwoStarCount}{StarFilledGlyph} (≤ {twoStarMoves})";
+        $"{MovesTitle} {moves}{SummarySeparator}on the edge of {TwoStarCount}{StarFilledGlyph} (≤ {twoStarMoves})";
     public static string ThresholdShaveOneForTwo(int moves) =>
-        $"Moves {moves}{SummarySeparator}shave 1 move for {StarGlyphs(TwoStarCount)}";
+        $"{MovesTitle} {moves}{SummarySeparator}shave 1 move for {StarGlyphs(TwoStarCount)}";
     public static string ThresholdShaveForTwo(int moves, int shave, int twoStarMoves) =>
-        $"Moves {moves}{SummarySeparator}shave {shave} moves for {StarGlyphs(TwoStarCount)} (≤ {twoStarMoves})";
+        $"{MovesTitle} {moves}{SummarySeparator}shave {shave} {MovesTipWord} for {StarGlyphs(TwoStarCount)} (≤ {twoStarMoves})";
 
     /// <summary>
     /// Star-chase tip for under-perfect clears; omitted at MaxStars so unlock/boss/finale can show.
@@ -463,7 +466,6 @@ public static class CelebrationCopy
     public static string LoseNearMissLead(int remaining) =>
         remaining <= 1 ? "" : $"Only {remaining} cards left. ";
 
-    public static string MovesTipWord => MovesWord.ToLowerInvariant();
     public static string LoseMovesTrail(int moveCount) =>
         moveCount > 0 ? $" Ended at {moveCount} {MovesTipWord}." : "";
 
