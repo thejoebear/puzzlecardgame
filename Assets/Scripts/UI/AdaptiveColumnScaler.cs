@@ -253,20 +253,38 @@ public class AdaptiveColumnScaler : MonoBehaviour
             }
         }
 
-        // FoundationsGroup
+        // FoundationsGroup — shrink preferred width when fewer slots are active
         Transform foundations = topPilesContainer.GetChild(1);
         if (foundations != null)
         {
+            int activeFoundations = 0;
+            foreach (Transform child in foundations)
+            {
+                if (child.gameObject.activeSelf && child.name.StartsWith("Foundation"))
+                    activeFoundations++;
+            }
+            if (activeFoundations <= 0) activeFoundations = foundations.childCount;
+
             HorizontalLayoutGroup fg = foundations.GetComponent<HorizontalLayoutGroup>();
+            float spacing;
             if (fg != null)
             {
                 float room = landscape ? foundationMaxSpacing : (foundationMinSpacing + 24f);
-                fg.spacing = Mathf.Lerp(foundationMinSpacing, room, Mathf.Clamp01(scale));
+                spacing = Mathf.Lerp(foundationMinSpacing, room, Mathf.Clamp01(scale));
+                // Fewer slots → open the gaps so two foundations don't look stranded left
+                if (activeFoundations <= 2) spacing = Mathf.Max(spacing, landscape ? 48f : 56f);
+                fg.spacing = spacing;
             }
+            else spacing = foundationMinSpacing;
 
             LayoutElement fLe = foundations.GetComponent<LayoutElement>();
             if (fLe != null)
-                fLe.preferredWidth = landscape ? 580f : 660f;
+            {
+                float slotW = 150f;
+                float width = activeFoundations * slotW + Mathf.Max(0, activeFoundations - 1) * spacing;
+                float cap = landscape ? 580f : 660f;
+                fLe.preferredWidth = Mathf.Clamp(width + 24f, 280f, cap);
+            }
         }
     }
 }
