@@ -591,14 +591,17 @@ public static class CelebrationCopy
         if (nextIsBoss)
             return BossApproachContinueLabel(nextShortName);
         if (!HasNextShortName(nextShortName)) return NextVoyageLabel;
-        // Early campaign mirrors first-session "keep going" energy without juice pulses
-        if (IsEarlyCampaignKeepGoing(levelIndex))
-            return KeepGoingPrefix + nextShortName;
-        return AdvanceContinuePrefix(stars) + nextShortName;
+        return NamedAdvanceContinueLabel(stars, nextShortName, levelIndex);
     }
 
     public static string AdvanceContinuePrefix(int stars) =>
         InvitesStarChase(stars) ? NextPrefix : OnwardPrefix;
+
+    /// <summary>Early campaign KEEP GOING · name; else ONWARD/NEXT · name.</summary>
+    public static string NamedAdvanceContinueLabel(int stars, string nextShortName, int levelIndex) =>
+        IsEarlyCampaignKeepGoing(levelIndex)
+            ? KeepGoingPrefix + nextShortName
+            : AdvanceContinuePrefix(stars) + nextShortName;
 
     public static string FinaleContinueLabel(int stars) =>
         InvitesStarChase(stars) ? ChaseMapLabel : SagaChartedMapLabel;
