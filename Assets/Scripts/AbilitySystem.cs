@@ -330,7 +330,16 @@ public class AbilitySystem : MonoBehaviour
             if (CelestialVFXManager.Instance != null) CelestialVFXManager.Instance.PlayNebulaEffect(false);
             if (AudioManager.Instance != null) AudioManager.Instance.TransitionToCosmic(false, 2.0f);
             if (CelestialJuiceManager.Instance != null) CelestialJuiceManager.Instance.SetNebulaJuice(false, 2.0f);
-            PlayFeedbackToast.Ensure()?.Show("Nebula fades — category rules return", 1.8f);
+            string fadeMsg = "Nebula fades — category rules return";
+            if (manager != null)
+            {
+                int stakeHeld = manager.GetCurrentWinStake(out int starsHeld);
+                if (starsHeld >= 3 && stakeHeld > 0)
+                    fadeMsg = $"Nebula fades — stake held at 3★ ({stakeHeld}c)";
+                else if (starsHeld >= 2 && stakeHeld > 0)
+                    fadeMsg = $"Nebula fades — still {stakeHeld}c @{starsHeld}★";
+            }
+            PlayFeedbackToast.Ensure()?.Show(fadeMsg, 1.8f);
             // Soft follow-up if Pull can finish the cleanup.
             int wallet = ProgressionManager.Instance != null ? ProgressionManager.Instance.GetCoins() : 0;
             if (wallet >= AbilityEconomy.PullCostDefault && BoardHasLegalPull())
@@ -718,8 +727,8 @@ public class AbilitySystem : MonoBehaviour
         if (ProgressionManager.Instance.HasSeenTip("tip_first_refuse")) return;
         ProgressionManager.Instance.MarkTipSeen("tip_first_refuse");
         string follow = shortfall <= 2 && shortfall > 0
-            ? "Category clears pay +1 mid-hand — abilities stay fundable"
-            : "Wins and category clears restock Astral Coins";
+            ? $"Category clears pay +{AbilityEconomy.CategoryClearDrip} mid-hand — abilities stay fundable"
+            : "Wins and category clears restock Astral Coins · hold a button for costs";
         StartCoroutine(DeferredToast(follow, 2.4f, 1.8f));
     }
 

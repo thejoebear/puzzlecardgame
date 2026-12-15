@@ -240,8 +240,10 @@ public class SolitaireWinState : SolitaireStateBase
         if (dripPaid > 0) extras += $" · mid-hand clears +{dripPaid}";
         int spent = AbilitySystem.Instance != null ? AbilitySystem.Instance.CoinsSpentThisDeal : 0;
         if (spent > 0) extras += $" · spent {spent}";
-        PlayFeedbackToast.Ensure()?.Show(
-            $"{payout} · +{coinsEarned} {AbilityEconomy.CoinWord(coinsEarned)}{extras}", 2.8f);
+        string winLine = $"{payout} · +{coinsEarned} {AbilityEconomy.CoinWord(coinsEarned)}{extras}";
+        if (ProgressionManager.Instance != null)
+            winLine += $" · {AbilityEconomy.WalletCue(ProgressionManager.Instance.GetCoins())}";
+        PlayFeedbackToast.Ensure()?.Show(winLine, 2.8f);
 
         // Quiet banked / net payoff beat after the breakdown toast.
         int wallet = ProgressionManager.Instance != null ? ProgressionManager.Instance.GetCoins() : 0;
