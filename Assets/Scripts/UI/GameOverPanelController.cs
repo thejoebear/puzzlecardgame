@@ -196,6 +196,7 @@ public class GameOverPanelController : MonoBehaviour
             row.childForceExpandWidth = false;
             row.childForceExpandHeight = false;
             row.childControlWidth = true;
+            row.childAlignment = TextAnchor.MiddleCenter;
             row.spacing = Mathf.Max(row.spacing, CtaRowMinSpacing);
         }
 
