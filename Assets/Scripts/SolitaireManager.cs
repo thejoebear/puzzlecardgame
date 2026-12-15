@@ -902,7 +902,7 @@ foundationCategories[index] = null; // Release the slot
                         FlashPileHighlight(lockedPile, 1.7f);
                         var unlockMotion = lockedPile.GetComponent<CardMotion>()
                             ?? lockedPile.gameObject.AddComponent<CardMotion>();
-                        unlockMotion.PopSnap(0.42f);
+                        unlockMotion.PopSnap(0.44f);
                         PlayFeedbackToast.Ensure()?.Show("Foundation unlocked!", 1.9f);
                         ShipLog.Info($"[Unlocking] Foundation Slot {i} has been unlocked by celestial progress!");
                         break;
@@ -1000,7 +1000,7 @@ foundationCategories[index] = null; // Release the slot
                     FlashPileHighlight(lockedPile, 1.7f);
                     var unlockMotion = lockedPile.GetComponent<CardMotion>()
                         ?? lockedPile.gameObject.AddComponent<CardMotion>();
-                    unlockMotion.PopSnap(0.42f);
+                    unlockMotion.PopSnap(0.44f);
                     PlayFeedbackToast.Ensure()?.Show("Foundation unlocked!", 1.9f);
                     break;
                 }
@@ -1789,7 +1789,7 @@ internal float GetWasteFanSpacing()
             fan = Mathf.Max(fan * 0.55f, Mathf.Clamp(rt.rect.width * 0.22f, 28f, 52f));
     }
     if (Screen.width > Screen.height)
-        fan = Mathf.Clamp(Mathf.Max(fan, 60f), 60f, 84f);
+        fan = Mathf.Clamp(Mathf.Max(fan, 62f), 62f, 86f);
     else
         fan = Mathf.Clamp(fan, 36f, 66f);
     return fan;

@@ -15,7 +15,7 @@ public class VictoryAura : MonoBehaviour
     [Header("Fading")]
     public float fadeSpeed = 2.8f;
     private Image auraImage;
-    private float targetAlpha = 0.62f;
+    private float targetAlpha = 0.66f;
 
     void Awake()
     {
