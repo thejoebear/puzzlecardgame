@@ -951,7 +951,11 @@ foundationCategories[index] = null; // Release the slot
         if (coinGroup != null)
         {
             TMPro.TextMeshProUGUI coinText = coinGroup.GetComponentInChildren<TMPro.TextMeshProUGUI>();
-            if (coinText != null) coinText.text = $"+{coinsEarned} coins";
+            if (coinText != null)
+            {
+                coinText.text = $"+{coinsEarned} Astral Coins";
+                StartCoroutine(PopVictoryCoins(coinText.transform));
+            }
         }
 
         // Star Ignition Animation
@@ -960,6 +964,22 @@ foundationCategories[index] = null; // Release the slot
         {
             ignition.IgniteStars(stars);
         }
+    }
+
+    private IEnumerator PopVictoryCoins(Transform target)
+    {
+        if (target == null) yield break;
+        Vector3 baseScale = Vector3.one;
+        float dur = 0.45f;
+        float elapsed = 0f;
+        while (elapsed < dur)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            float u = Mathf.Clamp01(elapsed / dur);
+            target.localScale = baseScale * (1f + 0.28f * Mathf.Sin(u * Mathf.PI));
+            yield return null;
+        }
+        target.localScale = baseScale;
     }
 
     private CardDisplay GetTopCard(Transform pile)
