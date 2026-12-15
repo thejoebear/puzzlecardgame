@@ -179,7 +179,9 @@ public class VictoryPanelController : MonoBehaviour
         bool dailyChasePrimary = isDaily && inviteStarChase;
         PromoteContinueButton(dailyChasePrimary);
         ApplyCtaEmphasis(inviteStarChase, finaleChaseMap, dailyChasePrimary);
-        GateContinueUntilStarsSettle(stars);
+        // Daily under-perfect: CHASE DAILY is already primary — don't dim TO THE MAP behind a gate
+        if (!dailyChasePrimary)
+            GateContinueUntilStarsSettle(stars);
     }
 
     private void WireButtons()
