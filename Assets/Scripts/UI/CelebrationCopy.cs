@@ -748,6 +748,10 @@ public static class CelebrationCopy
     public static string UnlockLine(bool hasNext, int previousBestStars) =>
         hasNext && previousBestStars <= 0 ? UnlockVoyageLine : null;
 
+    /// <summary>First-clear best beat already signals a new voyage claim; skip UnlockVoyageLine echo.</summary>
+    public static string ResolveUnlockLine(bool hasNext, int previousBestStars, int stars) =>
+        IsFirstClear(previousBestStars, stars) ? null : UnlockLine(hasNext, previousBestStars);
+
     /// <summary>Campaign finale beat: perfect → every star claimed; else leftover chase on map.</summary>
     public static string FinaleLine(bool hasNext, bool isDaily, int stars = MaxStars)
     {
