@@ -21,7 +21,7 @@ public class Pile : MonoBehaviour
     public float pulseSpeed = 1.5f;
     public float minHighlightAlpha = 0.22f;
     public float maxHighlightAlpha = 0.72f;
-    public float silhouetteAlpha = 0.25f;
+    public float silhouetteAlpha = 0.32f;
     public GameObject deckThicknessVisual; // New: Container for "fake" card layers to show depth
     public Sprite recycleSprite; // New: Icon for when stock is empty
 
@@ -37,17 +37,42 @@ public class Pile : MonoBehaviour
 
     private void Start()
     {
-        if (silhouetteImage != null) originalSilhouette = silhouetteImage.sprite;
+        if (silhouetteImage != null)
+        {
+            originalSilhouette = silhouetteImage.sprite;
+            ApplySilhouetteAlpha();
+        }
         if (auraImage != null) auraImage.gameObject.SetActive(false);
         cachedManager = FindAnyObjectByType<SolitaireManager>();
+    }
+
+    private void ApplySilhouetteAlpha()
+    {
+        if (silhouetteImage == null) return;
+        Color c = silhouetteImage.color;
+        // Foundations need a stronger empty-slot cue in landscape; stock recycle uses its own tint
+        float a = silhouetteAlpha;
+        if (type == PileType.Foundation)
+            a = Screen.width > Screen.height ? 0.4f : 0.34f;
+        else if (type == PileType.Tableau)
+            a = Screen.width > Screen.height ? 0.28f : 0.24f;
+        c.a = a;
+        silhouetteImage.color = c;
     }
 
     private float baseAuraScale = 1.0f;
     private bool nearCompleteAura;
     private Color auraBaseColor = Color.white;
+    private int lastScreenW = -1;
 
     private void Update()
     {
+        if (lastScreenW != Screen.width)
+        {
+            lastScreenW = Screen.width;
+            ApplySilhouetteAlpha();
+        }
+
         // ... (existing highlight logic)
         if (highlightImage != null && highlightImage.gameObject.activeSelf)
         {

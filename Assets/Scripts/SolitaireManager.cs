@@ -348,7 +348,8 @@ UnityEngine.UI.Button btn = stockPile.GetComponent<UnityEngine.UI.Button>();
                 rt.sizeDelta = Vector2.zero;
 
                 UnityEngine.UI.Image img = sil.GetComponent<UnityEngine.UI.Image>();
-                img.color = new Color(1, 1, 1, 0.3f); // Faint white
+                float silA = p.type == PileType.Foundation ? 0.36f : 0.28f;
+                img.color = new Color(1, 1, 1, silA);
                 img.raycastTarget = false;
                 
                 p.silhouetteImage = img;
