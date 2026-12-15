@@ -6,6 +6,7 @@ public struct DailyClearResult
     public bool firstClearToday;
     public bool isVoid;
     public bool wasComeback; // cleared after a broken streak (gap > 1 day)
+    public bool newBestStreak;
     public int streak;
     public int bestStreak;
     public int streakBonusCoins;
@@ -254,7 +255,10 @@ public class ProgressionManager : MonoBehaviour
 
         currentSave.lastDailyClearYmd = day;
         if (currentSave.dailyStreak > currentSave.bestDailyStreak)
+        {
             currentSave.bestDailyStreak = currentSave.dailyStreak;
+            result.newBestStreak = true;
+        }
 
         if (isVoid)
             currentSave.voidClears++;
@@ -284,7 +288,8 @@ public class ProgressionManager : MonoBehaviour
     private static string BuildDailySummary(DailyClearResult r)
     {
         string line = r.wasComeback ? $"Comeback · streak {r.streak}" : $"Daily streak {r.streak}";
-        if (r.bestStreak > r.streak) line += $" (best {r.bestStreak})";
+        if (r.newBestStreak) line += " · new best!";
+        else if (r.bestStreak > r.streak) line += $" (best {r.bestStreak})";
         if (r.isVoid) line += " · Void cleared";
         int bonus = r.streakBonusCoins + r.milestoneBonusCoins + r.voidBonusCoins;
         if (r.firstClearToday && bonus > 0) line += $" · +{bonus} streak bonus";
