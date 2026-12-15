@@ -663,16 +663,20 @@ public static class CelebrationCopy
         if (IsTwoStarClear(stars))
         {
             int shave = moves - threeStarMoves;
-            if (shave <= 0) return ThresholdTwoStarBand(moves);
-            if (shave == 1) return ThresholdShaveOneForThree(moves);
+            if (IsAtOrUnderBand(shave)) return ThresholdTwoStarBand(moves);
+            if (IsOneMoveShave(shave)) return ThresholdShaveOneForThree(moves);
             return ThresholdShaveForThree(moves, shave, threeStarMoves);
         }
 
         int shaveTwo = moves - twoStarMoves;
-        if (shaveTwo <= 0) return ThresholdEdgeOfTwo(moves, twoStarMoves);
-        if (shaveTwo == 1) return ThresholdShaveOneForTwo(moves);
+        if (IsAtOrUnderBand(shaveTwo)) return ThresholdEdgeOfTwo(moves, twoStarMoves);
+        if (IsOneMoveShave(shaveTwo)) return ThresholdShaveOneForTwo(moves);
         return ThresholdShaveForTwo(moves, shaveTwo, twoStarMoves);
     }
+
+    public static bool IsAtOrUnderBand(int shave) => shave <= 0;
+
+    public static bool IsOneMoveShave(int shave) => shave == 1;
 
     public static string CardWord => "CARD";
     public static string CardTipWord => CardWord.ToLowerInvariant();
