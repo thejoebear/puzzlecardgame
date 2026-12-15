@@ -21,7 +21,13 @@ public class DailyMenuBinder : MonoBehaviour
             var brief = DailyChallengeManager.Instance.GetTodayBrief();
             title = brief.IsVoid ? "DAILY · THE VOID" : "DAILY ARCHIVE";
             if (cleared)
-                subtitle = streak > 1 ? $"Cleared · streak {streak}" : "Cleared today";
+            {
+                var tomorrow = DailyChallengeManager.Instance.GetBriefForDate(TomorrowYmd());
+                string nextLabel = tomorrow.IsVoid ? "The Void" : ShortArchetypeLabel(tomorrow.Archetype);
+                subtitle = streak > 1
+                    ? $"Cleared · streak {streak} · tomorrow: {nextLabel}"
+                    : $"Cleared · tomorrow: {nextLabel}";
+            }
             else if (brief.IsVoid)
                 subtitle = "No foundations — column clears only";
             else
@@ -49,6 +55,12 @@ public class DailyMenuBinder : MonoBehaviour
             case DailyChallengeManager.DailyArchetype.TheVoid: return "The Void";
             default: return "Today's puzzle";
         }
+    }
+
+    private static int TomorrowYmd()
+    {
+        var dt = System.DateTime.Today.AddDays(1);
+        return dt.Year * 10000 + dt.Month * 100 + dt.Day;
     }
 
     private static void ApplyButtonLabel(Transform root, string buttonName, string text)

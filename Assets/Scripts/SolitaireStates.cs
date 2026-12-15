@@ -68,6 +68,11 @@ public class SolitaireInitState : SolitaireStateBase
         manager.activeUseMysteryCards = manager.activeLevel != null ? manager.activeLevel.useMysteryCards : false;
         manager.activeMysteryChance = manager.activeLevel != null ? manager.activeLevel.mysteryChance : 0f;
         manager.activeLockedSlots = manager.activeLevel != null ? manager.activeLevel.lockedFoundationSlots : 0;
+        // Void / zero-foundation boards cannot lock slots they don't have.
+        if (activeSlotLimit <= 0)
+            manager.activeLockedSlots = 0;
+        else
+            manager.activeLockedSlots = Mathf.Clamp(manager.activeLockedSlots, 0, Mathf.Max(0, activeSlotLimit - 1));
 
         manager.ApplyGlobalTheme(manager.currentLevelTheme);
 
