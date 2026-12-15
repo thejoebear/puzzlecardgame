@@ -1268,12 +1268,14 @@ public void Undo()
 
 /// <summary>
 /// Lose guidance invites Undo / abilities; dismiss Game Over and return to play when they act.
+/// Re-evaluates stuck state so a useless rewind can show an updated lose panel.
 /// </summary>
 public void ResumeFromLoseIfNeeded()
 {
     if (!(currentState is SolitaireGameOverState)) return;
     if (gameOverPanel != null) gameOverPanel.SetActive(false);
     ChangeState(new SolitairePlayState(this));
+    UpdateMoveCountText();
 }
 
 public CardDisplay FindCardDisplay(CardData data)
