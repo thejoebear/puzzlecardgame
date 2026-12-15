@@ -249,13 +249,13 @@ public class GameOverPanelController : MonoBehaviour
 
         if (restartButton != null)
         {
-            restartButton.onClick.RemoveListener(OnRestartClicked);
+            restartButton.onClick.RemoveAllListeners();
             restartButton.onClick.AddListener(OnRestartClicked);
         }
 
         if (menuButton != null)
         {
-            menuButton.onClick.RemoveListener(OnMapClicked);
+            menuButton.onClick.RemoveAllListeners();
             menuButton.onClick.AddListener(OnMapClicked);
         }
     }
