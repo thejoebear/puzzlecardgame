@@ -66,8 +66,18 @@ public class ModifierHud : MonoBehaviour
         int locks = manager != null ? manager.activeLockedSlots : level.lockedFoundationSlots;
 
         var lines = new List<string>();
-        // Only surface active modifiers — goal/stars already live in the header chrome
-        bool boss = level.levelName != null && (
+        // Compact strip — goal/stars live in header chrome; Daily/Void lead when active.
+        if (level.isDailyChallenge)
+        {
+            if (!string.IsNullOrEmpty(level.dailyArchetypeId))
+                lines.Add(PrettifyArchetype(level.dailyArchetypeId));
+            else if (level.isTheVoid || level.foundationSlots == 0)
+                lines.Add("The Void");
+            else
+                lines.Add("Daily Archive");
+        }
+
+        bool boss = !level.isDailyChallenge && level.levelName != null && (
             level.levelName.IndexOf("Boss", System.StringComparison.OrdinalIgnoreCase) >= 0
             || level.levelName.IndexOf("Final Star", System.StringComparison.OrdinalIgnoreCase) >= 0
             || level.levelName.IndexOf("Apex", System.StringComparison.OrdinalIgnoreCase) >= 0);
@@ -76,7 +86,11 @@ public class ModifierHud : MonoBehaviour
         if (cap > 0) lines.Add($"Column cap {cap}");
         if (level.useMysteryCards) lines.Add("Mystery cards");
         if (level.useAnomalies) lines.Add("Anomalies");
-        if (level.foundationSlots == 0) lines.Add("The Void — clear in columns");
+        if (level.isTheVoid || level.foundationSlots == 0)
+        {
+            lines.Add(level.isDailyChallenge ? "No foundations" : "The Void — clear in columns");
+            if (level.isDailyChallenge) lines.Add("Pull sealed");
+        }
         if (level.isNebulaNode && !boss) lines.Add("Nebula fog");
 
         bool show = lines.Count > 0;
@@ -98,6 +112,25 @@ public class ModifierHud : MonoBehaviour
                     label.overflowMode = TextOverflowModes.Ellipsis;
                 }
             }
+        }
+    }
+
+    private static string PrettifyArchetype(string id)
+    {
+        if (string.IsNullOrEmpty(id)) return "Daily";
+        switch (id)
+        {
+            case "TwinBeams": return "Twin Beams";
+            case "TripleVeil": return "Triple Veil";
+            case "CapSqueeze": return "Cap Squeeze";
+            case "LockArchive": return "Lock Archive";
+            case "WideSky": return "Wide Sky";
+            case "MysteryForge": return "Mystery Forge";
+            case "TheVoid": return "The Void";
+            case "TheVoid.Tight": return "Tight Void";
+            case "TheVoid.Fog": return "Fog Void";
+            case "TheVoid.Deep": return "Deep Void";
+            default: return id;
         }
     }
 

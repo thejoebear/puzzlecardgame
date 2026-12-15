@@ -351,6 +351,7 @@ public class MainMenuManager : MonoBehaviour
         ModifierHud.Instance?.Hide();
         RefreshVersionFooter();
         RefreshPlayButtonLabel();
+        DailyMenuBinder.Refresh(mainMenuPanel);
     }
 
     public void BacktoMainmenu2()
@@ -408,6 +409,15 @@ public class MainMenuManager : MonoBehaviour
             LevelData dailyLevel = DailyChallengeManager.Instance.GenerateDailyLevel();
             solitaireManager.RequestRngRestoreAfterDeal(previousRng);
             solitaireManager.InitializeGame(dailyLevel);
+
+            var brief = DailyChallengeManager.Instance.GetTodayBrief();
+            string toast = brief.IsVoid
+                ? $"The Void — {brief.OneLiner}"
+                : brief.OneLiner;
+            if (ProgressionManager.Instance != null && ProgressionManager.Instance.GetDailyStreak() > 0
+                && !ProgressionManager.Instance.HasClearedDailyToday())
+                toast += $" · Streak {ProgressionManager.Instance.GetDailyStreak()} on the line";
+            PlayFeedbackToast.Ensure()?.Show(toast, 3.8f);
         }
     }
 

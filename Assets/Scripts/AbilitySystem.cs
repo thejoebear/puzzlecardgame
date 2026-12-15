@@ -29,6 +29,7 @@ public class AbilitySystem : MonoBehaviour
     public bool suppressMoveAccounting;
 
     private AbilitySlot lastUsedSlot;
+    private bool voidModeActive;
 
     void Awake()
     {
@@ -56,6 +57,8 @@ public class AbilitySystem : MonoBehaviour
         nebulaMovesRemaining = 0;
         suppressMoveAccounting = false;
         lastUsedSlot = null;
+        // Void has no foundations — Gravitational Pull would always no-op / refund.
+        voidModeActive = level != null && (level.isTheVoid || level.foundationSlots == 0);
         UpdateUI();
         UpdateHUDCoins();
     }
@@ -82,6 +85,14 @@ public class AbilitySystem : MonoBehaviour
         if (manager == null) return;
         if (!manager.IsPlayInputAllowed) return;
         if (CardDraggable.IsAnyDragging) return;
+
+        if (voidModeActive && slot.effect is GravitationalPullAbility)
+        {
+            PlayFeedbackToast.Ensure()?.Show("The Void has no foundations — Pull is sealed.", 2.6f);
+            if (slot.buttonJuice != null) slot.buttonJuice.Shake();
+            if (AudioManager.Instance != null) AudioManager.Instance.PlayError();
+            return;
+        }
 
         if (ProgressionManager.Instance != null && ProgressionManager.Instance.SpendCoins(chargeCost))
         {
@@ -178,12 +189,18 @@ public class AbilitySystem : MonoBehaviour
     {
         foreach (var slot in abilities)
         {
+            bool sealedPull = voidModeActive && slot.effect is GravitationalPullAbility;
+
             if (slot.chargeText != null)
             {
                 // Special case for nebula move counter display
                 if (slot.effect is NebulaAbility && isNebulaActive)
                 {
                     slot.chargeText.text = $"({nebulaMovesRemaining})";
+                }
+                else if (sealedPull)
+                {
+                    slot.chargeText.text = "—";
                 }
                 else
                 {
@@ -193,7 +210,7 @@ public class AbilitySystem : MonoBehaviour
 
             if (slot.buttonJuice != null)
             {
-                bool canAfford = ProgressionManager.Instance != null && ProgressionManager.Instance.GetCoins() >= chargeCost;
+                bool canAfford = !sealedPull && ProgressionManager.Instance != null && ProgressionManager.Instance.GetCoins() >= chargeCost;
                 slot.buttonJuice.SetPulse(canAfford && !isNebulaActive);
             }
         }

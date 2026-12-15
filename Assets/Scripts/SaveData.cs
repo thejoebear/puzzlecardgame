@@ -20,4 +20,10 @@ public class SaveData
     public int astralCoins = 5;
     public float musicVolume = 0.75f;
     public float sfxVolume = 0.75f;
+
+    // Daily Challenge retention hooks (calendar streak, Void clears).
+    public int dailyStreak;
+    public int bestDailyStreak;
+    public int lastDailyClearYmd; // yyyyMMdd, 0 = never
+    public int voidClears;
 }

@@ -40,6 +40,8 @@ public class OnboardingTipSystem : MonoBehaviour
     {
         if (level == null) return;
 
+        // Daily brief is toasted from MainMenuManager on start; keep tips for modifiers only.
+
         if (level.useMysteryCards)
             TryShow("tip_mystery", "Mystery cards hide their topic until revealed — try Astral Sight if you get stuck.");
         if (level.lockedFoundationSlots > 0)
@@ -48,8 +50,8 @@ public class OnboardingTipSystem : MonoBehaviour
             TryShow("tip_capacity", $"Columns cap at {level.tableauCapacity} cards this level — plan your stacks.");
         if (level.useAnomalies)
             TryShow("tip_anomaly", "Anomaly cards trigger special effects when sorted.");
-        if (level.foundationSlots == 0)
-            TryShow("tip_void", "The Void: no foundations. Clear categories as pure runs in the columns.");
+        if (level.isTheVoid || level.foundationSlots == 0)
+            TryShow("tip_void", "The Void: no foundations. Build a full category run at the bottom of a column to clear — Nebula helps reshuffle under the height cap.");
         if (level.levelName != null &&
             (level.levelName.IndexOf("Boss", System.StringComparison.OrdinalIgnoreCase) >= 0
              || level.levelName.IndexOf("Final Star", System.StringComparison.OrdinalIgnoreCase) >= 0

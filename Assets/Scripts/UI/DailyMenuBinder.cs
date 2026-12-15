@@ -1,0 +1,103 @@
+using UnityEngine;
+using TMPro;
+
+/// <summary>
+/// Refreshes Daily Challenge button / footer copy on the main menu without prefab rewiring.
+/// Shows today's archetype name, Void callout, and streak status.
+/// </summary>
+public class DailyMenuBinder : MonoBehaviour
+{
+    public static void Refresh(GameObject mainMenuPanel)
+    {
+        if (mainMenuPanel == null) return;
+
+        string title = "DAILY ARCHIVE";
+        string subtitle = "Today's shared puzzle";
+        int streak = ProgressionManager.Instance != null ? ProgressionManager.Instance.GetDailyStreak() : 0;
+        bool cleared = ProgressionManager.Instance != null && ProgressionManager.Instance.HasClearedDailyToday();
+
+        if (DailyChallengeManager.Instance != null)
+        {
+            var brief = DailyChallengeManager.Instance.GetTodayBrief();
+            title = brief.IsVoid ? "DAILY · THE VOID" : "DAILY ARCHIVE";
+            if (cleared)
+                subtitle = streak > 1 ? $"Cleared · streak {streak}" : "Cleared today";
+            else if (brief.IsVoid)
+                subtitle = "No foundations — column clears only";
+            else
+                subtitle = ShortArchetypeLabel(brief.Archetype);
+        }
+        else if (cleared)
+        {
+            subtitle = streak > 1 ? $"Cleared · streak {streak}" : "Cleared today";
+        }
+
+        ApplyButtonLabel(mainMenuPanel.transform, "DailyChallengeButton", title);
+        EnsureOrSetSubtitle(mainMenuPanel.transform, "DailyChallengeButton", subtitle);
+    }
+
+    private static string ShortArchetypeLabel(DailyChallengeManager.DailyArchetype arch)
+    {
+        switch (arch)
+        {
+            case DailyChallengeManager.DailyArchetype.TwinBeams: return "Twin Beams";
+            case DailyChallengeManager.DailyArchetype.TripleVeil: return "Triple Veil";
+            case DailyChallengeManager.DailyArchetype.CapSqueeze: return "Cap Squeeze";
+            case DailyChallengeManager.DailyArchetype.LockArchive: return "Lock Archive";
+            case DailyChallengeManager.DailyArchetype.WideSky: return "Wide Sky";
+            case DailyChallengeManager.DailyArchetype.MysteryForge: return "Mystery Forge";
+            case DailyChallengeManager.DailyArchetype.TheVoid: return "The Void";
+            default: return "Today's puzzle";
+        }
+    }
+
+    private static void ApplyButtonLabel(Transform root, string buttonName, string text)
+    {
+        Transform btn = FindDeep(root, buttonName);
+        if (btn == null) return;
+        TextMeshProUGUI tmp = btn.GetComponentInChildren<TextMeshProUGUI>(true);
+        if (tmp != null) tmp.text = text;
+    }
+
+    private static void EnsureOrSetSubtitle(Transform root, string buttonName, string subtitle)
+    {
+        Transform btn = FindDeep(root, buttonName);
+        if (btn == null) return;
+
+        Transform sub = btn.Find("DailySubtitle");
+        TextMeshProUGUI tmp;
+        if (sub == null)
+        {
+            GameObject go = new GameObject("DailySubtitle", typeof(RectTransform), typeof(TextMeshProUGUI));
+            go.transform.SetParent(btn, false);
+            RectTransform rt = go.GetComponent<RectTransform>();
+            rt.anchorMin = new Vector2(0.5f, 0f);
+            rt.anchorMax = new Vector2(0.5f, 0f);
+            rt.pivot = new Vector2(0.5f, 1f);
+            rt.anchoredPosition = new Vector2(0f, -4f);
+            rt.sizeDelta = new Vector2(280f, 28f);
+            tmp = go.GetComponent<TextMeshProUGUI>();
+            tmp.fontSize = 14f;
+            tmp.alignment = TextAlignmentOptions.Center;
+            tmp.color = new Color(0.75f, 0.85f, 1f, 0.9f);
+            tmp.raycastTarget = false;
+        }
+        else
+        {
+            tmp = sub.GetComponent<TextMeshProUGUI>();
+        }
+
+        if (tmp != null) tmp.text = subtitle;
+    }
+
+    private static Transform FindDeep(Transform root, string name)
+    {
+        if (root == null) return null;
+        if (root.name == name) return root;
+        foreach (Transform child in root.GetComponentsInChildren<Transform>(true))
+        {
+            if (child != null && child.name == name) return child;
+        }
+        return null;
+    }
+}

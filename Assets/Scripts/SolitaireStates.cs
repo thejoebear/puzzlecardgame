@@ -296,6 +296,9 @@ public class SolitaireWinState : SolitaireStateBase
              || manager.activeLevel.levelName.IndexOf("Apex", System.StringComparison.OrdinalIgnoreCase) >= 0);
         if (bossNode) coinsEarned += 10;
 
+        string dailySummary = null;
+        DailyClearResult dailyResult = default;
+
         if (!rewardsGranted && ProgressionManager.Instance != null)
         {
             rewardsGranted = true;
@@ -308,14 +311,22 @@ public class SolitaireWinState : SolitaireStateBase
 
             // Grant coins for campaign and daily wins (daily previously showed coins without awarding them)
             ProgressionManager.Instance.AddCoins(coinsEarned);
+
+            bool isDaily = manager.levelManager != null && (manager.levelManager.currentLevelIndex == -1
+                || (manager.activeLevel != null && manager.activeLevel.isDailyChallenge));
+            if (isDaily)
+            {
+                bool isVoid = manager.activeLevel != null &&
+                    (manager.activeLevel.isTheVoid || manager.activeLevel.foundationSlots == 0);
+                dailyResult = ProgressionManager.Instance.RecordDailyClear(isVoid);
+                dailySummary = dailyResult.summaryLine;
+                int bonus = dailyResult.streakBonusCoins + dailyResult.milestoneBonusCoins + dailyResult.voidBonusCoins;
+                if (dailyResult.firstClearToday && bonus > 0)
+                    coinsEarned += bonus;
+            }
+
             if (AbilitySystem.Instance != null)
                 AbilitySystem.Instance.UpdateHUDCoins();
-        }
-
-        if (manager.levelManager != null && manager.levelManager.currentLevelIndex == -1)
-        {
-            PlayerPrefs.SetInt("DailyArchive_" + DateTime.Today.ToString("yyyyMMdd"), 1);
-            PlayerPrefs.Save();
         }
 
         if (CelestialVFXManager.Instance != null)
@@ -323,10 +334,11 @@ public class SolitaireWinState : SolitaireStateBase
             CelestialVFXManager.Instance.RefreshBackgroundStars();
         }
 
-        manager.ShowVictoryUI(stars, coinsEarned);
+        manager.ShowVictoryUI(stars, coinsEarned, dailySummary);
 
-        // Campaign hook after the star/coins toast so both read
-        manager.StartCoroutine(DeferredContinueNudge());
+        // Campaign hook after the star/coins toast — skip on daily (streak toast owns that beat).
+        if (string.IsNullOrEmpty(dailySummary))
+            manager.StartCoroutine(DeferredContinueNudge());
     }
 
     private IEnumerator DeferredContinueNudge()

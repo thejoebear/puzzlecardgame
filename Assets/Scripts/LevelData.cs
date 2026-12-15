@@ -48,6 +48,13 @@ public int lockedFoundationSlots = 0;
     [Header("Win Visuals")]
     public List<Vector2> constellationShape; // Points in local space for the win constellation
 
+    [Header("Daily runtime metadata")]
+    [Tooltip("Set at runtime by DailyChallengeManager. Campaign assets leave these default.")]
+    public bool isDailyChallenge;
+    public bool isTheVoid;
+    public string dailyArchetypeId;
+    public string dailyBrief;
+
     // Helper to get categories list
 public List<CardCategory> GetCategories()
     {

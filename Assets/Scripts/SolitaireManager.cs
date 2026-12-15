@@ -1175,7 +1175,7 @@ foundationCategories[index] = null; // Release the slot
 
     internal int lastStarCount = 3;
 
-    public void ShowVictoryUI(int stars, int coinsEarned)
+    public void ShowVictoryUI(int stars, int coinsEarned, string dailySummary = null)
     {
         if (victoryPanel == null) return;
         victoryPanel.SetActive(true);
@@ -1257,6 +1257,9 @@ foundationCategories[index] = null; // Release the slot
             juice.pulseSpeed = 6.85f;
             juice.SetPulse(true);
         }
+
+        if (!string.IsNullOrEmpty(dailySummary))
+            PlayFeedbackToast.Ensure()?.Show(dailySummary, 4.2f);
     }
 
     private CardDisplay GetTopCard(Transform pile)
