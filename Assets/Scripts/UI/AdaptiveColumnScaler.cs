@@ -24,7 +24,7 @@ public class AdaptiveColumnScaler : MonoBehaviour
     public float portraitVerticalPadding = 20f;
     public float landscapeVerticalPadding = 2f;
     public float stockWasteMinSpacing = 22f;
-    public float stockWasteMaxSpacing = 58f;
+    public float stockWasteMaxSpacing = 62f;
     public float foundationMinSpacing = 36f;
     public float foundationMaxSpacing = 84f;
 
@@ -242,14 +242,14 @@ public class AdaptiveColumnScaler : MonoBehaviour
 
             LayoutElement swLe = stockGroup.GetComponent<LayoutElement>();
             if (swLe != null)
-                swLe.preferredWidth = landscape ? 380f : 370f;
+                swLe.preferredWidth = landscape ? 400f : 390f;
 
             // Give waste room for a 3-card fan without clipping into stock
             if (stockGroup.childCount >= 2)
             {
                 LayoutElement wasteLe = stockGroup.GetChild(1).GetComponent<LayoutElement>();
                 if (wasteLe != null)
-                    wasteLe.preferredWidth = landscape ? 230f : 236f;
+                    wasteLe.preferredWidth = landscape ? 248f : 252f;
             }
         }
 

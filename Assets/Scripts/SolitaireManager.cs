@@ -1748,7 +1748,7 @@ internal float GetVerticalSpacing(int cardCount, float containerHeight)
     float floor = minCardSpacing;
     // Landscape phones: keep a higher floor so ranks stay glanceable under chrome
     if (Screen.width > Screen.height)
-        floor = Mathf.Max(floor, 18f);
+        floor = Mathf.Max(floor, 20f);
     // Short stacks: don't crush the only cards you can see
     if (cardCount <= 3)
         floor = Mathf.Max(floor, baseCardSpacing * 0.6f);
@@ -1767,10 +1767,12 @@ internal float GetWasteFanSpacing()
     {
         RectTransform rt = cardPrefab.GetComponent<RectTransform>();
         if (rt != null && rt.rect.width > 1f)
-            fan = Mathf.Clamp(rt.rect.width * 0.18f, 22f, 40f);
+            fan = Mathf.Max(fan * 0.55f, Mathf.Clamp(rt.rect.width * 0.22f, 28f, 52f));
     }
-        if (Screen.width > Screen.height)
-        fan = Mathf.Clamp(Mathf.Max(fan, 32f), 32f, 48f);
+    if (Screen.width > Screen.height)
+        fan = Mathf.Clamp(Mathf.Max(fan, 36f), 36f, 56f);
+    else
+        fan = Mathf.Clamp(fan, 32f, 58f);
     return fan;
 }
 
@@ -1815,14 +1817,14 @@ public void RefreshPileVisuals(PileType type, int index)
                 int fanRelativeIndex = Mathf.Max(0, cardIndex - fanStartIndex);
                 // Lift the top waste card a hair so the playable tip reads in the fan
                 bool topOfFan = cardIndex == totalCards - 1;
-                Vector3 fanPos = new Vector3(fanRelativeIndex * GetWasteFanSpacing(), topOfFan ? 7f : 0f, 0);
+                Vector3 fanPos = new Vector3(fanRelativeIndex * GetWasteFanSpacing(), topOfFan ? 9f : 0f, 0);
                 // Older fan cards slide into place; newest stays instant so DrawStock can read its target
                 CardMotion wasteMotion = child.GetComponent<CardMotion>();
                 bool isNewest = cardIndex == totalCards - 1;
                 if (!isNewest && Application.isPlaying && wasteMotion != null && !wasteMotion.IsMoving
                     && (child.localPosition - fanPos).sqrMagnitude > 0.25f)
                 {
-                    wasteMotion.MoveTo(fanPos, 0.1f, null, Quaternion.identity, Vector3.one);
+                    wasteMotion.MoveTo(fanPos, 0.12f, null, Quaternion.identity, Vector3.one);
                 }
                 else if (wasteMotion == null || !wasteMotion.IsMoving || isNewest)
                 {
