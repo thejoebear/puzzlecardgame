@@ -1631,7 +1631,11 @@ private IEnumerator FlashMoveCountColor(Color flash, float duration, float scale
 
 public void Undo()
 {
-    if (solitaireHistory == null || !solitaireHistory.CanUndo) return;
+    if (solitaireHistory == null || !solitaireHistory.CanUndo)
+    {
+        PlayFeedbackToast.Ensure()?.Show("Nothing to undo", 1.0f);
+        return;
+    }
     solitaireHistory.Undo();
     // Soft settle so rewind reads as intentional, not a teleport
     RefreshAllPileLayouts();
