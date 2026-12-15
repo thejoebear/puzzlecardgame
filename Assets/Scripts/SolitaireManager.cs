@@ -1130,8 +1130,8 @@ foundationCategories[index] = null; // Release the slot
             // Soft pulse so the continue CTA reads as the victory climax
             var juice = nlBtn.GetComponent<UIButtonJuice>();
             if (juice == null) juice = nlBtn.gameObject.AddComponent<UIButtonJuice>();
-            juice.pulseScaleAmount = 0.305f;
-            juice.pulseSpeed = 4.95f;
+            juice.pulseScaleAmount = 0.31f;
+            juice.pulseSpeed = 5.0f;
             juice.SetPulse(true);
         }
     }
@@ -1791,7 +1791,7 @@ internal float GetWasteFanSpacing()
             fan = Mathf.Max(fan * 0.55f, Mathf.Clamp(rt.rect.width * 0.22f, 28f, 52f));
     }
     if (Screen.width > Screen.height)
-        fan = Mathf.Clamp(Mathf.Max(fan, 64f), 64f, 90f);
+        fan = Mathf.Clamp(Mathf.Max(fan, 64f), 64f, 92f);
     else
         fan = Mathf.Clamp(fan, 36f, 66f);
     return fan;
@@ -1855,7 +1855,7 @@ public void RefreshPileVisuals(PileType type, int index)
             else if (type == PileType.Foundation)
             {
                 // Micro stack depth so foundation progress reads without covering ranks
-                    float depth = Mathf.Min(cardIndex, 8) * 7.4f;
+                    float depth = Mathf.Min(cardIndex, 8) * 7.6f;
                 Vector3 depthPos = new Vector3(depth * 0.5f, depth * 0.42f, 0f);
                 CardMotion foundationMotion = child.GetComponent<CardMotion>();
                 if (foundationMotion == null || !foundationMotion.IsMoving)
