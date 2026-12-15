@@ -54,6 +54,7 @@ public class VictoryPanelController : MonoBehaviour
     private const float CtaMinWidthFactor = 0.75f;
     private const float TitleCharacterSpacing = 4f;
     private const float SummaryLineSpacing = 8f;
+    private const float ChaseCtaWidthBump = 24f;
     private static readonly Color CtaPrimaryColor = new Color(1f, 0.95f, 0.75f, 1f);
     private static readonly Color CtaSecondaryColor = new Color(0.78f, 0.82f, 0.9f, 0.92f);
     private static readonly Color CtaChaseColor = new Color(1f, 0.88f, 0.55f, 1f);
@@ -386,7 +387,7 @@ public class VictoryPanelController : MonoBehaviour
             LayoutElement replayLe = replayButton.GetComponent<LayoutElement>();
             if (replayLe != null)
             {
-                float chaseWidth = ReplayCtaPreferredWidth + (inviteStarChase ? 24f : 0f);
+                float chaseWidth = ReplayCtaPreferredWidth + (inviteStarChase ? ChaseCtaWidthBump : 0f);
                 replayLe.preferredWidth = Mathf.Max(replayLe.preferredWidth, chaseWidth);
             }
         }
