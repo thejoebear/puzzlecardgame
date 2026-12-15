@@ -4,7 +4,7 @@ using UnityEngine.UI;
 public class VictoryAura : MonoBehaviour
 {
     [Header("Rotation")]
-    public float rotateSpeed = 24.0f;
+    public float rotateSpeed = 26.0f;
 
     [Header("Pulsing")]
     public float pulseSpeed = 1.2f;
@@ -15,7 +15,7 @@ public class VictoryAura : MonoBehaviour
     [Header("Fading")]
     public float fadeSpeed = 2.8f;
     private Image auraImage;
-    private float targetAlpha = 0.5f;
+    private float targetAlpha = 0.54f;
 
     void Awake()
     {

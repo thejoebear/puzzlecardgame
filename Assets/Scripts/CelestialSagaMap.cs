@@ -324,9 +324,9 @@ public class CelestialSagaMap : MonoBehaviour
         if (view.rectTransform != null)
         {
             bool landscape = lastOrientationSign >= 0;
-            float boss = landscape ? 150f : 160f;
-            float current = landscape ? 136f : 146f;
-            float rest = landscape ? 100f : 110f;
+            float boss = landscape ? 152f : 162f;
+            float current = landscape ? 138f : 148f;
+            float rest = landscape ? 102f : 112f;
             float size = isBoss ? boss : (isCurrent ? current : rest);
             view.rectTransform.sizeDelta = new Vector2(size, size);
         }
