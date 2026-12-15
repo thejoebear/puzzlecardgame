@@ -183,7 +183,7 @@ QualitySettings:
     anisotropicTextures: 1
     antiAliasing: 0
     softParticles: 0
-    softVegetation: 1
+    softVegetation: 0
     realtimeReflectionProbes: 1
     billboardsFaceCameraPosition: 1
     useLegacyDetailDistribution: 1
@@ -236,7 +236,7 @@ QualitySettings:
     anisotropicTextures: 2
     antiAliasing: 0
     softParticles: 1
-    softVegetation: 1
+    softVegetation: 0
     realtimeReflectionProbes: 1
     billboardsFaceCameraPosition: 1
     useLegacyDetailDistribution: 1
@@ -289,7 +289,7 @@ QualitySettings:
     anisotropicTextures: 2
     antiAliasing: 0
     softParticles: 1
-    softVegetation: 1
+    softVegetation: 0
     realtimeReflectionProbes: 1
     billboardsFaceCameraPosition: 1
     useLegacyDetailDistribution: 1
