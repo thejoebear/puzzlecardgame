@@ -86,13 +86,15 @@ public static class CelebrationCopy
     public static string NewBestPrefix => "New best · was ";
     public static string BestRemainsPrefix => "Best remains ";
     public static string BestRemainsSuffix => " — chase ★";
+    public static string NewBestSuffix => " · climb on";
 
     public static string BestLine(int stars, int previousBestStars)
     {
         if (previousBestStars <= 0 && stars > 0)
             return FirstClearLine;
         if (stars > previousBestStars)
-            return NewBestPrefix + StarGlyphs(previousBestStars);
+            return NewBestPrefix + StarGlyphs(previousBestStars)
+                + (stars < MaxStars ? NewBestSuffix : "");
         if (stars == previousBestStars && stars > 0)
             return stars >= MaxStars ? MatchedBestLine : MatchedBestClimbLine;
         if (stars < previousBestStars)
