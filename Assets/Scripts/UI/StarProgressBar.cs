@@ -24,6 +24,7 @@ public class StarProgressBar : MonoBehaviour
     private bool[] lastStarStates = new bool[3] { true, true, true };
     private Coroutine[] activeStarRoutines = new Coroutine[3];
     private RectTransform[] starTextRectTransforms;
+    private int _lastWarnedMoves = -1;
     private Coroutine warnPulseRoutine;
     private int lastWarnedThreshold = -1;
 
@@ -68,41 +69,13 @@ public class StarProgressBar : MonoBehaviour
 
         UpdateStarVisuals(currentStates);
         UpdateMarkerPositions(threeStar, twoStar, maxMovesForBar);
-        WarnNearThreshold(moves, threeStar, twoStar);
-    }
 
-    private void WarnNearThreshold(int moves, int threeStar, int twoStar)
-    {
-        // Pulse at two-moves-out and again on the last safe move before a tier drop
-        int threshold = -1;
-        if (moves > 0 && (moves == threeStar - 2 || moves == threeStar - 1)) threshold = threeStar;
-        else if (moves > 0 && (moves == twoStar - 2 || moves == twoStar - 1)) threshold = twoStar;
-        if (threshold < 0) return;
-        // Encode which exact move fired so both -2 and -1 can pulse once each
-        int key = threshold * 10 + (moves % 10);
-        if (key == lastWarnedThreshold) return;
-        lastWarnedThreshold = key;
-        if (warnPulseRoutine != null) StopCoroutine(warnPulseRoutine);
-        warnPulseRoutine = StartCoroutine(WarnPulseRoutine());
-    }
-
-    private IEnumerator WarnPulseRoutine()
-    {
-        if (fillImage == null) yield break;
-        Color baseColor = fillImage.color;
-        for (int i = 0; i < 3; i++)
+        // Soft warn on the move that sits exactly on a star threshold (about to drop a star).
+        if ((moves == threeStar || moves == twoStar) && moves != _lastWarnedMoves && moves > 0)
         {
-            float elapsed = 0f;
-            while (elapsed < 0.14f)
-            {
-                elapsed += Time.unscaledDeltaTime;
-                float t = Mathf.PingPong(elapsed * 6.2f, 1f);
-                fillImage.color = Color.Lerp(baseColor, lossFlashColor, t * 0.95f);
-                yield return null;
-            }
+            _lastWarnedMoves = moves;
+            FeelFeedback.Ensure()?.StarThresholdWarn(transform.position);
         }
-        fillImage.color = baseColor;
-        warnPulseRoutine = null;
     }
 
     /// <summary>
@@ -205,9 +178,7 @@ public class StarProgressBar : MonoBehaviour
 
         Vector3 originalScale = Vector3.one;
 
-        // Sound feedback
-        if (AudioManager.Instance != null)
-            AudioManager.Instance.PlayError();
+        FeelFeedback.Ensure()?.InvalidMove(rt.position);
 
         // Flash the bar briefly
         StartCoroutine(BarFlashRoutine());

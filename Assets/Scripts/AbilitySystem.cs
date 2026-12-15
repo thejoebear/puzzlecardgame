@@ -161,6 +161,11 @@ public class AbilitySystem : MonoBehaviour
         AbilitySlot slot = abilities[index];
         if (slot.effect == null) return;
 
+        if (manager == null) manager = GetComponent<SolitaireManager>();
+        if (manager == null) return;
+        if (!manager.IsPlayInputAllowed) return;
+        if (CardDraggable.IsAnyDragging) return;
+
         // Nebula is a timed state — refuse re-cast while active (no double-spend).
         if (slot.effect is NebulaAbility && isNebulaActive)
         {
@@ -218,6 +223,23 @@ public class AbilitySystem : MonoBehaviour
             // Lose panel copy invites ability spend — resume play so the board is interactable again
             if (manager != null)
                 manager.ResumeFromLoseIfNeeded();
+
+            Vector3 castPos = slot.buttonJuice != null ? slot.buttonJuice.transform.position : transform.position;
+            // Differentiated whooshes — Sight (bright), Pull (deep), Nebula (cosmic).
+            // Skip if Execute refunded (lastUsedSlot cleared) so failed casts stay silent.
+            if (slot.effect is NebulaAbility && lastUsedSlot != null)
+            {
+                FeelFeedback.Ensure()?.NebulaEngage(castPos);
+            }
+            else if (lastUsedSlot != null)
+            {
+                if (slot.effect is GravitationalPullAbility)
+                    FeelFeedback.Ensure()?.AbilityCastPull(castPos);
+                else if (slot.effect is AstralSightAbility)
+                    FeelFeedback.Ensure()?.AbilityCastSight(castPos);
+                else
+                    FeelFeedback.Ensure()?.AbilityCast(castPos);
+            }
 
             if (slot.effect is NebulaAbility)
             {
@@ -283,7 +305,8 @@ public class AbilitySystem : MonoBehaviour
         else
         {
             if (slot.buttonJuice != null) slot.buttonJuice.Shake();
-            if (AudioManager.Instance != null) AudioManager.Instance.PlayError();
+            Vector3 refusePos = slot.buttonJuice != null ? slot.buttonJuice.transform.position : transform.position;
+            AbilityAffordFail.Play(refusePos, slot.effect);
 
             int shortfall = AbilityEconomy.Shortfall(wallet, cost);
             string abilityName = AbilityEconomy.ShortName(slot.effect);
@@ -432,6 +455,11 @@ public class AbilitySystem : MonoBehaviour
             if (CelestialVFXManager.Instance != null) CelestialVFXManager.Instance.PlayNebulaEffect(false);
             if (AudioManager.Instance != null) AudioManager.Instance.TransitionToCosmic(false, 2.0f);
             if (CelestialJuiceManager.Instance != null) CelestialJuiceManager.Instance.SetNebulaJuice(false, 2.0f);
+            Vector3 nebulaPos = manager != null && manager.stockPile != null
+                ? manager.stockPile.position
+                : transform.position;
+            NebulaExpireWhoosh.Play(nebulaPos);
+            FeelFeedback.Ensure()?.PlayHintFallback();
             string fadeMsg = "Nebula fades — category rules return";
             if (manager != null)
             {

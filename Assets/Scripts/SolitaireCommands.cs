@@ -115,7 +115,8 @@ public class MoveCardCommand : ISolitaireCommand
             spacing = manager.GetVerticalSpacing(finalCount, height);
         }
 
-        foreach (var card in cards)
+        bool toFoundation = targetPile.type == PileType.Foundation;
+        for (int cardIndex = 0; cardIndex < cards.Count; cardIndex++)
         {
             manager.GetPileList(targetPile.type, targetPile.index).Add(card);
 
@@ -137,6 +138,7 @@ public class MoveCardCommand : ISolitaireCommand
                 CardMotion motion = display.GetComponent<CardMotion>();
                 if (motion == null) motion = display.gameObject.AddComponent<CardMotion>();
 
+                motion.MoveTo(targetLocalPos, toFoundation ? 0.22f : 0.25f, () =>
                 bool toFoundation = targetPile.type == PileType.Foundation;
                 motion.MoveTo(targetLocalPos, toFoundation ? 0.055f : 0.095f, () =>
                 {
@@ -144,11 +146,32 @@ public class MoveCardCommand : ISolitaireCommand
                     {
                         display.transform.SetParent(targetPile.transform, true);
                         display.transform.localPosition = targetLocalPos;
-                        // Land juice: foundation snaps feel punchier than tableau parks
-                        display.GetComponent<CardMotion>()?.PopSnap(toFoundation ? 1.0f : 0.5f);
-                        if (toFoundation) MobileHaptics.Light();
+                        if (isLeadCard)
+                        {
+                            display.GetComponent<CardMotion>()?.PopSnap(toFoundation ? 0.16f : 0.1f);
+                            Vector3 landPos = display.transform.position;
+                            FeelFeedback.Ensure()?.CardLand(toFoundation, landPos, cards.Count);
+                            MysteryLandTick.MaybePlay(display, landPos);
+                            AnomalyLandTick.MaybePlay(display, landPos);
+                            if (toFoundation)
+                            {
+                                FeelFeedback.Ensure()?.FoundationProgress(manager, targetPile.index, landPos);
+                                FoundationFillChord.MaybePlay(manager, targetPile.index, landPos);
+                                ClearPreBurst.MaybePlay(manager, targetPile.index, landPos);
+                                FoundationAuraFlash.Flash(targetPile);
+                            }
+                            else if (targetPile.type == PileType.Tableau)
+                            {
+                                TableauCapacityNudge.AfterTableauLand(manager, targetPile.index, landPos);
+                                TableauNearFullWarn.AfterTableauLand(manager, targetPile.index, landPos);
+                                TableauEmptyLand.AfterLand(manager, targetPile.index, landPos);
+                            }
+                        }
                     }
-                    if (AudioManager.Instance != null) AudioManager.Instance.PlayCardSnap();
+                    else if (isLeadCard && AudioManager.Instance != null)
+                    {
+                        AudioManager.Instance.PlayCardSnap();
+                    }
                 }, Quaternion.identity, Vector3.one);
             }
             else
@@ -183,6 +206,7 @@ public class MoveCardCommand : ISolitaireCommand
                 FirstSessionHook.Instance?.NotifyFoundationStarted();
             }
 
+            // Foundation land bloom is also fired from FeelFeedback.CardLand on settle.
             if (JuiceManager.Instance != null)
             {
                 JuiceManager.Instance.PulseBloom(2.35f, 0.34f);
@@ -213,6 +237,12 @@ public class MoveCardCommand : ISolitaireCommand
                     PlayFeedbackToast.Ensure()?.Show($"Foundation: {cat.Value}", 1.2f);
                 }
             }
+            if (CelestialJuiceManager.Instance != null)
+                CelestialJuiceManager.Instance.PulseBloom(1.2f, 0.25f);
+
+            // Brief gold flash so the goal slot feels tangible
+            targetPile.SetHighlight(true, new Color(1f, 0.85f, 0.35f, 0.55f));
+            FeelFeedback.Ensure()?.FlashPileHighlight(targetPile, 0.35f);
         }
 
         manager.CheckAllCompletions();
@@ -233,6 +263,7 @@ public class MoveCardCommand : ISolitaireCommand
                     nextDisplay.Flip(true, animate: true);
                     if (lastChild.GetComponent<CardDraggable>() == null)
                         lastChild.gameObject.AddComponent<CardDraggable>();
+                    FeelFeedback.Ensure()?.CardReveal(nextDisplay.transform.position, nextDisplay);
                     FirstSessionHook.Instance?.NotifyTableauCardRevealed();
                 }
 
@@ -241,6 +272,7 @@ public class MoveCardCommand : ISolitaireCommand
                     revealedMystery = true;
                     revealedMysteryData = nextDisplay.cardData;
                     nextDisplay.RevealMystery();
+                    FeelFeedback.Ensure()?.CardReveal(nextDisplay.transform.position, nextDisplay);
                 }
             }
         }
@@ -404,19 +436,19 @@ public class DrawStockCommand : ISolitaireCommand
             }, Quaternion.identity, Vector3.one);
         }
 
-        if (AudioManager.Instance != null) AudioManager.Instance.PlayCardFlick();
+        FeelFeedback.Ensure()?.WasteDraw(cardObj.transform.position, manager.waste.Count);
+        cardObj.GetComponent<CardMotion>()?.PopSnap(0.08f);
         if (cardObj.GetComponent<CardDraggable>() == null)
             cardObj.AddComponent<CardDraggable>();
 
-        if (manager.stock.Count == 0)
-            PlayFeedbackToast.Ensure()?.Show("Stock empty — recycle when ready", 1.4f);
-        else if (manager.stock.Count == 1)
-            PlayFeedbackToast.Ensure()?.Show("Last card in stock", 1.25f);
-        else if (manager.stock.Count == 3)
-            PlayFeedbackToast.Ensure()?.Show("Stock running low", 1.1f);
+        Vector3 stockClickPos = manager.stockPile != null ? manager.stockPile.position : cardObj.transform.position;
+        StockClickTick.Play(stockClickPos, manager.stock.Count);
 
-        // Soft telegraph: if the drawn card can foundation, gold-flash the slot
-        manager.FlashFoundationOpportunity(card);
+        if (manager.stock.Count <= 3)
+        {
+            Vector3 stockPos = manager.stockPile != null ? manager.stockPile.position : cardObj.transform.position;
+            FeelFeedback.Ensure()?.StockLowWarn(stockPos, manager.stock.Count);
+        }
 
 
         // Stock draws never burn Nebula's free-stack window — but they still cost a star-move.

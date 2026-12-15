@@ -9,7 +9,7 @@ public class NebulaAbility : AbilityEffect
     {
         system.isNebulaActive = true;
         system.nebulaMovesRemaining = movesCount > 0 ? movesCount : AbilityEconomy.NebulaMovesDefault;
-        if (AudioManager.Instance != null) AudioManager.Instance.PlayCelestialCleanup();
+        // Cosmic whoosh owned by AbilitySystem.NebulaEngage — avoid double-fire.
         if (CelestialVFXManager.Instance != null) CelestialVFXManager.Instance.PlayNebulaEffect(true);
         if (CelestialJuiceManager.Instance != null) CelestialJuiceManager.Instance.SetNebulaJuice(true, 1.0f);
     }

@@ -61,8 +61,7 @@ public class VictoryStarIgnition : MonoBehaviour
                 // Star is earned
                 StartCoroutine(AnimateStar(starIcons[i], true));
                 
-                // Play pop sound
-                if (AudioManager.Instance != null) AudioManager.Instance.PlayCardFlick(); // Use flick as a temp pop sound
+                FeelFeedback.Ensure()?.StarIgnite(starIcons[i].transform.position);
             }
             else
             {

@@ -94,6 +94,7 @@ public TextMeshProUGUI categoryText;
             GetComponent<CardMotion>()?.RevealPop();
             if (borderImage != null)
                 StartCoroutine(FlashRevealBorder());
+            FeelFeedback.Ensure()?.MysteryReveal(transform.position);
             FirstSessionHook.Instance?.NotifyMysteryRevealed();
         }
     }

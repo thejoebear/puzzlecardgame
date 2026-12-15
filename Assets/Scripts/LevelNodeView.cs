@@ -222,7 +222,11 @@ public class LevelNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     public void OnPointerEnter(PointerEventData eventData)
     {
         if (button != null && button.interactable)
-            targetScale = baseScale * hoverScale;
+        {
+            targetScale = Vector3.one * hoverScale;
+            CelestialVFXManager.Ensure()?.PlaySoftSpark(transform.position);
+            if (AudioManager.Instance != null) AudioManager.Instance.PlayUiClick();
+        }
     }
 
     public void OnPointerExit(PointerEventData eventData)
@@ -233,7 +237,10 @@ public class LevelNodeView : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     public void OnPointerDown(PointerEventData eventData)
     {
         if (button != null && button.interactable)
-            targetScale = baseScale * pressScale;
+        {
+            targetScale = Vector3.one * pressScale;
+            FeelFeedback.Ensure()?.UiClick();
+        }
     }
 
     public void OnPointerUp(PointerEventData eventData)

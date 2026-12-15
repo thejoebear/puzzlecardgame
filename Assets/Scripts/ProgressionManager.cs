@@ -89,8 +89,8 @@ public class ProgressionManager : MonoBehaviour
         if (amount == 0 || currentSave == null) return;
         currentSave.astralCoins = Mathf.Max(0, currentSave.astralCoins + amount);
         SaveProgress();
-        NotifyCoinDisplays();
-        ShipLog.Info($"<color=yellow>Astral Coins Added:</color> {amount}. Total: {currentSave.astralCoins}");
+        Debug.Log($"<color=yellow>Astral Coins Added:</color> {amount}. Total: {currentSave.astralCoins}");
+        FeelFeedback.Ensure()?.CoinsGained(amount, Vector3.zero);
     }
 
     public bool SpendCoins(int amount)
@@ -100,8 +100,8 @@ public class ProgressionManager : MonoBehaviour
         {
             currentSave.astralCoins -= amount;
             SaveProgress();
-            NotifyCoinDisplays();
-            ShipLog.Info($"<color=orange>Astral Coins Spent:</color> {amount}. Remaining: {currentSave.astralCoins}");
+            Debug.Log($"<color=orange>Astral Coins Spent:</color> {amount}. Remaining: {currentSave.astralCoins}");
+            FeelFeedback.Ensure()?.CoinsSpent(amount, Vector3.zero);
             return true;
         }
         return false;

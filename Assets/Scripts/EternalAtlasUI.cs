@@ -85,6 +85,7 @@ public class EternalAtlasUI : MonoBehaviour
 
     public void OpenAtlas()
     {
+        FeelFeedback.Ensure()?.UiClick();
         if (panel != null) panel.SetActive(true);
         EnsureFactsLayout();
         EnsureSummaryLabel();
@@ -109,6 +110,7 @@ public class EternalAtlasUI : MonoBehaviour
 
     public void CloseAtlas()
     {
+        FeelFeedback.Ensure()?.UiClick();
         if (revealRoutine != null)
         {
             StopCoroutine(revealRoutine);

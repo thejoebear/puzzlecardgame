@@ -39,6 +39,7 @@ public class MoveCountRoller : MonoBehaviour
     private IEnumerator RollRoutine(int targetValue)
     {
         float elapsed = 0;
+        int lastTicked = -1;
 
         while (elapsed < rollDuration)
         {
@@ -51,10 +52,17 @@ public class MoveCountRoller : MonoBehaviour
             int currentValue = Mathf.RoundToInt(Mathf.Lerp(0, targetValue, t));
             moveText.text = string.Format(labelFormat, currentValue);
 
+            if (currentValue != lastTicked && currentValue > 0 && currentValue % 5 == 0)
+            {
+                lastTicked = currentValue;
+                if (AudioManager.Instance != null) AudioManager.Instance.PlayUiClick();
+            }
+
             yield return null;
         }
 
         moveText.text = string.Format(labelFormat, targetValue);
+        if (AudioManager.Instance != null) AudioManager.Instance.PlayStarPop();
 
         // Final pop effect
         yield return StartCoroutine(PopRoutine());

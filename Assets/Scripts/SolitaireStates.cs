@@ -34,6 +34,9 @@ public class SolitaireInitState : SolitaireStateBase
             CelestialVFXManager.Instance.FadeHUD(1, 0.2f);
         }
 
+        FeelFeedback.Ensure()?.ResetCombos();
+        IdleHintPulse.Ensure()?.NoteInput();
+
         manager.StopAllCoroutines();
 manager.ClearBoard();
 manager.solitaireHistory.Clear();
@@ -130,6 +133,7 @@ public class SolitaireDealingState : SolitaireStateBase
 
     public override void Enter()
     {
+        DealFanfare.Play();
         manager.StartCoroutine(manager.InternalDealRoutine());
     }
 }
@@ -267,8 +271,7 @@ public class SolitaireWinState : SolitaireStateBase
 
     public override void Enter()
     {
-        if (AudioManager.Instance != null) AudioManager.Instance.PlayLevelWin();
-        MobileHaptics.WinCelebration();
+        FeelFeedback.Ensure()?.WinStart();
 
         // Never leave a lose panel up under a win sequence
         if (manager.gameOverPanel != null) manager.gameOverPanel.SetActive(false);
@@ -307,6 +310,7 @@ public class SolitaireWinState : SolitaireStateBase
         // Win sequence fades the HUD; restore so victory CTAs / later menus stay usable
         if (CelestialVFXManager.Instance != null)
             CelestialVFXManager.Instance.FadeHUD(1f, 0.25f);
+
 
         int stars = 0;
         if (manager.activeLevel != null)
@@ -406,7 +410,9 @@ public class SolitaireWinState : SolitaireStateBase
         // StopWinParticles already ran on Enter — only Play after Present.
         if (manager.gameOverPanel != null) manager.gameOverPanel.SetActive(false);
         manager.ShowVictoryUI(stars, coinsEarned + earlyBonus, dailySummary, prevStars);
-        if (manager.winParticles != null) manager.winParticles.Play();
+        if (manager.winParticles != null && !AccessibilitySettings.ReducedMotion)
+            manager.winParticles.Play();
+        CelestialVFXManager.Ensure()?.PlayWinFanfareBurst();
 
         // Readable payout breakdown so reward pacing feels intentional.
         string payout = stars == 3 ? "3★" : (stars == 2 ? "2★" : "1★");
@@ -472,17 +478,6 @@ public class SolitaireWinState : SolitaireStateBase
     private IEnumerator DeferredContinueNudge()
     {
         yield return new WaitForSecondsRealtime(0.08f);
-
-        int sessionNew = CollectionManager.Instance != null ? CollectionManager.Instance.GetSessionNewCount() : 0;
-        // First-ever atlas restores: point players at the journal once (in-level toasts already fire per clear).
-        if (sessionNew > 0 && PlayerPrefs.GetInt("AtlasMenuHintShown", 0) == 0)
-        {
-            PlayerPrefs.SetInt("AtlasMenuHintShown", 1);
-            PlayerPrefs.Save();
-            PlayFeedbackToast.Ensure()?.Show("Eternal Atlas unlocked leaves — open it from the main menu.", 2.8f);
-            yield break;
-        }
-
         int idx = manager.levelManager != null ? manager.levelManager.currentLevelIndex : -1;
         if (idx == 0)
             PlayFeedbackToast.Ensure()?.Show("Nice clear — Play continues into Level 2!", 2.8f);
@@ -509,6 +504,7 @@ public class SolitaireGameOverState : SolitaireStateBase
 
     public override void Enter()
     {
+        FeelFeedback.Ensure()?.LoseStart();
         if (ScreenShake.Instance != null) ScreenShake.Instance.Shake(0.16f, 0.12f);
         // First jam / early session: panel + TipFirstLoss own the recovery copy — skip the generic toast.
         bool firstLoss = FirstSessionHook.Instance != null && FirstSessionHook.Instance.IsFirstLossPending();
@@ -528,6 +524,7 @@ public class SolitaireGameOverState : SolitaireStateBase
         if (manager.gameOverPanel != null)
         {
             // Always refresh guidance (near-miss / undo / ability) — juice settle-in is separate.
+
             GameOverPanelController.AttachAndShow(manager.gameOverPanel, manager);
         }
 

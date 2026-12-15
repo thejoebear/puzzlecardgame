@@ -7,17 +7,8 @@ public class SupernovaAnomaly : AnomalyEffect
     {
         if (targetPile.type != PileType.Foundation) return;
 
-        ShipLog.Info("<color=orange>[Anomaly]</color> Supernova triggered!");
-        
-        if (CelestialJuiceManager.Instance != null)
-        {
-            CelestialJuiceManager.Instance.PulseBloom(3.0f, 0.8f);
-        }
-
-        if (CelestialVFXManager.Instance != null)
-{
-            CelestialVFXManager.Instance.PlayFocusEffect(card.transform.position);
-        }
+        Debug.Log("<color=orange>[Anomaly]</color> Supernova triggered!");
+        // SFX/VFX/haptics handled by FeelFeedback.AnomalyTrigger via AnomalySystem.
 
         // Reveal top face-down tableau cards. These reveals are not undo-tracked
         // (anomaly side-effect); flipping is still preferable to leaving softlocks.

@@ -7,6 +7,7 @@ public class AstralSightAbility : AbilityEffect
     {
         bool revealedAny = false;
         int revealed = 0;
+        var fanPositions = new System.Collections.Generic.List<Vector3>(8);
 
         if (CardRegistry.Instance != null)
         {
@@ -14,6 +15,7 @@ public class AstralSightAbility : AbilityEffect
             {
                 if (display.IsMystery && display.gameObject.activeInHierarchy)
                 {
+                    fanPositions.Add(display.transform.position);
                     display.RevealMystery();
                     revealedAny = true;
                     revealed++;
@@ -29,7 +31,7 @@ public class AstralSightAbility : AbilityEffect
         if (!revealedAny)
         {
             system.RefundLastAbility("No mysteries left");
-            if (AudioManager.Instance != null) AudioManager.Instance.PlayError();
+            FeelFeedback.Ensure()?.InvalidMove(manager.stockPile != null ? manager.stockPile.position : Vector3.zero);
             if (ProgressionManager.Instance != null
                 && !ProgressionManager.Instance.HasSeenTip(AbilityTips.SightEmpty))
             {
@@ -38,6 +40,11 @@ public class AstralSightAbility : AbilityEffect
             }
             return;
         }
+
+        if (fanPositions.Count >= 2)
+            SightRevealFan.Ensure()?.Play(fanPositions.ToArray());
+        SightFocusWhoosh.MaybePlay(fanPositions.Count);
+        SightCastWhooshDepth.MaybePlay(fanPositions.Count);
 
         bool first = ProgressionManager.Instance != null
             && !ProgressionManager.Instance.HasSeenTip(AbilityTips.CastSight);

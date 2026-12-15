@@ -72,6 +72,7 @@ public class CollectionManager : MonoBehaviour
         SaveCollection();
         ShipLog.Info($"<color=green>New Fact Collected:</color> {displayText}");
         OnFactDiscovered?.Invoke(key, displayText);
+        FeelFeedback.Ensure()?.FactDiscovered(Vector3.zero);
         return true;
     }
 

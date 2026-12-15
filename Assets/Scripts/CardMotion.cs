@@ -101,9 +101,8 @@ public class CardMotion : MonoBehaviour
 
     public void Shake()
     {
-        // Never abort an in-flight MoveTo — that drops onComplete (stack reparent / snap)
-        if (IsMoving) return;
-        if (shakeCoroutine != null) StopCoroutine(shakeCoroutine);
+        StopAll();
+        SoftGritOnShake.Play(transform.position);
         shakeCoroutine = StartCoroutine(ShakeRoutine());
     }
 

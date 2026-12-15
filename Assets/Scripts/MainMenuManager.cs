@@ -31,6 +31,11 @@ public class MainMenuManager : MonoBehaviour
         CreditsPanelBinder.AttachTo(creditsPanel);
         WirePlayButtonToContinue();
         EnsureConstellationMapButton();
+        ChromeSafeAreaBootstrap.EnsureChromeSafeAreas();
+        if (abilityBar != null) ChromeSafeAreaBootstrap.EnsureOn(abilityBar);
+        if (mainMenuPanel != null) ChromeSafeAreaBootstrap.EnsureOn(mainMenuPanel);
+        if (creditsPanel != null) ChromeSafeAreaBootstrap.EnsureOn(creditsPanel);
+        if (levelSelectPanel != null) ChromeSafeAreaBootstrap.EnsureOn(levelSelectPanel);
         RefreshVersionFooter();
         RefreshPlayButtonLabel();
         BackToMainMenu();
@@ -44,6 +49,11 @@ public class MainMenuManager : MonoBehaviour
     /// Falls back to the constellation map when there is no campaign progress yet
     /// and the player explicitly wants browsing — fresh saves still start Level 1.
     /// </summary>
+    public void RefreshAtlasBadge()
+    {
+        AtlasMenuBadge.Refresh(mainMenuPanel);
+    }
+
     public void PlayCampaign()
     {
         int index = 0;
@@ -132,44 +142,42 @@ public class MainMenuManager : MonoBehaviour
 
     public void OpenSettings()
     {
-        if (settingsPanel != null)
-        {
-            SettingsPanelBinder.AttachTo(settingsPanel);
-            settingsPanel.SetActive(true);
-        }
-        WireSettingsControls();
+        FeelFeedback.Ensure()?.UiClick();
+        if (settingsPanel != null) settingsPanel.SetActive(true);
     }
 
     public void OpenShop()
     {
-        // v1: shop unfinished — do not open a dead commerce surface.
-        if (!ShopEnabled)
-        {
-            HideShopUi();
-            PlayFeedbackToast.Ensure()?.Show("Astral Coins are earned from wins — no shop in this version.");
-            return;
-        }
+        FeelFeedback.Ensure()?.UiClick();
         if (shopPanel != null) shopPanel.SetActive(true);
     }
 
     public void CloseShop()
     {
+        FeelFeedback.Ensure()?.UiClick();
         if (shopPanel != null) shopPanel.SetActive(false);
     }
 
     public void CloseSettings()
     {
+        FeelFeedback.Ensure()?.UiClick();
         if (settingsPanel != null) settingsPanel.SetActive(false);
     }
 
     public void OpenMenu()
     {
-        if (menuPanel != null) menuPanel.SetActive(true);
+        FeelFeedback.Ensure()?.UiClick();
+        if (menuPanel != null)
+        {
+            PauseMenuBinder.AttachTo(menuPanel, this);
+            menuPanel.SetActive(true);
+        }
         WirePauseMenuControls();
     }
 
     public void CloseMenu()
     {
+        FeelFeedback.Ensure()?.UiClick();
         if (menuPanel != null) menuPanel.SetActive(false);
     }
 
@@ -198,15 +206,13 @@ public class MainMenuManager : MonoBehaviour
 
     public void OpenCredits()
     {
-        if (creditsPanel != null)
-        {
-            CreditsPanelBinder.AttachTo(creditsPanel);
-            creditsPanel.SetActive(true);
-        }
+        FeelFeedback.Ensure()?.UiClick();
+        if (creditsPanel != null) creditsPanel.SetActive(true);
     }
 
     public void CloseCredits()
     {
+        FeelFeedback.Ensure()?.UiClick();
         if (creditsPanel != null) creditsPanel.SetActive(false);
     }
 
@@ -225,6 +231,16 @@ public class MainMenuManager : MonoBehaviour
     private void ApplyBatterySaver(bool isOn)
     {
         Application.targetFrameRate = isOn ? 30 : 60;
+        // Battery saver also dials back motion juice; SFX stays.
+        PlayerPrefs.SetInt("ReducedMotion", isOn ? 1 : 0);
+        FeelFeedback.Ensure()?.ApplyReducedMotionPrefs();
+        if (!isOn && FeelFeedback.Instance != null)
+        {
+            FeelFeedback.Instance.vfxEnabled = true;
+            FeelFeedback.Instance.postEnabled = true;
+            FeelFeedback.Instance.hapticsEnabled = true;
+            FeelFeedback.Instance.ApplyReducedMotionPrefs();
+        }
     }
 
     /// <summary>Prefab listeners are empty — bind Music/SFX/Battery at runtime once.</summary>
@@ -272,9 +288,7 @@ public class MainMenuManager : MonoBehaviour
 
     public void OpenLevelSelect()
     {
-        TeardownBoardSession();
-        CloseOverlayPanels();
-
+        FeelFeedback.Ensure()?.UiClick();
         if (mainMenuPanel != null) mainMenuPanel.SetActive(false);
         if (boardPanel != null) boardPanel.SetActive(false);
         if (abilityBar != null) abilityBar.SetActive(false);
@@ -313,35 +327,7 @@ public class MainMenuManager : MonoBehaviour
     /// <summary>Stops win/recycle work and hides end panels so menu/level-select cannot race rewards.</summary>
     private void TeardownBoardSession()
     {
-        Time.timeScale = 1f;
-        if (CelestialVFXManager.Instance != null)
-            CelestialVFXManager.Instance.CancelWinSequence();
-
-        if (AbilitySystem.Instance != null)
-        {
-            AbilitySystem.Instance.ClearNebulaPresentation();
-            AbilitySystem.Instance.isNebulaActive = false;
-            AbilitySystem.Instance.nebulaMovesRemaining = 0;
-        }
-
-        if (solitaireManager != null)
-        {
-            solitaireManager.StopAllCoroutines();
-            solitaireManager.CancelStockReset();
-            solitaireManager.InvalidateVisualCleanups();
-            if (solitaireManager.victoryPanel != null) solitaireManager.victoryPanel.SetActive(false);
-            if (solitaireManager.gameOverPanel != null) solitaireManager.gameOverPanel.SetActive(false);
-        }
-    }
-
-    public void BackToMainMenu()
-    {
-        TeardownBoardSession();
-        CloseOverlayPanels();
-
-        if (CelestialVFXManager.Instance != null)
-            CelestialVFXManager.Instance.FadeHUD(1f, 0.15f);
-
+        FeelFeedback.Ensure()?.UiClick();
         if (mainMenuPanel != null) mainMenuPanel.SetActive(true);
         if (levelSelectPanel != null) levelSelectPanel.SetActive(false);
         if (boardPanel != null) boardPanel.SetActive(false);
@@ -357,12 +343,14 @@ public class MainMenuManager : MonoBehaviour
 
     public void BacktoMainmenu2()
     {
-        BackToMainMenu();
+        FeelFeedback.Ensure()?.UiClick();
+        if (menuPanel != null) menuPanel.SetActive(false);
+        if (mainMenuPanel != null) mainMenuPanel.SetActive(true);
     }
 
     public void StartLevel(int index)
     {
-        CloseOverlayPanels();
+        FeelFeedback.Ensure()?.UiClick();
         if (levelSelectPanel != null) levelSelectPanel.SetActive(false);
         if (mainMenuPanel != null) mainMenuPanel.SetActive(false);
         if (menuPanel != null) menuPanel.SetActive(false);
@@ -385,6 +373,7 @@ public class MainMenuManager : MonoBehaviour
 
     public void StartDailyChallenge()
     {
+        FeelFeedback.Ensure()?.UiClick();
         if (mainMenuPanel != null) mainMenuPanel.SetActive(false);
         if (levelSelectPanel != null) levelSelectPanel.SetActive(false);
         if (menuPanel != null) menuPanel.SetActive(false);

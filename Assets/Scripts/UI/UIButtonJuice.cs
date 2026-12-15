@@ -145,6 +145,7 @@ public class UIButtonJuice : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     {
         if (AccessibilitySettings.ReducedMotion) return;
         DoScale(originalScale * clickScale);
+        FeelFeedback.Ensure()?.UiClick();
     }
 
     public void OnPointerUp(PointerEventData eventData)

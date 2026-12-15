@@ -15,6 +15,7 @@ public class CardDraggable : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
     private SolitaireManager cachedManager;
 
     private bool isDragging = false;
+    private bool _hadValidTargets;
     private Vector2 lastMousePos;
     private float velocityX;
     private List<Transform> stackChildren = new List<Transform>();
@@ -140,7 +141,16 @@ public class CardDraggable : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
         // Highlight valid targets (capacity + exclude source pile)
         SolitaireManager manager = GetManager();
         if (manager != null)
+        {
             manager.HighlightValidMoves(myDisplay.cardData, sourcePile, 1 + stackChildren.Count);
+            _hadValidTargets = manager.HasActiveHighlights();
+        }
+
+        // One clear lift beat — StackLift for multi-card, DragLift for single.
+        if (stackChildren.Count >= 1)
+            FeelFeedback.Ensure()?.StackLift(transform.position, stackChildren.Count + 1);
+        else
+            FeelFeedback.Ensure()?.DragLift(transform.position);
     }
 
     private SolitaireManager GetManager()
@@ -225,10 +235,14 @@ public class CardDraggable : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
                 motion.Shake();
             });
             
-            if (AudioManager.Instance != null) AudioManager.Instance.PlayError();
+            // One clear reject beat — NearMiss if almost-valid, else InvalidMove (combo break).
+            if (_hadValidTargets)
+                FeelFeedback.Ensure()?.NearMiss(transform.position);
+            else
+                FeelFeedback.Ensure()?.InvalidMove(transform.position);
         }
-else
-{
+        else
+        {
             // Success is handled by SolitaireManager which re-parents properly
             stackChildren.Clear();
         }

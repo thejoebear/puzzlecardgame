@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using UnityEngine;
 
 public class AnomalySystem : SceneSingleton<AnomalySystem>
 {
@@ -20,7 +21,11 @@ public class AnomalySystem : SceneSingleton<AnomalySystem>
     public void TriggerAnomaly(AnomalyType type, SolitaireManager manager, CardDisplay card, Pile targetPile)
     {
         if (anomalyMap.TryGetValue(type, out AnomalyEffect effect))
+        {
+            Vector3 pos = card != null ? card.transform.position : Vector3.zero;
+            FeelFeedback.Ensure()?.AnomalyTrigger(pos);
             effect.OnCardPlayed(manager, card, targetPile);
+        }
     }
 
     public AnomalyEffect GetDefinition(AnomalyType type)

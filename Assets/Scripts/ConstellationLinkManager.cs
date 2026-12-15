@@ -82,6 +82,9 @@ public class ConstellationLinkManager : MonoBehaviour
         
         link.color = color;
         link.gameObject.SetActive(true);
+
+        Vector3 midWorld = transform.TransformPoint(p1 + direction * 0.5f);
+        ConstellationLinkJuice.OnLinkDrawn(midWorld, midWorld);
     }
 
     private Image GetLinkImage()

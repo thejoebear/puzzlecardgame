@@ -81,13 +81,13 @@ public class ShopManager : MonoBehaviour
         {
             // Stub shop: spend is intentional until real unlocks ship; keep coin HUDs in sync
             RefreshUI();
-            if (AbilitySystem.Instance != null) AbilitySystem.Instance.UpdateHUDCoins();
-            if (AudioManager.Instance != null) AudioManager.Instance.PlayLevelWin();
+            FeelFeedback.Ensure()?.StarIgnite(transform.position);
+            if (AudioManager.Instance != null) AudioManager.Instance.PlayUnlock();
         }
         else
         {
             PlayFeedbackToast.Ensure()?.Show("Not enough Astral Coins.", 1.4f);
-            if (AudioManager.Instance != null) AudioManager.Instance.PlayError();
+            FeelFeedback.Ensure()?.InvalidMove(transform.position);
         }
     }
 
