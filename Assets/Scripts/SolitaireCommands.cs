@@ -216,6 +216,9 @@ public class MoveCardCommand : ISolitaireCommand
                 CardDisplay cd = manager.FindCardDisplay(cData);
                 if (cd != null)
                 {
+                    // Cancel in-flight cleanup tweens so their hide callbacks cannot fire after restore
+                    CardMotion motion = cd.GetComponent<CardMotion>();
+                    if (motion != null) motion.Cancel();
                     cd.gameObject.SetActive(true);
                     cd.transform.SetParent(targetPile.transform, true);
                 }

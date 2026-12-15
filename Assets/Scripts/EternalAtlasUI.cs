@@ -32,32 +32,38 @@ public class EternalAtlasUI : MonoBehaviour
 
     public void OpenAtlas()
     {
+        if (panel == null) return;
         panel.SetActive(true);
         InitializeSidebar();
-        if (allFactPacks.Count > 0) SelectCategory(allFactPacks[0]);
+        if (allFactPacks != null && allFactPacks.Count > 0) SelectCategory(allFactPacks[0]);
     }
 
     public void CloseAtlas()
     {
-        panel.SetActive(false);
+        if (panel != null) panel.SetActive(false);
     }
 
     private void InitializeSidebar()
     {
+        if (categorySidebar == null || categoryButtonPrefab == null || allFactPacks == null) return;
+
         foreach (Transform child in categorySidebar) Destroy(child.gameObject);
 
         foreach (var pack in allFactPacks)
         {
-            GameObject btnObj = Instantiate(categoryButtonPrefab, categorySidebar);
-            btnObj.GetComponentInChildren<TextMeshProUGUI>().text = pack.category.ToString();
-            
-            Button btn = btnObj.GetComponent<Button>();
-            btn.onClick.RemoveAllListeners();
-            btn.onClick.AddListener(() => SelectCategory(pack));
+            if (pack == null) continue;
 
-            // Show mini completion count
-            int count = GetCollectedCount(pack);
-            // We could add a small star icon if count == pack.facts.Count
+            GameObject btnObj = Instantiate(categoryButtonPrefab, categorySidebar);
+            var label = btnObj.GetComponentInChildren<TextMeshProUGUI>();
+            if (label != null) label.text = pack.category.ToString();
+
+            Button btn = btnObj.GetComponent<Button>();
+            if (btn != null)
+            {
+                btn.onClick.RemoveAllListeners();
+                FactPack captured = pack;
+                btn.onClick.AddListener(() => SelectCategory(captured));
+            }
         }
     }
 
@@ -97,18 +103,18 @@ public class EternalAtlasUI : MonoBehaviour
             }
         }
 
-        float percent = (float)collected / selectedPack.facts.Count;
-        progressText.text = $"Restoration: {collected}/{selectedPack.facts.Count} ({Mathf.RoundToInt(percent * 100)}%)";
+        int totalFacts = selectedPack.facts != null ? selectedPack.facts.Count : 0;
+        float percent = totalFacts > 0 ? (float)collected / totalFacts : 0f;
+        if (progressText != null)
+            progressText.text = $"Restoration: {collected}/{totalFacts} ({Mathf.RoundToInt(percent * 100)}%)";
         if (progressFill != null) progressFill.fillAmount = percent;
-        
+
         // Golden illumination effect if 100%
-        if (collected == selectedPack.facts.Count)
+        if (categoryTitleText != null)
         {
-            categoryTitleText.color = new Color(1f, 0.84f, 0f); // Gold
-        }
-        else
-        {
-            categoryTitleText.color = Color.white;
+            categoryTitleText.color = (totalFacts > 0 && collected == totalFacts)
+                ? new Color(1f, 0.84f, 0f) // Gold
+                : Color.white;
         }
     }
 

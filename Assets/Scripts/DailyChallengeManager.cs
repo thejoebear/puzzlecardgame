@@ -14,15 +14,19 @@ public class DailyChallengeManager : MonoBehaviour
         Instance = this;
     }
 
+    /// <summary>
+    /// Builds today's shared daily level. Leaves UnityEngine.Random seeded from the date so the
+    /// subsequent deal shuffle stays deterministic — callers must restore Random.state afterward
+    /// (see MainMenuManager.StartDailyChallenge).
+    /// </summary>
     public LevelData GenerateDailyLevel()
     {
-        // 1. Seed based on current date
         int seed = DateTime.Today.Year * 10000 + DateTime.Today.Month * 100 + DateTime.Today.Day;
         UnityEngine.Random.InitState(seed);
 
         LevelData level = ScriptableObject.CreateInstance<LevelData>();
         level.levelName = $"Daily Challenge: {DateTime.Today.ToShortDateString()}";
-        
+
         if (dailyLevelTemplate != null)
         {
             level.theme = dailyLevelTemplate.theme;
@@ -30,8 +34,9 @@ public class DailyChallengeManager : MonoBehaviour
 
         // 2. Randomize Categories (2 to 4)
         int numCats = UnityEngine.Random.Range(2, 5);
-        List<FactPack> selectedPacks = new List<FactPack>(allFactPacks);
-        // Shuffle and take N
+        List<FactPack> selectedPacks = allFactPacks != null
+            ? new List<FactPack>(allFactPacks)
+            : new List<FactPack>();
         for (int i = 0; i < selectedPacks.Count; i++)
         {
             FactPack temp = selectedPacks[i];
@@ -44,52 +49,43 @@ public class DailyChallengeManager : MonoBehaviour
         for (int i = 0; i < numCats && i < selectedPacks.Count; i++)
         {
             FactPack pack = selectedPacks[i];
-            // Random count between 6 and 12
+            if (pack == null) continue;
+
             int count = UnityEngine.Random.Range(6, 13);
-            
+
             CategoryFactMapping mapping = new CategoryFactMapping();
             mapping.category = pack.category;
             mapping.factPack = pack;
             mapping.cardCount = count;
             level.categoryMappings.Add(mapping);
             totalCards += count;
-}
+        }
 
         // 3. Randomize Slots and Thresholds
         bool isTheVoid = (UnityEngine.Random.value < 0.15f); // 15% chance for The Void
         level.foundationSlots = isTheVoid ? 0 : UnityEngine.Random.Range(2, 5);
-        
-        if (isTheVoid) level.levelName = "DAILY ARCHive: THE VOID";
+
+        if (isTheVoid) level.levelName = "DAILY ARCHIVE: THE VOID";
 
         level.threeStarMoves = (int)(totalCards * 4.5f);
-level.twoStarMoves = (int)(totalCards * 6.5f);
+        level.twoStarMoves = (int)(totalCards * 6.5f);
 
         // 4. Randomize Modifiers
         level.useMysteryCards = (UnityEngine.Random.value > 0.3f);
         level.mysteryChance = UnityEngine.Random.Range(0.1f, 0.4f);
-        
-        // Tableau Capacity (Master challenge)
+
         if (UnityEngine.Random.value > 0.5f)
-        {
             level.tableauCapacity = UnityEngine.Random.Range(8, 13);
-        }
         else
-        {
             level.tableauCapacity = 0; // Infinite
-        }
 
-        // Locked Slots
         if (numCats > 2 && UnityEngine.Random.value > 0.5f)
-        {
             level.lockedFoundationSlots = UnityEngine.Random.Range(1, numCats - 1);
-        }
 
-        // Ability Charges
         level.astralSightCharges = UnityEngine.Random.Range(2, 4);
         level.gravitationalPullCharges = UnityEngine.Random.Range(2, 3);
         level.nebulaCharges = UnityEngine.Random.Range(1, 3);
 
-        // 5. Generate Random Constellation Shape
         level.constellationShape = GenerateRandomShape(UnityEngine.Random.Range(5, 9));
 
         return level;

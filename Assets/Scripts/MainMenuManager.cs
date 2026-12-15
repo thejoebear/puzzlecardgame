@@ -286,6 +286,7 @@ public class MainMenuManager : MonoBehaviour
         if (levelSelectPanel != null) levelSelectPanel.SetActive(false);
         if (menuPanel != null) menuPanel.SetActive(false);
         HideShopUi();
+        if (settingsPanel != null) settingsPanel.SetActive(false);
 
         if (boardPanel != null)
         {
@@ -298,8 +299,13 @@ public class MainMenuManager : MonoBehaviour
         if (DailyChallengeManager.Instance != null && solitaireManager != null)
         {
             // Mark daily so RestartRound keeps this LevelData (index -1).
-            solitaireManager.levelManager.currentLevelIndex = -1;
+            if (solitaireManager.levelManager != null)
+                solitaireManager.levelManager.currentLevelIndex = -1;
+            // GenerateDailyLevel seeds Unity RNG for a shared daily deal (shuffle + mystery).
+            // Restore after deal completes (SolitairePlayState.Enter) so campaign RNG is clean.
+            var previousRng = UnityEngine.Random.state;
             LevelData dailyLevel = DailyChallengeManager.Instance.GenerateDailyLevel();
+            solitaireManager.RequestRngRestoreAfterDeal(previousRng);
             solitaireManager.InitializeGame(dailyLevel);
         }
     }

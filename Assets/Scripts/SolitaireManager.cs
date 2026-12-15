@@ -67,8 +67,27 @@ public Deck deck;
     private CardData lastMovedCard;
     private Vector2Int lastLayoutScreen;
     private int lastLayoutOrient;
+    /// <summary>Bumped to cancel in-flight category cleanup visuals so Undo cannot race hide callbacks.</summary>
+    private int visualCleanupEpoch = 0;
+
+    /// <summary>When set, Unity RNG is restored on entering play (after deal) so Daily seed does not leak.</summary>
+    internal bool pendingRngRestore;
+    internal UnityEngine.Random.State rngStateToRestore;
 
     private ISolitaireState currentState;
+
+    public void RequestRngRestoreAfterDeal(UnityEngine.Random.State previousState)
+    {
+        pendingRngRestore = true;
+        rngStateToRestore = previousState;
+    }
+
+    internal void ApplyPendingRngRestore()
+    {
+        if (!pendingRngRestore) return;
+        UnityEngine.Random.state = rngStateToRestore;
+        pendingRngRestore = false;
+    }
 
     void Awake()
     {
@@ -76,6 +95,7 @@ public Deck deck;
         if (victoryPanel != null) victoryPanel.SetActive(false);
         lastLayoutScreen = new Vector2Int(Screen.width, Screen.height);
         lastLayoutOrient = Screen.width >= Screen.height ? 1 : -1;
+        if (gameOverPanel != null) gameOverPanel.SetActive(false);
     }
 
     void Update()
@@ -225,6 +245,8 @@ if (motion == null) motion = cardObj.AddComponent<CardMotion>();
 
     internal void ClearBoard()
     {
+        InvalidateVisualCleanups();
+
         // Use Registry to find all active cards instead of FindObjectsByType
         List<CardDisplay> allCards = new List<CardDisplay>();
         if (CardRegistry.Instance != null)
@@ -921,77 +943,86 @@ foundationCategories[index] = null; // Release the slot
         int requiredSize = 0;
         if (!activeCategorySizes.TryGetValue(cat, out requiredSize)) return;
 
-        if (tableau.Count >= requiredSize)
+        // Must match solver: exact full set, every card same category (no Nebula leftovers wiped)
+        if (tableau.Count != requiredSize) return;
+
+        for (int i = 0; i < tableau.Count; i++)
         {
-            // Verify all cards in the column are of the same category (ranks no longer need to be sequential)
-            for (int i = 0; i < requiredSize; i++)
+            if (tableau[i].category != cat)
+                return;
+        }
+
+        ShipLog.Info($"[Completion] Tableau {index} completed category {cat}!");
+
+        if (CollectionManager.Instance != null)
+        {
+            foreach (var card in tableau) CollectionManager.Instance.DiscoverFact(card.fact);
+        }
+
+        completedCardsCount += tableau.Count;
+        bool isFinal = completedCardsCount >= totalCardsInCurrentGame;
+
+        List<Transform> cardsToMove = new List<Transform>();
+        foreach (Transform child in tableauPiles[index])
+        {
+            if (child.name != "Highlight") cardsToMove.Add(child);
+        }
+
+        if (!isFinal)
+        {
+            if (AudioManager.Instance != null) AudioManager.Instance.PlayCelestialCleanup();
+
+            if (CelestialVFXManager.Instance != null)
             {
-                if (tableau[i].category != cat) 
-                    return;
+                CelestialVFXManager.Instance.PlayCleanupEffect(cardsToMove, Vector3.zero);
             }
-
-            ShipLog.Info($"[Completion] Tableau {index} completed category {cat}!");
-
-            if (CollectionManager.Instance != null)
+            else if (completedPile != null)
             {
-                foreach (var card in tableau) CollectionManager.Instance.DiscoverFact(card.fact);
-            }
-
-            completedCardsCount += requiredSize;
-            bool isFinal = completedCardsCount >= totalCardsInCurrentGame;
-            
-            List<Transform> cardsToMove = new List<Transform>();
-            foreach (Transform child in tableauPiles[index])
-            {
-                if (child.name != "Highlight") cardsToMove.Add(child);
-            }
-
-            if (!isFinal)
-            {
-                if (AudioManager.Instance != null) AudioManager.Instance.PlayCelestialCleanup();
-
-                if (CelestialVFXManager.Instance != null)
+                for (int i = 0; i < cardsToMove.Count; i++)
                 {
-                    CelestialVFXManager.Instance.PlayCleanupEffect(cardsToMove, Vector3.zero);
-                }
-                else
-                {
-                    for (int i = 0; i < cardsToMove.Count; i++)
-                    {
-                        Transform card = cardsToMove[i];
-                        card.SetParent(completedPile, true);
-                        CardMotion cm = card.GetComponent<CardMotion>();
-                        if (cm == null) cm = card.gameObject.AddComponent<CardMotion>();
-                        StartCoroutine(DelayedMoveToCompleted(cm, i * 0.03f));
-                    }
+                    Transform card = cardsToMove[i];
+                    card.SetParent(completedPile, true);
+                    CardMotion cm = card.GetComponent<CardMotion>();
+                    if (cm == null) cm = card.gameObject.AddComponent<CardMotion>();
+                    StartCoroutine(DelayedMoveToCompleted(cm, i * 0.03f));
                 }
             }
-
-            tableau.Clear();
-            
-            if (categoryParticles != null)
+            else
             {
-                categoryParticles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-                categoryParticles.transform.position = tableauPiles[index].position;
-                categoryParticles.Play();
+                foreach (var card in cardsToMove)
+                    if (card != null) card.gameObject.SetActive(false);
             }
+        }
 
-            if (ScreenShake.Instance != null) ScreenShake.Instance.Shake(0.19f, 0.15f);
-            if (CelestialJuiceManager.Instance != null) CelestialJuiceManager.Instance.PulseBloom(2.95f, 0.44f);
-            MobileHaptics.Light();
-            if (!isFinal)
-            {
-                int remaining = totalCardsInCurrentGame - completedCardsCount;
-                string clearMsg = remaining <= 8
-                    ? $"{cat} cleared in columns — {remaining} left!"
-                    : $"{cat} cleared in columns — {remaining} remain";
-                PlayFeedbackToast.Ensure()?.Show(clearMsg, 2.25f);
-            }
+        tableau.Clear();
 
-            CheckWinCondition();
+        if (categoryParticles != null)
+        {
+            categoryParticles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            categoryParticles.transform.position = tableauPiles[index].position;
+            categoryParticles.Play();
+        }
 
+        if (ScreenShake.Instance != null) ScreenShake.Instance.Shake(0.19f, 0.15f);
+        if (CelestialJuiceManager.Instance != null) CelestialJuiceManager.Instance.PulseBloom(2.95f, 0.44f);
+        MobileHaptics.Light();
+        if (!isFinal)
+        {
+            int remaining = totalCardsInCurrentGame - completedCardsCount;
+            string clearMsg = remaining <= 8
+                ? $"{cat} cleared in columns — {remaining} left!"
+                : $"{cat} cleared in columns — {remaining} remain";
+            PlayFeedbackToast.Ensure()?.Show(clearMsg, 2.25f);
+        }
+
+        CheckWinCondition();
+
+        // Unlock next locked foundation (matches solver / foundation clears)
+        if (foundationPiles != null)
+        {
             for (int i = 0; i < foundationPiles.Length; i++)
             {
+                if (foundationPiles[i] == null) continue;
                 Pile lockedPile = foundationPiles[i].GetComponent<Pile>();
                 if (lockedPile != null && lockedPile.isLocked)
                 {
@@ -1010,13 +1041,24 @@ foundationCategories[index] = null; // Release the slot
 
     private IEnumerator DelayedMoveToCompleted(CardMotion cm, float delay)
     {
+        int epoch = visualCleanupEpoch;
         yield return new WaitForSeconds(delay);
+        if (epoch != visualCleanupEpoch) yield break;
         if (cm != null && cm.gameObject.activeInHierarchy)
         {
             cm.MoveTo(Vector3.zero, 0.34f, () => {
+                if (epoch != visualCleanupEpoch) return;
                 if (cm != null) cm.gameObject.SetActive(false); // Hide after reaching
             }, Quaternion.identity, Vector3.one);
         }
+    }
+
+    /// <summary>Stops category cleanup animations so Undo/ClearBoard cannot race hide callbacks.</summary>
+    public void InvalidateVisualCleanups()
+    {
+        visualCleanupEpoch++;
+        if (CelestialVFXManager.Instance != null)
+            CelestialVFXManager.Instance.CancelCleanupEffects();
     }
 
     internal void InternalCheckWinCondition()
@@ -1692,6 +1734,7 @@ public void Undo()
         PlayFeedbackToast.Ensure()?.Show("Nothing to undo", 1.15f);
         return;
     }
+    InvalidateVisualCleanups();
     solitaireHistory.Undo();
     // Soft settle so rewind reads as intentional, not a teleport
     RefreshAllPileLayouts();

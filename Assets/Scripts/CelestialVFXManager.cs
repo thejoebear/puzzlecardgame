@@ -25,6 +25,7 @@ public class CelestialVFXManager : MonoBehaviour
     private List<Vector3> constellationPoints = new List<Vector3>();
 
     private Dictionary<ParticleSystem, List<ParticleSystem>> pools = new Dictionary<ParticleSystem, List<ParticleSystem>>();
+    private Coroutine cleanupCoroutine;
 
     void Awake()
     {
@@ -350,9 +351,22 @@ lr.SetPosition(0, worldPoints[i]);
     }
 
     public void PlayCleanupEffect(List<Transform> cards, Vector3 targetPoint)
-{
+    {
+        if (constellationPoints == null || constellationPoints.Count == 0) return;
+
         Vector3 backgroundTarget = constellationPoints[Random.Range(0, constellationPoints.Count)];
-        StartCoroutine(CleanupRoutine(cards, backgroundTarget));
+        if (cleanupCoroutine != null)
+            StopCoroutine(cleanupCoroutine);
+        cleanupCoroutine = StartCoroutine(CleanupRoutine(cards, backgroundTarget));
+    }
+
+    public void CancelCleanupEffects()
+    {
+        if (cleanupCoroutine != null)
+        {
+            StopCoroutine(cleanupCoroutine);
+            cleanupCoroutine = null;
+        }
     }
 
     private IEnumerator CleanupRoutine(List<Transform> cards, Vector3 backgroundTarget)
@@ -371,9 +385,12 @@ lr.SetPosition(0, worldPoints[i]);
             CardMotion motion = card.GetComponent<CardMotion>();
             if (motion != null)
             {
+                // Capture card for callback; Cancel() stops this motion without invoking onComplete
+                Transform cardCapture = card;
+                Vector3 targetCapture = backgroundTarget;
                 motion.MoveToWorld(backgroundTarget, 0.6f, () => {
-                    card.gameObject.SetActive(false);
-                    EmitSingleBackgroundStar(backgroundTarget);
+                    if (cardCapture != null) cardCapture.gameObject.SetActive(false);
+                    EmitSingleBackgroundStar(targetCapture);
                 }, null, Vector3.zero);
             }
             else
@@ -383,6 +400,8 @@ lr.SetPosition(0, worldPoints[i]);
 
             yield return new WaitForSeconds(0.05f);
         }
+
+        cleanupCoroutine = null;
     }
 
     private void EmitSingleBackgroundStar(Vector3 position)

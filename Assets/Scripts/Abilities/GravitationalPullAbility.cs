@@ -59,14 +59,15 @@ public class GravitationalPullAbility : AbilityEffect
     {
         for (int f = 0; f < manager.foundationPiles.Length; f++)
         {
-            if (manager.foundationPiles[f].gameObject.activeSelf && !manager.foundationPiles[f].GetComponent<Pile>().isLocked)
+            if (manager.foundationPiles[f] == null || !manager.foundationPiles[f].gameObject.activeSelf) continue;
+            Pile foundationPile = manager.foundationPiles[f].GetComponent<Pile>();
+            if (foundationPile == null || foundationPile.isLocked) continue;
+
+            if (SolitaireRules.CanMoveToFoundation(card, manager.foundations[f], manager.foundationCategories[f]))
             {
-                if (SolitaireRules.CanMoveToFoundation(card, manager.foundations[f], manager.foundationCategories[f]))
-                {
-                    List<CardData> stack = new List<CardData> { card };
-                    manager.solitaireHistory.PushAndExecute(new MoveCardCommand(manager, stack, source, manager.foundationPiles[f].GetComponent<Pile>()));
-                    return true;
-                }
+                List<CardData> stack = new List<CardData> { card };
+                manager.solitaireHistory.PushAndExecute(new MoveCardCommand(manager, stack, source, foundationPile));
+                return true;
             }
         }
         return false;

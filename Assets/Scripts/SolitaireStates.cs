@@ -140,6 +140,9 @@ public class SolitairePlayState : SolitaireStateBase
 
     public override void Enter()
     {
+        // Daily deal consumes the date-seeded stream through shuffle + mystery rolls; restore now
+        manager.ApplyPendingRngRestore();
+
         idleTimer = 0f;
         hintedThisIdle = false;
         lastMoveCount = manager.moveCount;
@@ -274,6 +277,8 @@ public class SolitaireWinState : SolitaireStateBase
 
             // Grant coins for campaign and daily wins (daily previously showed coins without awarding them)
             ProgressionManager.Instance.AddCoins(coinsEarned);
+            if (AbilitySystem.Instance != null)
+                AbilitySystem.Instance.UpdateHUDCoins();
         }
 
         if (manager.levelManager.currentLevelIndex == -1)

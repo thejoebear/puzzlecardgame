@@ -39,9 +39,12 @@ public class CollectionManager : MonoBehaviour
 
     public int GetDiscoveredCount() => discoveredFacts.Count;
 
+    // Unit separator — facts may contain '|' which previously corrupted the save blob
+    private const char FactSeparator = '\u001f';
+
     private void SaveCollection()
     {
-        string data = string.Join("|", discoveredFacts);
+        string data = string.Join(FactSeparator.ToString(), discoveredFacts);
         PlayerPrefs.SetString("DiscoveredFacts", data);
         PlayerPrefs.Save();
     }
@@ -49,11 +52,12 @@ public class CollectionManager : MonoBehaviour
     private void LoadCollection()
     {
         string data = PlayerPrefs.GetString("DiscoveredFacts", "");
-        if (!string.IsNullOrEmpty(data))
-        {
-            string[] facts = data.Split('|');
-            discoveredFacts = new HashSet<string>(facts);
-        }
+        if (string.IsNullOrEmpty(data)) return;
+
+        // Prefer unit-separator format; fall back to legacy pipe-delimited saves
+        char sep = data.IndexOf(FactSeparator) >= 0 ? FactSeparator : '|';
+        string[] facts = data.Split(sep);
+        discoveredFacts = new HashSet<string>(facts);
     }
 }
 
