@@ -444,7 +444,7 @@ public static class CelebrationCopy
     public static string GradeSummaryLine(int stars, int coinsEarned, bool includeCoins = true)
     {
         string grade = $"{StarGlyphs(stars)}  {StarGrade(stars)}";
-        if (!includeCoins) return grade;
+        if (!includeCoins || !HasCoinAward(coinsEarned)) return grade;
         string coins = CoinsLine(coinsEarned);
         return string.IsNullOrEmpty(coins) ? grade : grade + SummarySeparator + coins;
     }
