@@ -926,19 +926,16 @@ foundationCategories[index] = null; // Release the slot
     }
 
     /// <summary>Compact live stake for the move HUD — honest on revisits.</summary>
-    private static string FormatStakeLabel(int currentStars, int prevBest, bool isCampaign, int stake, bool bossNode, bool firstClear)
+    /// <param name="fullStake">Full <see cref="AbilityEconomy.WinPayout"/> (stars + first/boss).</param>
+    private static string FormatStakeLabel(int currentStars, int prevBest, bool isCampaign, int fullStake, bool bossNode, bool firstClear)
     {
-        int shown = stake;
-        if (bossNode) shown += AbilityEconomy.BossBonus;
-        if (firstClear && isCampaign) shown += AbilityEconomy.FirstClearBonus;
-
         string core;
         if (!isCampaign || prevBest <= 0)
-            core = $"{shown}c @{currentStars}★";
+            core = $"{fullStake}c @{currentStars}★";
         else
         {
             int gained = Mathf.Max(0, currentStars - prevBest);
-            core = gained > 0 ? $"{shown}c +{gained}★" : $"{shown}c revisit";
+            core = gained > 0 ? $"{fullStake}c +{gained}★" : $"{fullStake}c revisit";
         }
 
         if (firstClear && isCampaign) core += " · first";
@@ -1333,8 +1330,7 @@ public void UpdateMoveCountText()
     string levelName = activeLevel != null ? activeLevel.levelName : null;
     bool bossNode = AbilityEconomy.IsBossLevel(levelName, levelIndex);
     int fullStake = GetCurrentWinStake(out int currentStars);
-    int stake = AbilityEconomy.StarPayout(currentStars, prevBest, isCampaign);
-    string stakeLabel = FormatStakeLabel(currentStars, prevBest, isCampaign, stake, bossNode, firstClear);
+    string stakeLabel = FormatStakeLabel(currentStars, prevBest, isCampaign, fullStake, bossNode, firstClear);
 
     if (currentStars < lastStarCount)
     {

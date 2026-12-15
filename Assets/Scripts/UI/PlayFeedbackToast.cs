@@ -92,16 +92,16 @@ public class PlayFeedbackToast : MonoBehaviour
         // If a toast is already up, queue so mid-hand economy beats aren't lost.
         if (gameObject.activeSelf && hideRoutine != null)
         {
-            if (queue.Count >= MaxQueued)
-            {
-                // Drop the oldest soft tip so newer economy beats still land.
-                queue.Dequeue();
-            }
             // Skip exact duplicates already waiting / showing.
             if (label.text == message) return;
             foreach (var item in queue)
             {
                 if (item.message == message) return;
+            }
+            if (queue.Count >= MaxQueued)
+            {
+                // Drop the oldest soft tip so newer economy beats still land.
+                queue.Dequeue();
             }
             queue.Enqueue((message, seconds));
             return;
