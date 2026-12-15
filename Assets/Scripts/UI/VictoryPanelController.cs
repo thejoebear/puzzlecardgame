@@ -204,10 +204,19 @@ public class VictoryPanelController : MonoBehaviour
             nextButton.gameObject.SetActive(true);
             if (nextLabel != null)
             {
-                string nextName = ShortLevelName(manager, manager.levelManager.currentLevelIndex + 1);
-                nextLabel.text = string.IsNullOrEmpty(nextName)
-                    ? "NEXT VOYAGE"
-                    : $"NEXT: {nextName}";
+                int nextIdx = manager.levelManager.currentLevelIndex + 1;
+                // Crossing a constellation page boundary after a boss
+                if (IsBossNode(manager))
+                {
+                    nextLabel.text = "NEXT CONSTELLATION";
+                }
+                else
+                {
+                    string nextName = ShortLevelName(manager, nextIdx);
+                    nextLabel.text = string.IsNullOrEmpty(nextName)
+                        ? "NEXT VOYAGE"
+                        : $"NEXT: {nextName}";
+                }
             }
             return;
         }
