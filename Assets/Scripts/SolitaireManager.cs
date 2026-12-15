@@ -527,7 +527,7 @@ UnityEngine.UI.Button btn = stockPile.GetComponent<UnityEngine.UI.Button>();
         // No valid move: juice feedback + short tip so double-tap isn't a silent reject
         cardObj.GetComponent<CardMotion>()?.Shake();
         if (AudioManager.Instance != null) AudioManager.Instance.PlayError();
-        PlayFeedbackToast.Ensure()?.Show("No auto-move — drag or draw", 1.0f);
+        PlayFeedbackToast.Ensure()?.Show("No auto-move — drag or draw", 1.15f);
     }
 
     private bool CanMoveToFoundation(CardData cardData, int index)
@@ -1361,7 +1361,7 @@ foundationCategories[index] = null; // Release the slot
             var menu = Object.FindAnyObjectByType<MainMenuManager>();
             if (menu != null)
             {
-                PlayFeedbackToast.Ensure()?.Show("Campaign complete — browse the map for stars!", 3.0f);
+                PlayFeedbackToast.Ensure()?.Show("Campaign complete — browse the map for stars!", 3.2f);
                 menu.BackToMainMenu();
                 return;
             }
@@ -1674,7 +1674,7 @@ public void Undo()
 {
     if (solitaireHistory == null || !solitaireHistory.CanUndo)
     {
-        PlayFeedbackToast.Ensure()?.Show("Nothing to undo", 1.0f);
+        PlayFeedbackToast.Ensure()?.Show("Nothing to undo", 1.15f);
         return;
     }
     solitaireHistory.Undo();
