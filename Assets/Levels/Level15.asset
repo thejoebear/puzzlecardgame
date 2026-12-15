@@ -33,7 +33,7 @@ MonoBehaviour:
   useMysteryCards: 1
   mysteryChance: 0.18
   useAnomalies: 1
-  anomalyChance: 0.07
+  anomalyChance: 0.055
   tableauCapacity: 9
   lockedFoundationSlots: 2
   astralSightCharges: 3

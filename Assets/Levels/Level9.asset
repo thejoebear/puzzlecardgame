@@ -34,7 +34,7 @@ MonoBehaviour:
   mysteryChance: 0.17
   useAnomalies: 0
   anomalyChance: 0.1
-  tableauCapacity: 9
+  tableauCapacity: 10
   lockedFoundationSlots: 1
   astralSightCharges: 2
   gravitationalPullCharges: 2
