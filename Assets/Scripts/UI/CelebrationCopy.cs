@@ -351,7 +351,7 @@ public static class CelebrationCopy
     public static string DailyStampPerfectPrefix => "Daily archive stamped — perfect ";
     public static string DailyStampDefault => "Daily archive stamped — " + ChaseDailyLabel + " today or return tomorrow";
     public static string UnlockVoyageLine => "New voyage unlocked — head to the map";
-    public static string FinalePerfectLine => "Saga charted — every " + StarFilledGlyph + " claimed";
+    public static string FinalePerfectLine => "Saga mastered — every " + StarFilledGlyph + " claimed";
     public static string FinaleLeftoverStarsLine => "Saga charted — chase leftover " + StarFilledGlyph + " (" + ChaseMapLabel + ")";
     public static string BossApexMasteredPrefix => "Constellation apex mastered ";
     public static string BossApexClearedLine => "Apex cleared — chase leftover " + StarFilledGlyph + " (" + ChaseStarsLabel + ")";
