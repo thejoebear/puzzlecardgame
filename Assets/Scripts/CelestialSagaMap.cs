@@ -37,6 +37,7 @@ public class CelestialSagaMap : MonoBehaviour
     private List<LineView> activeLines = new List<LineView>();
     private Vector2 lastLayoutSize;
     private int lastOrientationSign;
+    private float nextRelayoutAllowed;
 
     private void Awake()
     {
@@ -58,11 +59,15 @@ public class CelestialSagaMap : MonoBehaviour
     {
         if (!isActiveAndEnabled || content == null) return;
         if (activeNodes.Count == 0) return;
+        if (Time.unscaledTime < nextRelayoutAllowed) return;
 
         Vector2 size = GetViewportSize();
         int orient = size.x >= size.y ? 1 : -1;
         if (Vector2.Distance(size, lastLayoutSize) > 8f || orient != lastOrientationSign)
+        {
+            nextRelayoutAllowed = Time.unscaledTime + 0.2f;
             UpdatePage();
+        }
     }
 
     public void InitializeSagaMap()
