@@ -550,6 +550,9 @@ public static class CelebrationCopy
     public static bool IsChasePrimaryContinue(bool isDaily, bool hasNext, int stars) =>
         InvitesStarChase(stars) && (isDaily || !hasNext);
 
+    public static bool ShouldGateContinue(bool isDaily, bool hasNext, int stars) =>
+        !IsChasePrimaryContinue(isDaily, hasNext, stars);
+
     /// <summary>
     /// Continue CTA priority: daily map → finale map → leave apex → approach apex →
     /// nameless next → early KEEP GOING → ONWARD/NEXT + short title.

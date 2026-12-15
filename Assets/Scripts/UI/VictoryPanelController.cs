@@ -153,10 +153,10 @@ public class VictoryPanelController : MonoBehaviour
         PromoteContinueButton(dailyChasePrimary);
         ApplyCtaEmphasis(inviteStarChase, finaleChaseMap, dailyChasePrimary);
         // Chase-primary beats: CHASE DAILY (replay) or CHASE ON MAP (finale Next) — no settle gate
-        if (CelebrationCopy.IsChasePrimaryContinue(isDaily, hasNext, stars))
-            EnsureContinueReady();
-        else
+        if (CelebrationCopy.ShouldGateContinue(isDaily, hasNext, stars))
             GateContinueUntilStarsSettle(stars);
+        else
+            EnsureContinueReady();
     }
 
     /// <summary>Stop continue gate and restore Next interactable + full alpha; keep Replay available.</summary>
