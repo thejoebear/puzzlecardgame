@@ -343,13 +343,10 @@ public static class CelebrationCopy
 
     public static string StarGrade(int stars)
     {
-        return stars switch
-        {
-            MaxStars => GradePerfect,
-            TwoStarCount => GradeStrong,
-            OneStarCount => GradeCleared,
-            _ => GradeComplete
-        };
+        if (IsPerfectStars(stars)) return GradePerfect;
+        if (IsTwoStarClear(stars)) return GradeStrong;
+        if (IsOneStarClear(stars)) return GradeCleared;
+        return GradeComplete;
     }
 
     public static string AstralWord => "Astral";
