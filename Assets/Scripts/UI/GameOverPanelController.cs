@@ -78,6 +78,7 @@ public class GameOverPanelController : MonoBehaviour
                 titleText.fontSizeMin = TitleFontSizeMin;
                 titleText.fontSizeMax = TitleFontSizeMax;
                 titleText.overflowMode = TextOverflowModes.Ellipsis;
+                titleText.raycastTarget = false;
                 titleText.alignment = TextAlignmentOptions.Center;
             }
         }
@@ -98,6 +99,7 @@ public class GameOverPanelController : MonoBehaviour
                 subText.enableWordWrapping = true;
                 subText.overflowMode = TextOverflowModes.Ellipsis;
                 subText.maxVisibleLines = SubtextMaxVisibleLines;
+                subText.raycastTarget = false;
             }
         }
 

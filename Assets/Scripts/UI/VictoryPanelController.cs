@@ -96,6 +96,7 @@ public class VictoryPanelController : MonoBehaviour
                 titleText.fontSizeMin = TitleFontSizeMin;
                 titleText.fontSizeMax = Mathf.Max(titleText.fontSizeMax, TitleFontSizeMax);
                 titleText.overflowMode = TextOverflowModes.Ellipsis;
+                titleText.raycastTarget = false;
                 titleText.alignment = TextAlignmentOptions.Center;
             }
         }
@@ -122,6 +123,7 @@ public class VictoryPanelController : MonoBehaviour
                 starRatingText.enableWordWrapping = true;
                 starRatingText.overflowMode = TextOverflowModes.Ellipsis;
                 starRatingText.maxVisibleLines = SummaryMaxLines;
+                starRatingText.raycastTarget = false;
                 starRatingText.alignment = TextAlignmentOptions.Center;
             }
         }
