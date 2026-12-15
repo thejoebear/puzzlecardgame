@@ -326,7 +326,8 @@ public class VictoryPanelController : MonoBehaviour
     private void ApplyStarSummary(int stars, int coinsEarned, SolitaireManager manager, int previousBestStars, bool hasNext, bool coinReadoutOwnsAward = false)
     {
         if (starRatingText == null) return;
-        EnsureSummaryTipsReady();
+        // Stop prior stagger without snapping to full — we're about to show grade-only
+        EnsureSummaryTipsReady(snapToFull: false);
 
         bool isDaily = manager?.levelManager != null
             && CelebrationCopy.IsDailyLevel(manager.levelManager.currentLevelIndex);
@@ -365,14 +366,17 @@ public class VictoryPanelController : MonoBehaviour
         summaryTipRevealRoutine = StartCoroutine(RevealSummaryTipsAfterBeat(immediate, full, delay));
     }
 
-    /// <summary>Stop mid-reveal; snap to full summary if a stagger was in flight.</summary>
-    private void EnsureSummaryTipsReady()
+    /// <summary>
+    /// Stop mid-reveal. Snap to full when canceling mid-flight for egress;
+    /// skip snap when Present is about to paint grade-only for a fresh ignition.
+    /// </summary>
+    private void EnsureSummaryTipsReady(bool snapToFull = true)
     {
         if (summaryTipRevealRoutine != null)
         {
             StopCoroutine(summaryTipRevealRoutine);
             summaryTipRevealRoutine = null;
-            if (starRatingText != null)
+            if (snapToFull && starRatingText != null)
             {
                 starRatingText.maxVisibleLines = CelebrationCopy.SummaryMaxLines;
                 if (!string.IsNullOrEmpty(pendingFullSummary))
