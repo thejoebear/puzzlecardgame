@@ -71,9 +71,9 @@ public static class CelebrationCopy
 
     public static string ThresholdHint(int stars, int moves, int threeStarMoves, int twoStarMoves)
     {
-        // Perfect clears: skip threshold chatter so unlock/boss/finale beats can show
+        // Perfect clears: omit threshold so unlock/boss/finale beats can show in the cap
         if (stars >= 3)
-            return $"Moves {moves}";
+            return null;
 
         if (stars == 2)
         {
