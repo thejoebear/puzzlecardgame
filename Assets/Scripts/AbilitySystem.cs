@@ -43,6 +43,7 @@ public class AbilitySystem : MonoBehaviour
     private bool shownNebulaAffordableTip;
     private bool shownSightAffordableTip;
     private bool shownPullAffordableTip;
+    private bool shownBrokeTipThisDeal;
     private int lastDisplayedCoins = -1;
     private Coroutine coinPopRoutine;
     private TextMeshProUGUI spendFlashLabel;
@@ -88,6 +89,7 @@ public class AbilitySystem : MonoBehaviour
         TryShowSightAffordableTip(previousCoins, coins);
         TryShowPullAffordableTip(previousCoins, coins);
         TryShowNebulaAffordableTip(coins);
+        TryShowBrokeTip(previousCoins, coins);
         lastDisplayedCoins = coins;
     }
 
@@ -103,6 +105,7 @@ public class AbilitySystem : MonoBehaviour
         nebulaMovesRemaining = 0;
         suppressNebulaConsume = false;
         warnedNebulaLastMove = false;
+        shownBrokeTipThisDeal = false;
         lastUsedSlot = null;
         lastSpentCost = 0;
         UpdateUI();
@@ -465,6 +468,17 @@ public class AbilitySystem : MonoBehaviour
         ProgressionManager.Instance.MarkTipSeen("tip_nebula_affordable");
         StartCoroutine(DeferredToast(
             $"Nebula ready ({AbilityEconomy.NebulaCostDefault}) — free stacks when you need a dig", 2.8f, 1.3f));
+    }
+
+    private void TryShowBrokeTip(int previousCoins, int coins)
+    {
+        if (shownBrokeTipThisDeal) return;
+        if (previousCoins < AbilityEconomy.SightCostDefault) return;
+        if (coins > 0) return;
+
+        shownBrokeTipThisDeal = true;
+        StartCoroutine(DeferredToast(
+            "Out of Astral Coins — clear a category or win to refill", 2.6f, 0.9f));
     }
 
     private IEnumerator DeferredToast(string message, float seconds, float delay)
