@@ -65,6 +65,14 @@ public class OnboardingTipSystem : MonoBehaviour
             }
             else if (level.tableauCapacity > 0)
                 voidTip = $"The Void: cap {level.tableauCapacity}. Pure column runs only — Nebula reshuffles; Pull stays sealed.";
+            if (ProgressionManager.Instance != null
+                && !ProgressionManager.Instance.HasClearedDailyToday()
+                && ProgressionManager.Instance.GetDailyStreak() > 0
+                && DailyChallengeManager.HoursUntilLocalMidnight() <= 6)
+            {
+                int streak = ProgressionManager.Instance.GetDailyStreak();
+                voidTip += $" {DailyRetentionCopy.DiesInClock(streak)}.";
+            }
             TryShow("tip_void", voidTip);
         }
         else if (level.isDailyChallenge)
@@ -97,11 +105,15 @@ public class OnboardingTipSystem : MonoBehaviour
             if (ProgressionManager.Instance != null
                 && !ProgressionManager.Instance.HasClearedDailyToday()
                 && ProgressionManager.Instance.GetDailyStreak() > 0
-                && DailyChallengeManager.HoursUntilLocalMidnight() <= 3)
+                && DailyChallengeManager.HoursUntilLocalMidnight() <= 6)
             {
                 int streak = ProgressionManager.Instance.GetDailyStreak();
-                TryShow("tip_streak_clock_" + DailyChallengeManager.TodayYmd(),
-                    $"{DailyRetentionCopy.DiesInClock(streak)} — one clear tonight saves it.");
+                string voidTease = DailyRetentionCopy.UpcomingVoidTease();
+                string msg = $"{DailyRetentionCopy.DiesInClock(streak)} — one clear tonight saves it.";
+                if (!string.IsNullOrEmpty(voidTease)
+                    && voidTease.IndexOf("tonight", System.StringComparison.OrdinalIgnoreCase) < 0)
+                    msg += $" {voidTease}.";
+                TryShow("tip_streak_clock_" + DailyChallengeManager.TodayYmd(), msg);
             }
         }
         if (level.levelName != null &&
