@@ -990,21 +990,21 @@ public static class CelebrationCopy
     /// Lose guidance priority: undo+near-miss → undo → ability+near-miss → ability → default;
     /// optional near-miss lead, moves trail, and star nudge append.
     /// </summary>
+    public static string SelectLoseGuidance(bool canUndo, bool canAbility, bool nearMiss)
+    {
+        if (canUndo && nearMiss) return LoseGuidanceUndoNearMiss;
+        if (canUndo) return LoseGuidanceUndo;
+        if (canAbility && nearMiss) return LoseGuidanceAbilityNearMiss;
+        if (canAbility) return LoseGuidanceAbility;
+        return LoseGuidanceDefault;
+    }
+
     public static string LoseSubtext(bool canUndo, bool canAbility, int remaining, bool nearMiss, int moveCount, string starNudge)
     {
         string near = nearMiss ? LoseNearMissLead(remaining) : "";
         string movesLine = LoseMovesTrail(moveCount);
         starNudge ??= "";
-
-        if (canUndo && nearMiss)
-            return near + LoseGuidanceUndoNearMiss + movesLine + starNudge;
-        if (canUndo)
-            return near + LoseGuidanceUndo + movesLine + starNudge;
-        if (canAbility && nearMiss)
-            return near + LoseGuidanceAbilityNearMiss + movesLine + starNudge;
-        if (canAbility)
-            return near + LoseGuidanceAbility + movesLine + starNudge;
-        return near + LoseGuidanceDefault + movesLine + starNudge;
+        return near + SelectLoseGuidance(canUndo, canAbility, nearMiss) + movesLine + starNudge;
     }
 
     /// <summary>Saga map treats every page-end node as boss/apex.</summary>
