@@ -736,8 +736,9 @@ public static class CelebrationCopy
 
     /// <summary>
     /// Star-chase tip for under-perfect clears; omitted at MaxStars so unlock/boss/finale can show.
+    /// Appends (CHASE DAILY) or (CHASE STARS) so tip pacing lands with the primary chase CTA.
     /// </summary>
-    public static string ThresholdHint(int stars, int moves, int threeStarMoves, int twoStarMoves)
+    public static string ThresholdHint(int stars, int moves, int threeStarMoves, int twoStarMoves, bool isDaily = false)
     {
         // Perfect clears: omit threshold so unlock/boss/finale beats can show in the cap
         if (!InvitesStarChase(stars))
@@ -745,10 +746,12 @@ public static class CelebrationCopy
 
         NormalizeStarBands(ref threeStarMoves, ref twoStarMoves);
 
-        if (IsTwoStarClear(stars))
-            return SelectTwoStarThresholdHint(moves, threeStarMoves);
-
-        return SelectOneStarThresholdHint(moves, twoStarMoves);
+        string hint = IsTwoStarClear(stars)
+            ? SelectTwoStarThresholdHint(moves, threeStarMoves)
+            : SelectOneStarThresholdHint(moves, twoStarMoves);
+        if (string.IsNullOrEmpty(hint)) return null;
+        string cta = isDaily ? ChaseDailyLabel : ChaseStarsLabel;
+        return hint + TipParenOpen + cta + TipParenClose;
     }
 
     public static bool IsAtOrUnderBand(int shave) => shave <= 0;
@@ -888,11 +891,10 @@ public static class CelebrationCopy
     public static string OrReturnPhrase => OrTipWord + ReturnTipVerb;
     public static string DailyStampReturnTomorrow => TodayWord + " " + OrReturnPhrase + " " + TomorrowWord;
     public static string DailyStampPerfectPrefix => DailyArchiveStampLead + PerfectTipVerb + " ";
-    /// <summary>Under-perfect daily tip: chase invite + (CHASE DAILY) CTA echo + today/tomorrow egress.</summary>
+    /// <summary>Under-perfect daily tip: archive stamp + chase invite + today/tomorrow egress.
+    /// Threshold hint owns the (CHASE DAILY) CTA paren when both lines show.</summary>
     public static string DailyStampDefault =>
-        DailyArchiveStampLead + ChaseDailyTipSentence
-        + TipParenOpen + ChaseDailyLabel + TipParenClose
-        + " " + DailyStampReturnTomorrow;
+        DailyArchiveStampLead + ChaseDailyTipSentence + " " + DailyStampReturnTomorrow;
     public static string UnlockedWord => "unlocked";
     public static string UnlockedTipWord => UnlockedWord;
     public static string HeadWord => "head";

@@ -377,7 +377,10 @@ public class VictoryPanelController : MonoBehaviour
     {
         if (manager == null || manager.activeLevel == null) return null;
         LevelData level = manager.activeLevel;
-        return CelebrationCopy.ThresholdHint(stars, manager.moveCount, level.threeStarMoves, level.twoStarMoves);
+        bool isDaily = manager.levelManager != null
+            && CelebrationCopy.IsDailyLevel(manager.levelManager.currentLevelIndex);
+        return CelebrationCopy.ThresholdHint(
+            stars, manager.moveCount, level.threeStarMoves, level.twoStarMoves, isDaily);
     }
 
     private void ApplyContinueCta(SolitaireManager manager, bool isDaily, bool hasNext, int stars)
