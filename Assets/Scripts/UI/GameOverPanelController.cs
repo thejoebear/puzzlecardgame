@@ -143,7 +143,11 @@ public class GameOverPanelController : MonoBehaviour
 
         bool canUndo = manager != null && manager.solitaireHistory != null && manager.solitaireHistory.CanUndo;
         int coins = ProgressionManager.Instance != null ? ProgressionManager.Instance.GetCoins() : 0;
-        bool canAbility = coins >= CelebrationCopy.AbilityAffordCoinThreshold;
+        int abilityCost = CelebrationCopy.AbilityAffordCoinThreshold;
+        AbilitySystem abilities = Object.FindAnyObjectByType<AbilitySystem>(FindObjectsInactive.Include);
+        if (abilities != null && abilities.chargeCost > 0)
+            abilityCost = abilities.chargeCost;
+        bool canAbility = coins >= abilityCost;
         int remaining = RemainingCards(manager);
         bool nearMiss = remaining > 0 && remaining <= CelebrationCopy.NearMissRemainingCards;
 
