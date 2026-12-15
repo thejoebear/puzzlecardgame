@@ -85,7 +85,7 @@ public static class CelebrationCopy
         if (nextIsBoss) return NextApexLabel;
         if (string.IsNullOrEmpty(nextShortName)) return NextVoyageLabel;
         // Early campaign mirrors first-session "keep going" energy without juice pulses
-        if (levelIndex >= 0 && levelIndex < 4)
+        if (levelIndex >= 0 && levelIndex < EarlyCampaignKeepGoingCount)
             return KeepGoingPrefix + nextShortName;
         return (stars >= 3 ? OnwardPrefix : NextPrefix) + nextShortName;
     }
@@ -147,6 +147,9 @@ public static class CelebrationCopy
     public static string OnwardPrefix => "ONWARD: ";
 
     public static string NextPrefix => "NEXT: ";
+
+    /// <summary>0-based level indices that use KEEP GOING CTAs (L1–L4).</summary>
+    public const int EarlyCampaignKeepGoingCount = 4;
 
     public static string DailyStampPerfect => "Daily archive stamped — perfect run";
     public static string DailyStampDefault => "Daily archive stamped — return tomorrow or chase stars";

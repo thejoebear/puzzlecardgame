@@ -28,6 +28,7 @@ public class GameOverPanelController : MonoBehaviour
     private const float RestartCtaPreferredWidth = 200f;
     private const float MapCtaPreferredWidth = 140f;
     private const int NearMissRemainingCards = 8;
+    private const int AbilityAffordCoinThreshold = 5;
 
     void Awake()
     {
@@ -125,7 +126,7 @@ public class GameOverPanelController : MonoBehaviour
 
         bool canUndo = manager != null && manager.solitaireHistory != null && manager.solitaireHistory.CanUndo;
         int coins = ProgressionManager.Instance != null ? ProgressionManager.Instance.GetCoins() : 0;
-        bool canAbility = coins >= 5;
+        bool canAbility = coins >= AbilityAffordCoinThreshold;
         int remaining = RemainingCards(manager);
         bool nearMiss = remaining > 0 && remaining <= NearMissRemainingCards;
 
