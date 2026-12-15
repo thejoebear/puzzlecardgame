@@ -316,7 +316,9 @@ public static class CelebrationCopy
     public static string StrongWord => "Strong";
     public static string StrongGradeWord => StrongWord;
     public static string GradePerfect => PerfectTitle + " " + ClearGradeWord;
+    public static string PerfectClearTipSentence => GradePerfect;
     public static string GradeStrong => StrongGradeWord + " " + ClearGradeWord;
+    public static string StrongClearTipSentence => GradeStrong;
     public static string GradeCleared => TitleCaseWord(ClearGradeWord);
     public static string GradeComplete => CompleteTitle;
     // Grade* stay sentence-case for summary rows; PerfectWord/ClearedWord stay ALL CAPS for headlines.
