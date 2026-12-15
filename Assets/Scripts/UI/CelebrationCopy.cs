@@ -432,9 +432,9 @@ public static class CelebrationCopy
         }
         if (stars > previousBestStars)
             return NewBestPrefix + StarGlyphs(previousBestStars)
-                + (stars < MaxStars ? NewBestSuffix : "");
+                + (InvitesStarChase(stars) ? NewBestSuffix : "");
         if (stars == previousBestStars && stars > 0)
-            return stars >= MaxStars ? MatchedBestLine : MatchedBestClimbLine;
+            return InvitesStarChase(stars) ? MatchedBestClimbLine : MatchedBestLine;
         if (stars < previousBestStars)
             return BestRemainsPrefix + StarGlyphs(previousBestStars) + BestRemainsSuffix;
         return null;
@@ -682,7 +682,7 @@ public static class CelebrationCopy
 
     /// <summary>Daily stamp: perfect glyphs vs CHASE DAILY invite.</summary>
     public static string DailyStampLine(int stars) =>
-        stars >= MaxStars ? DailyStampPerfectPrefix + StarGlyphs(MaxStars) : DailyStampDefault;
+        InvitesStarChase(stars) ? DailyStampDefault : DailyStampPerfectPrefix + StarGlyphs(MaxStars);
 
     public static string UnlockLine(bool hasNext, int previousBestStars) =>
         hasNext && previousBestStars <= 0 ? UnlockVoyageLine : null;
@@ -691,15 +691,15 @@ public static class CelebrationCopy
     public static string FinaleLine(bool hasNext, bool isDaily, int stars = MaxStars)
     {
         if (hasNext || isDaily) return null;
-        return stars >= MaxStars ? FinalePerfectLine : FinaleLeftoverStarsLine;
+        return InvitesStarChase(stars) ? FinaleLeftoverStarsLine : FinalePerfectLine;
     }
 
     /// <summary>Mid-saga apex beat: perfect → mastered + NEXT CONSTELLATION; else leftover CHASE STARS.</summary>
     public static string BossClearLine(bool isBoss, int stars) =>
         !isBoss ? null
-        : (stars >= MaxStars
-            ? BossApexMasteredPrefix + StarGlyphs(MaxStars) + EmDashSeparator + NextConstellationTipSentence
-            : BossApexClearedLine);
+        : (InvitesStarChase(stars)
+            ? BossApexClearedLine
+            : BossApexMasteredPrefix + StarGlyphs(MaxStars) + EmDashSeparator + NextConstellationTipSentence);
 
     public static string StillWord => "Still";
     public static string StillTipWord => StillWord;
