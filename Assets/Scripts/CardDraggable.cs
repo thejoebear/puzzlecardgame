@@ -68,11 +68,14 @@ public class CardDraggable : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
             {
                 stackChildren.Clear();
                 childrenOriginalLocalPos.Clear();
+                motion?.Shake();
                 return;
             }
         }
         else if (transform.GetSiblingIndex() < originalParent.childCount - 1)
         {
+            // Mid-waste / buried cards aren't grabable — tiny reject cue
+            motion?.Shake();
             return;
         }
 
@@ -147,11 +150,15 @@ public class CardDraggable : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
         float tilt = -velocityX * 0.005f; // Scale down for Euler angles
         transform.localRotation = Quaternion.Euler(0, 0, Mathf.Clamp(tilt, -20f, 20f));
 
-        // Premium Fanning: cards spread slightly based on horizontal movement
+        // Premium Fanning: readable stagger + horizontal motion accent
         float fanStrength = Mathf.Abs(velocityX) * 0.002f;
+        float baseGap = 34f;
+        SolitaireManager dragMgr = GetManager();
+        if (dragMgr != null)
+            baseGap = Mathf.Max(28f, dragMgr.baseCardSpacing * 0.85f);
         for (int i = 0; i < stackChildren.Count; i++)
         {
-            Vector3 targetLocalPos = new Vector3(0, -(i + 1) * (30f + fanStrength), 0);
+            Vector3 targetLocalPos = new Vector3(0, -(i + 1) * (baseGap + fanStrength), 0);
             stackChildren[i].localPosition = Vector3.Lerp(stackChildren[i].localPosition, targetLocalPos, Time.deltaTime * 15f);
         }
 
