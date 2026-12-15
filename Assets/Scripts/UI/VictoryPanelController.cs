@@ -343,20 +343,15 @@ public class VictoryPanelController : MonoBehaviour
             ? CelebrationCopy.BossClearLine(isBoss, stars)
             : null;
 
-        // Cap density: grade + up to 3 context lines.
-        // Order: best → threshold → boss → daily → unlock → finale (threshold preferred over flavor).
         // Skip coins in the grade row when CoinsEarnedText owns the award (avoid double coin copy).
-        var lines = new System.Collections.Generic.List<string>
-        {
-            CelebrationCopy.GradeSummaryLine(stars, coinsEarned, includeCoins: !coinReadoutOwnsAward)
-        };
-        CelebrationCopy.TryAddSummaryLine(lines, bestLine);
-        CelebrationCopy.TryAddSummaryLine(lines, thresholdHint);
-        CelebrationCopy.TryAddSummaryLine(lines, bossLine);
-        CelebrationCopy.TryAddSummaryLine(lines, dailyLine);
-        CelebrationCopy.TryAddSummaryLine(lines, unlockLine);
-        CelebrationCopy.TryAddSummaryLine(lines, finaleLine);
-        starRatingText.text = string.Join(CelebrationCopy.SummaryLineBreak, lines);
+        starRatingText.text = CelebrationCopy.BuildStarSummaryText(
+            CelebrationCopy.GradeSummaryLine(stars, coinsEarned, includeCoins: !coinReadoutOwnsAward),
+            bestLine,
+            thresholdHint,
+            bossLine,
+            dailyLine,
+            unlockLine,
+            finaleLine);
     }
 
     private static string BuildThresholdHint(int stars, SolitaireManager manager)

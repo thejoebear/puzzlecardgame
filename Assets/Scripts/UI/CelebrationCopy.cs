@@ -125,6 +125,30 @@ public static class CelebrationCopy
         lines.Add(line);
     }
 
+    /// <summary>
+    /// Cap density: grade + up to 3 context lines.
+    /// Order: best → threshold → boss → daily → unlock → finale.
+    /// </summary>
+    public static string BuildStarSummaryText(
+        string gradeLine,
+        string bestLine,
+        string thresholdHint,
+        string bossLine,
+        string dailyLine,
+        string unlockLine,
+        string finaleLine)
+    {
+        var lines = new System.Collections.Generic.List<string>();
+        TryAddSummaryLine(lines, gradeLine);
+        TryAddSummaryLine(lines, bestLine);
+        TryAddSummaryLine(lines, thresholdHint);
+        TryAddSummaryLine(lines, bossLine);
+        TryAddSummaryLine(lines, dailyLine);
+        TryAddSummaryLine(lines, unlockLine);
+        TryAddSummaryLine(lines, finaleLine);
+        return string.Join(SummaryLineBreak, lines);
+    }
+
     /// <summary>0-based level indices that use KEEP GOING CTAs (L1–L4). Aligns with first-session energy without owning onboarding tips.</summary>
     public const int EarlyCampaignKeepGoingCount = 4;
 
