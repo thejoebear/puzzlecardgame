@@ -69,6 +69,26 @@ public class OnboardingTipSystem : MonoBehaviour
         }
         else if (level.isDailyChallenge)
         {
+            // Once-per-archetype Daily tips (calendar tease still once/day).
+            if (level.dailyArchetypeId == "CapSqueeze")
+                TryShow("tip_daily_capsqueeze",
+                    "Cap Squeeze: columns are height-capped — carve space before you jam.");
+            else if (level.dailyArchetypeId == "LockArchive")
+                TryShow("tip_daily_lockarchive",
+                    "Lock Archive: some foundations start locked — clear a category to pry the next open.");
+            else if (level.dailyArchetypeId == "MysteryForge")
+                TryShow("tip_daily_mysteryforge",
+                    "Mystery Forge: heavy fog under a soft column squeeze — Sight first.");
+            else if (level.dailyArchetypeId == "TwinBeams")
+                TryShow("tip_daily_twinbeams",
+                    "Twin Beams: two topics only — every stack has to earn its keep.");
+            else if (level.dailyArchetypeId == "TripleVeil")
+                TryShow("tip_daily_tripleveil",
+                    "Triple Veil: three topics under mystery — Astral Sight pays off.");
+            else if (level.dailyArchetypeId == "WideSky")
+                TryShow("tip_daily_widesky",
+                    "Wide Sky: four topics, open board — race the move targets.");
+
             string voidTease = DailyRetentionCopy.UpcomingVoidTease();
             if (!string.IsNullOrEmpty(voidTease))
                 TryShow("tip_void_soon_" + DailyChallengeManager.TodayYmd(),
