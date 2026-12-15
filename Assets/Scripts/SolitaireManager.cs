@@ -1679,7 +1679,7 @@ internal float GetWasteFanSpacing()
             fan = Mathf.Clamp(rt.rect.width * 0.18f, 22f, 40f);
     }
     if (Screen.width > Screen.height)
-        fan = Mathf.Max(fan, 26f);
+        fan = Mathf.Clamp(Mathf.Max(fan, 28f), 28f, 44f);
     return fan;
 }
 
