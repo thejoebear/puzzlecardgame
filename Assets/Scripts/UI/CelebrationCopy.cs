@@ -167,6 +167,9 @@ public static class CelebrationCopy
     public static string BestRemainsSuffix => " — chase " + StarFilledGlyph;
     public static string NewBestSuffix => " · chase more";
 
+    /// <summary>
+    /// Personal-best beat: first clear → new best (+ chase more if under-perfect) → matched → remains.
+    /// </summary>
     public static string BestLine(int stars, int previousBestStars)
     {
         if (previousBestStars <= 0 && stars > 0)
