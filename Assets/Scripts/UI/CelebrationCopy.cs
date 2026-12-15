@@ -427,20 +427,21 @@ public static class CelebrationCopy
 
     public static string MoveTipWord => "move";
     public static string ShaveTipVerb => "shave";
+    public static string ForTipWord => "for";
     public static string BandTipWord => "band";
     public static string EdgeTipPhrase => "on the edge of";
     public static string ThresholdTwoStarBand(int moves) =>
         $"{MovesTitle} {moves}{SummarySeparator}{TwoStarCount}{StarFilledGlyph} {BandTipWord}";
     public static string ThresholdShaveOneForThree(int moves) =>
-        $"{MovesTitle} {moves}{SummarySeparator}{ShaveTipVerb} 1 {MoveTipWord} for {StarGlyphs(MaxStars)}";
+        $"{MovesTitle} {moves}{SummarySeparator}{ShaveTipVerb} 1 {MoveTipWord} {ForTipWord} {StarGlyphs(MaxStars)}";
     public static string ThresholdShaveForThree(int moves, int shave, int threeStarMoves) =>
-        $"{MovesTitle} {moves}{SummarySeparator}{ShaveTipVerb} {shave} {MovesTipWord} for {StarGlyphs(MaxStars)} (≤ {threeStarMoves})";
+        $"{MovesTitle} {moves}{SummarySeparator}{ShaveTipVerb} {shave} {MovesTipWord} {ForTipWord} {StarGlyphs(MaxStars)} (≤ {threeStarMoves})";
     public static string ThresholdEdgeOfTwo(int moves, int twoStarMoves) =>
         $"{MovesTitle} {moves}{SummarySeparator}{EdgeTipPhrase} {TwoStarCount}{StarFilledGlyph} (≤ {twoStarMoves})";
     public static string ThresholdShaveOneForTwo(int moves) =>
-        $"{MovesTitle} {moves}{SummarySeparator}{ShaveTipVerb} 1 {MoveTipWord} for {StarGlyphs(TwoStarCount)}";
+        $"{MovesTitle} {moves}{SummarySeparator}{ShaveTipVerb} 1 {MoveTipWord} {ForTipWord} {StarGlyphs(TwoStarCount)}";
     public static string ThresholdShaveForTwo(int moves, int shave, int twoStarMoves) =>
-        $"{MovesTitle} {moves}{SummarySeparator}{ShaveTipVerb} {shave} {MovesTipWord} for {StarGlyphs(TwoStarCount)} (≤ {twoStarMoves})";
+        $"{MovesTitle} {moves}{SummarySeparator}{ShaveTipVerb} {shave} {MovesTipWord} {ForTipWord} {StarGlyphs(TwoStarCount)} (≤ {twoStarMoves})";
 
     /// <summary>
     /// Star-chase tip for under-perfect clears; omitted at MaxStars so unlock/boss/finale can show.
