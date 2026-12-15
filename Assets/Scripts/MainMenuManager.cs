@@ -66,8 +66,8 @@ public class MainMenuManager : MonoBehaviour
         var juice = play.GetComponent<UIButtonJuice>();
         if (juice == null) juice = play.gameObject.AddComponent<UIButtonJuice>();
         juice.SetPulse(true);
-        juice.pulseScaleAmount = 0.18f;
-        juice.pulseSpeed = 3.7f;
+        juice.pulseScaleAmount = 0.185f;
+        juice.pulseSpeed = 3.75f;
     }
 
     private void EnsureConstellationMapButton()
