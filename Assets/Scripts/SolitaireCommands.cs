@@ -149,8 +149,8 @@ public class MoveCardCommand : ISolitaireCommand
                 CelestialJuiceManager.Instance.PulseBloom(1.2f, 0.25f);
 
             // Brief gold flash on the foundation slot so the goal feels tangible
-            targetPile.SetHighlight(true, new Color(1f, 0.85f, 0.35f, 0.6f));
-            manager.FlashPileHighlight(targetPile, 0.5f);
+            targetPile.SetHighlight(true, new Color(1f, 0.85f, 0.35f, 0.65f));
+            manager.FlashPileHighlight(targetPile, 0.55f);
 
             CardCategory? cat = manager.foundationCategories[targetPile.index];
             // One-away punch wins over open-slot toast when a 2-card category opens
