@@ -208,12 +208,13 @@ public static class CelebrationCopy
         return string.IsNullOrEmpty(coins) ? grade : grade + SummarySeparator + coins;
     }
 
-    public static string MoveFormatFallback => "MOVES: {0}";
+    public static string MovesWord => "MOVES";
+    public static string MoveFormatFallback => MovesWord + ": {0}";
 
     public static string MoveFormat(int threeStarMoves, int twoStarMoves)
     {
         NormalizeStarBands(ref threeStarMoves, ref twoStarMoves);
-        return $"MOVES: {{0}}{SummarySeparator}{MaxStars}{StarFilledGlyph} ≤{threeStarMoves}{SummarySeparator}{TwoStarCount}{StarFilledGlyph} ≤{twoStarMoves}";
+        return $"{MovesWord}: {{0}}{SummarySeparator}{MaxStars}{StarFilledGlyph} ≤{threeStarMoves}{SummarySeparator}{TwoStarCount}{StarFilledGlyph} ≤{twoStarMoves}";
     }
 
     public const char StarFilledGlyph = '★';
