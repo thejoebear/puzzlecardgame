@@ -158,6 +158,10 @@ public class GameOverPanelController : MonoBehaviour
         {
             titleText.text = CelebrationCopy.LoseTitle(nearMiss, remaining);
             titleText.color = CelebrationCopy.LoseTitleColor(nearMiss);
+            // Counted titles (N CARDS LEFT) need tighter tracking than SO CLOSE / NO MORE MOVES
+            titleText.characterSpacing = CelebrationCopy.IsCountedNearMiss(nearMiss, remaining)
+                ? CelebrationCopy.TitleCharacterSpacing * 0.5f
+                : CelebrationCopy.TitleCharacterSpacing;
         }
 
         if (subText != null)

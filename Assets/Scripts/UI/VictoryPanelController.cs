@@ -501,9 +501,9 @@ public class VictoryPanelController : MonoBehaviour
         if (replayLabel != null)
             replayLabel.color = CelebrationCopy.ReplayCtaColor(inviteStarChase, dailyChasePrimary, finaleChaseMap);
 
-        // Chase invitation: slight preferred-width bump so CHASE STARS / CHASE ON MAP / CHASE DAILY read as real choices.
-        // Daily chase already sized CHASE DAILY as primary in PromoteContinueButton — keep that flex.
-        if (replayButton != null && !dailyChasePrimary)
+        // Chase invitation: slight preferred-width bump so CHASE STARS / CHASE DAILY read as real choices.
+        // Daily chase already sized as primary; finale map chase keeps replay compact under CHASE ON MAP.
+        if (replayButton != null && !dailyChasePrimary && !finaleChaseMap)
         {
             float chaseWidth = CelebrationCopy.ReplayCtaWidth(inviteStarChase);
             CelebrationCopy.ApplyCtaLayoutElement(replayButton.gameObject, chaseWidth, CelebrationCopy.ReplayCtaFlexibleWidth);
