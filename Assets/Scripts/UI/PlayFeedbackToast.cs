@@ -101,10 +101,10 @@ public class PlayFeedbackToast : MonoBehaviour
         canvasGroup.alpha = 1f;
         yield return new WaitForSecondsRealtime(seconds);
         t = 0f;
-        while (t < 0.35f)
+        while (t < 0.22f)
         {
             t += Time.unscaledDeltaTime;
-            canvasGroup.alpha = Mathf.Lerp(1f, 0f, t / 0.35f);
+            canvasGroup.alpha = Mathf.Lerp(1f, 0f, t / 0.22f);
             yield return null;
         }
         gameObject.SetActive(false);
