@@ -1130,8 +1130,8 @@ foundationCategories[index] = null; // Release the slot
             // Soft pulse so the continue CTA reads as the victory climax
             var juice = nlBtn.GetComponent<UIButtonJuice>();
             if (juice == null) juice = nlBtn.gameObject.AddComponent<UIButtonJuice>();
-            juice.pulseScaleAmount = 0.21f;
-            juice.pulseSpeed = 4.0f;
+            juice.pulseScaleAmount = 0.215f;
+            juice.pulseSpeed = 4.05f;
             juice.SetPulse(true);
         }
     }
@@ -1148,7 +1148,7 @@ foundationCategories[index] = null; // Release the slot
 
     public void ShowHint(bool quiet = false)
     {
-        float hold = quiet ? 3.9f : 2.15f;
+        float hold = quiet ? 4.0f : 2.2f;
         // 1. Foundation: waste first (recent draw), then tableau tops
         if (TryHintFoundation(GetTopCard(wastePile), hold)) return;
 
