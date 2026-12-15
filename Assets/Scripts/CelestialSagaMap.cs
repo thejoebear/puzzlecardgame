@@ -21,12 +21,12 @@ public class CelestialSagaMap : MonoBehaviour
     private int currentPage = 0;
 
     [Header("Layout Settings")]
-    public float nodeSpacing = 260f;
-    public Vector2 centerOffset = new Vector2(0, -4f);
+    public float nodeSpacing = 264f;
+    public Vector2 centerOffset = new Vector2(0, -2f);
     [Tooltip("Minimum gap between node centers as a fraction of the shorter ellipse radius.")]
     public float minNodeClearance = 0.48f;
-    public float landscapeWiden = 1.72f;
-    public float portraitWiden = 1.3f;
+    public float landscapeWiden = 1.74f;
+    public float portraitWiden = 1.32f;
     public float edgeMargin = 74f;
 
     private SolitaireLevelManager levelManager;
