@@ -35,7 +35,7 @@ public Deck deck;
     public float bottomPadding = 28f;
     public float wasteFanSpacing = 30f;
     [Tooltip("Extra bottom pad in portrait so long stacks clear the home indicator.")]
-    public float portraitBottomPadding = 36f;
+    public float portraitBottomPadding = 30f;
 
     public Transform completedPile;
 
