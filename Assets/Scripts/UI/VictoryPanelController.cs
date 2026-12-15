@@ -423,6 +423,8 @@ public class VictoryPanelController : MonoBehaviour
         // "Level 5" → "Voyage 5" for CTA-friendly destinations
         if (name.StartsWith("Level ") && name.Length > 6 && char.IsDigit(name[6]))
             name = "Voyage " + name.Substring(6).Trim();
+        else if (name.StartsWith("Final Star of Constellation"))
+            name = "Constellation Apex";
 
         if (name.Length > 22)
             name = name.Substring(0, 20).TrimEnd() + "…";
