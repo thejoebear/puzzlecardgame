@@ -203,6 +203,26 @@ public class DailyChallengeManager : MonoBehaviour
         return 7;
     }
 
+    /// <summary>Whole hours left before local midnight (0–23). Streak dies at rollover.</summary>
+    public static int HoursUntilLocalMidnight()
+    {
+        DateTime now = DateTime.Now;
+        DateTime midnight = now.Date.AddDays(1);
+        double hours = (midnight - now).TotalHours;
+        if (hours <= 0) return 0;
+        return Mathf.Clamp(Mathf.CeilToInt((float)hours), 0, 24);
+    }
+
+    /// <summary>Short Void flavor label for tomorrow if tomorrow is Void; else null.</summary>
+    public static string TomorrowVoidShortLabel()
+    {
+        DateTime t = DateTime.Today.AddDays(1);
+        int ymd = t.Year * 10000 + t.Month * 100 + t.Day;
+        if (PickArchetype(ymd) != DailyArchetype.TheVoid) return null;
+        VoidVariant flavor = PickVoidVariant(ymd);
+        return DisplayNameForArchetypeId($"TheVoid.{flavor}");
+    }
+
     /// <summary>Short preview of the next few calendar modes (menu/settings tease).</summary>
     public string BuildUpcomingModesLine(int days = 3)
     {

@@ -48,25 +48,29 @@ public class GameOverPanelController : MonoBehaviour
 
         if (subText == null) return;
 
+        int streak = ProgressionManager.Instance != null ? ProgressionManager.Instance.GetDailyStreak() : 0;
+        bool cleared = ProgressionManager.Instance != null && ProgressionManager.Instance.HasClearedDailyToday();
+        string anxiety = BuildStreakAnxiety(streak, cleared);
+
         if (isVoid)
         {
             if (canUndo)
-                subText.text = "Columns locked up. Undo, spend coins on Nebula or Astral Sight — Pull stays sealed in the Void.";
+                subText.text = "Columns locked up. Undo, Nebula, or Astral Sight — Pull stays sealed." + anxiety;
             else if (canAbility)
-                subText.text = "No foundations here. Nebula reshuffles stacks; Astral Sight peels mystery — then Restart if needed.";
+                subText.text = "No foundations. Nebula reshuffles; Sight peels mystery — or Restart." + anxiety;
             else
-                subText.text = "The Void ate your moves. Restart for a fresh solvable deal — streak waits for a clear.";
+                subText.text = "The Void ate your moves. Restart for a fresh deal." + anxiety;
             return;
         }
 
         if (isDaily)
         {
             if (canUndo)
-                subText.text = "Daily Archive stalled. Undo or spend coins on an ability — streak waits for a clear.";
+                subText.text = "Archive stalled. Undo or spend coins on an ability." + anxiety;
             else if (canAbility)
-                subText.text = "Spend Astral Coins on Sight, Pull, or Nebula — or Restart. First clear today keeps your streak.";
+                subText.text = "Sight, Pull, or Nebula — or Restart for a fresh deal." + anxiety;
             else
-                subText.text = "Out of moves on today's puzzle. Restart for a new deal — streak waits for a clear.";
+                subText.text = "Out of moves on today's puzzle. Restart for a new deal." + anxiety;
             return;
         }
 
@@ -129,6 +133,18 @@ public class GameOverPanelController : MonoBehaviour
             yield return null;
         }
         title.localScale = baseScale;
+    }
+
+    /// <summary>Streak-loss anxiety for Daily/Void lose screens (toast/UI copy only — not celebration panel).</summary>
+    private static string BuildStreakAnxiety(int streak, bool clearedToday)
+    {
+        if (clearedToday || streak <= 0) return " Practice run — streak already safe.";
+        int hours = DailyChallengeManager.HoursUntilLocalMidnight();
+        if (hours <= 3)
+            return $" Streak {streak} dies in {hours}h — clear once tonight.";
+        if (streak >= 5)
+            return $" Streak {streak} is on the line until midnight.";
+        return $" Streak {streak} waits for a clear.";
     }
 
     public static void AttachAndShow(GameObject panel, SolitaireManager manager)

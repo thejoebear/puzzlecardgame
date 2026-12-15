@@ -6,7 +6,8 @@ using UnityEngine;
 /// </summary>
 public class DailyArchiveNudge : MonoBehaviour
 {
-    private const int NudgeHourLocal = 21; // 9pm local
+    private const int AfternoonHourLocal = 17; // 5pm — soft warn for long streaks
+    private const int EveningHourLocal = 21;   // 9pm — last chance
 
     public static void Attach(MainMenuManager menu)
     {
@@ -47,23 +48,46 @@ public class DailyArchiveNudge : MonoBehaviour
         if (ProgressionManager.Instance.HasClearedDailyToday()) return;
 
         int hour = System.DateTime.Now.Hour;
-        if (hour < NudgeHourLocal) return;
+        string mode = ResolveModeLabel();
+        int hoursLeft = DailyChallengeManager.HoursUntilLocalMidnight();
+        string voidEve = DailyChallengeManager.DaysUntilNextVoid() == 1
+            ? DailyChallengeManager.TomorrowVoidShortLabel()
+            : null;
 
-        string tipId = "daily_lastchance_" + DailyChallengeManager.TodayYmd();
-        if (ProgressionManager.Instance.HasSeenTip(tipId)) return;
-        ProgressionManager.Instance.MarkTipSeen(tipId);
-
-        string mode = "today's Archive";
-        if (DailyChallengeManager.Instance != null)
+        // Evening last-chance (streak ≥ 3).
+        if (hour >= EveningHourLocal)
         {
-            var brief = DailyChallengeManager.Instance.GetTodayBrief();
-            mode = brief.IsVoid
-                ? DailyChallengeManager.DisplayNameForArchetypeId($"TheVoid.{brief.VoidFlavor}")
-                : DailyChallengeManager.DisplayNameForArchetypeId(brief.Archetype.ToString());
+            string tipId = "daily_lastchance_" + DailyChallengeManager.TodayYmd();
+            if (ProgressionManager.Instance.HasSeenTip(tipId)) return;
+            ProgressionManager.Instance.MarkTipSeen(tipId);
+
+            string msg = !string.IsNullOrEmpty(voidEve)
+                ? $"Last chance — streak {streak} dies in {hoursLeft}h. Clear {mode}; {voidEve} lands tomorrow."
+                : $"Last chance — streak {streak} dies in {hoursLeft}h. Clear {mode} before midnight.";
+            PlayFeedbackToast.Ensure()?.Show(msg, 4.2f);
+            return;
         }
 
-        PlayFeedbackToast.Ensure()?.Show(
-            $"Last chance — streak {streak} needs {mode} before midnight.",
-            4.0f);
+        // Afternoon soft warn for long streaks (≥ 5) — once per day.
+        if (hour >= AfternoonHourLocal && streak >= 5)
+        {
+            string tipId = "daily_afternoon_" + DailyChallengeManager.TodayYmd();
+            if (ProgressionManager.Instance.HasSeenTip(tipId)) return;
+            ProgressionManager.Instance.MarkTipSeen(tipId);
+
+            string msg = !string.IsNullOrEmpty(voidEve)
+                ? $"Streak {streak} still open — {voidEve} tomorrow. Clear {mode} tonight."
+                : $"Streak {streak} still open — clear {mode} before midnight.";
+            PlayFeedbackToast.Ensure()?.Show(msg, 3.6f);
+        }
+    }
+
+    private static string ResolveModeLabel()
+    {
+        if (DailyChallengeManager.Instance == null) return "today's Archive";
+        var brief = DailyChallengeManager.Instance.GetTodayBrief();
+        return brief.IsVoid
+            ? DailyChallengeManager.DisplayNameForArchetypeId($"TheVoid.{brief.VoidFlavor}")
+            : DailyChallengeManager.DisplayNameForArchetypeId(brief.Archetype.ToString());
     }
 }

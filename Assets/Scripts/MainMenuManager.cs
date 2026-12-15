@@ -431,7 +431,16 @@ public class MainMenuManager : MonoBehaviour
                     int streak = ProgressionManager.Instance.GetDailyStreak();
                     if (streak == 2) toast += " · Triad in 1 clear";
                     else if (streak == 6) toast += " · Week streak in 1 clear";
-                    else if (streak > 0) toast += $" · Streak {streak} on the line";
+                    else if (streak > 0)
+                    {
+                        int hours = DailyChallengeManager.HoursUntilLocalMidnight();
+                        toast += hours <= 3
+                            ? $" · Streak {streak} dies in {hours}h"
+                            : $" · Streak {streak} on the line";
+                    }
+                    string eve = DailyChallengeManager.TomorrowVoidShortLabel();
+                    if (!string.IsNullOrEmpty(eve) && !brief.IsVoid)
+                        toast += $" · {eve} tomorrow";
                 }
             }
             PlayFeedbackToast.Ensure()?.Show(toast, 3.8f);

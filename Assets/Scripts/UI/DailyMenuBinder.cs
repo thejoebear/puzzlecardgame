@@ -48,9 +48,14 @@ public class DailyMenuBinder : MonoBehaviour
                 string nextLabel = tomorrow.IsVoid
                     ? VoidShortLabel(tomorrow.VoidFlavor)
                     : ShortArchetypeLabel(tomorrow.Archetype);
-                subtitle = streak > 1
-                    ? $"Cleared · streak {streak} · tomorrow: {nextLabel}"
-                    : $"Cleared · tomorrow: {nextLabel}";
+                if (tomorrow.IsVoid)
+                    subtitle = streak > 1
+                        ? $"Cleared · streak {streak} · {nextLabel} tomorrow"
+                        : $"Cleared · {nextLabel} tomorrow — prepare";
+                else
+                    subtitle = streak > 1
+                        ? $"Cleared · streak {streak} · tomorrow: {nextLabel}"
+                        : $"Cleared · tomorrow: {nextLabel}";
             }
             else if (streak > 0)
             {
@@ -60,12 +65,24 @@ public class DailyMenuBinder : MonoBehaviour
                     : ShortArchetypeLabel(brief.Archetype);
                 string milestone = NearMilestoneTease(streak);
                 int daysToVoid = DailyChallengeManager.DaysUntilNextVoid();
-                if (!string.IsNullOrEmpty(milestone))
+                string voidEve = daysToVoid == 1 ? DailyChallengeManager.TomorrowVoidShortLabel() : null;
+                int hoursLeft = DailyChallengeManager.HoursUntilLocalMidnight();
+                string clock = hoursLeft <= 3
+                    ? $"{hoursLeft}h left"
+                    : (hoursLeft <= 6 ? $"{hoursLeft}h to midnight" : null);
+
+                if (!string.IsNullOrEmpty(milestone) && !string.IsNullOrEmpty(clock))
+                    subtitle = $"Streak {streak} · {milestone} · {clock}";
+                else if (!string.IsNullOrEmpty(milestone))
                     subtitle = $"Streak {streak} at risk · {milestone}";
-                else if (!brief.IsVoid && daysToVoid == 1)
-                    subtitle = $"Streak {streak} at risk · {mode} · Void tomorrow";
+                else if (!string.IsNullOrEmpty(voidEve))
+                    subtitle = !string.IsNullOrEmpty(clock)
+                        ? $"Streak {streak} · {clock} · {voidEve} tomorrow"
+                        : $"Streak {streak} at risk · {voidEve} tomorrow";
                 else if (!brief.IsVoid && daysToVoid > 1 && daysToVoid <= 3)
                     subtitle = $"Streak {streak} at risk · {mode} · Void in {daysToVoid}d";
+                else if (!string.IsNullOrEmpty(clock))
+                    subtitle = $"Streak {streak} · {clock} · {mode}";
                 else
                     subtitle = $"Streak {streak} at risk · {mode}";
             }
@@ -75,10 +92,11 @@ public class DailyMenuBinder : MonoBehaviour
             {
                 int daysToVoid = DailyChallengeManager.DaysUntilNextVoid();
                 string mode = ShortArchetypeLabel(brief.Archetype);
+                string voidEve = daysToVoid == 1 ? DailyChallengeManager.TomorrowVoidShortLabel() : null;
                 if (daysToVoid <= 0)
                     subtitle = mode;
-                else if (daysToVoid == 1)
-                    subtitle = $"{mode} · Void tomorrow";
+                else if (!string.IsNullOrEmpty(voidEve))
+                    subtitle = $"{mode} · {voidEve} tomorrow";
                 else
                     subtitle = $"{mode} · Void in {daysToVoid}d";
             }
@@ -97,7 +115,8 @@ public class DailyMenuBinder : MonoBehaviour
         {
             bool hot = streakAtRisk && (
                 streak == 2 || streak == 6 ||
-                DailyChallengeManager.DaysUntilNextVoid() <= 1);
+                DailyChallengeManager.DaysUntilNextVoid() <= 1 ||
+                DailyChallengeManager.HoursUntilLocalMidnight() <= 3);
             DailyStreakPulse.SetActive(btn.gameObject, streakAtRisk, hot);
         }
     }

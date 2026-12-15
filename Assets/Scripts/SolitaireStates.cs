@@ -352,6 +352,14 @@ public class SolitaireWinState : SolitaireStateBase
                 if (dailyResult.firstClearToday &&
                     (dailyResult.newBestStreak || dailyResult.milestoneBonusCoins > 0 || dailyResult.wasComeback))
                     MobileHaptics.Light();
+
+                // Toast-only Void-eve tease after a real clear (celebration panel owned elsewhere).
+                if (dailyResult.firstClearToday)
+                {
+                    string eve = DailyChallengeManager.TomorrowVoidShortLabel();
+                    if (!string.IsNullOrEmpty(eve) && !string.IsNullOrEmpty(dailySummary))
+                        dailySummary += $" · {eve} tomorrow";
+                }
             }
 
             if (AbilitySystem.Instance != null)
@@ -396,14 +404,37 @@ public class SolitaireGameOverState : SolitaireStateBase
     public override void Enter()
     {
         if (ScreenShake.Instance != null) ScreenShake.Instance.Shake(0.16f, 0.12f);
-        PlayFeedbackToast.Ensure()?.Show("No legal moves — recover or restart", 2.0f);
+        PlayFeedbackToast.Ensure()?.Show(BuildDailyAwareGameOverToast(manager), 2.2f);
         if (CelestialVFXManager.Instance != null)
             CelestialVFXManager.Instance.FadeHUD(1f, 0.2f);
-
         if (manager.gameOverPanel != null && !manager.gameOverPanel.activeSelf)
         {
             manager.gameOverPanel.SetActive(true);
             GameOverPanelController.AttachAndShow(manager.gameOverPanel, manager);
         }
+    }
+
+    private static string BuildDailyAwareGameOverToast(SolitaireManager manager)
+    {
+        bool daily = manager != null && manager.activeLevel != null && manager.activeLevel.isDailyChallenge;
+        if (!daily) return "No legal moves — recover or restart";
+
+        bool isVoid = manager.activeLevel.isTheVoid || manager.activeLevel.foundationSlots == 0;
+        int streak = ProgressionManager.Instance != null ? ProgressionManager.Instance.GetDailyStreak() : 0;
+        bool cleared = ProgressionManager.Instance != null && ProgressionManager.Instance.HasClearedDailyToday();
+        if (cleared)
+            return isVoid ? "Void jammed — practice deal, streak already safe" : "Archive stalled — practice deal, streak already safe";
+        if (streak > 0)
+        {
+            int hours = DailyChallengeManager.HoursUntilLocalMidnight();
+            if (hours <= 3)
+                return isVoid
+                    ? $"Void jammed — streak {streak} dies in {hours}h"
+                    : $"Archive stalled — streak {streak} dies in {hours}h";
+            return isVoid
+                ? $"Void jammed — streak {streak} still needs a clear"
+                : $"Archive stalled — streak {streak} still needs a clear";
+        }
+        return isVoid ? "Void jammed — recover or fresh deal" : "Archive stalled — recover or fresh deal";
     }
 }
