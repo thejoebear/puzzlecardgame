@@ -349,6 +349,10 @@ public static class CelebrationCopy
     public static string LoseMovesTrail(int moveCount) =>
         moveCount > 0 ? $" Ended at {moveCount} moves." : "";
 
+    /// <summary>
+    /// Lose guidance priority: undo+near-miss → undo → ability+near-miss → ability → default;
+    /// optional near-miss lead, moves trail, and star nudge append.
+    /// </summary>
     public static string LoseSubtext(bool canUndo, bool canAbility, int remaining, bool nearMiss, int moveCount, string starNudge)
     {
         string near = nearMiss ? LoseNearMissLead(remaining) : "";
