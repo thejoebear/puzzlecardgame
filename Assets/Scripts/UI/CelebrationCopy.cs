@@ -628,7 +628,9 @@ public static class CelebrationCopy
     public static string ThenPhrase => "then ";
     public static string LoseGuidanceUndo =>
         UndoWord + " to " + RewindTipVerb + ", " + OrSpendCoinsOnAbilityPhrase + EmDashSeparator + ThenPhrase + LoseRestartDefaultSentence + " or " + MapLabel + " " + IfNeededPhrase + ".";
-    public static string WellTimedAbilityLead => "A well-timed ability might finish it";
+    public static string WellTimedAbilityMightPhrase => "A well-timed ability might ";
+    public static string FinishItPhrase => "finish it";
+    public static string WellTimedAbilityLead => WellTimedAbilityMightPhrase + FinishItPhrase;
     public static string TakeAPhrase => "take a";
     public static string LoseGuidanceAbilityNearMiss =>
         WellTimedAbilityLead + EmDashSeparator + OrTipWord + TakeAPhrase + " " + LoseRestartNearMissSentence + SlashSeparator + MapLabel + ".";
