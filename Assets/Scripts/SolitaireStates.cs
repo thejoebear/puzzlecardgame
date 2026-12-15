@@ -239,7 +239,7 @@ public class SolitaireWinState : SolitaireStateBase
 
     private IEnumerator DelayedVictoryPanel()
     {
-        float delay = 1.55f;
+        float delay = 1.45f;
         if (CelestialVFXManager.Instance != null) delay = CelestialVFXManager.Instance.winSequenceDelay;
         yield return new WaitForSeconds(delay);
 
@@ -295,7 +295,7 @@ public class SolitaireWinState : SolitaireStateBase
 
     private IEnumerator DeferredContinueNudge()
     {
-        yield return new WaitForSecondsRealtime(1.05f);
+        yield return new WaitForSecondsRealtime(0.95f);
         int idx = manager.levelManager != null ? manager.levelManager.currentLevelIndex : -1;
         if (idx == 0)
             PlayFeedbackToast.Ensure()?.Show("Nice clear — Play continues into Level 2!", 2.8f);
